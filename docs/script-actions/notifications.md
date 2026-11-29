@@ -29,7 +29,7 @@ Register your notifications in `js/script.js`. The starter game registers one, c
 monogatari.action('Notification').notifications({
   'Achievement': {
     title: 'Achievement unlocked',
-    body: 'You found the rooftop, {{player.name}}.',
+    body: 'You saw the lamps come on, {{player.name}}.',
     icon: 'assets/icons/icon_128x128.png',
   },
 });
@@ -45,7 +45,7 @@ Each call adds to the notifications already registered.
 
 `{{variables}}` work in every text property (see [Variables in statements](README.md#variables-in-statements)).
 
-Every other property is passed to the browser as it is, as an option of the notification. For example, `tag: 'rooftop'` makes a new notification with the same tag replace the old one instead of piling up. The [MDN page on notification options](https://developer.mozilla.org/en-US/docs/Web/API/Notification/Notification#options) lists them; which ones have an effect depends on the browser and the operating system.
+Every other property is passed to the browser as it is, as an option of the notification. For example, `tag: 'lamps'` makes a new notification with the same tag replace the old one instead of piling up. The [MDN page on notification options](https://developer.mozilla.org/en-US/docs/Web/API/Notification/Notification#options) lists them; which ones have an effect depends on the browser and the operating system.
 
 ## Show an achievement
 
@@ -53,42 +53,44 @@ Every other property is passed to the browser as it is, as an option of the noti
 monogatari.action('Notification').notifications({
   'Achievement': {
     title: 'Achievement unlocked',
-    body: 'You found the rooftop.',
+    body: 'You saw the lamps come on.',
     icon: 'assets/icons/icon_128x128.png',
   },
 });
 
 monogatari.assets('scenes', {
-  'rooftop': 'rooftop.svg',
+  'nightLight': 'night-light.jpg',
 });
 
 monogatari.characters({
   'y': {
     name: 'Yui',
-    color: '#5bcaff',
+    color: '#c28cf0',
   },
 });
 
 monogatari.script({
   'Start': [
-    'y Let\'s go upstairs.',
-    'show scene rooftop',
+    'y Let\'s wait for the night.',
+    'show scene nightLight',
     'show notification Achievement 5000',
-    'y What a view.',
+    'y Look, the lamps.',
     'end',
   ],
 });
 ```
 
-Put `rooftop.svg` in `assets/scenes/`. After the first line, the next click shows the rooftop, and Yui's next line shows right away. The notification appears outside the game and closes after five seconds.
+Put `night-light.jpg` in `assets/scenes/`. After the first line, the next click shows the palace at night with its lamps lit, and Yui's next line shows right away. The notification appears outside the game and closes after five seconds.
 
 ## The player has to allow notifications
 
 A page can only show notifications after the player allows them. The first time the game reaches a `show notification`, the browser asks the player, in its own small window, whether to allow notifications from the game.
 
-- **While the browser asks**, the game waits: clicks don't move it on.
-- **If the player allows them**, the notification shows, and so do all the later ones, without asking again.
-- **If the player blocks them, or closes the question**, no notification shows, now or later, and the game goes on. The browser's console says *User denied notifications permission, none will be shown.*
+- **The game doesn't wait for the answer.** It goes on at once, so a question the player doesn't see, or answers later, never holds the story.
+- **If the player allows them**, the notification shows as soon as they do, and so do all the later ones, without asking again.
+- **If the player blocks them, or closes the question**, no notification shows, now or later. The browser's console says *User denied notifications permission, none will be shown.*
+
+Before 2.9.0, the game waited while the browser asked, and clicks didn't move it on.
 
 Browsers only offer notifications to a secure page: a game served over `https://`, or from your own computer (an address that starts with `http://localhost` or `http://127.0.0.1`). On a plain `http://` web address, Chrome blocks them without asking, and the game goes on.
 
@@ -96,32 +98,13 @@ Players can change their answer later in the browser's settings for the site. Wh
 
 ## Browsers without notifications
 
-In a browser that has no notifications at all, `show notification` fails, as described in [When a statement fails](README.md#when-a-statement-fails), and no error dialog explains it. If your game may run in such a browser, check first with a [Conditional](conditionals.md):
+In a browser that has no notifications at all, `show notification` shows nothing and the game goes on. The console says *Notifications are not supported in this platform.* A browser that has them but refuses to create one from the page is treated the same way, and the console says *The notification could not be shown in this platform.*
 
-```js
-monogatari.script({
-  'Start': [
-    'y Let\'s go upstairs.',
-    {
-      'Conditional': {
-        'Condition': function () {
-          return 'Notification' in window;
-        },
-        'True': 'show notification Achievement 5000',
-        'False': 'next',
-      },
-    },
-    'y What a view.',
-    'end',
-  ],
-});
-```
-
-Where notifications are missing, the Conditional runs [`next`](next.md) instead, and the story carries on.
+Before 2.9.0, the statement failed in those browsers, as described in [When a statement fails](README.md#when-a-statement-fails).
 
 ## How it advances
 
-The game shows the notification and moves on to the next statement at once, unless the browser is asking the player for permission (see above). It doesn't wait for the player to read or close the notification.
+The game shows the notification and moves on to the next statement at once. It doesn't wait for the player to allow notifications, or to read or close the notification.
 
 ## Going back
 

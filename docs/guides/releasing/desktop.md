@@ -1,13 +1,13 @@
 ---
 title: Desktop
 order: 2
-description: Package your game as a Windows, macOS or Linux app with Electron or Electrobun, on a computer with Bun installed, and what works in each in 2.8.1.
+description: Package your game as a Windows, macOS or Linux app with Electron or Electrobun, on a computer with Bun installed, and what works in each.
 style: styles/docs.css
 ---
 
 # Desktop
 
-A desktop release is an app players download and open like any other program, with your game inside. The starter game can be packaged two ways: with [Electron](https://www.electronjs.org/) or with [Electrobun](https://electrobun.dev/). In Monogatari 2.8.1, Electron is the complete one; the Electrobun app runs your game but doesn't talk to its window (see [Electrobun](#electrobun)).
+A desktop release is an app players download and open like any other program, with your game inside. The starter game can be packaged two ways: with [Electron](https://www.electronjs.org/) or with [Electrobun](https://electrobun.dev/). Both show the game's name as the window's title, offer window sizes on the settings screen and can keep saves as files. Electron also asks "Do you want to quit?" when the player closes the window; Electrobun can't (see [What's different in Electrobun](#whats-different-in-electrobun)). Electron apps are larger, because each one carries its own browser engine; Electrobun apps use the one the system already has.
 
 > [!IMPORTANT]
 > Desktop apps need a computer running Windows, macOS or Linux, with [Bun](https://bun.sh) installed, and a terminal. A desktop app carries a browser engine along with your game, and the tools that put the two together run on your computer. If you only have a phone or tablet, release your game on the [web](web.md) instead: players on computers can play it there too.
@@ -17,7 +17,7 @@ A desktop release is an app players download and open like any other program, wi
 ## What you need
 
 - **A computer** with Windows, macOS or Linux.
-- **Bun**, a program that runs JavaScript tools on your computer. Install it from [bun.sh](https://bun.sh). The starter's `package.json` writes its commands with `yarn` (`yarn electron-builder -l`); `bun run` runs them with Bun itself, so you don't need Yarn. With `npm run` instead, the commands call Yarn, and fail unless it's installed.
+- **Bun**, a program that runs JavaScript tools on your computer. Install it from [bun.sh](https://bun.sh). If you already have Node.js, `npm run` runs the Electron commands on this page too; Electrobun always needs Bun.
 - **A terminal**: the window where you type commands. It's called Terminal on macOS and on most Linux desktops, and PowerShell or Terminal on Windows. Each command on this page runs in your game folder: in the terminal, go there first with `cd` followed by the folder's path.
 - **An internet connection and about 600 MB of disk space** the first time, for the tools below.
 - **The right system for each package.** Linux apps build on Linux. Windows installers build on Windows, or on Linux with [Wine](https://www.winehq.org/) installed. macOS apps build on a Mac (see [macOS](#macos)).
@@ -31,6 +31,9 @@ bun install
 ```
 
 This downloads Electron, electron-builder and Electrobun into a `node_modules/` folder in your game folder. Electron downloads its own browser the first time you start it or build with it ("Downloading Electron binary..."), and Electrobun downloads its parts the first time you build with it.
+
+> [!NOTE]
+> A game started before Monogatari 2.9.0 has an older `package.json`. Its commands call Yarn (`yarn electron-builder -l`), which `bun run` replaces with Bun but `npm run` doesn't; its Linux build stops with "Could not extract a PNG frame from ICNS file"; and it lists Electrobun under `dependencies`, which puts all of Electrobun inside the Electron app. Compare it with the `package.json` of the current starter game and copy its `scripts`, its `build.linux.icon` line and its `devDependencies`.
 
 ## Before you build a release
 
@@ -51,7 +54,7 @@ The desktop apps pack your `index.html` as it is, including the debug module (`e
    monogatari.debug.level(0);
    ```
 
-   At `0`, Monogatari writes nothing to the console for each step of the story.
+   Without the debug module, Monogatari already writes no step-by-step messages to the console; at `0` it doesn't write its errors and warnings either.
 
 3. **Build** with one of the commands below.
 
@@ -69,22 +72,6 @@ bun run start
 
 This opens your game folder in an Electron window, the same way the packaged app shows it: 960×540 at first, never smaller than 640×360, with no menu bar, and with the `'Name'` setting from `js/options.js` as its title.
 
-### Make the Linux build work
-
-In 2.8.1, `bun run build:linux` stops with "Could not extract a PNG frame from ICNS file": electron-builder makes the Linux icon from the macOS icon file, `assets/icons/icon.icns`, and can't read the starter's. Give Linux its own icon in `package.json`, in the `linux` block of `build`:
-
-```json
-"linux": {
-  "category": "Game",
-  "target": [
-    "AppImage"
-  ],
-  "icon": "assets/icons/512x512.png",
-  "synopsis": "A small synopsis of your game",
-  "description": "A more detailed description of your game"
-},
-```
-
 ### Build the app
 
 ```bash
@@ -101,7 +88,7 @@ The packages land in `build/electron/`, named after `productName` and `version` 
 | `build:mac` | The app in a ZIP. |
 | `build:linux` | `My Game-0.1.0.AppImage`, an app that runs without installing. |
 
-`bun run build` asks for all three in one go. Its macOS part needs a Mac, so on Windows or Linux use the separate commands. For this page, `build:linux` (with the icon change above) and `build:windows` (with Wine) were run on Linux, and the AppImage was started.
+`bun run build` asks for all three in one go. Its macOS part needs a Mac, so on Windows or Linux use the separate commands. For this page, `build:linux` and `build:windows` (with Wine) were run on Linux, and the Linux app was started.
 
 ### Name, version and icons
 
@@ -109,29 +96,18 @@ In `package.json`:
 
 - `productName` is the app's name, and `version` its version.
 - `build.appId` is a unique id for the app, written as a reversed domain (`com.studio.game`).
+- `desktopName` is the name of the app's `.desktop` file on Linux, which the desktop uses to show the running game with its launcher and icon: `my-game.desktop` in the starter. Give it your game's name in lowercase, with dashes instead of spaces, followed by `.desktop`. `build.linux.syncDesktopName`, on in the starter, makes the package use that name.
 - `build.linux.synopsis` and `build.linux.description` describe the app on Linux.
-- The icons are `assets/icons/icon.ico` (Windows), `assets/icons/icon.icns` (macOS) and `assets/icons/512x512.png` (Linux, with the change above). Replace those files with your own at the same sizes.
+- The icons are `assets/icons/icon.ico` (Windows), `assets/icons/icon.icns` (macOS) and `assets/icons/512x512.png` (Linux). Replace those files with your own at the same sizes.
 
 ### What goes into the package
 
-Every file of your game folder, except `build/` and the tools listed under `devDependencies` in `package.json`. That includes the files players don't need (`types/`, `serve.ts`, the source maps), and Electrobun, which the starter lists under `dependencies`: in the starter, it makes up most of the app's files. To leave Electrobun out, move its line into `devDependencies`:
-
-```json
-"devDependencies": {
-  "@electron/notarize": "^3.1.1",
-  "dotenv": "^16.4.5",
-  "electron": "^42.4.0",
-  "electron-builder": "^26.15.3",
-  "electrobun": "^1.18.1"
-},
-```
-
-and delete the `dependencies` block that held it. With that change, the game's files in the Linux app went from 77 MB to 15 MB, and Electrobun still built.
+Every file of your game folder, except `build/` and the tools listed under `devDependencies` in `package.json` (all of the starter's tools are there). That includes a few files players don't need (`types/`, `serve.ts`, the source maps). For the starter, the game's files in the Linux app take about 10 MB.
 
 ### What players see
 
 - **Closing the window** shows the game's own question, "Do you want to quit?", with Quit and Cancel. On the title screen, Quit closes the app. During a game, Quit ends the game and goes back to the title screen; closing the window again from there closes the app.
-- **Links to websites**: a link that opens a new window (`<a href="https://…" target="_blank">`) and `window.open('https://…')` open the address in the player's browser, and the game stays as it was. A plain link without `target="_blank"`, like the two in the starter's Help message in `js/script.js`, doesn't leave the game either: clicking it asks "Do you want to quit?". Add `target="_blank"` to the links in your messages.
+- **Links to websites** (`<a href="https://…">`, with or without `target="_blank"`) and `window.open('https://…')` open the address in the player's browser, and the game stays as it was.
 
 ![The Electron window with the question "Do you want to quit?" and the Quit and Cancel buttons over the dimmed main menu|What players see when they close the Electron window.](../../assets/guides/releasing-electron-quit.webp)
 
@@ -140,16 +116,32 @@ and delete the `dependencies` block that held it. With that change, the game's f
 What the player can do with the window depends on the `'ForceAspectRatio'` setting in `js/options.js`:
 
 - **`'None'` or `'Visuals'`** (the starter uses `'None'`): the player resizes the window freely. The settings screen shows no window size.
-- **`'Global'`**: the player can't drag the window's edges, and the settings screen has a Resolution list with window sizes in the shape of the `'AspectRatio'` setting (16:9 in the starter), from 640×360 up to the size of the screen, plus Full Screen. The player's choice is kept as the `Resolution` preference, which also sets the size the window takes when the game starts. The starter's `Resolution` is `'800x600'`, which isn't 16:9: if you use `'Global'`, set it to one of the sizes in the list, like `'1280x720'`.
+- **`'Global'`**: the player can't drag the window's edges, and the settings screen has a Resolution list with window sizes in the shape of the `'AspectRatio'` setting (16:9 in the starter), from 640×360 up to the size of the screen, plus Full Screen. The player's choice is kept as the `Resolution` preference, which also sets the size the window takes when the game starts: `'1280x720'` in the starter. A `Resolution` that isn't in the list, such as `'800x600'` for a 16:9 game, opens the window at the largest size in the list that fits inside it (768×432).
 
 ### macOS
 
 macOS only opens apps from outside its App Store without a warning when Apple has [notarized](https://developer.apple.com/documentation/security/notarizing-macos-software-before-distribution) them. That takes a Mac, an [Apple Developer](https://developer.apple.com/programs/) membership (a yearly fee) and the signing certificate that comes with it.
 
-When electron-builder builds the macOS app, the starter's `engine/electron/notarize.js` sends it to Apple, with the Apple ID and app-specific password it reads from the `APPLEID` and `APPLEIDPASS` environment variables or from a `.env` file next to `package.json`. Builds for Windows and Linux skip it.
+When electron-builder builds the macOS app, the starter's `engine/electron/notarize.js` sends it to Apple. It reads three values from environment variables, or from a `.env` file next to `package.json`:
+
+| Variable | What it is |
+| :--- | :--- |
+| `APPLEID` | The Apple ID of your Apple Developer account. |
+| `APPLEIDPASS` | An [app-specific password](https://support.apple.com/en-us/102654) for that Apple ID. |
+| `APPLETEAM` | Your team ID, on the Membership page of your Apple Developer account. |
+
+A `.env` file holds one per line:
+
+```bash
+APPLEID=you@example.com
+APPLEIDPASS=abcd-efgh-ijkl-mnop
+APPLETEAM=ABCDE12345
+```
+
+Keep that file to yourself: don't upload it with your game or share it. Without any of the three, the app is built without being notarized, and the build says so. With only some of them, the build stops and names the missing ones. Builds for Windows and Linux skip notarizing.
 
 > [!WARNING]
-> Not tried on a Mac for this page. The version of `@electron/notarize` the starter installs (3.1.1) also asks for an Apple team id along with an Apple ID, which `notarize.js` doesn't pass, so notarizing is likely to stop with an error about `teamId` until you add one. On Linux, `build:mac` stops with `spawn codesign ENOENT`.
+> Not tried on a Mac for this page. On Linux, the values were checked against the checks `@electron/notarize` makes before it contacts Apple, and they pass; `build:mac` itself stops with `spawn codesign ENOENT`, because signing needs a Mac.
 
 ## Electrobun
 
@@ -163,17 +155,15 @@ This builds a development version of the app (`build/electrobun/dev-linux-x64/My
 
 ### Build the app
 
-The starter's `bun run build:electrobun` also builds the development version. For the version you give players, run Electrobun's build with its `stable` environment:
-
 ```bash
-bunx electrobun build --env=stable
+bun run build:electrobun
 ```
 
-This builds the app for the system you run it on and puts what you give players in `build/electrobun/artifacts/`. On Linux:
+This builds the version you give players (Electrobun's `stable` build) for the system you run it on, and puts what you give players in `build/electrobun/artifacts/`. On Linux:
 
 | File | What it is |
 | :--- | :--- |
-| `stable-linux-x64-MyGame-Setup.tar.gz` | The installer (about 37 MB for the starter). |
+| `stable-linux-x64-MyGame-Setup.tar.gz` | The installer (about 34 MB for the starter). |
 | `stable-linux-x64-MyGame.tar.zst` | The app itself, compressed. |
 | `stable-linux-x64-update.json` | The version and a fingerprint of the app, for Electrobun's updater. |
 
@@ -195,13 +185,12 @@ Only what the `copy` block of `electrobun.config.ts` lists: `index.html`, `engin
 'data': 'views/mainview/data',
 ```
 
-### What doesn't work in 2.8.1
+### What's different in Electrobun
 
-The Electrobun app shows your game, plays it and keeps its saves. But the game can't talk to the app's window: `index.html` doesn't load the script Electrobun builds to connect the two, so the game behaves as it would in a browser tab. Compared with the Electron app:
+The Electrobun app talks to its window the way the Electron app does: the window takes its title from the `'Name'` setting, the settings screen lists window sizes with `'ForceAspectRatio': 'Global'`, links to websites open in the player's browser, and the `FileSystem` storage works. The script that connects the game to the window is `engine/electrobun/view.ts`, which the window runs before your game's scripts. Two things differ:
 
-- The window has no title from the `'Name'` setting.
-- The settings screen never shows the window sizes, even with `'ForceAspectRatio': 'Global'`.
-- Closing the window closes the app at once, without the "Do you want to quit?" question.
+- **Closing the window closes the app at once**, without the "Do you want to quit?" question. Electrobun tells the app about a closed window only once it's gone, so nothing can stop it.
+- **With `'ForceAspectRatio': 'Global'`, the player can still drag the window's edges.** Electrobun has no way to lock a window's size; the settings screen still offers the sizes in your game's shape.
 
 If these matter to your game, use Electron.
 
@@ -211,7 +200,15 @@ The Electrobun app shows the game with the system's own WebKitGTK, so on Linux i
 
 ## Where desktop apps keep saves
 
-Both apps keep saves the way a browser does, with the `IndexedDB` setting the starter uses, in the app's own storage on the player's computer. The Electron app's storage is in Electron's folder for the app, named after `productName`: on Linux, `~/.config/My Game/` for the starter. Renaming `productName` after release points the app at a new, empty folder, without the player's saves.
+With the `IndexedDB` adapter the starter uses, both apps keep saves the way a browser does, in the app's own storage on the player's computer.
 
-> [!WARNING]
-> Keep the `Storage` setting's `'Adapter'` as `'IndexedDB'`. The `FileSystem` adapter listed in [Storage Engine](../../configuration-options/storage-engines.md) needs the desktop app to answer its requests, and neither of the starter's apps does in 2.8.1: with it, the Electron app stays an empty window.
+With the `Storage` setting's `'Adapter'` at `'FileSystem'` (see [Storage Engines](../../configuration-options/storage-engines.md#filesystem-desktop-builds)), they keep each save and the player's preferences as a file instead, in a `Storage` folder inside the app's data folder. The files are plain text (JSON), one per save, so a player can back them up or move them to another computer.
+
+| App | Data folder |
+| :--- | :--- |
+| Electron | Named after `productName`: `~/.config/My Game/` on Linux, `%APPDATA%\My Game\` on Windows, `~/Library/Application Support/My Game/` on macOS. |
+| Electrobun | Named after `app.identifier` in `electrobun.config.ts`, then `stable` (or `dev` for `start:electrobun`): `~/.local/share/com.example.mygame/stable/` on Linux, `%LOCALAPPDATA%\com.example.mygame\stable\` on Windows, `~/Library/Application Support/com.example.mygame/stable/` on macOS. |
+
+Inside it, the files are in `Storage/`, then a folder named after your `Name` setting (`my-visual-novel`), then one for the `Store` (`GameData`): a save is `Save_1795905110677.json`, and the preferences are `Settings.json`. Renaming `productName` or `app.identifier` after release points the app at a new, empty folder, without the player's saves.
+
+Only the Linux paths were checked for this page, with both apps; the Windows and macOS paths are where Electron and Electrobun put an app's data on those systems.

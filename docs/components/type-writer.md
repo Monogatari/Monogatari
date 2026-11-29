@@ -16,17 +16,17 @@ The type writer reveals a line one letter at a time, at the speed the player cho
 | Tag | `<type-writer>` |
 | Where it lives | Created inside the [Text Box](text-box.md) (`[data-ui="say"]`), inside each NVL line, and inside the [Centered Dialog](centered-dialog.md) |
 | Built on | `Component` |
-| Source | [`src/components/type-writer/`](https://github.com/Monogatari/Monogatari/tree/v2.8.1/src/components/type-writer) |
+| Source | [`src/components/type-writer/`](https://github.com/Monogatari/Monogatari/tree/v2.9.0/src/components/type-writer) |
 
 [TOC]
 
 ## How fast it types
 
-The delay between two letters is the player's **Text Speed** preference, in milliseconds, plus a random extra of up to half of it so the typing doesn't look mechanical. `js/options.js` starts it at `20`, and the [Settings Screen](settings-screen.md) slider goes from `1` to `50`. A bigger number means a longer delay: the slider types slower the further right it is.
+The delay between two letters is the player's **Text Speed** preference, in milliseconds, plus a random extra of up to half of it so the typing doesn't look mechanical. `js/options.js` starts it at `20`, and the [Settings Screen](settings-screen.md) slider sets it between `1` and `50`: the further right, the shorter the delay. Each line reads the preference when it starts typing, so a change from the slider or from your code applies from the next line.
 
-When the player clicks while a line is still being typed, the line finishes instead of the game moving on. With the `InstantText` setting `true` (the starter game's value) the rest of the line appears at once. With `false` (the engine's default) it's typed at full speed, skipping pauses.
+When the player clicks while a line is still being typed, the line finishes instead of the game moving on. With the `InstantText` setting `true` (the starter game's value) the rest of the line appears at once, with its effects. With `false` (the engine's default) it's typed at full speed, skipping pauses.
 
-These settings turn the animation off, so lines appear whole:
+These settings turn the animation off, so lines appear whole, with their effects:
 
 | Setting or property | What it turns off |
 | --- | --- |
@@ -72,9 +72,6 @@ An effect wraps part of a line: `{name}text{/name}`. Every letter inside it gets
 
 A closing marker that doesn't match the last opened effect, or a closing marker with nothing open, is ignored, and the debug module writes "Mismatched closing action" or "Closing action without opening" in the browser's console.
 
-> [!WARNING]
-> **Known problem in 2.8.1: entrance effects show their text too early.** The entrance animations start when the line starts, not when each letter is typed, and they make the letters visible. `fade`, `fade-slow`, `blur`, `scale`, `scale-bounce`, `slide-up`, `slide-down`, `invisible-ink`, `handwriting`, `strike`, `flicker`, `glitch-hard` and `static` show their whole text before the typing reaches it. `impact` and `redacted` play their animation before their letters appear, so the player doesn't see it. They look right on lines shown without typing.
-
 The markers never reach the player as text: the [Dialog Log](dialog-log.md) and lines shown without typing remove them.
 
 ## Add a marker of your own
@@ -87,6 +84,8 @@ The type writer's class has an `action()` method that adds a marker. Do it in `j
 | `number` | `{name:N}` | Runs your `action(number)` when the typing reaches that point. `number` arrives as text, like `'40'`. |
 | `instance` | `{name/}` | Runs your `action()` when the typing reaches that point. |
 
+Markers written next to each other (`{pause:500}{flash/}`) run once each, in the order they're written, before the letter that follows them. Before 2.9.0 the second of two side-by-side markers ran twice.
+
 In `action`, `this` is the type writer element. This adds a `{red}` effect and a `{flash/}` marker that brightens the background for a moment:
 
 ```js
@@ -96,18 +95,18 @@ const TypeWriter = monogatari.component('type-writer');
 TypeWriter.action({
   name: 'red',
   type: 'enclosed',
-  action: () => {}
+  action: () => {},
 });
 
 TypeWriter.action({
   name: 'flash',
   type: 'instance',
-  action: function () {
+  action: () => {
     const gameScreen = document.querySelector('game-screen');
 
     gameScreen.classList.add('flash');
     setTimeout(() => gameScreen.classList.remove('flash'), 300);
-  }
+  },
 });
 ```
 
@@ -130,23 +129,27 @@ An `enclosed` action needs the `action` key too, even if it does nothing; withou
 
 ## Show a typing cursor
 
-The type writer can show a blinking cursor after the last typed letter. It's off by default and no setting turns it on, but the text box's type writer has a `showCursor` property. In the `init` part of `js/main.js`:
+The type writer can show a blinking cursor after the last typed letter. It's off by default. Turn it on with the `TypingCursor` setting in `js/options.js`:
 
 ```js
-// js/main.js, inside monogatari.init('#monogatari').then(() => { … })
-document.querySelector('text-box type-writer').setProps({ showCursor: true });
+'TypingCursor': true,
 ```
 
-The cursor stays after the last letter once the line is typed; `hideCursorOnEnd: true` removes it then. Its look comes from three CSS variables, and its color from `--cursor-color`, which the engine doesn't set (so it's the text's color):
+The cursor follows the letters as they're typed and stays after the last letter once the line is typed, until the next line. It shows on every typed line: in the text box, on an NVL page (only after the newest line) and on centered lines. A line shown at once, without typing, has no cursor. Its look comes from four CSS variables, which you can set in `style/main.css`:
 
 | Variable | Default | What it styles |
 | --- | --- | --- |
 | `--cursor-blinker` | `'\|'` | The character drawn as the cursor. |
 | `--cursor-speed` | `0.53s` | How long each blink takes. |
 | `--cursor-easing` | `cubic-bezier(1, 0, 0, 1)` | How it fades in and out. |
-| `--cursor-color` | not set | Its color. |
+| `--cursor-color` | the text's color | Its color. |
 
-This only affects lines in the text box in ADV mode. NVL lines and centered lines get type writers of their own, without the cursor.
+One type writer can also have its own: its `showCursor` property overrides the setting, and `hideCursorOnEnd: true` removes the cursor when the line is typed. For the text box only, in the `init` part of `js/main.js`:
+
+```js
+// js/main.js, inside monogatari.init('#monogatari').then(() => { … })
+document.querySelector('text-box type-writer').setProps({ showCursor: true });
+```
 
 ## Markup
 
@@ -161,7 +164,7 @@ This only affects lines in the text box in ADV mode. NVL lines and centered line
 </type-writer>
 ```
 
-Each letter is a [Type Character](type-character.md); spaces stay plain text. Letters not typed yet have `style="opacity: 0"`. `<br>`, `<hr>` and `<img>` tags in a line become type characters too, and other HTML tags keep wrapping their letters.
+Each letter is a [Type Character](type-character.md); spaces stay plain text. Letters not typed yet have `style="opacity: 0"` and a `data-untyped` attribute, which keeps them hidden whatever their effect animates. `<br>`, `<hr>` and `<img>` tags in a line become type characters too, an element with nothing inside (an icon, an empty `<span>`) or an `<svg>` goes inside one, and other HTML tags keep wrapping their letters. Each of these appears when the typing reaches it.
 
 ## Properties and attributes
 
@@ -188,7 +191,7 @@ The class has `actions()` (every marker), `action(name)` (one marker, or adds on
 
 ## Events
 
-The type writer triggers two engine events: `didStartTyping` when a line starts, and `didFinishTyping` when it's fully shown. Listen to them with `monogatari.on('didFinishTyping', …)` in `js/main.js`. The engine's `finished_typing` global (`monogatari.global('finished_typing')`) is `true` while no line is being typed.
+The type writer triggers two engine events: `didStartTyping` once when a line starts typing, and `didFinishTyping` when it's fully shown. Listen to them with `monogatari.on('didFinishTyping', …)` in `js/main.js`. The engine's `finished_typing` global (`monogatari.global('finished_typing')`) is `true` while no line is being typed.
 
 ## Style it
 

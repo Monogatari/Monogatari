@@ -1,14 +1,15 @@
-import type { VisualNovelEngine } from '../lib/types/Monogatari';
 import { Space, SpaceAdapter, Text } from '@aegis-framework/artemis';
+
+import type { VisualNovelEngine } from '../lib/types/Monogatari';
 
 // ============================================================================
 // Asset Registry
 // ============================================================================
 
-export function assets (engine: VisualNovelEngine, type: string | null = null, object: Record<string, string> | null = null): Record<string, Record<string, string>> | Record<string, string> | undefined {
+export const assets = (engine: VisualNovelEngine, type: string | null = null, object: Record<string, string> | null = null): Record<string, Record<string, string>> | Record<string, string> | undefined => {
   if (type !== null && object !== null) {
     if (typeof engine._assets[type] !== 'undefined') {
-      engine._assets[type] = Object.assign ({}, engine._assets[type], object);
+      engine._assets[type] = Object.assign({}, engine._assets[type], object);
     } else {
       engine._assets[type] = object;
     }
@@ -16,16 +17,16 @@ export function assets (engine: VisualNovelEngine, type: string | null = null, o
     if (typeof type === 'string') {
       return engine._assets[type];
     } else if (typeof type === 'object') {
-      engine._assets = Object.assign ({}, engine._assets, object);
+      engine._assets = Object.assign({}, engine._assets, object);
     }
   } else {
     return engine._assets;
   }
-}
+};
 
-export function asset (engine: VisualNovelEngine, type: string, name: string, value: string | null = null): string | undefined {
+export const asset = (engine: VisualNovelEngine, type: string, name: string, value: string | null = null): string | undefined => {
   if (typeof engine._assets[type] === 'undefined') {
-    console.error (`Tried to interact with a non-existing asset type ${type}.`);
+    console.error(`Tried to interact with a non-existing asset type ${type}.`);
   }
 
   if (value !== null) {
@@ -33,7 +34,7 @@ export function asset (engine: VisualNovelEngine, type: string, name: string, va
   }
 
   return engine._assets[type][name];
-}
+};
 
 // ============================================================================
 // Audio Buffer Cache
@@ -41,6 +42,7 @@ export function asset (engine: VisualNovelEngine, type: string, name: string, va
 
 export function audioBufferCache(engine: VisualNovelEngine, key: string): AudioBuffer | undefined;
 export function audioBufferCache(engine: VisualNovelEngine, key: string, buffer: AudioBuffer): void;
+
 export function audioBufferCache(engine: VisualNovelEngine, key?: string, buffer?: AudioBuffer): AudioBuffer | undefined | void {
   if (buffer !== undefined && key !== undefined) {
     engine._audioBufferCache.set(key, buffer);
@@ -51,11 +53,11 @@ export function audioBufferCache(engine: VisualNovelEngine, key?: string, buffer
   return undefined;
 }
 
-export function audioBufferUncache(engine: VisualNovelEngine, key: string): boolean {
+export const audioBufferUncache = (engine: VisualNovelEngine, key: string): boolean => {
   return engine._audioBufferCache.delete(key);
-}
+};
 
-export function audioBufferClearCache(engine: VisualNovelEngine, pattern?: string): void {
+export const audioBufferClearCache = (engine: VisualNovelEngine, pattern?: string): void => {
   if (!pattern) {
     engine._audioBufferCache.clear();
   } else {
@@ -65,7 +67,7 @@ export function audioBufferClearCache(engine: VisualNovelEngine, pattern?: strin
       }
     }
   }
-}
+};
 
 // ============================================================================
 // Image Cache
@@ -73,6 +75,7 @@ export function audioBufferClearCache(engine: VisualNovelEngine, pattern?: strin
 
 export function imageCache(engine: VisualNovelEngine, key: string): HTMLImageElement | undefined;
 export function imageCache(engine: VisualNovelEngine, key: string, image: HTMLImageElement): void;
+
 export function imageCache(engine: VisualNovelEngine, key?: string, image?: HTMLImageElement): HTMLImageElement | undefined | void {
   if (image !== undefined && key !== undefined) {
     engine._imageCache.set(key, image);
@@ -83,11 +86,11 @@ export function imageCache(engine: VisualNovelEngine, key?: string, image?: HTML
   return undefined;
 }
 
-export function imageUncache(engine: VisualNovelEngine, key: string): boolean {
+export const imageUncache = (engine: VisualNovelEngine, key: string): boolean => {
   return engine._imageCache.delete(key);
-}
+};
 
-export function imageClearCache(engine: VisualNovelEngine, pattern?: string): void {
+export const imageClearCache = (engine: VisualNovelEngine, pattern?: string): void => {
   if (!pattern) {
     engine._imageCache.clear();
   } else {
@@ -97,22 +100,22 @@ export function imageClearCache(engine: VisualNovelEngine, pattern?: string): vo
       }
     }
   }
-}
+};
 
 // ============================================================================
 // Combined Cache
 // ============================================================================
 
-export function clearAllCaches(engine: VisualNovelEngine): void {
+export const clearAllCaches = (engine: VisualNovelEngine): void => {
   engine._audioBufferCache.clear();
   engine._imageCache.clear();
-}
+};
 
 // ============================================================================
 // Service Worker Communication
 // ============================================================================
 
-function sendServiceWorkerMessage<T>(message: Record<string, unknown>): Promise<T> {
+const sendServiceWorkerMessage = <T>(message: Record<string, unknown>): Promise<T> => {
   return new Promise((resolve, reject) => {
     if (!navigator.serviceWorker?.controller) {
       reject(new Error('Service worker not available'));
@@ -120,6 +123,7 @@ function sendServiceWorkerMessage<T>(message: Record<string, unknown>): Promise<
     }
 
     const messageChannel = new MessageChannel();
+
     messageChannel.port1.onmessage = (event) => {
       resolve(event.data as T);
     };
@@ -131,53 +135,55 @@ function sendServiceWorkerMessage<T>(message: Record<string, unknown>): Promise<
       reject(new Error('Service worker message timeout'));
     }, 10000);
   });
-}
+};
 
-export async function cacheInServiceWorker(urls: string[]): Promise<{ success: boolean; cached?: number; total?: number; error?: string }> {
+export const cacheInServiceWorker = async (urls: string[]): Promise<{ success: boolean; cached?: number; total?: number; error?: string }> => {
   try {
     return await sendServiceWorkerMessage<{ success: boolean; cached?: number; total?: number; error?: string }>({
       type: 'CACHE_ASSETS',
-      data: { urls }
+      data: { urls },
     });
   } catch (error) {
     return { success: false, error: (error as Error).message };
   }
-}
+};
 
-export async function isInServiceWorkerCache(url: string): Promise<boolean> {
+export const isInServiceWorkerCache = async (url: string): Promise<boolean> => {
   try {
     const result = await sendServiceWorkerMessage<{ cached: boolean }>({
       type: 'CHECK_CACHE',
-      data: { url }
+      data: { url },
     });
+
     return result.cached;
   } catch {
     return false;
   }
-}
+};
 
-export async function getFromServiceWorkerCache(url: string): Promise<ArrayBuffer | undefined> {
+export const getFromServiceWorkerCache = async (url: string): Promise<ArrayBuffer | undefined> => {
   try {
     const result = await sendServiceWorkerMessage<{ found: boolean; data?: ArrayBuffer }>({
       type: 'GET_CACHED',
-      data: { url }
+      data: { url },
     });
+
     return result.found ? result.data : undefined;
   } catch {
     return undefined;
   }
-}
+};
 
 // ============================================================================
 // Audio Serialization
 // ============================================================================
 
-export function serializeAudioBuffer(buffer: AudioBuffer): {
+export const serializeAudioBuffer = (buffer: AudioBuffer): {
   channels: Float32Array[];
   sampleRate: number;
   length: number;
   numberOfChannels: number;
-} {
+} => {
   const channels: Float32Array[] = [];
 
   for (let i = 0; i < buffer.numberOfChannels; i++) {
@@ -189,18 +195,18 @@ export function serializeAudioBuffer(buffer: AudioBuffer): {
     channels,
     sampleRate: buffer.sampleRate,
     length: buffer.length,
-    numberOfChannels: buffer.numberOfChannels
+    numberOfChannels: buffer.numberOfChannels,
   };
-}
+};
 
-export function deserializeAudioBuffer(
+export const deserializeAudioBuffer = (
   data: { channels: ArrayLike<number>[]; sampleRate: number; length: number; numberOfChannels: number },
-  audioContext: AudioContext
-): AudioBuffer {
+  audioContext: AudioContext,
+): AudioBuffer => {
   const buffer = audioContext.createBuffer(
     data.numberOfChannels,
     data.length,
-    data.sampleRate
+    data.sampleRate,
   );
 
   for (let i = 0; i < data.numberOfChannels; i++) {
@@ -210,13 +216,13 @@ export function deserializeAudioBuffer(
   }
 
   return buffer;
-}
+};
 
 // ============================================================================
 // Persistent Audio Storage (IndexedDB)
 // ============================================================================
 
-export async function audioBufferSpace(engine: VisualNovelEngine): Promise<Space | null> {
+export const audioBufferSpace = async (engine: VisualNovelEngine): Promise<Space | null> => {
   // If we already know IndexedDB isn't available, skip
   if (engine._indexedDBAvailable === false) {
     return null;
@@ -227,7 +233,7 @@ export async function audioBufferSpace(engine: VisualNovelEngine): Promise<Space
       engine._audioBufferSpace = new Space(SpaceAdapter.IndexedDB, {
         name: `${Text.friendly(engine.setting('Name') as string)}_AudioCache`,
         version: '1',
-        store: 'decodedAudio'
+        store: 'decodedAudio',
       } as ConstructorParameters<typeof Space>[1]);
 
       await engine._audioBufferSpace.open();
@@ -240,17 +246,17 @@ export async function audioBufferSpace(engine: VisualNovelEngine): Promise<Space
   }
 
   return engine._audioBufferSpace;
-}
+};
 
-export function isIndexedDBAvailable(engine: VisualNovelEngine): boolean | null {
+export const isIndexedDBAvailable = (engine: VisualNovelEngine): boolean | null => {
   return engine._indexedDBAvailable;
-}
+};
 
 // ============================================================================
 // Save Screenshot Storage (IndexedDB)
 // ============================================================================
 
-export async function screenshotSpace(engine: VisualNovelEngine): Promise<Space | null> {
+export const screenshotSpace = async (engine: VisualNovelEngine): Promise<Space | null> => {
   // If we already know IndexedDB isn't available, skip
   if (engine._indexedDBAvailable === false) {
     return null;
@@ -262,7 +268,7 @@ export async function screenshotSpace(engine: VisualNovelEngine): Promise<Space 
       engine._screenshotSpace = new Space(SpaceAdapter.IndexedDB, {
         name: `${Text.friendly(engine.setting('Name') as string)}_Screenshots`,
         version: '1',
-        store: 'screenshots'
+        store: 'screenshots',
       } as ConstructorParameters<typeof Space>[1]);
 
       await engine._screenshotSpace.open();
@@ -275,9 +281,9 @@ export async function screenshotSpace(engine: VisualNovelEngine): Promise<Space 
   }
 
   return engine._screenshotSpace;
-}
+};
 
-export async function storeAudioBufferPersistent(engine: VisualNovelEngine, key: string, buffer: AudioBuffer): Promise<void> {
+export const storeAudioBufferPersistent = async (engine: VisualNovelEngine, key: string, buffer: AudioBuffer): Promise<void> => {
   const space = await audioBufferSpace(engine);
 
   if (!space) {
@@ -290,9 +296,9 @@ export async function storeAudioBufferPersistent(engine: VisualNovelEngine, key:
   } catch (error) {
     console.warn('Failed to store audio buffer in IndexedDB:', error);
   }
-}
+};
 
-export async function getAudioBufferPersistent(engine: VisualNovelEngine, key: string): Promise<AudioBuffer | undefined> {
+export const getAudioBufferPersistent = async (engine: VisualNovelEngine, key: string): Promise<AudioBuffer | undefined> => {
   const space = await audioBufferSpace(engine);
 
   if (!space) {
@@ -308,10 +314,11 @@ export async function getAudioBufferPersistent(engine: VisualNovelEngine, key: s
   } catch (error) {
     console.warn('Failed to retrieve audio buffer from IndexedDB:', error);
   }
-  return undefined;
-}
 
-export async function removeAudioBufferPersistent(engine: VisualNovelEngine, key: string): Promise<void> {
+  return undefined;
+};
+
+export const removeAudioBufferPersistent = async (engine: VisualNovelEngine, key: string): Promise<void> => {
   const space = await audioBufferSpace(engine);
 
   if (!space) {
@@ -323,9 +330,9 @@ export async function removeAudioBufferPersistent(engine: VisualNovelEngine, key
   } catch (error) {
     console.warn('Failed to remove audio buffer from IndexedDB:', error);
   }
-}
+};
 
-export async function clearAudioBufferPersistent(engine: VisualNovelEngine): Promise<void> {
+export const clearAudioBufferPersistent = async (engine: VisualNovelEngine): Promise<void> => {
   const space = await audioBufferSpace(engine);
 
   if (!space) {
@@ -337,4 +344,4 @@ export async function clearAudioBufferPersistent(engine: VisualNovelEngine): Pro
   } catch (error) {
     console.warn('Failed to clear audio buffers from IndexedDB:', error);
   }
-}
+};

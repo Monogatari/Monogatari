@@ -1,6 +1,6 @@
 import type { Properties } from '@aegis-framework/pandora';
 import Component from './Component';
-import type { MenuButton } from './types';
+import type { Configuration, MenuButton } from './types';
 /**
  * MenuComponent is a base class for menu-type components.
  * Menus manage a collection of buttons that can be dynamically added, removed, or reordered.
@@ -11,6 +11,23 @@ import type { MenuButton } from './types';
  */
 declare class MenuComponent<P extends Properties = Properties, S extends Properties = Properties> extends Component<P, S> {
     static tag: string;
+    /**
+     * A menu keeps its buttons in the engine's configuration, under its tag, so
+     * `configuration ('buttons')` and `configuration ({ buttons })` read and
+     * replace that list (and redraw the menu). Other keys work as on any
+     * component.
+     */
+    static configuration(object?: string | Configuration | null, value?: unknown): Configuration | unknown;
+    /**
+     * Replace the whole list of buttons and redraw the menu
+     */
+    static setButtons(buttons: MenuButton[]): void;
+    /**
+     * Store the buttons in the engine's configuration. The engine redraws the
+     * menu registered for the tag; a class that isn't the registered one (a
+     * subclass a game uses under the same tag) redraws its own elements.
+     */
+    private static saveButtons;
     /**
      * Add a button to the menu
      */
@@ -36,7 +53,9 @@ declare class MenuComponent<P extends Properties = Properties, S extends Propert
      */
     static button(string: string): MenuButton | undefined;
     /**
-     * Called when configuration is updated - re-renders all instances
+     * Called when configuration is updated - re-renders all instances. Elements
+     * the browser hasn't upgraded yet are skipped: their first render reads the
+     * new configuration.
      */
     static onConfigurationUpdate(): Promise<void>;
     /**

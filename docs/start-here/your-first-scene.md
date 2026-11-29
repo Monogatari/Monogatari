@@ -7,7 +7,7 @@ style: styles/docs.css
 
 # Your First Scene
 
-On this page you start your own story. By the end, the game shows a classroom and three lines of narration.
+On this page you start your own story. By the end, the game shows the Palacio de Bellas Artes and three lines of narration.
 
 ## Get the tutorial's pictures and music
 
@@ -15,22 +15,22 @@ The tutorial's story uses a few pictures and sounds, and the starter game's `ass
 
 <div class="docs-steps">
 
-1. **[Download the tutorial assets](https://storage.monogatari.io/releases/monogatari-tutorial-assets-v2.8.1.zip)** (`monogatari-tutorial-assets-v2.8.1.zip`, about 5 MB) and unzip it, the same way as the [starter game](get-the-starter-game.md#unzip-it-into-a-folder-of-its-own). Inside, you'll find a folder called `monogatari-tutorial-assets`.
+1. **[Download the tutorial assets](https://storage.monogatari.io/releases/monogatari-tutorial-assets-v2.9.0.zip)** (`monogatari-tutorial-assets-v2.9.0.zip`, about 7 MB) and unzip it, the same way as the [starter game](get-the-starter-game.md#unzip-it-into-a-folder-of-its-own). Inside, you'll find a folder called `monogatari-tutorial-assets`.
 
 2. **Copy the four folders inside it**, `characters`, `music`, `scenes` and `sounds`, **into your game's `assets` folder.** Your game already has folders with those names: if your computer asks whether to merge or replace them, either answer works, since they're empty.
 
-3. **Check one:** `assets/scenes/` in your game now holds `classroom.svg` and `rooftop.svg`.
+3. **Check one:** `assets/scenes/` in your game now holds `afternoon.jpg`, `morning.jpg`, `night.jpg` and `night-light.jpg`, four pictures of the same place.
 
 </div>
 
-The pictures of the classroom and the rooftop were drawn for this tutorial. The characters and the music are Monogatari's sample art; `CREDITS.txt` in the download says where each file comes from.
+The pictures, the Palacio de Bellas Artes in Mexico City at four times of day and the characters Yui and Mio, are by [Queen BeeBee](https://queenbeebee.carrd.co/). The music is Monogatari's sample music. They belong to the Monogatari project, and you can use them to learn and to try things out; `CREDITS.txt` in the download says where each file comes from. Queen BeeBee's pictures also have [terms of their own](../help/faq.md#can-i-use-yui-mio-and-the-tutorials-backgrounds-in-my-game), in `TERMS.txt`: always credit her, and never use them with AI or in anything that makes money.
 
 ## The script
 
 Open `js/script.js` in your text editor. Near the bottom, it starts like this:
 
 ```js
-monogatari.script ({
+monogatari.script({
   // The game starts here.
   'Start': [
     'show scene #f7f6f6 with fadeIn',
@@ -49,15 +49,15 @@ Replace the sample story with yours.
 
 <div class="docs-steps">
 
-1. **Select everything from the line `monogatari.script ({` to the end of the file**, the last line being `});`, and delete it.
+1. **Select everything from the line `monogatari.script({` to the end of the file**, the last line being `});`, and delete it.
 
 2. **Type or paste this in its place:**
 
    ```js
-   monogatari.script ({
+   monogatari.script({
      'Start': [
        'show scene #2b2340',
-       'The last bell of the day rings.',
+       'The bell rings at the end of the drawing class.',
        'end',
      ],
    });
@@ -67,14 +67,14 @@ Replace the sample story with yours.
 
 </div>
 
-The screen turns dark purple, and the text box at the bottom says *The last bell of the day rings.* Click once more and the game goes back to the main menu.
+The screen turns dark purple, and the text box at the bottom says *The bell rings at the end of the drawing class.* Click once more and the game goes back to the main menu.
 
-![A plain dark purple screen. The text box at the bottom says "The last bell of the day rings."|A plain color as the background, and one line of narration.](../assets/start-here/first-scene-color.webp)
+![A plain dark purple screen. The text box at the bottom says "The bell rings at the end of the drawing class."|A plain color as the background, and one line of narration.](../assets/start-here/first-scene-color.webp)
 
 Each of the three statements does one thing:
 
 - **`'show scene #2b2340'`** sets the background. `#2b2340` is a **color code**: a `#` and six digits or letters from `a` to `f`, the way web pages write colors.
-- **`'The last bell of the day rings.'`** is **narration**: text without a speaker. Any statement that isn't an instruction and doesn't start with a character's short name (you'll give characters one on the next page) is shown as narration.
+- **`'The bell rings at the end of the drawing class.'`** is **narration**: text without a speaker. Any statement that isn't an instruction and doesn't start with a character's short name (you'll give characters one on the next page) is shown as narration.
 - **`'end'`** ends the game and takes the player back to the main menu. End every label with `end`, or with a statement that goes somewhere else, which you'll meet on the [Choices and endings](choices-and-endings.md) page.
 
 > [!IMPORTANT]
@@ -96,32 +96,32 @@ A picture you use in the game is an **asset**. Before the script can show an ass
 
    ```js
    // Define the backgrounds for each scene.
-   monogatari.assets ('scenes', {
+   monogatari.assets('scenes', {
 
    });
    ```
 
-2. **Add the classroom to it:**
+2. **Add the afternoon picture to it:**
 
    ```js
    // Define the backgrounds for each scene.
-   monogatari.assets ('scenes', {
-     'classroom': 'classroom.svg',
+   monogatari.assets('scenes', {
+     'afternoon': 'afternoon.jpg',
    });
    ```
 
-   The first part, `'classroom'`, is the name you'll use in the script. The second, `'classroom.svg'`, is the file, and Monogatari looks for it in `assets/scenes/`, the folder for backgrounds.
+   The first part, `'afternoon'`, is the name you'll use in the script. The second, `'afternoon.jpg'`, is the file, and Monogatari looks for it in `assets/scenes/`, the folder for backgrounds.
 
-3. **Change the script** so it shows the classroom after the first line:
+3. **Change the script** so it shows the palace after the first line:
 
    ```js
-   monogatari.script ({
+   monogatari.script({
      'Start': [
        'show scene #2b2340',
-       'The last bell of the day rings.',
-       'show scene classroom with fadeIn',
-       'Everyone hurries out, and soon the classroom is empty.',
-       'Someone left a notebook on the desk by the window.',
+       'The bell rings at the end of the drawing class.',
+       'show scene afternoon with fadeIn',
+       'Everyone hurries off, and soon the path to the Palacio de Bellas Artes is quiet.',
+       'Someone left a sketchbook on the low wall by the path.',
        'end',
      ],
    });
@@ -131,14 +131,14 @@ A picture you use in the game is an **asset**. Before the script can show an ass
 
 </div>
 
-After the first line, the classroom fades in over the purple, and the narration goes on.
+After the first line, the palace fades in over the purple, and the narration goes on.
 
-![A classroom with a window on the left, a chalkboard and empty desks. The text box says "Someone left a notebook on the desk by the window."|Your first scene: a background and narration.](../assets/start-here/first-scene.webp)
+![The Palacio de Bellas Artes in the afternoon, at the end of a stone path lined with lamps and bushes. The text box says "Someone left a sketchbook on the low wall by the path."|Your first scene: a background and narration.](../assets/start-here/first-scene.webp)
 
-`with fadeIn` is an **animation**: the classroom fades in instead of appearing at once. Leave it out and the background changes instantly. [Show Scene](../script-actions/show-scene.md) explains the statement and what else it can do.
+`with fadeIn` is an **animation**: the palace fades in instead of appearing at once. Leave it out and the background changes instantly. [Show Scene](../script-actions/show-scene.md) explains the statement and what else it can do.
 
 > [!WARNING]
-> The file must be in the right folder, with the exact name you wrote, and the name in the script must match the one in the list. If either is wrong, the screen turns black where the background should be, and no dialog tells you why. Online, `Classroom.svg` and `classroom.svg` are two different files, even when your computer treats them as the same, so match the capitals too.
+> The file must be in the right folder, with the exact name you wrote, and the name in the script must match the one in the list. If either is wrong, the screen turns black where the background should be, and no dialog tells you why. Online, `Afternoon.jpg` and `afternoon.jpg` are two different files, even when your computer treats them as the same, so match the capitals too.
 
 ## What you have so far
 
@@ -146,26 +146,25 @@ The end of your `js/script.js`:
 
 ```js
 // Define the backgrounds for each scene.
-monogatari.assets ('scenes', {
-  'classroom': 'classroom.svg',
+monogatari.assets('scenes', {
+  'afternoon': 'afternoon.jpg',
 });
-
 
 // Define the Characters
-monogatari.characters ({
+monogatari.characters({
   'y': {
     name: 'Yui',
-    color: '#5bcaff'
-  }
+    color: '#5bcaff',
+  },
 });
 
-monogatari.script ({
+monogatari.script({
   'Start': [
     'show scene #2b2340',
-    'The last bell of the day rings.',
-    'show scene classroom with fadeIn',
-    'Everyone hurries out, and soon the classroom is empty.',
-    'Someone left a notebook on the desk by the window.',
+    'The bell rings at the end of the drawing class.',
+    'show scene afternoon with fadeIn',
+    'Everyone hurries off, and soon the path to the Palacio de Bellas Artes is quiet.',
+    'Someone left a sketchbook on the low wall by the path.',
     'end',
   ],
 });
@@ -175,4 +174,4 @@ The characters part comes from the starter game, and you'll change it on the nex
 
 ## Next
 
-[Characters and expressions](characters.md): someone else is still in the classroom.
+[Characters and expressions](characters.md): someone else is still on the path.

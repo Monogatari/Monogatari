@@ -21,6 +21,18 @@ export declare class Conditional extends Action {
         step: boolean;
     };
     constructor(statement: any);
+    /**
+     * The statement a branch runs. A branch the Conditional doesn't have (no
+     * `False` when the Condition returned false, for example) goes on to the
+     * next statement, as a `'next'` branch would.
+     */
+    branchStatement(branch: string): unknown;
+    /**
+     * Call the Condition and find the name of the branch it picked. Since the
+     * function might use a Promise.reject () to return as false, a failure picks
+     * the False branch.
+     */
+    pickBranch(): Promise<string>;
     apply(): Promise<void>;
     didApply({ updateHistory }?: {
         updateHistory?: boolean | undefined;

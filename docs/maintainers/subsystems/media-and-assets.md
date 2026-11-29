@@ -30,7 +30,9 @@ What a media statement records so that rollback and loading can rebuild it belon
 | `src/engine/assets.ts` | `assets()` and `asset()`, the image and audio-buffer caches, the persistent audio cache in IndexedDB, the screenshot space, the service worker messages | `actions/preload.spec.js`, `actions/unload.spec.js` |
 | `src/monogatari.ts` | `_assets` and its default categories, the default `AssetsPath`, `audioContext`, `_mediaPlayers` with `mediaPlayer()`, `mediaPlayers()` and `removeMediaPlayer()`, `preload()`, `ambientPlayer`, the service worker registration in `setup()` | `actions/play.spec.js`, `actions/preload.spec.js` |
 | `src/lib/AudioPlayer.ts` | The Web Audio player: play, pause, stop, fades, volume, loop, the effect registry, the 17 built-in effects and their two audio worklets | `actions/play.spec.js`, `actions/stop.spec.js`, `actions/pause.spec.js` |
-| `src/actions/Play.ts` | `play music|sound|voice`: creates the audio context, loads and decodes files, the `set-volume` listener, `shutUp()` for voices, `onLoad()` | `actions/play.spec.js` |
+| `src/lib/ElementAudioPlayer.ts` | The same player through an `<audio>` element, for a page opened from a file or a track the browser won't let the page read: no effects | `actions/play.spec.js` ("When the browser refuses to let the game read the file") |
+| `src/lib/opened-from-file.ts` | `openedFromFile()`: a browser opened the game from a `file:` address (not a desktop app or Cordova) | none |
+| `src/actions/Play.ts` | `play music|sound|voice`: creates the audio context, loads and decodes files (or falls back to an `<audio>` element), reports a file that doesn't load, the `set-volume` listener, `shutUp()` for voices, `onLoad()`. Exports `MEDIA_TYPES`, `mediaKeyOf()` and `fadeSeconds()` for Pause and Stop | `actions/play.spec.js` |
 | `src/actions/Pause.ts`, `src/actions/Stop.ts` | `pause …` and `stop …`, with fades | `actions/pause.spec.js`, `actions/stop.spec.js` |
 | `src/actions/Video.ts`, `src/actions/HideVideo.ts` | `show video …` and `hide video …` with `<video>` elements | `actions/show_video.spec.js`, `actions/hide_video.spec.js` |
 | `src/actions/Scene.ts`, `src/actions/ShowBackground.ts` | `show scene …` and `show background …`: a CSS background on `[data-ui="background"]` | `actions/show_scene.spec.js` |
@@ -90,34 +92,47 @@ The rule under all of this: **the category name, the `AssetsPath` key and the ca
 ```mermaid
 flowchart TD
   statement(["'play music theme loop'"]) --> ctor["new Play(words):<br/>media = asset('music', 'theme') or 'theme',<br/>player = mediaPlayer('music', 'theme') or null"]
-  ctor --> will["willApply(): an existing player stops looping"]
-  will --> exists{"player is null?"}
-  exists -- no --> configure
+  ctor --> exists{"player is null?"}
+  exists -- no --> again["the same track goes on:<br/>its own words change loop and volume,<br/>a paused one resumes"]
   exists -- yes --> cached{"audioBufferCache('music/theme')?"}
   cached -- yes --> make["new AudioPlayer(audioContext, buffer,<br/>{ outputNode, effects, volume })"]
-  cached -- no --> fetch["fetch(root/music/file),<br/>arrayBuffer(), decodeAudioData()"]
-  fetch --> make
+  cached -- no --> file{"openedFromFile()?"}
+  file -- yes --> element["ElementAudioPlayer.load(url):<br/>an audio element, no effects"]
+  file -- no --> fetch["fetch(root/music/file)"]
+  fetch -- refused --> element
+  fetch -- answered --> decode{"response.ok, and<br/>decodeAudioData() works?"}
+  decode -- yes --> make
+  decode -- no --> failed["FancyError action:play:load_failed,<br/>nothing recorded"]
+  element -- error --> failed
+  element -- loaded --> register
   make --> register["mediaPlayer('music', 'theme', player)"]
   register --> configure["loop, volume, dataset.volumePercentage,<br/>onended"]
   configure --> play["await player.play()<br/>then fadeIn() if 'fade' was given"]
   play --> did["didApply(): history('music').push(statement),<br/>state.music gets { statement, paused: false }"]
+  again --> replaced["didApply(): the track's state item is replaced,<br/>mediaChanges gets { replaced }"]
   did --> advance(["{ advance: true }: the next statement runs"])
+  replaced --> advance
+  failed --> advance
 ```
 
 The pieces, in the order they run:
 
-1. **The audio context.** `Play.setup()` creates `engine.audioContext` once (`window.AudioContext`, or `webkitAudioContext` where only that exists) and calls `AudioPlayer.initialize()`, which loads two AudioWorklet modules (`bitcrusher-processor`, `envelope-follower-processor`) from Blob URLs. A context created before the player clicks anything starts suspended; `AudioPlayer.play()` calls `audioContext.resume()` when it finds it so.
-2. **The constructor** splits the words as `[action, type, media, ...props]`. When `media` is missing or is `with`, the statement means "every player of this type" (`play music` resumes all paused music) and `this.player` is the array from `mediaPlayers(type)`. Otherwise it reuses a registered player with that name or leaves `null` for `apply()`.
+1. **The audio context.** `Play.setup()` creates `engine.audioContext` once (`window.AudioContext`, or `webkitAudioContext` where only that exists) and, unless `openedFromFile()`, calls `AudioPlayer.initialize()`, which loads two AudioWorklet modules (`bitcrusher-processor`, `envelope-follower-processor`) from Blob URLs; Chrome refuses those on a `file:` page. A context created before the player clicks anything starts suspended; `AudioPlayer.play()` calls `audioContext.resume()` when it finds it so.
+2. **The constructor** splits the words as `[action, type, media, ...props]`. When `media` is missing or is `with`, the statement names no track (`mediaKey` stays `undefined`, and a `with` goes back into the words): it means "every player of this type" (`play music` resumes all paused music) and `this.player` is the array from `mediaPlayers(type)`. Otherwise it reuses a registered player with that name or leaves `null` for `apply()`. A type that isn't `music`, `sound` or `voice` makes `willApply()` show `action:play:invalid_type`, and the statement records nothing.
 3. **`apply()`** reads the words: `loop`, `fade <seconds>`, `volume <percent>` and any registered effect name. `with` is filler. The volume is `preference('Volume')[Music|Sound|Voice] × percent / 100`, and the percentage is kept in `player.dataset.volumePercentage` so the volume slider can scale the player later.
-4. **`createAudioPlayer()`** takes the decoded buffer from `audioBufferCache('<category>/<name>')` when the Preload action put it there, and otherwise fetches the file and decodes it. It builds a gain node connected to `audioContext.destination` and hands it to the `AudioPlayer` as its output.
-5. **The player is registered** under `mediaPlayer(type, name)`, which also writes `dataset.type` and `dataset.key` on it. `onended` (for a track that doesn't loop) removes the matching item from the state and the player from the registry.
-6. **`didApply()`** pushes the statement into `history(type)`, appends `{ statement, paused: false }` to `state(type)`, and returns `{ advance: true }`: a play statement never waits.
+4. **`createAudioPlayer()`** takes the decoded buffer from `audioBufferCache('<category>/<name>')` when the Preload action put it there. Otherwise, opened from a file, it returns an `ElementAudioPlayer` at once; served, it fetches the file, and when the browser refuses the `fetch()` (another site without CORS headers) it falls back to an `ElementAudioPlayer` too. A response that isn't `ok`, a file that won't decode, or an `<audio>` element that fires `error` throws: `apply()` shows `action:play:load_failed` with the address and the reason, marks the statement `failed`, and the game goes on without the track. A decoded buffer gets a gain node connected to `audioContext.destination`, which the `AudioPlayer` uses as its output.
+5. **The player is registered** under `mediaPlayer(type, name)`, which also writes `dataset.type` and `dataset.key` on it. `onended` (for a track that doesn't loop) removes the track's item from the state and the player from the registry.
+6. **`didApply()`** pushes the statement into `history(type)`, appends `{ statement, paused }` to `state(type)`, and returns `{ advance: true }`: a play statement never waits.
 
-`Pause` pauses one player or all of a type and marks their state items `paused: true`. `Stop` turns looping off in `willApply()`, waits for `fadeOut()` when given `with fade <seconds>`, and removes the players with `removeMediaPlayer()`; stopping every player of a type pushes the whole state array into the history so a rollback can restore it. `removeMediaPlayer()` calls `destroy()` on an `AudioPlayer`, or pauses an HTML media element and empties its `src`.
+A **name that's already registered** doesn't start over. `apply()` sets `replacing`: when the statement has other words than `with` and `fade <seconds>`, its `loop` and `volume` replace the track's, and a paused track resumes (with `fade`, fading in). `didApply()` keeps one state item per track: it replaces the track's item (with the new statement, or the old one when the new one had no words of its own) and records the item it replaced.
+
+`Pause` pauses one player or all of a type, the ones that were playing, and marks their state items `paused: true`; a named player that doesn't exist (the track isn't playing) leaves nothing to pause, and the statement goes on. `Stop` turns looping off in `willApply()`, waits for `fadeOut()` of every player at once when given `with fade <seconds>`, and removes the players with `removeMediaPlayer()`; stopping every player of a type pushes the whole state array into the history so a rollback can restore it. `removeMediaPlayer()` calls `destroy()` on an `AudioPlayer`, or pauses an HTML media element, removes its `src` attribute and calls `load()`. (Setting `src` to `''`, as it did before 2.9.0, makes the element fire an `error` event, code 4, in Chromium and Firefox.)
+
+**What the statements changed, for going back.** Each `pause`, plain `play <kind>`, `play` of a track already there and named `stop` pushes one `MediaChangeItem` to `history('mediaChanges')` when it runs (`{ type, paused: [names] }`, `{ type, resumed: [names] }`, `{ type, name, replaced }`, `{ type, name, stopped: [items] }`). Its `revert()` reads the last one and its `didRevert()` pops it. Rollback reverts statements in the reverse order they ran, so the last record is always the one of the statement being reverted. A statement that ran before 2.9.0, in a game loaded from an older save, finds no record and goes back the old way.
 
 **Voices** have two extra rules in Play's static hooks. `shouldProceed()` refuses to advance while a voice is still playing, but only when the advance wasn't the player's own and isn't skip: auto-play waits for the line to finish, a click doesn't. `willProceed()` and `willRollback()` call `shutUp()`, which removes every voice player and empties `state.voice`, so a click cuts the voice off.
 
-On **rollback**, each action's `revert()` undoes its own work (Play removes its player, Pause plays again, Stop replays from the history): see [State, Storage and Rollback](state-storage-and-rollback.md). On **load**, `Play.onLoad()` runs every item of `state.music`, `state.sound` and `state.voice` through `prepareAction()`, `willApply()`, `apply()` and `didApply({ updateHistory: false, updateState: false })`, all at once, then pauses the ones saved as paused: see [Saving and Loading](saving-and-loading.md).
+On **rollback**, each action's `revert()` undoes its own work (Play removes the player it created or puts a replaced track back as it was, a plain `play` pauses what it resumed, Pause resumes what it paused, Stop replays what it removed): see [State, Storage and Rollback](state-storage-and-rollback.md). On **load**, `Play.onLoad()` keeps one item per track name (a save from before 2.9.0 could hold one twice) and runs each through `prepareAction()`, `willApply()`, `apply({ paused })` and `didApply({ updateHistory: false, updateState: false })`, all at once; a paused one is created paused and never starts: see [Saving and Loading](saving-and-loading.md).
 
 ### Inside `AudioPlayer`
 
@@ -129,13 +144,15 @@ It exposes the same names as an `HTMLMediaElement` (`paused`, `ended`, `volume`,
 - `fadeIn(duration, target)` sets the gain to 0 and ramps it linearly to `target`; `fadeOut(duration, stopAfterFade)` ramps to 0. Both return at once when the player isn't playing, and both wait for the fade with a `setTimeout`.
 - `destroy()` stops, disconnects the output and drops `onended`. It is what `removeMediaPlayer()` calls.
 
-**Effects** live in a static registry. `AudioPlayer.effect(id, configuration)` registers one, `AudioPlayer.effect(id)` reads it and `AudioPlayer.effects()` lists them. Seventeen are built in: `filter`, `delay`, `compressor`, `tremolo`, `distortion`, `convreverb`, `bitcrusher`, `autowah`, `panner`, `phaser`, `chorus`, `wah`, `ringmod`, `saturator`, `limiter`, `fadein` and `fadeout`. Each has a `create(audioContext, params)` that returns either an `AudioNode` or `{ node, stop?, disconnect? }` for effects that own oscillators or constant sources.
+**Effects** live in a static registry. `AudioPlayer.effect(id, configuration)` registers one, `AudioPlayer.effect(id)` reads it and `AudioPlayer.effects()` lists them. Seventeen are built in: `filter`, `delay`, `compressor`, `tremolo`, `distortion`, `convreverb`, `bitcrusher`, `autowah`, `panner`, `phaser`, `chorus`, `wah`, `ringmod`, `saturator`, `limiter`, `fadein` and `fadeout`. Each has a `create(audioContext, params)` that returns either an `AudioNode` or `{ node, output?, stop?, disconnect? }` for effects made of several nodes or that own oscillators or constant sources: the sound goes into `node` and comes out of `output` (`delay`, `chorus`, `phaser` and `ringmod` join a dry and a wet path in an output gain node, and `autowah` comes out of its filter).
 
-`Play.parseEffects()` finds every registered effect id among the statement's words and fills its `params` from the words after it, in order, turning each into a number when `parseFloat()` can. `createEffectChain()` then connects the source to each effect's node in turn and the last one to the output gain node.
+`Play.parseEffects()` finds every registered effect id among the statement's words and fills its `params` from the words after it, in order, turning each into a number when `parseFloat()` can. `createEffectChain()` then connects the source to each effect's `node` in turn, continues from its `output` (or its `node`), and connects the last one to the output gain node.
+
+**`ElementAudioPlayer`** extends `AudioPlayer` and overrides every public member to drive an `<audio>` element instead: `play()`, `pause()` and `stop()` call the element's, `volume` and `loop` are the element's (the volume clamped to 0 to 1), and the fades step the element's volume every 50 ms. `ElementAudioPlayer.load()` waits for `loadedmetadata`, or rejects on the element's `error`, so `Play` can report the file. A `NotAllowedError` from `play()` (the browser's autoplay rule) starts the track on the next `pointerdown`. It keeps the effects it's given and applies none; the first player with effects logs a warning.
 
 ### Volume and the settings screen
 
-The settings screen renders four range inputs with `data-action="set-volume"` and `data-target` set to `music`, `sound`, `voice` or `video`. `Play.init()` sets their starting values from `preference('Volume')`. `Play.bind()` registers the `set-volume` listener, which the engine's `[data-action]` click handler runs:
+The settings screen renders four range inputs with `data-action="set-volume"` and `data-target` set to `music`, `sound`, `voice` or `video`. `Play.init()` sets their starting values from `preference('Volume')`, and the settings screen sets them again on `didInit`, so a game that replaces the Play action still shows the player's volumes (until 2.9.0 the screen's own loop looked for elements that don't exist). `Play.bind()` registers the `set-volume` listener, which the engine's `[data-action]` click handler runs:
 
 - for `video`, it sets `volume` on every `[data-video]` element;
 - for the others, it sets each player's volume to the slider's value times the player's `volumePercentage`, and for `music` also the main screen's player;
@@ -147,11 +164,13 @@ The settings screen renders four range inputs with `data-action="set-volume"` an
 
 The main screen's music doesn't go through Play. `init()` creates `engine.ambientPlayer` as a plain `new Audio()` element. The main screen component calls `playAmbient()` when it opens and `stopAmbient()` when it closes during a game; `Jump.willApply()` stops it too. `playAmbient()` looks `MainScreenMusic` up in the `music` category (showing `engine:music:not_defined` when it isn't there), sets the volume from the music preference, loops, and calls `play()`. When the browser blocks autoplay it prepends a `[data-ui="broadcast"][data-content="allow-playback"]` message that starts the music when clicked.
 
-Because it is an `<audio>` element that streams its file, the main screen's music plays in a page opened from a file. `play music` doesn't: it needs the file's bytes, and Chromium refuses that `fetch()` on a `file:` page. See [What works opened from a file](../../start-here/open-your-game.md#what-works-opened-from-a-file).
+Because it is an `<audio>` element that streams its file, the main screen's music plays in a page opened from a file. Since 2.9.0, `play music` does too, through an `ElementAudioPlayer`. See [What works opened from a file](../../start-here/open-your-game.md#what-works-opened-from-a-file).
 
 ### Video
 
-`Video` creates a `<video>` element with `src` set to `${root}/${videos}/${asset}`, `data-video` set to the name and `data-mode` to one of `modal`, `displayable`, `immersive`, `fullscreen` or `background`. Background videos go into `[data-ui="background"]`, the others into the game screen. Modal, immersive and fullscreen set the static `Video.blocking`, and `Video.shouldProceed()` refuses to advance while it is set or while any video that isn't a background or displayable one is still playing. The `close` word removes the element when it ends and, for modal, immersive and fullscreen videos, proceeds. Video uses the media element, not Web Audio, and the Preload action has no loader for it. [Show Video](../../script-actions/show-video.md) has the statement's syntax.
+`Video` creates a `<video>` element with `src` set to `${root}/${videos}/${asset}`, `data-video` set to the name and `data-mode` to one of `modal`, `displayable`, `immersive`, `fullscreen` or `background`. `Video.parse()` reads the words: the mode is the word after the name, or `modal` when that word is `with`, `close`, `loop` or `controls`; the state and the history are matched with the same reading (`Video.describes()`). Background videos go into `[data-ui="background"]`, the others into the game screen. Modal, immersive and fullscreen set the static `Video.blocking`, and `Video.shouldProceed()` refuses to advance while it is set or while a video in one of those modes still plays (`waitingVideoPlaying()`).
+
+When the element ends, `blocking` is recomputed; with `close` the element also goes and, for immersive and fullscreen videos, the game proceeds (a modal one already let the next statement run). Without `close`, `Video.willProceed()` removes a waiting video that ended when the player moves on, and `Video.willRollback()` removes an immersive or fullscreen one, which is the statement the player is on. An element that fires `error` goes too, and unblocks the game. `hide video` recomputes `blocking`, and records in `history('hideVideo')` the statement of the video it removed (or `null`), so its revert shows only what it hid. Video uses the media element, not Web Audio, and the Preload action has no loader for it. [Show Video](../../script-actions/show-video.md) has the statement's syntax.
 
 ### Scenes, backgrounds, images and sprites
 
@@ -172,19 +191,25 @@ flowchart TD
   enabled -- yes --> will["trigger willPreloadAssets"]
   will --> block{"Preload.blocks() has 'default'?"}
   block -- yes --> registry["Each category in the block: its loader<br/>from Preload's registry, cached as category/name.<br/>characters: image loader, characters/id/sprite"]
-  block -- no --> legacy["Every asset of every category:<br/>Preload.image() or Preload.file(),<br/>then every character's images.<br/>Nothing enters the engine's caches"]
-  registry --> wait["Promise.all()"]
-  legacy --> wait
-  wait -- all loaded --> didEvent["trigger didPreloadAssets"]
-  wait -- one failed --> logged["the error is logged,<br/>didPreloadAssets never fires"]
-  didEvent --> next(["splash screen or main screen"])
-  logged --> next
+  block -- no --> legacy["Every asset of every category:<br/>Preload.image() or Preload.file(),<br/>then every character's images,<br/>each address once.<br/>Nothing enters the engine's caches"]
+  registry --> queue["queue(): assetQueued, then<br/>assetLoaded or assetFailed"]
+  legacy --> queue
+  queue --> wait["Promise.all() of the settled loads"]
+  wait --> didEvent["trigger didPreloadAssets"]
+  didEvent --> failed{"any file failed?"}
+  failed -- yes --> dialog["FancyError<br/>engine:preload:files_not_loaded"]
+  failed -- no --> next(["splash screen or main screen"])
+  dialog --> next
 ```
 
 - **With a `default` block** (`monogatari.action('Preload').blocks({ default: { … } })`, set before `init()`), only the block's assets load, through the same loaders as the Preload action, into the engine's caches: decoded `AudioBuffer`s for audio categories, decoded `HTMLImageElement`s for image categories. `assetLoaded` carries `{ name, type, category }` with the asset's name and the loader type (`audio`, `image`).
-- **Without one**, every declared asset of every category is requested: images with Artemis' `Preload.image()` (which decodes them), everything else with `Preload.file()` (a `fetch()` with low priority). Then each character's `sprites`, `expressions`, `default_expression` and `layer_assets`. The browser keeps them in its HTTP cache (and the service worker in its own); the engine's caches stay empty, so the first `play music` still fetches and decodes. `assetLoaded` carries the file name and `image` or `file`.
+- **Without one**, every declared asset of every category is requested: images with Artemis' `Preload.image()` (which decodes them), everything else with `Preload.file()` (a `fetch()` with low priority). Then each character's `sprites`, `expressions` and `layer_assets`, and its `default_expression` only when that names a file rather than one of its `expressions` (`Dialog` reads it both ways). A `Set` of addresses keeps a file declared twice, like a sprite that is also an expression, to one request. The browser keeps them in its HTTP cache (and the service worker in its own); the engine's caches stay empty, so the first `play music` still fetches and decodes. `assetLoaded` carries the file name and `image` or `file`.
 
-The loading screen opens on `willPreloadAssets`, adds one to its progress bar's `max` on each `assetQueued`, one to its value on each `assetLoaded`, and closes on `didPreloadAssets`. The legacy path queues one asset per character but loads one per image, so the bar's value and maximum disagree: a game with four assets and one character without images queues five and loads four.
+Every file goes through one helper inside `preload()`, `queue()`: it fires `assetQueued`, starts the load, and when the load settles fires `assetLoaded` or, with the address and the error, `assetFailed`. Each queued file finishes exactly once, and no load rejects the `Promise.all()`, so `didPreloadAssets` always fires. The failed addresses are logged one by one and listed in one `engine:preload:files_not_loaded` dialog after `didPreloadAssets`.
+
+The loading screen opens on `willPreloadAssets` (and puts `max` and `progress` back to 0), adds one to its progress bar's `max` on each `assetQueued`, one to its value on each `assetLoaded` or `assetFailed`, and closes on `didPreloadAssets`. It sets the `<progress>` element's `value` property itself: Artemis' `value()` only writes to form fields.
+
+Before 2.9.0 the legacy path queued one asset per character but loaded one per picture, the bar never moved (it went through `value()`), a `default_expression` naming an expression was requested as a file (`assets/characters/yui/normal`, a 404 and an `EncodingError` in every game with one), and that one failure kept `didPreloadAssets` from firing.
 
 ### The Preload and Unload actions
 
@@ -205,7 +230,7 @@ The loading screen opens on `willPreloadAssets`, adds one to its progress bar's 
 | `imageCache()`, a `Map` of `HTMLImageElement` | `scenes/<name>`, `images/<name>`, `characters/<id>/<sprite>`, `<custom category>/<name>` | the `image` loader (Preload action, `default` block) | ShowImage (`images/…`), ShowCharacter (`characters/…`) | `imageUncache()`, `imageClearCache(prefix)`, `clearAllCaches()`, the Unload action |
 | `audioBufferCache()`, a `Map` of `AudioBuffer` | `music/<name>`, `sounds/<name>`, `voices/<name>` | the `audio` loader | `Play.createAudioPlayer()` | `audioBufferUncache()`, `audioBufferClearCache(prefix)`, `clearAllCaches()`, the Unload action |
 | Persistent audio: IndexedDB database `<game name>_AudioCache`, store `decodedAudio` | the file's URL | the `audio` loader (`storeAudioBufferPersistent()`) | the `audio` loader only (`getAudioBufferPersistent()`) | `unload … permanent`, `clearAudioBufferPersistent()` |
-| Cache Storage `Monogatari-v<version>` | request URLs | the service worker | the service worker | a new `version` in `service-worker.js` |
+| Cache Storage `<name> <scope> v<version>` (`Monogatari https://example.com/my-game/ v0.1.1`) | request URLs | the service worker | the service worker, and the dev server's live reload, which deletes changed files | a new `VERSION` in `service-worker.js` |
 
 The two memory caches last as long as the page. The persistent audio cache survives a reload, but only the Preload action's loader reads it: after `unload music theme`, `play music theme` fetches the file from the network again, while `preload music theme` restores it from IndexedDB without a request. The database name is the game's `Name` setting passed through Artemis' `Text.friendly()` (`My Visual Novel` becomes `my-visual-novel_AudioCache`). The screenshot space next to it belongs to [Saving and Loading](saving-and-loading.md).
 
@@ -218,19 +243,22 @@ The worker in `dist/service-worker.js` belongs to the starter game, not to the e
 ```mermaid
 flowchart TD
   request(["fetch event, GET"]) --> navigate{"a navigation?"}
-  navigate -- yes --> nf["network first,<br/>then the cache,<br/>then a 503 offline page"]
-  navigate -- no --> same{"same origin?"}
-  same -- no --> nf2["network first, then the cache"]
-  same -- yes --> assets{"path starts with /assets/?"}
-  assets -- yes --> cf["cache first,<br/>stored on a miss"]
-  assets -- no --> code{"ends in .js or .css?"}
-  code -- yes --> swr["stale while revalidate"]
-  code -- no --> nf2
+  navigate -- yes --> clear["forget which assets were checked"]
+  clear --> nf["network first,<br/>then the cache,<br/>then a 503 offline page"]
+  navigate -- no --> same{"same origin,<br/>not an event stream?"}
+  same -- no --> browser["not answered:<br/>the browser fetches it"]
+  same -- yes --> assets{"under the game's<br/>assets folder?"}
+  assets -- yes --> cf["cache first; a cached file is<br/>checked with the server once per load"]
+  assets -- no --> nf2["network first with no-cache,<br/>then the cache"]
 ```
 
-- **Install** precaches the `files` list (`'/'`, `manifest.json`, the engine's CSS and JavaScript, `index.html`, `style/main.css`, the four `js/` files, the favicon and the icons) with `cache.addAll()`, and calls `skipWaiting()`.
-- **Activate** deletes every other cache whose name starts with `${name}-v` and claims the open pages.
-- **Only** `200` responses of type `basic` to `GET` requests are stored.
+- **Scope.** Every path is relative to the worker's own folder, `self.registration.scope`: the `FILES` list starts with `'./'`, and the assets folder is `ASSETS_URL`, the `ASSETS` constant resolved against that scope (change `ASSETS` for a game whose `AssetsPath.root` isn't `assets`). Until 2.9.0 the list started with `'/'` and assets were recognised by a path starting with `/assets/`: in a sub-folder whose site root didn't answer 200, `addAll()` failed and no worker installed; where it did install, game media fell to network first.
+- **Install** keeps each file of the `FILES` list with its own `cache.add()` (with `cache: 'no-cache'`), so a file missing on the host is skipped and named in a console warning instead of failing the install, and calls `skipWaiting()`.
+- **Cache name.** `` `${NAME} ${SCOPE} v${VERSION}` ``: each game on an origin has its own, so two games that keep the starter's `NAME` no longer share one cache or delete each other's. **Activate** deletes this game's caches of other versions, deletes this game's entries (URLs under its scope) from a 2.8-style `${name}-v<version>` cache, and that cache itself once it's empty, then claims the open pages.
+- **Network first** (the page, the engine, `js/`, `style/`, anything same-origin outside the assets folder) fetches with `cache: 'no-cache'`, so the browser's HTTP cache revalidates with the server and an edited file is used at once; offline, the cached copy answers. Navigations are fetched as they are (a navigation request can't be copied with new options).
+- **Cache first** (the assets folder) answers from the cache, then, in `event.waitUntil()`, sends one conditional request per file per page load (`If-None-Match` and `If-Modified-Since` from the cached copy, `cache: 'no-store'`) and stores a `200`; a `304` costs a few bytes. A cached response with neither validator isn't checked. Until 2.9.0, a replaced asset was served from the cache until `VERSION` changed.
+- **Responses the page gets** carry `Cache-Control: no-cache`, so the renderer's own memory cache asks the worker again on the next load instead of reusing a file it loaded a moment ago (Chromium did, for files whose `Last-Modified` was days old).
+- **Only** `200` responses of type `basic` to `GET` requests are stored, written while the page reads the response.
 - **Messages** `CACHE_ASSETS`, `CHECK_CACHE` and `GET_CACHED` answer the engine's `cacheInServiceWorker()`, `isInServiceWorkerCache()` and `getFromServiceWorkerCache()`. Nothing in the engine calls these three today; they are there for games.
 
 ## The data
@@ -281,6 +309,7 @@ interface StateMap {
   characters: string[];
   images: string[];
   videos: string[];
+
   // …
 }
 ```
@@ -290,17 +319,27 @@ The `AssetsPath` setting, from `src/lib/types/GameSettings.ts`:
 ```ts
 AssetsPath: {
   root: string;
+
   characters: string;
+
   icons: string;
+
   images: string;
+
   music: string;
+
   scenes: string;
+
   sounds: string;
+
   ui: string;
+
   videos: string;
+
   voices: string;
+
   gallery: string;
-};
+}
 ```
 
 The loader registry, from `src/actions/Preload.ts`:
@@ -349,8 +388,9 @@ static _mediaPlayers: Record<string, Record<string, HTMLAudioElement | HTMLVideo
 - **One player per type and name.** `mediaPlayer(type, name, player)` overwrites the entry without stopping the old player. Remove a player with `removeMediaPlayer()` before registering another under the same name, or it plays on with nothing able to stop it.
 - **Remove players through `removeMediaPlayer()`.** It calls `destroy()`, which disconnects the gain node; dropping the reference leaves the node connected to the destination.
 - **Media statements don't wait.** Play, Pause, Stop and Preload return `{ advance: true }`. What holds the game is a veto in `shouldProceed()` (a voice under auto-play, a blocking video) or a blocking preload's `await` in `apply()`.
-- **Web Audio needs the file's bytes.** Play fetches and decodes, so it needs an `http:` or `https:` page; the main screen's `<audio>` and `<video>` elements stream and don't. Keep that in mind before moving another feature onto Web Audio.
-- **An effect's node is both its input and its output.** `createEffectChain()` connects into the node an effect returns and continues from that same node. An effect has to return a node whose output carries the processed sound (Exercise 3 shows what happens otherwise).
+- **Web Audio needs the file's bytes.** Play fetches and decodes, so effects need an `http:` or `https:` page; on a `file:` page the track falls back to an `<audio>` element, which streams. Any new code that reads a file's data needs the same fallback: check `openedFromFile()`.
+- **An effect's sound comes out of `output`, or of `node`.** `createEffectChain()` connects into `node` and continues from `output` when the effect gives one. An effect made of several nodes has to name the node its paths join in, or the chain carries its input unchanged (Exercise 3 is that bug).
+- **A media statement that changes a track already there leaves one record.** Every `pause`, plain `play`, `play` of a registered name and named `stop` pushes exactly one `mediaChanges` item when it runs and pops it when reverted. A new statement of that kind must do the same, or the next revert reads someone else's record.
 
 ## How to make the common changes
 
@@ -360,15 +400,15 @@ Register it at the end of `src/lib/AudioPlayer.ts`, list its `params` in the ord
 
 ```ts
 AudioPlayer.effect('gain', {
-	description: 'Scales the signal by a fixed amount',
-	params: ['amount'],
-	create: (audioContext, { amount = 1 }) => {
-		const node = audioContext.createGain();
+  description: 'Scales the signal by a fixed amount',
+  params: ['amount'],
+  create: (audioContext, { amount = 1 }) => {
+    const node = audioContext.createGain();
 
-		node.gain.value = amount as number;
+    node.gain.value = amount as number;
 
-		return node;
-	},
+    return node;
+  },
 });
 ```
 
@@ -390,19 +430,19 @@ monogatari.assets('posters', { 'opening': 'opening.png' });
 const videos = new Map();
 
 monogatari.action('Preload').registerLoader('video', {
-	loader: (url) => fetch(url).then((response) => response.blob()),
-	cache: {
-		get: (engine, key) => videos.get(key),
-		set: (engine, key, value) => videos.set(key, value),
-		delete: (engine, key) => videos.delete(key),
-		clear: (engine, prefix) => {
-			for (const key of videos.keys()) {
-				if (key.startsWith(prefix)) {
-					videos.delete(key);
-				}
-			}
-		},
-	},
+  loader: (url) => fetch(url).then((response) => response.blob()),
+  cache: {
+    get: (engine, key) => videos.get(key),
+    set: (engine, key, value) => videos.set(key, value),
+    delete: (engine, key) => videos.delete(key),
+    clear: (engine, prefix) => {
+      for (const key of videos.keys()) {
+        if (key.startsWith(prefix)) {
+          videos.delete(key);
+        }
+      }
+    },
+  },
 });
 
 monogatari.action('Preload').registerCategory('videos', 'video');
@@ -419,34 +459,31 @@ const cached = this.engine.imageCache(`images/${this.asset}`);
 const image = cached ? cached.cloneNode(true) as HTMLImageElement : document.createElement('img');
 
 if (!cached) {
-	image.src = `${this.engine.setting('AssetsPath').root}/${this.engine.setting('AssetsPath').images}/${this.image}`;
+  image.src = `${this.engine.setting('AssetsPath').root}/${this.engine.setting('AssetsPath').images}/${this.image}`;
 }
 ```
 
 ### Change what the service worker caches
 
-Edit `dist/service-worker.js` (it ships with every game made from the starter), change `version` so returning players get the new worker and their old cache is deleted, and test it served, with the browser's application panel open. A game should also change `name` to its own: the cache name is `${name}-v${version}` and Cache Storage is shared by everything on one origin.
+Edit `dist/service-worker.js` (it ships with every game made from the starter, and an engine update doesn't replace a game's copy, so say in the release notes what games should copy), and test it served, with the browser's application panel open, in Chromium and Firefox. The cases that broke before: a game in a sub-folder whose site root answers 404 (install, then play with the server stopped), two games in two folders of one origin, an edited stylesheet (it must show on the first reload) and a picture replaced under the same name (by the second). Use a server that sends `ETag` or `Last-Modified` and answers conditional requests with `304`, and date the game's files a few days back first: browsers keep a file fresh for longer the older its `Last-Modified` is, which is when stale files show.
 
 ## Pitfalls and history
 
-- **Audio moved to Web Audio in 2.8.0.** Until `b969c5a4` ("Use audio API instead of audio elements", July 2025) Play used `new Audio()`; `abb73e68` then made the effects a registry. Released in 2.8.0, the change brought the effects, and it means `play music` no longer works in a page opened from a file in Chromium: the `fetch()` is refused, `apply()` rejects, the run stops and the text box stays empty until the next click. The main screen's music still uses an `<audio>` element and plays there.
-- **No dialog when an audio file can't be loaded.** `Play.createAudioPlayer()` doesn't check `response.ok` and doesn't catch: a missing file, a typo in a file name or a `file:` page all end in a console error and a game that stops on an empty line. There is no `action:play:*` error template in `debug/index.js`. Exercise 4 adds one.
-- **Volume reset by a fade.** `fadeIn()` used to ramp to 1 whatever the player's volume; `555f9151` passes the player's volume as the target. The resume path (`play music with fade 2`) still calls `fadeIn(duration)` before `play()`, so `fadeIn()` returns at once and the music resumes at full gain with no fade.
-- **`play music with …` misreads `with`.** The constructor stores `mediaKey = 'with'`, so `didApply()` adds `{ statement: 'play music with fade 2', paused: false }` to the state instead of marking the paused items as playing. They stay `paused: true` in the state while they play.
-- **Resuming by name duplicates the track in the state.** After `play music theme loop` and `pause music theme`, `play music theme` turns looping off (`willApply()`) and appends a second item for `theme`. A save taken then holds both; on load, `Play.onLoad()` creates two players, registers one, pauses it, and the other plays with nothing able to stop it, `stop music` included.
-- **Some effects do nothing.** `delay`, `chorus`, `phaser`, `ringmod` and `autowah` build a wet path that ends in a node they don't return; they return their input node, the chain continues from it, and the output is the dry signal at full volume. An offline render of a click through `delay` with `mix 0.5` gives the click at 1.0 and no echo. Exercise 3 fixes `delay`.
+- **Audio moved to Web Audio in 2.8.0.** Until `b969c5a4` ("Use audio API instead of audio elements", July 2025) Play used `new Audio()`; `abb73e68` then made the effects a registry. Released in 2.8.0, the change brought the effects, and it meant `play music` didn't work in a page opened from a file: the `fetch()` was refused, `apply()` rejected and the run stopped. 2.9.0 added `ElementAudioPlayer` for that case.
+- **2.8.x showed no dialog when an audio file couldn't load.** `createAudioPlayer()` didn't check `response.ok` and didn't catch: a missing file ended in a console error and a game stopped on an empty line. 2.9.0 added `action:play:load_failed` and lets the game go on (Exercise 4 is that change).
+- **2.8.x fumbled resumes and replays.** The resume path called `fadeIn()` before `play()`, so `play music with fade 2` resumed at full gain; the constructor stored `mediaKey = 'with'`, adding a bogus state item; playing a registered name appended a second state item, so a load created two players and one played with nothing able to stop it; and going back past a plain `play` paused every track. 2.9.0 fixed them all, with the `mediaChanges` records.
+- **2.8.x's `delay`, `chorus`, `phaser`, `ringmod` and `autowah` did nothing.** They returned their input node, the chain continued from it, and the output was the dry signal. 2.9.0 added `output` (Exercise 3 is that change).
 - **Effect parameters are positional.** `play music theme with filter lowpass 400 loop` gives the filter `Q = 'loop'`; setting an `AudioParam` to a string throws, the chain logs "Error creating effect 'filter'" and skips the filter (the music still loops). Put effects last and give them every parameter. The old Play Music page says the order of the words doesn't matter.
 - **Blocks need plural categories.** `PreloadBlock` lists `sound` and `voice`, but neither `preloadBlock()` nor `preload()` resolves aliases: `{ sound: ['beep'] }` loads nothing and logs "No loader registered for category "sound"". Use `sounds` and `voices`.
-- **A failed boot preload is quiet.** One missing file rejects `Promise.all()`: `didPreloadAssets` never fires, the error goes to the console ("EncodingError: The source image cannot be decoded" for an image) and the main screen opens while other files may still be loading.
-- **A video name must be declared.** Unlike images and audio, `show video clip.mp4 …` with no `clip.mp4` entry builds `assets/videos/undefined`.
+- **A video name must be declared.** Unlike images and audio, `show video clip.mp4 …` with no `clip.mp4` entry builds `assets/videos/undefined`; the element's `error` removes it, and the console says *Failed to load video*.
 - **Every first preload of a sound logs a warning.** `getAudioBufferPersistent()` treats a cache miss (`KeyNotFoundError`) as a failure and logs "Failed to retrieve audio buffer from IndexedDB". The game works; the console is noisy.
-- **The service worker assumes it is at the site's root.** It precaches `'/'` and recognises media by a path that starts with `/assets/`. In a subfolder, `'/'` is the site's root: when that doesn't answer 200, `addAll()` fails and no worker is installed. When it does, game media falls to "network first" instead of "cache first".
-- **Media is cache first.** A file under `assets/` replaced by another with the same name is served from the cache until `version` changes. The old Asset Preloading page says changing the version is "usually not needed".
-- **`show_scene.spec.js` fails today.** Its last test expects backgrounds from `datadyne.perfectdark.space`, while `cy.loadTestAssets()` points at `datadyne.hyuchia.com` (`load-screen.spec.js` has the same expectation).
+- **The service worker assumed it was at the site's root** until 2.9.0, and served replaced media from its cache until `VERSION` changed (see [The service worker](#the-service-worker)). Games keep their own copy of `service-worker.js`, so games started before 2.9.0 still have that worker until they copy the new one.
+- **Firefox keeps a stylesheet it loaded before the worker controlled the page.** On the visit that installs the worker, `style/main.css` comes from the network with the host's headers; Firefox's stylesheet cache then reuses it, without asking the worker, for as long as those headers make it fresh (a `Last-Modified` days old and no `Cache-Control`: hours). It does the same with no worker at all. After a browser restart the page is controlled from the start and edits show on reload.
+- **`show_scene.spec.js` failed on a clean 2.8.1 checkout.** Its last test expected backgrounds from `datadyne.perfectdark.space`, while `cy.loadTestAssets()` points at `datadyne.hyuchia.com` (`load-screen.spec.js` had the same expectation). 2.9.0 fixed both specs.
 
 ## Exercises
 
-In a scratch copy of the repository ([How Each Part Works](README.md#doing-the-exercises)), write each check as a spec in `cypress/e2e/exercises/` and run it with `bunx cypress run --browser chromium --spec 'cypress/e2e/exercises/<file>'`; delete it when you are done. `cy.loadTestAssets()` points the game at the project's test files online, so the machine needs internet. `cy.open()` doesn't wait for the engine's `init()`: wait for `main-screen` to be visible (or click Start with `cy.start()`) before reading anything the mount sets up. Exercises 3 and 4 change `src/`: rebuild the bundle Cypress loads before running the spec, and put everything back afterwards with `git checkout -- src debug dist/engine`.
+In a scratch copy of the repository ([How Each Part Works](README.md#doing-the-exercises)), write each check as a spec in `cypress/e2e/exercises/` and run it with `bunx cypress run --browser chromium --spec 'cypress/e2e/exercises/<file>'`; delete it when you are done. `cy.loadTestAssets()` points the game at the project's test files online, so the machine needs internet. `cy.open()` doesn't wait for the engine's `init()`: wait for `main-screen` to be visible (or click Start with `cy.start()`) before reading anything the mount sets up. Exercises 3 and 4 change `src/` to fix bugs that 2.9.0 fixed the same way: make their scratch copy from the `v2.8.1` tag (`git worktree add --detach ../monogatari-exercises v2.8.1`), rebuild the bundle Cypress loads before running the spec, and put everything back afterwards with `git checkout -- src debug dist/engine`.
 
 ### Exercise 1: add an audio effect a script can use
 
@@ -460,53 +497,52 @@ In a scratch copy of the repository ([How Each Part Works](README.md#doing-the-e
 <summary>Solution</summary>
 
 ```js
-context ('Exercise: a custom audio effect', function () {
+context('Exercise: a custom audio effect', () => {
+  beforeEach(() => {
+    cy.open();
+    cy.loadTestAssets();
+  });
 
-	beforeEach (() => {
-		cy.open ();
-		cy.loadTestAssets ();
-	});
+  it('Builds the effect from the words after its name', function() {
+    cy.window().then((win) => {
+      const { AudioPlayer } = win.Monogatari;
 
-	it ('Builds the effect from the words after its name', function () {
-		cy.window ().then ((win) => {
-			const { AudioPlayer } = win.Monogatari;
+      win.receivedParams = [];
 
-			win.receivedParams = [];
+      AudioPlayer.effect('gain', {
+        description: 'Scales the signal by a fixed amount',
+        params: ['amount'],
+        create: (audioContext, { amount = 1 }) => {
+          win.receivedParams.push({ amount });
 
-			AudioPlayer.effect ('gain', {
-				description: 'Scales the signal by a fixed amount',
-				params: ['amount'],
-				create: (audioContext, { amount = 1 }) => {
-					win.receivedParams.push ({ amount });
+          const node = audioContext.createGain();
 
-					const node = audioContext.createGain ();
+          node.gain.value = amount;
 
-					node.gain.value = amount;
+          return node;
+        },
+      });
+    });
 
-					return node;
-				},
-			});
-		});
+    this.monogatari.setting('TypeAnimation', false);
+    this.monogatari.script({
+      'Start': [
+        'play music theme gain 0.5 loop',
+        'Playing.',
+        'end',
+      ],
+    });
 
-		this.monogatari.setting ('TypeAnimation', false);
-		this.monogatari.script ({
-			'Start': [
-				'play music theme gain 0.5 loop',
-				'Playing.',
-				'end',
-			],
-		});
+    cy.start();
+    cy.get('text-box').contains('Playing.');
 
-		cy.start ();
-		cy.get ('text-box').contains ('Playing.');
+    cy.window().its('receivedParams').should('deep.equal', [{ amount: 0.5 }]);
 
-		cy.window ().its ('receivedParams').should ('deep.equal', [{ amount: 0.5 }]);
-
-		cy.wrap (this.monogatari).invoke ('mediaPlayer', 'music', 'theme').then ((player) => {
-			expect (player.isPlaying).to.equal (true);
-			expect (player.loop).to.equal (true);
-		});
-	});
+    cy.wrap(this.monogatari).invoke('mediaPlayer', 'music', 'theme').then((player) => {
+      expect(player.isPlaying).to.equal(true);
+      expect(player.loop).to.equal(true);
+    });
+  });
 });
 ```
 
@@ -526,38 +562,37 @@ context ('Exercise: a custom audio effect', function () {
 <summary>Solution</summary>
 
 ```js
-context ('Exercise: the default preload block', function () {
+context('Exercise: the default preload block', () => {
+  beforeEach(() => {
+    cy.open();
+    cy.loadTestAssets();
 
-	beforeEach (() => {
-		cy.open ();
-		cy.loadTestAssets ();
+    // cy.open () doesn't wait for init (): the main screen shows once the
+    // engine mounted every action and ran the boot preload.
+    cy.get('main-screen').should('be.visible');
+  });
 
-		// cy.open () doesn't wait for init (): the main screen shows once the
-		// engine mounted every action and ran the boot preload.
-		cy.get ('main-screen').should ('be.visible');
-	});
+  it('Fills the engine caches', function() {
+    const loaded = [];
 
-	it ('Fills the engine caches', function () {
-		const loaded = [];
+    this.monogatari.on('assetLoaded', (event) => loaded.push(`${event.detail.category}:${event.detail.type}`));
 
-		this.monogatari.on ('assetLoaded', (event) => loaded.push (`${event.detail.category}:${event.detail.type}`));
+    this.monogatari.action('Preload').blocks({
+      default: {
+        scenes: ['christmas'],
+        music: ['theme'],
+      },
+    });
 
-		this.monogatari.action ('Preload').blocks ({
-			default: {
-				scenes: ['christmas'],
-				music: ['theme'],
-			},
-		});
+    // The same call displayInitialScreen () makes while the game boots.
+    cy.wrap(null).then(() => this.monogatari.preload());
 
-		// The same call displayInitialScreen () makes while the game boots.
-		cy.wrap (null).then (() => this.monogatari.preload ());
-
-		cy.wrap (null).then (() => {
-			expect (this.monogatari.imageCache ('scenes/christmas')).to.have.property ('tagName', 'IMG');
-			expect (this.monogatari.audioBufferCache ('music/theme')).to.have.property ('numberOfChannels');
-			expect (loaded.sort ()).to.deep.equal (['music:audio', 'scenes:image']);
-		});
-	});
+    cy.wrap(null).then(() => {
+      expect(this.monogatari.imageCache('scenes/christmas')).to.have.property('tagName', 'IMG');
+      expect(this.monogatari.audioBufferCache('music/theme')).to.have.property('numberOfChannels');
+      expect(loaded.sort()).to.deep.equal(['music:audio', 'scenes:image']);
+    });
+  });
 });
 ```
 
@@ -573,7 +608,7 @@ Waiting for the main screen matters. Right after `cy.open()` the engine may stil
 
 **Hint.** An `OfflineAudioContext` renders without speakers. `createSourceNode()` and `createEffectChain()` are private in TypeScript only, so a test can call them. In `createEffectChain()`, look at which node becomes `currentNode` after an effect, and where the `delay` effect's `merger` is connected to.
 
-**Check.** At half mix, the rendered buffer has the dry click at 0.5 at sample 0 and the echo at 0.5 a quarter of a second later. Today the first assertion fails with "expected 1 to be close to 0.5".
+**Check.** At half mix, the rendered buffer has the dry click at 0.5 at sample 0 and the echo at 0.5 a quarter of a second later. On the `v2.8.1` tag the first assertion fails with "expected 1 to be close to 0.5". 2.9.0's fix is the same, in `src/lib/AudioPlayer.ts`, tested in `play.spec.js` ("Audio effects").
 
 <details class="docs-more">
 <summary>Solution</summary>
@@ -581,46 +616,45 @@ Waiting for the main screen matters. Right after `cy.open()` the engine may stil
 The spec:
 
 ```js
-context ('Exercise: an audible delay', function () {
+context('Exercise: an audible delay', () => {
+  beforeEach(() => {
+    cy.open();
+  });
 
-	beforeEach (() => {
-		cy.open ();
-	});
+  it('Adds an echo after the delay time', () => {
+    cy.window().then(async (win) => {
+      const { AudioPlayer } = win.Monogatari;
+      const sampleRate = 8000;
+      const context = new win.OfflineAudioContext(1, sampleRate, sampleRate);
 
-	it ('Adds an echo after the delay time', function () {
-		cy.window ().then (async (win) => {
-			const { AudioPlayer } = win.Monogatari;
-			const sampleRate = 8000;
-			const context = new win.OfflineAudioContext (1, sampleRate, sampleRate);
+      // One second of silence with a single click at the start.
+      const buffer = context.createBuffer(1, sampleRate, sampleRate);
 
-			// One second of silence with a single click at the start.
-			const buffer = context.createBuffer (1, sampleRate, sampleRate);
+      buffer.getChannelData(0)[0] = 1;
 
-			buffer.getChannelData (0)[0] = 1;
+      const output = context.createGain();
 
-			const output = context.createGain ();
+      output.connect(context.destination);
 
-			output.connect (context.destination);
+      const player = new AudioPlayer(context, buffer, {
+        outputNode: output,
+        effects: { delay: { time: 0.25, feedback: 0, mix: 0.5 } },
+      });
 
-			const player = new AudioPlayer (context, buffer, {
-				outputNode: output,
-				effects: { delay: { time: 0.25, feedback: 0, mix: 0.5 } },
-			});
+      // What play () does, without resuming the context: an offline
+      // context renders when startRendering () is called.
+      player.sourceNode = player.createSourceNode();
+      player.createEffectChain();
+      player.sourceNode.start(0);
 
-			// What play () does, without resuming the context: an offline
-			// context renders when startRendering () is called.
-			player.sourceNode = player.createSourceNode ();
-			player.createEffectChain ();
-			player.sourceNode.start (0);
+      const rendered = await context.startRendering();
+      const samples = rendered.getChannelData(0);
+      const echo = samples[Math.round(0.25 * sampleRate)];
 
-			const rendered = await context.startRendering ();
-			const samples = rendered.getChannelData (0);
-			const echo = samples[Math.round (0.25 * sampleRate)];
-
-			expect (samples[0], 'the dry click, at half volume').to.be.closeTo (0.5, 0.01);
-			expect (echo, 'the echo, 0.25 s later').to.be.closeTo (0.5, 0.01);
-		});
-	});
+      expect(samples[0], 'the dry click, at half volume').to.be.closeTo(0.5, 0.01);
+      expect(echo, 'the echo, 0.25 s later').to.be.closeTo(0.5, 0.01);
+    });
+  });
 });
 ```
 
@@ -687,11 +721,11 @@ Pushing the output node into `effectChainNodes` lets `cleanup()` disconnect it w
 
 ### Exercise 4: report a music file that can't be loaded
 
-**What to do.** Declare `lost: 'lost.mp3'` in the `music` category (the file doesn't exist) and play it. Today nothing tells the player or the developer what went wrong. Make the engine show an error dialog that names the file, and keep the state free of the failed track.
+**What to do.** On the `v2.8.1` tag, declare `lost: 'lost.mp3'` in the `music` category (the file doesn't exist) and play it. Nothing tells the player or the developer what went wrong. Make the engine show an error dialog that names the file, and keep the state free of the failed track.
 
 **Hint.** Error dialogs are templates registered by the debug module in `debug/index.js` and shown with `FancyError.show(id, context)`. A `fetch()` of a missing file resolves; look at `response.ok`.
 
-**Check.** After Start, a `.fancy-error` dialog contains `lost.mp3` and `state('music')` is empty. Without the change no dialog appears and the spec times out on `.fancy-error`.
+**Check.** After Start, a `.fancy-error` dialog contains `lost.mp3` and `state('music')` is empty. Without the change no dialog appears and the spec times out on `.fancy-error`. 2.9.0 made the same change, and goes one step further: `apply()` catches the error instead of rethrowing it, so the game goes on without the track (`play.spec.js`, "Shows an error naming a file that does not load, and goes on").
 
 <details class="docs-more">
 <summary>Solution</summary>
@@ -699,32 +733,31 @@ Pushing the output node into `effectChainNodes` lets `cleanup()` disconnect it w
 The spec:
 
 ```js
-context ('Exercise: a music file that does not load', function () {
+context('Exercise: a music file that does not load', () => {
+  beforeEach(() => {
+    cy.open();
+    cy.loadTestAssets();
+  });
 
-	beforeEach (() => {
-		cy.open ();
-		cy.loadTestAssets ();
-	});
+  it('Shows an error dialog naming the file', function() {
+    this.monogatari.assets('music', {
+      'lost': 'lost.mp3',
+    });
 
-	it ('Shows an error dialog naming the file', function () {
-		this.monogatari.assets ('music', {
-			'lost': 'lost.mp3',
-		});
+    this.monogatari.setting('TypeAnimation', false);
+    this.monogatari.script({
+      'Start': [
+        'play music lost',
+        'After the music.',
+        'end',
+      ],
+    });
 
-		this.monogatari.setting ('TypeAnimation', false);
-		this.monogatari.script ({
-			'Start': [
-				'play music lost',
-				'After the music.',
-				'end',
-			],
-		});
+    cy.start();
 
-		cy.start ();
-
-		cy.get ('.fancy-error').should ('contain', 'lost.mp3');
-		cy.wrap (this.monogatari).invoke ('state', 'music').should ('deep.equal', []);
-	});
+    cy.get('.fancy-error').should('contain', 'lost.mp3');
+    cy.wrap(this.monogatari).invoke('state', 'music').should('deep.equal', []);
+  });
 });
 ```
 
@@ -756,7 +789,7 @@ if (!audioBuffer) {
       reason: error instanceof Error ? error.message : String(error),
       statement: `<code class='language=javascript'>"${this._statement}"</code>`,
       label: this.engine.state('label'),
-      step: this.engine.state('step')
+      step: this.engine.state('step'),
     });
 
     throw error;
@@ -778,9 +811,9 @@ FancyError.register('action:play:load_failed', {
     'Label': '{{label}}',
     'Step': '{{step}}',
     'Help': {
-      '_': 'Check that the file exists in that folder and that its name matches the one in your assets. Audio only loads when the game is served, not opened from a file.'
-    }
-  }
+      '_': 'Check that the file exists in that folder and that its name matches the one in your assets. Audio only loads when the game is served, not opened from a file.',
+    },
+  },
 });
 ```
 

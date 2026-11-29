@@ -24,7 +24,7 @@ description: Show a canvas object you draw with your own JavaScript, as a backgr
 | `<mode>` | text | `displayable` | Where and how the canvas shows: `displayable`, `background`, `character`, `modal` or `immersive`. See [Modes](#modes). |
 | `with <classes>` | text | none | CSS classes for the container, usually an animation such as `fadeIn`. The `animated` class is always added. |
 
-The word right after the name is always read as the mode. To add classes, write the mode too: `'show canvas stars displayable with fadeIn'`. Written without it, `'show canvas stars with fadeIn'` reads `with` as the mode and fails.
+The word right after the name is the mode, unless it's `with`: `'show canvas stars with fadeIn'` shows the canvas in the `displayable` mode with the `fadeIn` class, like `'show canvas stars displayable with fadeIn'`. Before 2.9.0, it read `with` as the mode and failed.
 
 ## Register a canvas object
 
@@ -33,7 +33,7 @@ Register canvas objects through the Canvas action, in `js/script.js`:
 ```js
 monogatari.action('Canvas').objects({
   'square': {
-    start: function ({ base }) {
+    start: ({ base }) => {
       base.width = 150;
       base.height = 150;
 
@@ -63,7 +63,7 @@ A canvas object can have these properties, all optional:
 | --- | --- | --- | --- |
 | `layers` | list of text | `['base']` | The names of the canvas layers. Each one becomes a `<canvas data-layer="<name>">`, stacked in the order you list them, the last on top. |
 | `props` | object | `{}` | Values and helper functions your object's functions share, which don't change. |
-| `state` | object | `{}` | Values that change while the canvas runs. Each `show canvas` gets its own copy. |
+| `state` | object | `{}` | Values that change while the canvas runs. Each `show canvas` gets its own copy, so what one show changed doesn't carry over to the next. |
 | `start` | function | none | Runs once the canvas is on screen. Draw here, and start any animation. |
 | `stop` | function | none | Runs before the canvas is removed. Stop animations and timers here. |
 | `resize` | function | none | Runs when the window changes size, for canvases in the `background` and `immersive` modes only. |
@@ -71,7 +71,7 @@ A canvas object can have these properties, all optional:
 `start`, `stop` and `resize` all receive the same four values:
 
 ```js
-function (layers, props, state, container) { … }
+function(layers, props, state, container) { … }
 ```
 
 - `layers`: the canvas elements, by layer name, such as `{ sky: <canvas>, stars: <canvas> }`. Write `{ sky, stars }` in place of `layers` to get them directly, as the examples do.
@@ -82,8 +82,7 @@ Inside them, `this` is the engine (the `monogatari` object), as long as you writ
 
 A `<canvas>` element starts at 300 × 150 pixels. Set each layer's `width` and `height` in `start` before you draw.
 
-> [!WARNING]
-> `state` is copied for each `show canvas`, but only one level deep: a list or an object inside it is shared between shows. Create those in `start` (`state.stars = [];`) instead of filling the ones you declared.
+The copy of `state` goes all the way down: the lists and objects inside it are copied too. Anything else in it, such as an image or a function, is shared between shows. Before 2.9.0, only the first level was copied, and a list inside `state` was shared.
 
 ## Modes
 
@@ -104,7 +103,7 @@ monogatari.action('Canvas').objects({
   'night': {
     layers: ['sky', 'stars'],
     props: {
-      drawSky: function (sky) {
+      drawSky: (sky) => {
         const context = sky.getContext('2d');
         const gradient = context.createLinearGradient(0, 0, 0, sky.height);
 
@@ -113,7 +112,7 @@ monogatari.action('Canvas').objects({
         context.fillStyle = gradient;
         context.fillRect(0, 0, sky.width, sky.height);
       },
-      drawStars: function (canvas, stars, time) {
+      drawStars: (canvas, stars, time) => {
         const context = canvas.getContext('2d');
 
         context.clearRect(0, 0, canvas.width, canvas.height);
@@ -130,7 +129,7 @@ monogatari.action('Canvas').objects({
       stars: [],
       frame: null,
     },
-    start: function ({ sky, stars }, props, state) {
+    start: function({ sky, stars }, props, state) {
       for (const layer of [sky, stars]) {
         layer.width = this.width();
         layer.height = this.height();
@@ -151,10 +150,10 @@ monogatari.action('Canvas').objects({
 
       state.frame = requestAnimationFrame(draw);
     },
-    stop: function (layers, props, state) {
+    stop: (layers, props, state) => {
       cancelAnimationFrame(state.frame);
     },
-    resize: function ({ sky, stars }, props) {
+    resize: function({ sky, stars }, props) {
       for (const layer of [sky, stars]) {
         layer.width = this.width();
         layer.height = this.height();
@@ -168,7 +167,7 @@ monogatari.action('Canvas').objects({
 monogatari.script({
   'Start': [
     'show canvas night background with fadeIn',
-    'show character y normal',
+    'show character y happy',
     'y Look how they twinkle.',
     'hide canvas night with fadeOut',
     'y They\'re gone.',
@@ -189,7 +188,7 @@ In the `modal` and `immersive` modes, the game doesn't go on until the canvas is
 ```js
 monogatari.action('Canvas').objects({
   'target': {
-    start: function ({ base }) {
+    start: function({ base }) {
       base.width = 300;
       base.height = 150;
 
@@ -219,16 +218,13 @@ monogatari.script({
 
 A blue box appears after Yui's line, and the game waits until the player clicks it.
 
-> [!WARNING]
-> In the `modal`, `displayable` and `character` modes, the stage's particles layer sits on top of the canvas and catches the player's clicks. Add this to `style/main.css` so a modal canvas can be clicked:
->
-> ```css
-> canvas-container[mode="modal"] {
->   z-index: 2;
-> }
-> ```
->
-> The `immersive` mode is already above it.
+A `modal` canvas shows above the stage's [particles](particles.md), so the player can click it while particles fall (before 2.9.0, the particles caught those clicks). The `immersive` mode is above them too. In the `displayable` and `character` modes, the particles fall over the canvas, as they do over characters, and catch the clicks on it. To let the player click a displayable canvas, add this to `style/main.css`:
+
+```css
+canvas-container[mode="displayable"] {
+  z-index: 2;
+}
+```
 
 `this.run('hide canvas <name>')` always goes on to the next statement. To hide a canvas from its own code while the game is waiting on a line of dialog, without moving on, use `this.run('hide canvas <name>', false)`.
 
@@ -240,10 +236,10 @@ A blue box appears after Yui's line, and the game waits until the player clicks 
 
 `show canvas` isn't a statement the player stops at. Going back over it calls the object's `stop` and removes the canvas.
 
-Two cases go wrong in 2.8.1:
+- **While a `modal` or `immersive` canvas waits**, going back takes it off the same way, and the game goes back to the line before it. Going on from there shows the canvas again, with `start` running anew.
+- **A canvas hidden by its own code** (with `this.run(…)`) can be gone back over like any other: going back from the line after it lands on the line before the `show canvas`.
 
-- Going back while a `modal` or `immersive` canvas is waiting leaves the canvas on screen. The game keeps waiting for it, and once its code hides it, the `show canvas` statement runs again.
-- A canvas hidden by its own code (with `this.run(…)`) instead of a `hide canvas` statement in the script can't be gone back over: going back from the line after it types that line again.
+Before 2.9.0, going back left a waiting canvas on screen, and going back from the line after a canvas hidden by its own code typed that line again.
 
 The canvases on screen are part of the game state, so loading a save shows them again: each gets a new copy of `state`, and `start` runs again.
 
@@ -251,7 +247,7 @@ The canvases on screen are part of the game state, so loading a save shows them 
 
 | Dialog title | When | What to do |
 | --- | --- | --- |
-| `The canvas mode provided ("<mode>") is not valid.` | The word after the name isn't a mode, often because the mode was left out before `with`. The dialog lists the modes. | Write a mode, or fix its spelling. |
+| `The canvas mode provided ("<mode>") is not valid.` | The word after the name is neither a mode nor `with`, often a misspelled mode: `'show canvas stars modl'`. The dialog lists the modes. | Fix the mode's spelling. |
 | `The canvas object "<name>" was not found or is invalid` | No canvas object has that name. The dialog lists the ones you registered. | Fix the name, or register the object. |
 
 | `Error in component <canvas-container> during connectedCallback` | Your `start` function threw an error. The canvas stays on screen with what it drew so far, and the game goes on. | Fix `start`: the dialog shows the error message, and the console shows where it happened. |

@@ -10,9 +10,9 @@ Phones and tablets play your [web release](web.md) in their browser. There's not
 
 ## How the game looks on a phone
 
-The starter game is set up for landscape. Its `js/options.js` sets `'Orientation': 'landscape'`, so on a phone or tablet held upright, the game covers itself with a box that says "Please rotate your device to play". When the player turns the device sideways, the box goes away.
+The starter game is set up for landscape. Its `js/options.js` sets `'Orientation': 'landscape'`, so on a phone or tablet held upright, the game covers itself with a box that says "Please rotate your device to play". When the player turns the device sideways, the box goes away; its **OK** button closes it too, for a player who keeps the device upright.
 
-![The starter game's main menu on a phone held upright, dimmed behind a white box that says "Please rotate your device to play"|Held upright, the game asks the player to rotate the device.](../../assets/guides/releasing-phone-portrait.webp)
+![The starter game's main menu on a phone held upright, dimmed behind a white box that says "Please rotate your device to play", with an OK button|Held upright, the game asks the player to rotate the device.](../../assets/guides/releasing-phone-portrait.webp)
 
 ![The starter game's main menu on a phone held sideways, with the Start, Load, Settings and Help buttons on the right|The same game on a phone held sideways.](../../assets/guides/releasing-phone-landscape.webp)
 
@@ -47,12 +47,12 @@ Your web release is an installable web app (a "progressive web app") with no ext
 
 Each system decides how it uses these fields. The [web app manifest reference](https://developer.mozilla.org/en-US/docs/Web/Manifest) lists them all.
 
-If your game is served from a sub-folder (as on itch.io), make the [service worker change](web.md#fix-the-service-worker-for-sub-folders) first, or the game won't play offline once installed.
+A game started before 2.9.0 that's served from a sub-folder (as on itch.io) needs its [service worker updated](web.md#a-game-started-before-290-update-its-service-worker) first, or it won't play offline once installed.
 
 To try it, open your released game on a phone, play a little, install it from the browser's menu, then turn on airplane mode and open it from its icon. The game's code is stored on the first visit; images and sounds are stored as the game loads them while the service worker is running, so open the game a second time before you go offline.
 
 > [!NOTE]
-> For this page, a release copy with the service worker change was served from the top of a site and from a sub-folder on a local computer, and checked in Chromium, which reported it installable both ways and played it with the network off. It hasn't been tried on a real phone or tablet.
+> For this page, a release copy was served from the top of a site and from a sub-folder on a local computer, and checked in Chromium, which reported it installable both ways and played it with the network off. It hasn't been tried on a real phone or tablet.
 
 ## Saves on a phone
 

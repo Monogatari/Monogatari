@@ -38,7 +38,7 @@ Opens a screen and closes the others.
 showScreen(screen: string): void
 ```
 
-It also stops auto-play and skip mode. Opening the save screen while the game plays, with the `Screenshots` setting on, first takes the picture of the game screen that the save will use (see [Save screenshots](saving-and-loading.md#save-screenshots)), so the screen appears a moment later.
+It also stops auto-play and skip mode. When no element in the page has `data-screen` with that name, nothing changes: the current screen stays open, and with the debug module loaded the `engine:screen:not_found` dialog names the screen. Opening the save screen while the game plays, with the `Screenshots` setting on, first takes the picture of the game screen that the save will use (see [Save screenshots](saving-and-loading.md#save-screenshots)), so the screen appears a moment later.
 
 ```js
 monogatari.showScreen('settings');
@@ -78,14 +78,14 @@ alert(id: string, options: object): void
 
 | Option | Type | What it is |
 | :--- | :--- | :--- |
-| `message` | `string` | The **key** of the message in the interface strings, not the message itself (see [Translations](translations.md)). |
+| `message` | `string` | The message. Text shows as written; the name of an interface string shows that string in the player's language (see [Translations](translations.md)). |
 | `context` | `string` | A second line under the message, as it is. Optional. |
 | `editable` | `boolean` | `true` shows `context` in a text field the player can change. `false` by default. |
-| `actions` | `array` | The buttons. Each one is `{ label, listener }`: `label` is the key of its text in the interface strings, and `listener` the name of the [listener](#registerlistener) it runs. |
+| `actions` | `array` | The buttons. Each one is `{ label, listener }`: `label` is its text, or the name of an interface string, and `listener` the name of the [listener](#registerlistener) it runs. |
 
-`id` names the dialog, for [`dismissAlert()`](#dismissalert). The dialog is an [`<alert-modal>`](../components/alert-modal.md) element, added at the start of `<visual-novel>`. While it's open, the game doesn't advance.
+`id` names the dialog, for [`dismissAlert()`](#dismissalert). The dialog is an [`<alert-modal>`](../components/alert-modal.md) element, added at the start of `<visual-novel>`. While it's open, the game doesn't advance. Called before the game has started (from `js/options.js` or `js/script.js`), `alert()` shows the dialog as soon as the game sets up its interface; before 2.9.0 it threw `setProps is not a function`.
 
-Because the message and the button labels are keys, add your own text to the interface strings first. This asks the player before going to the next chapter:
+The message and the labels can be plain text. In a game with several languages, add them to the interface strings and give their names instead, so each player reads them in their own language. This asks the player before going to the next chapter:
 
 ```js
 monogatari.translation('English', {
@@ -108,9 +108,9 @@ monogatari.alert('skip-chapter', {
 });
 ```
 
-![A dialog over the game with the text "Skip to the next chapter?" and the buttons Skip and Cancel|The dialog the example opens. Skip and Cancel are interface strings the engine already has.](../assets/engine-api/alert-with-actions.webp)
+![A dialog with the text "Skip to the next chapter?" and the buttons Skip and Cancel, over the game: Yui on the right in front of the Palacio de Bellas Artes|The dialog the example opens. Skip and Cancel are interface strings the engine already has.](../assets/engine-api/alert-with-actions.webp)
 
-**Skip** and **Cancel** already exist in the engine's English strings, and `dismiss-alert` is a built-in listener that closes every dialog. A message key that doesn't exist shows `undefined`, and with the debug module an error dialog titled `Translation for string "…" could not be found`.
+**Skip** and **Cancel** already exist in the engine's English strings, and `dismiss-alert` is a built-in listener that closes the dialog its button is in. A message or label that isn't the name of an interface string shows as written (before 2.9.0 it showed `undefined`).
 
 ### `dismissAlert()`
 
@@ -206,7 +206,12 @@ A button with `data-action="show-points"`, or the <kbd>P</kbd> key, prints the p
 
 The button has to be inside `<visual-novel>`: the engine listens for clicks there, and a button outside it does nothing.
 
-What the callback returns matters for a button in the game screen, because a click there also counts as a click on the game screen, which advances the game. When the callback returns nothing (or another value that isn't truthy), the engine stops the click and the game stays where it is. When it returns a truthy value such as `true`, the click goes on and the game advances too. Buttons in the other screens aren't affected.
+A click on a button with a `data-action` doesn't advance the game, even in the game screen, where a click anywhere else moves the story on. That includes clicks on whatever is inside the button, like its icon. To advance from your button, call [`proceed()`](script-and-flow.md#proceed) in the callback.
+
+What the callback returns decides whether the engine stops the click itself. Nothing (or another value that isn't truthy) stops it from reaching anything else on the page; a truthy value such as `true` lets it go on, which is what the engine's own `set-volume` listener does so the volume sliders keep working.
+
+> [!NOTE]
+> Before 2.9.0, a click on a `data-action` button in the game screen also advanced the game when the callback returned a truthy value, and sometimes when it was clicked from code (`element.click()`).
 
 Register listeners before `init()` (at the top of `js/main.js`, say), or after: one registered after `init()` gets its keys bound at once. Replacing a listener with `replace` doesn't bind its keys again; use [`keyboardShortcut()`](#keyboardshortcut) for that.
 
@@ -219,10 +224,10 @@ The listeners the engine registers:
 | `back` | Goes back one statement. Registered only when `AllowRollback` is on as the game starts. | <kbd>←</kbd> |
 | `distraction-free` | Turns [distraction-free mode](script-and-flow.md#distractionfree) on and off. | <kbd>H</kbd> |
 | `auto-play` | Turns [auto-play](script-and-flow.md#autoplay) on and off. | |
-| `skip` | Meant to turn [skip mode](script-and-flow.md#skip) on and off; in 2.8.1 it only turns it off. | <kbd>S</kbd> |
+| `skip` | Turns [skip mode](script-and-flow.md#skip) on and off. | <kbd>S</kbd> |
 | `end` | Asks the player whether to quit the game. | <kbd>Shift</kbd>+<kbd>Q</kbd> |
 | `quit` | Ends the game (the **Quit** button of that dialog). | |
-| `dismiss-alert` | Closes every dialog `alert()` opened. | |
+| `dismiss-alert` | Closes the dialog its button is in. Run from code, with no button, it closes every dialog `alert()` opened. (Before 2.9.0 it always closed every dialog.) | |
 | `jump` | Jumps to the label named by the element's `data-jump`: `<button data-action="jump" data-jump="Extra">`. | |
 | `dialog-log` | Opens and closes the dialog log. | |
 | `save` | Saves to a new slot, named with what the save screen's text field holds. | |

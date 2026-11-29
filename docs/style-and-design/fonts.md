@@ -15,7 +15,7 @@ The engine's stylesheet sets the whole game in **Open Sans**, falling back to th
 
 ```css
 body {
-	font-family: 'Open Sans', sans-serif;
+  font-family: 'Open Sans', sans-serif;
 }
 ```
 
@@ -35,8 +35,8 @@ This way the font travels with your game and works offline. It works the same wh
 
    ```css
    @font-face {
-   	font-family: 'Story Serif';
-   	src: url('../assets/fonts/story-serif.woff2');
+     font-family: 'Story Serif';
+     src: url('../assets/fonts/story-serif.woff2');
    }
    ```
 
@@ -47,7 +47,7 @@ This way the font travels with your game and works offline. It works the same wh
    ```css
    /* General Style */
    body {
-   	font-family: 'Story Serif', Georgia, serif;
+     font-family: 'Story Serif', Georgia, serif;
    }
    ```
 
@@ -65,8 +65,8 @@ This way the font travels with your game and works offline. It works the same wh
 
 Check the font's license allows you to include it in a game you share: many free fonts do, some only for personal use.
 
-> [!WARNING]
-> When the game is served from a web address, the starter game's service worker keeps a copy of everything in `assets`. If you replace a font file with another of the same name, players (and you) keep seeing the old one. Give the new file a new name and change the `url()` to match. See [Your Game's Stylesheet](stylesheet.md#when-a-change-doesnt-show).
+> [!NOTE]
+> When the game is served from a web address, the starter game's service worker keeps a copy of everything in `assets`. If you replace a font file with another of the same name, the first reload (or a player's next visit) still shows the old one, and the one after it the new font. See [Your Game's Stylesheet](stylesheet.md#when-a-change-doesnt-show).
 
 ## Use a font from a font service
 
@@ -95,7 +95,7 @@ A font service, such as Google Fonts, gives you a line that loads the font from 
    ```css
    /* General Style */
    body {
-   	font-family: 'EB Garamond', Georgia, serif;
+     font-family: 'EB Garamond', Georgia, serif;
    }
    ```
 
@@ -111,7 +111,7 @@ Set `font-family` on the part instead of on `body`. A handwritten font for the d
 
 ```css
 [data-component="text-box"] {
-	font-family: 'Story Hand', cursive;
+  font-family: 'Story Hand', cursive;
 }
 ```
 
@@ -134,7 +134,7 @@ To make the dialog larger or smaller and still grow with the screen, use `em`, w
 
 ```css
 [data-component="text-box"] {
-	font-size: 1.1em;
+  font-size: 1.1em;
 }
 ```
 

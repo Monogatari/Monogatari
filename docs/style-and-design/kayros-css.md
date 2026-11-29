@@ -71,7 +71,7 @@ On the game screen, `left`, `center` and `right` are also the positions of sprit
 | `padded` | `1rem` of padding on every side. |
 | `padded-2`, `padded-3`, `padded-4`, `padded-5` | `2rem` to `5rem` of padding. |
 | `margin-2`, `margin-3`, `margin-4`, `margin-5` | `2rem` to `5rem` of margin. |
-| `margin` | `1px` of margin. Its source reads `margin: 1` with no unit, which the engine's build turned into `1px`; it's probably meant to be `1rem`, so write your own margin instead. |
+| `margin` | `1rem` of margin on every side. Before 2.9.0 it gave `1px`, because its rule had no unit. |
 
 ### Cards and other
 
@@ -91,23 +91,23 @@ The engine's own helpers (`block`, `wait`, `modal` and others) are on the [CSS C
 A message whose body uses a row of cards and right-aligned text:
 
 ```js
-monogatari.action ('message').messages ({
-	'Letter': {
-		title: 'A letter in the desk',
-		body: `
-			<div class="horizontal horizontal--center">
-				<p class="card card--depth--2 padded">Meet me on the roof.</p>
-				<p class="card card--depth--2 padded">Come alone.</p>
-			</div>
-			<p class="text--right">Mio</p>
-		`
-	}
+monogatari.action('message').messages({
+  'Letter': {
+    title: 'A note in the sketchbook',
+    body: `
+      <div class="horizontal horizontal--center">
+        <p class="card card--depth--2 padded">Meet me by the lamps.</p>
+        <p class="card card--depth--2 padded">Come alone.</p>
+      </div>
+      <p class="text--right">Mio</p>
+    `,
+  },
 });
 ```
 
 Show it with `'show message Letter'` in the script.
 
-![A white message box titled "A letter in the desk", with two bordered cards side by side and "Mio" aligned to the right|The message with Kayros classes](../assets/style-and-design/kayros-message.webp)
+![A white message box titled "A note in the sketchbook", with two bordered cards side by side and "Mio" aligned to the right|The message with Kayros classes](../assets/style-and-design/kayros-message.webp)
 
 ## Related pages
 

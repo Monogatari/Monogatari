@@ -37,26 +37,26 @@ For example, to give the choice buttons a gold border and a darker background, f
 ```css
 /* Choice Buttons style */
 [data-component="choice-container"] button {
-	border: 2px solid #d4a72c;
-	background-color: rgba(40, 20, 10, 0.75);
+  border: 2px solid #d4a72c;
+  background-color: rgba(40, 20, 10, 0.75);
 }
 
 /* Choice Button Style on Hover */
 [data-component="choice-container"] button:hover {
-	background-color: #d4a72c;
-	color: #28140a;
+  background-color: #d4a72c;
+  color: #28140a;
 }
 ```
 
 <div class="docs-compare">
 
-![Two grey choice buttons, Sure and Not today, over the classroom|Before](../assets/style-and-design/choice-buttons-before.webp)
+![Two grey choice buttons, Sure and Not today, over the Palacio de Bellas Artes, with Mio on the left and Yui on the right|Before](../assets/style-and-design/choice-buttons-before.webp)
 
 ![The same buttons with a gold border and a dark brown background|After filling in the choice rules](../assets/style-and-design/choice-buttons-after.webp)
 
 </div>
 
-Here is what each rule in the file selects in Monogatari 2.8.1. A few of them were written for older versions of the engine and no longer match anything; the table says which.
+Here is what each rule in the file selects.
 
 | Selector | What it styles |
 | :--- | :--- |
@@ -64,8 +64,8 @@ Here is what each rule in the file selects in Monogatari 2.8.1. A few of them we
 | `button` and `button:hover` | Every button that has no more specific rule: the main menu, the choices, the save and load screens, the messages. |
 | `[data-screen]` | Every screen: the main menu, the game, settings, save, load, help, credits and the others. |
 | `[data-screen="main"]` and `[data-screen="main"] button` | The main menu screen and its buttons. |
-| `[data-component="save-slot"] figure` | **Nothing.** Save slots have no `figure` element. To style the whole slot, use `[data-component="save-slot"]`. |
-| `[data-component="save-slot"] img` | **Nothing.** The slot's picture is a background on `[data-component="save-slot"] [data-content="background"]`. |
+| `[data-component="save-slot"]` | Each save slot on the save and load screens. |
+| `[data-component="save-slot"] [data-content="background"]` | The slot's picture, which is the element's background. |
 | `[data-component="save-slot"] figcaption` | The date and time under a slot's picture. |
 | `[data-component="save-slot"] button` | The round delete button in a slot's corner. |
 | `[data-component="choice-container"] button` and `…:hover` | The buttons of a choice. |
@@ -75,11 +75,13 @@ Here is what each rule in the file selects in Monogatari 2.8.1. A few of them we
 | `[data-screen="game"] [data-character]` | Every character sprite on the game screen. |
 | `[data-screen="game"] [data-image]` | Every image shown with `show image`. |
 | `[data-component="quick-menu"]` | The quick menu (Back, Hide, Log, Auto, Save, Load, Settings, Quit). |
-| `[data-component="quick-menu"] span` and `span:hover` | Only the text labels of the quick menu buttons, not the buttons or their icons. To style the buttons, use `[data-component="quick-menu"] button`. |
-| `[data-component="quick-menu"] > span > .fa` | **Nothing.** The icons are `svg` elements now: use `[data-component="quick-menu"] svg` (see [Icons](icons.md#color-and-size)). |
+| `[data-component="quick-menu"] button` and `button:hover` | The quick menu's buttons. The same two rules inside the 601-pixel block at the end of the file change them only from that width up, where the quick menu is a bar at the bottom. |
+| `[data-component="quick-menu"] svg` | The icons of the quick menu's buttons (see [Icons](icons.md#color-and-size)). |
 | `input[type=range]` rules | The track of the sliders on the settings screen: `-webkit-` for Chromium-based browsers, `-moz-` for Firefox. The `-ms-` rules were for Internet Explorer and the first Edge. |
 
 The bottom of the file has empty `@media` blocks for wider and wider screens, from 601 pixels up. [Responsiveness](responsiveness.md) explains them and the widths where the engine's own layout changes.
+
+A game started from 2.8.1 or earlier has an older copy of this file. Three of its selectors match nothing (`[data-component="save-slot"] figure`, `[data-component="save-slot"] img` and `[data-component="quick-menu"] > span > .fa`), and its quick menu rules select `span`, which reaches only the buttons' text labels. To style what their comments say, change them to the selectors in the table.
 
 > [!NOTE]
 > The engine writes the name's color straight onto the name element every time a character speaks: the character's `color` from `monogatari.characters()`, or the `--character-name-color` variable for characters without one. A style written on the element beats any rule in a stylesheet, so `color` inside `[data-ui="who"]` never shows. Set the [`--character-name-color`](css-variables.md#character-name-color) variable instead, or give the character a `color`. Other properties in the rule, such as `font-weight` or `font-size`, work.
@@ -100,7 +102,7 @@ A background or a decoration is a picture file and a `url()` that points at it. 
 
 ```css
 [data-screen="main"] {
-	background-image: url('../assets/ui/title.svg');
+  background-image: url('../assets/ui/title.jpg');
 }
 ```
 
@@ -112,9 +114,10 @@ How a reload behaves depends on how you opened the game:
 
 - **Opened from a file** (the address bar starts with `file://`): a reload shows your change.
 - **Served over plain `http://` from an address other than `localhost` or `127.0.0.1`**: browsers don't run service workers there, so a reload shows your change.
-- **Served over `https://`, or on your own computer at `http://localhost` or `http://127.0.0.1`**: the starter game installs a *service worker*, a script that keeps a copy of the game's files so it loads quickly and works offline. It changes how reloads behave:
-  - After you edit `style/main.css`, the **first** reload still shows the old stylesheet, and the second shows the new one. A reload while holding <kbd>Shift</kbd> shows the new one at once (checked in Chromium).
-  - A picture or font in the `assets` folder that you **replace with a file of the same name** keeps showing the old file, reload after reload. Give the new file a new name and change the `url()` in your CSS to match.
+- **Served over `https://`, or on your own computer at `http://localhost` or `http://127.0.0.1`**: the starter game installs a *service worker*, a script that keeps a copy of the game's files so it loads quickly and works offline. It checks that copy each time the game loads:
+  - After you edit `style/main.css`, a reload shows the new stylesheet: the service worker asks the server for it every time.
+  - A picture or font in the `assets` folder that you **replace with a file of the same name** still shows the old file on the first reload, which fetches the new one meanwhile; the second reload shows it.
+  - A reload while holding <kbd>Shift</kbd> skips every copy and shows everything new at once (checked in Chromium). Firefox can keep a stylesheet it loaded the first time you opened the game, before the service worker was set up: close Firefox and open the game again.
 
 [Open Your Game](../start-here/open-your-game.md#what-works-opened-from-a-file) compares the two ways of opening a game in full.
 

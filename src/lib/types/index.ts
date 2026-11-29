@@ -1,4 +1,5 @@
 import type TimerDisplayComponent from './../../components/timer-display';
+
 /**
  * Generic configuration object type
  */
@@ -79,6 +80,23 @@ export interface JumpHistoryItem {
 }
 
 /**
+ * What a Choice did when the game reached it: the option the player picked,
+ * or `null` when every option was hidden and the game went on without it.
+ * A menu shown on an NVL page also keeps that page, and how many pages the
+ * NVL history held, so going back to the menu shows the page as it was.
+ */
+export interface ChoiceOutcomeItem {
+  label: string;
+  step: number;
+  option: string | null;
+  page?: string;
+  nvlDepth?: number;
+
+  /** The option's `Do` failed (a `jump` to a label that doesn't exist), so going back has nothing of it to undo. */
+  failed?: boolean;
+}
+
+/**
  * Media type union for Play/Stop/Pause actions
  */
 export type MediaType = 'music' | 'sound' | 'voice';
@@ -120,6 +138,10 @@ export interface StateMap {
   // TextBox visibility state
   textboxHidden: boolean;
 
+  // The choice whose picked option left its Do on screen at the choice's own
+  // step (a line of dialog), or null
+  answeredChoice: ChoiceOutcomeItem | null;
+
   // Index signature for extension and backward compatibility
   [key: string]: unknown;
 }
@@ -129,6 +151,44 @@ export interface StateMap {
  * an array of MediaStateItem (from Stop when stopping all media)
  */
 export type MediaHistoryItem = string | MediaStateItem[];
+
+/**
+ * The copies of an image a `hide image` statement removed (the `hideImage`
+ * history), so going back over it shows each of them again.
+ */
+export interface HideImageItem {
+  /** The image's name, as in `hide image <name>`. */
+  asset: string;
+
+  /** The `show image` statement of each copy that was on screen. */
+  statements: string[];
+}
+
+/**
+ * What a play, pause or stop statement changed about tracks that were already
+ * there, so going back past it undoes exactly that (the `mediaChanges`
+ * history). Each of those statements adds one when it runs and takes its own
+ * off when it's reverted.
+ */
+export interface MediaChangeItem {
+  /** The kind of audio the statement was about. */
+  type: MediaType;
+
+  /** The track a statement named, for `play <kind> <name>` and `stop <kind> <name>`. */
+  name?: string;
+
+  /** `play <kind> <name>` on a track that was already there: the track's state item before it. */
+  replaced?: MediaStateItem;
+
+  /** `play <kind>` with no name: the names of the paused tracks it resumed. */
+  resumed?: string[];
+
+  /** `pause <kind> [<name>]`: the names of the tracks it paused. */
+  paused?: string[];
+
+  /** `stop <kind> <name>`: the state items it removed. */
+  stopped?: MediaStateItem[];
+}
 
 // ============================================================================
 // Globals Type Registry
@@ -157,6 +217,7 @@ export interface GlobalsMap {
    * @deprecated Each action should use its `blocking` attribute
    */
   block: boolean;
+
   finished_typing: boolean;
   distraction_free: boolean;
   on_splash_screen: boolean;
@@ -164,10 +225,12 @@ export interface GlobalsMap {
   // Engine internal state
   _restoring_state: boolean;
   _engine_block: boolean;
+
   /**
    * @deprecated Each action should use its `blocking` attribute
    */
   _executing_sub_action: boolean;
+
   _didSetup: boolean;
   _didBind: boolean;
   _didInit: boolean;
@@ -241,14 +304,30 @@ export interface HistoryMap {
   // Image history
   image: string[];
 
+  // What each hide image removed: the statements of the copies it hid
+  hideImage: HideImageItem[];
+
   // Particles history
   particle: string[];
+
+  // What was showing (a `show particles` statement, or '') before each
+  // show or hide particles, so going back brings it back
+  particleState: string[];
+
+  // What play, pause and stop changed about tracks already there
+  mediaChanges: MediaChangeItem[];
 
   // Video history
   video: string[];
 
+  // What each hide video removed: the statement of the video, or null
+  hideVideo: (string | null)[];
+
   // Canvas history
   canvas: string[];
+
+  // What each hide canvas removed: the statement of the canvas, or null
+  hideCanvas: (string | null)[];
 
   // Dialog history
   nvl: string[];
@@ -256,9 +335,17 @@ export interface HistoryMap {
 
   // Choice history
   choice: string[];
+  choiceOutcome: ChoiceOutcomeItem[];
 
   // Conditional history
   conditional: string[];
+
+  // Whether the image was unlocked ('unlock') or locked ('lock') before each
+  // gallery statement; '' when the game has no gallery screen
+  gallery: string[];
+
+  // Whether the text box was hidden before each show or hide textbox
+  textbox: boolean[];
 
   // Jump history (for tracking label jumps during revert)
   jump: JumpHistoryItem[];
@@ -281,6 +368,7 @@ export interface Character {
   nvl?: boolean;
   layers?: string[];
   layer_assets?: Record<string, Record<string, string>>;
+
   // Legacy property names (for backwards compatibility)
   Name?: string;
   Color?: string;
@@ -329,7 +417,7 @@ export interface QueuedError {
  */
 export interface MenuButton {
   string: string;
-  icon: string;
+  icon?: string;
   element?: string;
   data?: Record<string, string>;
 }
@@ -420,7 +508,16 @@ export interface AudioEffectConfig {
  * Complex audio effect result
  */
 export interface AudioEffectResult {
+  /** The node the sound goes into. */
   node: AudioNode;
+
+  /**
+   * The node the processed sound comes out of, when it isn't `node`: an
+   * effect made of several nodes (a dry and a wet path) names the node they
+   * join in.
+   */
+  output?: AudioNode;
+
   stop?: () => void;
   disconnect?: () => void;
 }

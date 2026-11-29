@@ -11,7 +11,7 @@ People play on phones, tablets, laptops and wide monitors, held upright or sidew
 
 <div class="docs-compare">
 
-![The classroom on a narrow, tall screen: a row of small grey icons at the top, two characters, and the text box at the bottom|360 × 640 pixels](../assets/style-and-design/responsive-phone-upright.webp)
+![The palace on a narrow, tall screen: a row of small grey icons at the top, Mio and Yui, and the text box at the bottom|360 × 640 pixels](../assets/style-and-design/responsive-phone-upright.webp)
 
 ![The same moment on a wide, short screen: smaller text and the quick menu bar with labels at the bottom|844 × 390 pixels, a phone held sideways](../assets/style-and-design/responsive-phone-sideways.webp)
 
@@ -27,23 +27,25 @@ The engine's stylesheet is written for narrow screens first. Rules inside `@medi
 
 | From | Media query | What changes |
 | :--- | :--- | :--- |
-| any size | none (the base rules) | The quick menu is a row of icons at the top of the screen, with no background and no labels. The text box takes the bottom quarter of the screen. Choices are 90% of the screen wide. Text is `1rem` (16 pixels). |
+| any size | none (the base rules) | The quick menu is a row of icons at the top of the screen, with no background and no labels. The text box takes the bottom quarter of the screen. Choices, and the boxes of messages, alerts and the name prompt, are 90% of the screen wide. Text is `1rem` (16 pixels). |
 | 350 pixels tall | `min-height: 21.87em` | The language selection screen's icons get bigger. |
-| 601 pixels wide | `min-width: 37.5625em` | The quick menu becomes a bar at the bottom with the `--main-color` background and a label next to each icon, and the text box moves up to sit on top of it. Gallery thumbnails get taller, the loading bar wider, and the name prompt's text and buttons bigger. |
-| 768 pixels wide | `min-width: 48em` | Choices are 70% wide. The dialog column of the text box takes at least 80% of its width. The help screen puts its sections side by side. |
+| 601 pixels wide | `min-width: 37.5625em` | The quick menu becomes a bar at the bottom with the `--main-color` background and a label next to each icon, and the text box moves up to sit on top of it. Message, alert and name prompt boxes are 70% wide. Gallery thumbnails get taller, the loading bar wider, and the name prompt's text and buttons bigger. |
+| 768 pixels wide | `min-width: 48em` | Choices are 70% wide; message, alert and name prompt boxes 60%. The dialog column of the text box takes at least 80% of its width. The help screen puts its sections side by side. |
 | 768 × 432 pixels | `min-width: 48em` and `min-height: 27em` | Text is `1.2rem`. Buttons are `10rem` by `3.5rem`. |
-| 992 pixels wide | `min-width: 62em` (and `min-width: 992px`) | Choices are 50% wide. The settings screen puts its groups side by side. |
+| 992 pixels wide | `min-width: 62em` (and `min-width: 992px`) | Choices and the message, alert and name prompt boxes are 50% wide. The settings screen puts its groups side by side. |
 | 992 × 558 pixels | `min-width: 62em` and `min-height: 34.875em` | Text is `1.35rem`; screen titles are `3.5rem`. |
-| 1200 pixels wide | `min-width: 75em` | Choices are 40% wide. |
+| 1200 pixels wide | `min-width: 75em` | Choices and the message, alert and name prompt boxes are 40% wide. |
 | 1200 × 675 pixels | `min-width: 75em` and `min-height: 42.187em` | Text is `1.5rem` (24 pixels). |
-| 1920 pixels wide | `min-width: 120em` | Choices are 30% wide. |
+| 1920 pixels wide | `min-width: 120em` | Choices and the message, alert and name prompt boxes are 30% wide. |
 
 The breakpoints are written in `em`. In a media query, `1em` is the browser's starting font size, 16 pixels unless the player changed it in the browser's settings, so `48em` is 768 pixels.
 
 Some things stay the same at every size: the text box always takes a quarter of the screen's height (all of it in NVL mode), and character sprites are at most 80% of the screen's height, standing on its bottom edge.
 
+Error dialogs stay 90% wide and the dialog log 95% (at most `1000px`) at every size.
+
 > [!NOTE]
-> The engine's stylesheet also has rules for the width of messages, alerts and the name prompt at 601, 768, 992, 1200 and 1920 pixels, but a more specific rule overrides them: those boxes are 90% of the screen wide at every size. Its empty blocks for 320, 480, 2560, 3840 and 5120 pixels, which older versions of this page listed, contain no rules.
+> Before 2.9.0, a more specific rule kept the boxes of messages, alerts and the name prompt 90% wide at every size. The engine's empty blocks for 320, 480, 2560, 3840 and 5120 pixels, which older versions of this page listed, contain no rules.
 
 ## Phones held sideways
 
@@ -57,9 +59,9 @@ The starter game's `js/options.js` sets:
 'Orientation': 'landscape',
 ```
 
-On a phone or tablet held upright, the game then shows a message over the menu asking the player to rotate the device. The engine goes by what the browser says the device is (an Android device, an iPhone or an iPad, among others), so a narrow window on a computer doesn't show it.
+On a phone or tablet held upright, the game then shows a message over the menu asking the player to rotate the device, with an **OK** button that closes it. The engine goes by what the browser says the device is (an Android device, an iPhone or an iPad, among others), so a narrow window on a computer doesn't show it.
 
-![A phone screen, upright, with a white box reading "Please rotate your device to play" over the main menu|The orientation message on a phone held upright](../assets/style-and-design/orientation-warning.webp)
+![A phone screen, upright, with a white box reading "Please rotate your device to play" and an OK button over the main menu|The orientation message on a phone held upright](../assets/style-and-design/orientation-warning.webp)
 
 Set it to `'any'` (the engine's own default) to let players hold the device either way, or to `'portrait'` for a game made for upright phones. [Configuration](../configuration-options/README.md) describes the setting.
 
@@ -80,7 +82,7 @@ By default the scene fills whatever shape the screen has, and the scene picture 
 
 The engine resizes the area each time the window changes size. It also adds the `forceAspectRatio` class to the area, for your own rules.
 
-![The classroom scene in a 16:9 band in the middle of a 4:3 window, with black bars above and below; the text box and quick menu span the full width|ForceAspectRatio set to 'Visuals' in a 1024 × 768 window](../assets/style-and-design/aspect-ratio-visuals.webp)
+![The afternoon scene with Mio and Yui in a 16:9 band in the middle of a 4:3 window, with black bars above and below; the text box and quick menu span the full width|ForceAspectRatio set to 'Visuals' in a 1024 × 768 window](../assets/style-and-design/aspect-ratio-visuals.webp)
 
 ## Write your own responsive CSS
 
@@ -89,16 +91,16 @@ Write the rules for narrow screens first, outside any `@media` block, then add a
 ```css
 /* Phones: a taller text box, since lines wrap more */
 [data-component="text-box"] {
-	min-height: 35%;
-	max-height: 35%;
+  min-height: 35%;
+  max-height: 35%;
 }
 
 /* From 601px: back to the engine's size */
 @media screen and (min-width: 37.56255em) {
-	[data-component="text-box"] {
-		min-height: 25%;
-		max-height: 25%;
-	}
+  [data-component="text-box"] {
+    min-height: 25%;
+    max-height: 25%;
+  }
 }
 ```
 

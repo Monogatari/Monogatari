@@ -29,24 +29,24 @@ For one layer of a layered sprite, `'hide character <id>:<layer>'`, see [Charact
 
 ```js
 monogatari.assets('scenes', {
-  'classroom': 'classroom.svg',
+  'afternoon': 'afternoon.jpg',
 });
 
 monogatari.characters({
   'm': {
     name: 'Mio',
-    color: '#f2a1c3',
+    color: '#ff8aa8',
     directory: 'mio',
     sprites: {
-      'normal': 'normal.png',
+      'happy': 'happy.png',
     },
   },
 });
 
 monogatari.script({
   'Start': [
-    'show scene classroom',
-    'show character m normal at left with fadeIn',
+    'show scene afternoon',
+    'show character m happy at left with fadeIn',
     'm I have to go. See you tomorrow!',
     'hide character m at right with fadeOut duration 2s',
     'Mio walks off.',
@@ -55,7 +55,7 @@ monogatari.script({
 });
 ```
 
-Put `classroom.svg` in `assets/scenes/` and Mio's `normal.png` in `assets/characters/mio/`. After her line, Mio jumps to the right side and fades out over two seconds while the narration shows: the game doesn't wait for the animation.
+Put `afternoon.jpg` in `assets/scenes/` and Mio's `happy.png` in `assets/characters/mio/`. After her line, Mio jumps to the right side and fades out over two seconds while the narration shows: the game doesn't wait for the animation.
 
 More forms:
 
@@ -75,7 +75,7 @@ More forms:
 A `show character` statement can name the animation its sprite leaves with, as a class that starts with `end-`. A plain `hide character` then plays it:
 
 ```js
-'show character m normal with fadeIn end-fadeOut',
+'show character m happy with fadeIn end-fadeOut',
 'm Bye!',
 'hide character m',
 ```
@@ -84,13 +84,10 @@ Mio fades out after *Bye!*
 
 ## What happens to the sprite
 
-- **No animation:** the sprite is removed at once.
 - **With an animation:** the sprite gets the classes and a `data-visibility="invisible"` attribute, and is removed when its CSS animation ends.
+- **Without one:** the sprite is removed at once. That includes classes that don't animate anything, such as a position, a typo like `fadeOt`, or a class of your own without an animation.
 
 The character leaves the game state at once, even while the animation still plays.
-
-> [!WARNING]
-> The classes after `with` must include an animation. With a class that doesn't animate anything (a typo such as `fadeOt`, or a class of your own without an animation), the sprite never leaves the screen, although the game no longer counts it as shown. A later `show character` for the same character adds a second sprite.
 
 ## How it advances
 

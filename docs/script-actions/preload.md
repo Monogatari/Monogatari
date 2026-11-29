@@ -37,42 +37,42 @@ Other kinds, such as videos, can't be preloaded: the console says *No loader reg
 
 ```js
 monogatari.assets('scenes', {
-  'classroom': 'classroom.svg',
-  'rooftop': 'rooftop.svg',
+  'afternoon': 'afternoon.jpg',
+  'nightLight': 'night-light.jpg',
 });
 
 monogatari.assets('music', {
-  'afternoon': 'afternoon.mp3',
+  'theme': 'theme.mp3',
 });
 
 monogatari.characters({
   'y': {
     name: 'Yui',
-    color: '#5bcaff',
+    color: '#c28cf0',
   },
 });
 
 monogatari.script({
   'Start': [
-    'show scene classroom',
-    'preload scene rooftop',
-    'preload music afternoon',
-    'y Class is almost over.',
-    'y Let\'s go up to the roof.',
-    'show scene rooftop',
-    'play music afternoon with loop',
+    'show scene afternoon',
+    'preload scene nightLight',
+    'preload music theme',
+    'y It\'s getting late.',
+    'y Let\'s stay until the lamps come on.',
+    'show scene nightLight',
+    'play music theme with loop',
     'y Here we are.',
     'end',
   ],
 });
 ```
 
-Put the scenes in `assets/scenes/` and `afternoon.mp3` in `assets/music/`. The two `preload` statements start the downloads while the player reads Yui's first lines, so the rooftop and the music are ready when the story gets there.
+Put the scenes in `assets/scenes/` and `theme.mp3` in `assets/music/`. The two `preload` statements start the downloads while the player reads Yui's first lines, so the night scene and the music are ready when the story gets there.
 
 ## Wait for an asset with `blocking`
 
 ```js
-'preload music afternoon blocking'
+'preload music theme blocking'
 ```
 
 With `blocking`, the next statement runs only once the asset is downloaded and decoded, and the player's clicks do nothing meanwhile. Use it right before an asset that must not be late, such as music that starts with a scene; without `blocking`, `preload` never holds the game up.
@@ -84,12 +84,12 @@ A block names a list of assets. Register your blocks in `js/script.js`:
 ```js
 monogatari.action('Preload').blocks({
   'chapter_one': {
-    scenes: ['classroom', 'rooftop'],
-    music: ['afternoon'],
+    scenes: ['afternoon', 'nightLight'],
+    music: ['theme'],
     sounds: ['bell'],
     images: ['letter'],
     characters: {
-      'y': ['normal', 'happy'],
+      'y': ['happy', 'smiling'],
     },
   },
 });
@@ -121,8 +121,8 @@ A block named `default` is preloaded when the game starts, while the loading scr
 ```js
 monogatari.action('Preload').blocks({
   'default': {
-    scenes: ['classroom'],
-    music: ['afternoon'],
+    scenes: ['afternoon'],
+    music: ['theme'],
   },
 });
 ```
@@ -131,7 +131,9 @@ Without a `default` block, the loading screen instead downloads every asset you 
 
 ## Opened from a file
 
-Images, scenes and sprites preload with the game opened from its file. Audio doesn't: the browser refuses to let the game read the file, the console shows the error (*Preload: Failed to preload music asset "afternoon"*), and the game goes on. The `default` block isn't loaded at startup either. See [What works opened from a file](../start-here/open-your-game.md#what-works-opened-from-a-file).
+Images, scenes and sprites preload with the game opened from its file. Audio is skipped: the browser won't let the game read the track's data, so there is nothing to keep ready, and the track plays when its `play` statement runs, through a plain audio player. The `default` block isn't loaded at startup either. See [What works opened from a file](../start-here/open-your-game.md#what-works-opened-from-a-file).
+
+Before 2.9.0, preloading audio opened from a file logged an error for each track (*Preload: Failed to preload music asset "theme"*).
 
 ## How it advances
 
@@ -140,9 +142,12 @@ Without `blocking`, the game moves on to the next statement at once. With `block
 `preload` never fails the statement. An asset it can't load is reported in the browser's console, and the game goes on:
 
 - *Preload: Asset "&lt;name&gt;" not found in category "&lt;kind&gt;"*: the name isn't declared.
+- *Preload: Character "&lt;id&gt;" not found*: no character has that id.
 - *Preload: Sprite "&lt;sprite&gt;" not found for character "&lt;id&gt;"*: the character has no sprite of that name in its `sprites` (expressions can't be preloaded).
 - *Preload: Block "&lt;block&gt;" not found*: no block of that name is registered.
 - *Preload: Failed to preload …*: the file couldn't be downloaded or decoded.
+
+A name that isn't declared also opens an error dialog while you develop (see below).
 
 ## Going back
 
@@ -150,7 +155,14 @@ Without `blocking`, the game moves on to the next statement at once. With `block
 
 ## What the debug module reports
 
-`preload` opens no error dialog: what goes wrong is only reported in the browser's console (see [How it advances](#how-it-advances)).
+A name the game never declared, the most common mistake, opens a dialog once the statement's files have finished:
+
+| Title | When |
+| :--- | :--- |
+| There is no file to preload for "…" | A `preload music`, `preload scene`, `preload character` (and so on) statement names something that isn't declared. The title shows the kind and the name, like `music: afternon`. |
+| The preload block "…" names files your game never declared | A block, the `default` one included, lists names that aren't declared. **Names Not Declared** lists them all, each with its kind (`scenes: hal`, `characters: y happy`). The rest of the block is preloaded. |
+
+The other problems in [How it advances](#how-it-advances), such as a file that can't be downloaded, are only reported in the browser's console. A file of the `default` block that fails to load also opens the dialog [Some of your game's files could not be preloaded](../help/diagnosing-errors.md#files-music-and-saving).
 
 ## Related pages
 

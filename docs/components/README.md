@@ -8,7 +8,7 @@ description: Every piece of Monogatari's interface, from the main menu to the te
 
 Everything the player sees around the story is a component: the main menu, the text box, the save screen, the choices. A component is a custom HTML element, like `<text-box>` or `<main-menu>`, with its own markup, styles and behavior. You can restyle any of them from your game's CSS, change what some of them show from your game's JavaScript, and replace one with your own version.
 
-This section has one page per component. Each says what it is, where it lives, its markup and the classes and attributes you can style, its properties, the CSS variables that style it, how to replace or extend it, and shows a screenshot of it from a real Monogatari 2.8.1 game.
+This section has one page per component. Each says what it is, where it lives, its markup and the classes and attributes you can style, its properties, the CSS variables that style it, how to replace or extend it, and shows a screenshot of it from a real Monogatari 2.9.0 game.
 
 > [!NOTE]
 > Everything on these pages is done by editing your game's own files with a text editor: `index.html`, `style/main.css` and `js/main.js`. Nothing needs a build step or any tool installed. If you haven't opened those files yet, start with [Start Here](../start-here/README.md) and [The project folder](../start-here/the-project-folder.md).
@@ -70,7 +70,7 @@ Screens get two more. Each sets a `data-screen` attribute to its tag without `-s
 
 Add CSS rules to your game's `style/main.css`. `index.html` loads it after the engine's stylesheet (`engine/core/monogatari.css`), so your rules win when they're as specific as the engine's.
 
-Monogatari 2.8.1 has a short list of CSS variables (custom properties) for the colors and sizes most components share. They're set on `:root`, so you change them there:
+Monogatari 2.9.0 has a short list of CSS variables (custom properties) for the colors and sizes most components share. They're set on `:root`, so you change them there:
 
 | Variable | Default | What it styles |
 | --- | --- | --- |
@@ -80,7 +80,7 @@ Monogatari 2.8.1 has a short list of CSS variables (custom properties) for the c
 | `--character-name-color` | `#ffffff` | A speaker's name in the text box when the character has no `color`. |
 | `--quick-menu-text-color` | `rgba(125, 125, 125, 0.5)` | The quick menu's icons on narrow screens. |
 | `--quick-menu-height` | `2.5rem` | The quick menu's height. The text box sits right above it on wide screens. |
-| `--cursor-blinker`, `--cursor-speed`, `--cursor-easing` | `'\|'`, `0.53s`, `cubic-bezier(1, 0, 0, 1)` | The typing cursor, when it's turned on (see [Type Writer](type-writer.md#show-a-typing-cursor)). |
+| `--cursor-blinker`, `--cursor-speed`, `--cursor-easing` | `'\|'`, `0.53s`, `cubic-bezier(1, 0, 0, 1)` | The typing cursor, when the `TypingCursor` setting turns it on (see [Type Writer](type-writer.md#show-a-typing-cursor)). |
 | `--character-move-speed`, `--character-move-easing` | `0.2s`, `ease` | How fast a character slides when it moves to a new position. |
 
 For example:
@@ -110,7 +110,7 @@ To change how a component works or what it draws, make your own version of it in
 const HelpScreen = monogatari.component('help-screen');
 
 class StoryHelpScreen extends HelpScreen {
-  render () {
+  render() {
     return super.render() + '<p class="story-help">Your choices change the ending. Save often.</p>';
   }
 }
@@ -133,8 +133,7 @@ monogatari.component('help-screen').template((help) => `
 
 Whichever way you choose, keep the elements and attributes the engine uses (each page lists them under "Replace or extend it"); here, the back button's `data-action="back"`.
 
-> [!WARNING]
-> The built-in components are connected to the engine only when `monogatari.init()` runs. Their own methods that use the engine, like the menus' `addButton()`, throw a `TypeError` when called before that: in `js/script.js`, at the top of `js/main.js`, or inside `$_ready(…)` outside the `.then(…)` (Chrome says `Cannot read properties of undefined (reading 'configuration')`). The error stops the rest of that file, so in `js/main.js` the game never starts. Call them inside the `init` part of `js/main.js`, the `.then(() => { … })` after `monogatari.init('#monogatari')`: by then the engine has set every component up. Extending a class and registering it, as above, works anywhere before `init()`.
+The components' own methods, like the menus' `addButton()`, work anywhere in your game's files. Inside the `init` part of `js/main.js`, the `.then(() => { … })` after `monogatari.init('#monogatari')`, every component is on the page and set up, so that's the place for a change that needs what the engine does when the game starts. Before 2.9.0, those methods threw a `TypeError` anywhere else.
 
 The engine finds most components by their tag or their `data-component` attribute: the Dialog action looks for `[data-component="text-box"]`, the menus look for `[data-component="quick-menu"]`, the choices are removed with `choice-container`. A replacement must keep the tag, which a subclass does.
 

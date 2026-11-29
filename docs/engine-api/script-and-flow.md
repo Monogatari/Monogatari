@@ -30,6 +30,8 @@ The options don't change what `proceed()` does; they tell the actions who is ask
 
 First, every action and component is asked whether the game may move ([the checks](#the-checks-that-hold-the-game)). If one refuses, the promise rejects with its reason and nothing moves. Otherwise the engine runs the next statement, and the promise resolves once that statement has run. A statement that goes on by itself (a scene change, a sound) runs the one after it too, until a statement waits for the player.
 
+The promise also resolves when the statement fails: the error dialog says why, and the game waits on the failed statement, so the next `proceed()` goes on with the one after it ([When a statement fails](../script-actions/README.md#when-a-statement-fails)).
+
 ```js
 monogatari.registerListener('next-line', {
   callback: () => {
@@ -44,7 +46,7 @@ A button with `data-action="next-line"` now advances the dialog. [`registerListe
 
 While a line of dialog is still typing, `proceed()` finishes the line instead of advancing, and rejects with `TypeWriter effect has not finished.` The next call advances. That's why the first click on a line shows all of it and the second goes on.
 
-Wait for one call to settle before you make the next. Two calls made together both pass the checks and both advance, which can skip a statement.
+A call made while another `proceed()` or `rollback()` is still asking the actions is refused, with `Another proceed or rollback is being checked.`: a double click moves the game once. Before 2.9.0, two calls made together could both advance and skip a statement.
 
 ### Why a move is refused
 
@@ -53,10 +55,11 @@ A refused `proceed()` rejects with one of these reasons. Most are `Error` object
 | Reason | What holds the game |
 | :--- | :--- |
 | `Extra condition check failed.` (a plain string) | One of the engine's own conditions: a dialog with the `modal` class is open (an [alert](screens-and-interface.md#alert), a [message](../script-actions/message.md), an error dialog), [distraction-free mode](#distractionfree) is on, another `proceed()` or `rollback()` is still running, or the deprecated `block` global is set. |
+| `Another proceed or rollback is being checked.` | Another `proceed()` or `rollback()` started a moment earlier and is still asking the actions and components. |
 | `Game screen is not visible.` | The game screen is hidden: the main menu or another screen is open. |
 | `TypeWriter effect has not finished.` | A line was still typing. The call finished it. |
 | `Choice is waiting for input` | A [choice](../script-actions/choices.md) waits for a pick. |
-| `Waiting for user input` | An [input](../script-actions/input.md) waits for an answer, or a [notification](../script-actions/notifications.md) holds the game. |
+| `Waiting for user input` | An [input](../script-actions/input.md) waits for an answer. |
 | `Message waiting for dismissal` | A [message](../script-actions/message.md) is open. |
 | `Wait period has not ended` | A [`wait`](../script-actions/wait.md) statement is counting down. |
 | `Video is still playing`, `Playing video must end before proceeding.` | A [video](../script-actions/show-video.md) shown as `immersive` or `modal` must end first. |
@@ -74,7 +77,7 @@ Runs the next statement without asking anything.
 next(): Promise<void>
 ```
 
-It adds one to `step` and runs the statement there. It skips every check `proceed()` makes: called while a choice waits, it runs the statement after the choice anyway, and at the end of a label it runs a statement that doesn't exist (the console reports `The action did not match any of the ones registered.`). The engine calls it after a statement that goes on by itself. Your code should call [`proceed()`](#proceed).
+It adds one to `step` and runs the statement there. It skips every check `proceed()` makes: called while a choice waits, it runs the statement after the choice anyway. At the last statement of a label it runs nothing, opens the **The label "…" ran out of statements** dialog and stays where it is. The engine calls it after a statement that goes on by itself. Your code should call [`proceed()`](#proceed).
 
 ### `run()`
 
@@ -89,7 +92,7 @@ run(statement: string | object | function, shouldAdvance?: boolean): Promise<{ a
 | `statement` | `string`, `object` or `function` | | The statement, written as it would be in the script. |
 | `shouldAdvance` | `boolean` | `true` | Whether to go on to the next statement of the label when the statement says it goes on by itself. Pass `false` to run it and stay where you are. |
 
-It resolves with `{ advance }`: whether the statement goes on by itself. It rejects with `Statement was null.` for `null`, and with `The action did not match any of the ones registered.` for an object no action recognizes. A text statement always runs: one no other action recognizes is a line of dialog.
+It resolves with `{ advance }`: whether the statement goes on by itself. It rejects when the statement fails: with `Statement was null.` for `null`, with `The action did not match any of the ones registered.` for an object no action recognizes (the **No action can run this statement** dialog), and with the action's own error otherwise. The error dialog shows in every case, so catch the rejection (`.catch(() => {})`) when you have nothing else to do with it. A text statement always runs: one no other action recognizes is a line of dialog.
 
 ```js
 monogatari.run('y I almost forgot.', false);
@@ -116,7 +119,7 @@ It does nothing (and resolves) when:
 
 Otherwise every action and component is asked whether the game may go back. The promise rejects when one refuses, or with `Extra condition check failed.` when distraction-free mode is on, another `proceed()` or `rollback()` is still running, or the deprecated `block` global is set. Then the engine undoes the previous statement through its action's `revert()`. An action can ask to keep going: undoing a scene change also undoes the statement before it, and so on, until a statement that waits for the player (a line of dialog, a choice) is back on the screen.
 
-Going back across a `jump` returns to the label the game jumped from. A plain function in the script can't be undone, so going back stops at the statement after it; [JavaScript Functions](../script-actions/javascript.md) shows how to write one that can.
+Going back across a `jump` returns to the label the game jumped from. A plain function in the script can't be undone, so going back stops at the statement after it; [JavaScript Functions](../script-actions/javascript.md) shows how to write one that can. A statement that failed when it ran has nothing to undo: going back steps over it to the one before.
 
 ### `previous()`
 
@@ -148,7 +151,7 @@ Turns auto-play on or off. With it on, the game advances by itself.
 autoPlay(enable: boolean): void
 ```
 
-With `true`, it calls `proceed({ autoPlay: true })` every few seconds: the player's `AutoPlaySpeed` preference (5 by default). A refused move is tried again at the next tick, so auto-play waits through choices and inputs until the player answers. The quick menu's **Auto** button turns it on and off, and its label changes to **Stop** while it runs. `false` stops it.
+With `true`, it calls `proceed({ autoPlay: true })` every few seconds: the player's `AutoPlaySpeed` preference (5 by default). A refused move is tried again at the next tick, so auto-play waits through choices and inputs until the player answers. The quick menu's **Auto** button turns it on and off, and its label changes to **Stop** while it runs. `false` stops it at once: no statement advances after it.
 
 Opening any screen with [`showScreen()`](screens-and-interface.md#showscreen) (the save screen, the settings) stops auto-play too.
 
@@ -174,30 +177,10 @@ monogatari.setting('Skip', 100);
 monogatari.skip(true);
 ```
 
-> [!WARNING]
-> In 2.8.1 the quick menu's **Skip** button and the <kbd>S</kbd> key can't turn skipping on: they always turn it off, because the engine reads "skip is off" as "skip is on". Calling `skip(true)` from your code works.
+The quick menu's **Skip** button and the <kbd>S</kbd> key turn skipping on, and off again. The button is only there when `Skip` is above `0` as the game starts. Read whether it's on with `monogatari.global('skip')`: the skip timer while skipping, `undefined` when it's off.
 
-<details class="docs-more">
-<summary>Make the Skip button and the S key work in 2.8.1</summary>
-
-Replace the engine's `skip` listener once `init()` has resolved, and bind the key again. In `js/main.js`:
-
-```js
-monogatari.init('#monogatari').then(() => {
-  const toggleSkip = () => {
-    if (monogatari.global('playing')) {
-      monogatari.skip(monogatari.globals().skip === null);
-    }
-  };
-
-  monogatari.registerListener('skip', { callback: toggleSkip }, true);
-  monogatari.keyboardShortcut('s', toggleSkip);
-});
-```
-
-`globals().skip` holds the skip timer while skipping and `null` when it's off. With a `Skip` setting above `0`, the **Skip** button and <kbd>S</kbd> now turn skipping on and off.
-
-</details>
+> [!NOTE]
+> Before 2.9.0, the **Skip** button and the <kbd>S</kbd> key couldn't turn skipping on; only `skip(true)` from code worked.
 
 ### `distractionFree()`
 
@@ -242,12 +225,9 @@ Puts the game back to how a new game starts. The `end` statement calls it before
 resetGame(): Promise<unknown[]>
 ```
 
-It stops auto-play and skip mode, sets `step` to `0` and `label` to the `Label` setting, empties the [history](state-and-storage.md#history), and runs every action's `reset()` and every component's `onReset()`, which clear the scene, the characters, the music and the rest. It puts the storage variables back to the values they had when the game started (what `js/storage.js` gave them).
+It stops auto-play and skip mode, sets `step` to `0` and `label` to the `Label` setting, empties the [history](state-and-storage.md#history), and runs every action's `reset()` and every component's `onReset()`, which clear the scene, the characters, the music and the rest. It puts the storage back to what it was when the game started (what `js/storage.js` declared): a variable your game added while it played, one that `js/storage.js` doesn't declare, is removed. Before 2.9.0 such a variable kept its value after a reset.
 
 It doesn't change which screen shows: call it from the game screen and the game screen stays, empty. The promise resolves when every action and component has reset.
-
-> [!NOTE]
-> A variable your game added to the storage while it played, one that `js/storage.js` doesn't declare, keeps its value after a reset. Declare every variable in `js/storage.js` so a new game starts it fresh.
 
 ## Random numbers
 
@@ -266,7 +246,7 @@ monogatari.storage({ roll: 0 });
 
 monogatari.script({
   'Start': [
-    function () {
+    function() {
       this.storage({ roll: this.random(1, 6) });
     },
     'y You rolled a {{roll}}.',

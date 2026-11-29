@@ -19,8 +19,8 @@ The script is a list of **labels**. A label is a named list of **statements**, a
 ```js
 monogatari.script({
   'Start': [
-    'show scene classroom with fadeIn',
-    'y Good morning!',
+    'show scene afternoon with fadeIn',
+    'y Good afternoon!',
     'jump Library',
   ],
 
@@ -35,7 +35,7 @@ This script has two labels, `Start` and `Library`. The game plays the statements
 
 Each label is written as its name in quotes, a colon, and its statements between square brackets. Every statement and every label ends with a comma.
 
-A missing comma is the most common reason a script stops working. The browser can't read the file at all, so the game has no story left. While you develop, a dialog titled "An Unknown Error Occurred" opens when the page loads. Served, or opened from the file in Firefox, it names the file and the line of the mistake; opened from the file in Chrome, it only says "Script error." and the browser's console has the line. [When Something Goes Wrong](../start-here/when-something-goes-wrong.md) shows how to find it.
+A missing comma is the most common reason a script stops working. The browser can't read the file at all, so the game has no story left. While you develop, a dialog titled "There is a mistake in js/script.js" opens when the page loads. Served, it gives the line of the mistake; opened from the file, the browser keeps the line for its console. [When Something Goes Wrong](../start-here/when-something-goes-wrong.md) shows how to find it.
 
 Label names are case-sensitive: `jump library` doesn't find the `Library` label.
 
@@ -59,8 +59,8 @@ A statement is a string, an object or a function:
 monogatari.script({
   'Start': [
     // A string: dialog, and most actions
-    'show scene classroom',
-    'y Look, the window is open.',
+    'show scene afternoon',
+    'y Look, the doors are open.',
 
     // An object: actions with several parts, like a choice
     {
@@ -73,7 +73,7 @@ monogatari.script({
 
   'Stay': [
     // A function: your own JavaScript, run at this point of the story
-    function () {
+    () => {
       console.log('The player decided to stay');
     },
     'y I am glad you stayed.',
@@ -99,17 +99,17 @@ Some statements wait for the player and some don't:
 
 ```js
 'Start': [
-  'show scene classroom',               // runs, moves on
-  'show character y happy at left',     // runs, moves on
-  'play music afternoon with loop',     // runs, moves on
-  'y The bell rang an hour ago!',       // waits for the player
+  'show scene afternoon',               // runs, moves on
+  'show character y happy at right',    // runs, moves on
+  'play music theme with loop',         // runs, moves on
+  'y Class ended an hour ago!',         // waits for the player
   'end',
 ],
 ```
 
 ## End every label
 
-A label must end with a statement that says where to go next: `end`, or a `jump` to another label. When a label runs out of statements, the game stays on its last line and nothing happens when the player clicks: there is no error dialog to tell you why.
+A label must end with a statement that says where to go next: `end`, or a `jump` to another label. When a label runs out of statements, the game stays on its last line, and a click opens a dialog titled `The label "Start" ran out of statements` (with the label's name) instead of moving on.
 
 ## Move to another label with `jump`
 
@@ -133,7 +133,7 @@ The player doesn't notice the jump: after "You reach a fork in the road.", the n
 
 - **The text box is emptied** by a jump, unless it's showing a page of [NVL text](writing-dialog.md#show-a-page-of-text-nvl), which goes on across the jump.
 - **Going back** after a jump returns to the label the player came from.
-- **A jump to a label that doesn't exist** opens a dialog titled `The label "Forest" does not exist`, which lists the labels your script has. The game stops on that statement: fix the name and reload the page.
+- **A jump to a label that doesn't exist** opens a dialog titled `The label "Forest" does not exist`, which lists the labels your script has. The game skips the jump: after you close the dialog, the next click shows the statement after it. Fix the name and reload the page.
 
 [Jump](../script-actions/jump.md) has the details.
 
@@ -184,7 +184,7 @@ A function in the script runs your JavaScript at that point of the story. Inside
 ```js
 'Start': [
   'You find a coin on the ground.',
-  function () {
+  function() {
     const coins = this.storage('coins');
 
     this.storage({ coins: coins + 1 });
@@ -202,7 +202,7 @@ This needs a `coins` variable declared in `js/storage.js`, like `coins: 0`. Afte
 In an arrow function (`() => { … }`), `this` isn't the engine: write `monogatari.storage(…)` there instead.
 
 > [!WARNING]
-> A function that throws an error opens a dialog titled "An error occurred while trying to run a Function." and **the game stops there**: neither clicks nor the Back button move it again. Fix the function and reload the page.
+> A function that throws an error opens a dialog titled "An error occurred while trying to run a Function." The rest of the function doesn't run, and the next click goes on with the statement after it. Fix the function and reload the page.
 
 ### Going back past a function
 
@@ -213,12 +213,12 @@ To let the player go back, write the function as a `Function` object with an `Ap
 ```js
 {
   'Function': {
-    'Apply': function () {
+    'Apply': function() {
       const coins = this.storage('coins');
 
       this.storage({ coins: coins + 1 });
     },
-    'Revert': function () {
+    'Revert': function() {
       const coins = this.storage('coins');
 
       this.storage({ coins: coins - 1 });
@@ -236,7 +236,7 @@ A `Conditional` statement runs one of its branches depending on what a function 
 ```js
 {
   'Conditional': {
-    'Condition': function () {
+    'Condition': function() {
       return this.storage('coins') >= 3;
     },
     'True': 'y You can afford the scarf.',

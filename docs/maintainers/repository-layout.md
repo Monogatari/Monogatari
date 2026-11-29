@@ -22,10 +22,11 @@ This page walks through the repository as it is at the `v2.8.1` tag, folder by f
 | `docs/` | These docs, published to monogatari.io/v2. See [Writing and Publishing the Docs](writing-docs.md). |
 | `.github/` | `FUNDING.yml` and two workflows: `lint.yml` (lint and type check) and `test.yml` (build and Cypress). |
 | `build.ts` | The build script. `bun build.ts` builds everything; flags build one part. See [Building and Packaging](building-and-packaging.md). |
+| `scripts/cypress.ts` | What `bun run test` runs: Cypress in Google Chrome, or Chromium where Chrome isn't installed. See [Testing the Engine](testing.md). |
 | `package.json` | The package `@monogatari/core`, its version, scripts, exports and dependencies. |
 | `bun.lock` | The lockfile `bun install` reads. |
 | `tsconfig.json` | TypeScript settings for `src/` only (`"include": ["src/**/*"]`), strict, with `noEmit`. |
-| `eslint.config.mjs` | ESLint's flat config: the recommended JavaScript and TypeScript rules, with `no-unused-vars`, `no-explicit-any` and `no-this-alias` turned off. It ignores `lib/`, `dist/` and `src/vendor/`. |
+| `eslint.config.mjs` | ESLint's flat config: the recommended JavaScript and TypeScript rules on `src/` (with `no-unused-vars`, `no-explicit-any` and `no-this-alias` turned off), and the house style from `@aegis-framework/eslint-config` on every hand-written script. It leaves out the built bundles and declarations (`lib/`, `dist/engine/core/`, `dist/engine/debug/`, `dist/types/`) and vendored code. |
 | `cypress.config.js` | Cypress's config: the spec pattern `cypress/e2e/**/*.{js,jsx,ts,tsx}` and the Cypress Cloud project id. |
 | `.editorconfig` | Two-space indentation, LF line endings, UTF-8, trailing whitespace trimmed. |
 | `.nvmrc` | `v25`, the Node version for tools that read it. |
@@ -76,7 +77,7 @@ A few things to know before you open these files:
 - **Actions are files named after their class** (`ShowCharacter.ts`), and their `id` is what `monogatari.action()` looks up (`'Show::Character'`). **Components are folders named after their tag** (`text-box/`).
 - **The order of `_actions` in `src/index.ts` matters.** The engine asks each action in that order whether it takes a statement, and `Dialog` takes any string, so it is last.
 - **`src/style/kayros.css` is a local copy** of the Kayros CSS framework. The comment above its import in `src/index.css` says it was repurposed and kept to avoid breaking changes. Its utility classes (`.left`, `.right`, `.center`…) share names with classes the engine puts on sprites, which caused the bug in [stage 3 of the learning path](learning-path.md#stage-3-reproduce-a-real-bug-then-fix-it).
-- **`src/components/credits-screen/index.css` is not imported** by `src/index.css`, so its rules never reach the built stylesheet. Every other component's CSS is.
+- **Every component's `index.css` is imported** by `src/index.css`, which is how its rules reach `monogatari.css`. A new component's stylesheet needs its own `@import` line there: nothing else warns when one is missing (`credits-screen` lacked it until 2.9.0).
 
 ## `dist/`: the starter game and the bundles
 
@@ -93,6 +94,7 @@ dist/
 │   ├── debug/          BUILD OUTPUT: debug.js and its source map
 │   ├── electron/       the Electron host: index.js, preload.js, notarize.js, entitlements.mac.plist
 │   ├── electrobun/     the Electrobun host: index.ts (main process), view.ts (webview bridge)
+│   ├── desktop/        storage.js: the files both hosts keep for the FileSystem storage adapter
 │   └── LICENSE
 ├── types/              BUILD OUTPUT: the .d.ts declarations of src/
 ├── service-worker.js   caches the game for offline play when served

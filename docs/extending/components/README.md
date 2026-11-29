@@ -113,9 +113,9 @@ Give the variable a starting value in `js/storage.js`, next to the variables alr
 ```js
 monogatari.storage({
   player: {
-    name: ''
+    name: '',
   },
-  affection: 0
+  affection: 0,
 });
 ```
 
@@ -124,25 +124,27 @@ And change it from the script, with a function the player can go back past:
 ```js
 monogatari.script({
   'Start': [
-    'show scene #4a4e69',
+    'show scene afternoon',
+    'show character m happy at left',
     'You hold the door open for her.',
     { 'Function': {
-      'Apply': function () {
+      'Apply': function() {
         this.storage({ affection: this.storage('affection') + 1 });
       },
-      'Revert': function () {
+      'Revert': function() {
         this.storage({ affection: this.storage('affection') - 1 });
-      }
+      },
     } },
+    'show character m smiling at left',
     'She smiles.',
-    'end'
-  ]
+    'end',
+  ],
 });
 ```
 
 Start the game: the badge reads "Affection 0 / 5", and "Affection 1 / 5" when "She smiles." shows. Press **Back** and it reads 0 again.
 
-![The game screen with a badge reading "Affection 1 / 5" in its top right corner and the line "She smiles." in the text box|The AffectionMeter component in the starter game](../../assets/extending/affection-meter.webp)
+![Mio smiling on the left, in front of the Palacio de Bellas Artes, with a badge reading "Affection 1 / 5" in the top right corner and the line "She smiles." in the text box|The AffectionMeter component in the tutorial's game](../../assets/extending/affection-meter.webp)
 
 What each part does:
 
@@ -209,8 +211,8 @@ $_ready(() => {
       string: 'About',
       data: {
         action: 'open-screen',
-        open: 'about'
-      }
+        open: 'about',
+      },
     });
   });
 });
@@ -221,7 +223,7 @@ The main menu now reads **Start**, **Load**, **Settings**, **About**, **Help**. 
 ![A screen with a round back arrow in its top left corner, the title "About" and the sentence "A short story written for a weekend game jam."|The AboutScreen component, opened from the main menu](../../assets/extending/about-screen.webp)
 
 - `data-action="open-screen"` with `data-open="about"` opens the screen whose `data-screen` is `about`, and `data-action="back"` on a screen goes back to where the player came from. Both are handled by the engine, so the screen needs no code of its own for them.
-- The button is added inside `.then(…)` because the built-in menus aren't set up until `monogatari.init()` has run. Called above `$_ready(…)`, `addButtonAfter()` stops `js/main.js` with "Cannot read properties of undefined (reading 'configuration')".
+- `addButtonAfter()` works above `$_ready(…)` too. Inside `.then(…)`, the buttons the engine adds when the game starts are already there, so you can add after **Credits** or **Gallery**.
 - `data-string="About"` and `this.engine.string('About')` give the title in the player's language. Each language your game offers needs an `About` string: see [Translating the Interface](../translations.md).
 
 ## Components an action creates

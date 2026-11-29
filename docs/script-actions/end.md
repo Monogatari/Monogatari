@@ -30,14 +30,13 @@ If the `ShowMainScreen` setting is `false`, there's no main menu to show: the ga
 
 Saves aren't touched, and neither are the images unlocked in the [gallery](image-gallery.md).
 
-> [!WARNING]
-> A text box hidden with [`hide textbox`](hide-textbox.md) stays hidden in the next game. Put `'show textbox'` before `'end'` if you hid it.
+A text box hidden with [`hide textbox`](hide-textbox.md) shows again in the next game. (Before 2.9.0 it stayed hidden.)
 
 ## End the game
 
 ```js
 monogatari.characters({
-  'y': { name: 'Yui', color: '#5bcaff' },
+  'y': { name: 'Yui', color: '#c28cf0' },
 });
 
 monogatari.script({

@@ -6,6 +6,11 @@ export declare class Particles extends Action {
         particles: Record<string, any>;
     };
     static stop(): void;
+    /**
+     * Show a particle system again from its statement, as going back and
+     * loading a save do, without adding it to the history.
+     */
+    static restore(statement: string): Promise<void>;
     static setup(): Promise<void>;
     static reset(): Promise<void>;
     static onLoad(): Promise<void>;

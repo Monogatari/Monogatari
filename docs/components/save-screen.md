@@ -16,7 +16,7 @@ The save screen is where players keep their progress. They type a name for the s
 | Where it lives | In `index.html`, inside `<visual-novel>` (the starter game has it) |
 | Built on | `ScreenComponent` |
 | Screen name | `save` |
-| Source | [`src/components/save-screen/`](https://github.com/Monogatari/Monogatari/tree/v2.8.1/src/components/save-screen) |
+| Source | [`src/components/save-screen/`](https://github.com/Monogatari/Monogatari/tree/v2.9.0/src/components/save-screen) |
 
 ## When it opens
 
@@ -35,9 +35,9 @@ The list is a [Slot Container](slot-container.md) for the saves whose names star
 
 ```html
 <save-screen data-screen="save" class="animated active">
-  <button class="top left" data-action="back"><span class="fas fa-arrow-left"></span></button>
+  <button class="top left" data-action="back"><span class="fas fa-arrow-left"></span><span class="visually-hidden" data-string="Back">Back</span></button>
   <div class="horizontal horizontal--center">
-    <input type="text" placeholder="Save Slot Name" data-input="slotName" data-content="slot-name" required>
+    <input type="text" placeholder="Save Slot Name" data-string-placeholder="SaveSlotName" data-input="slotName" data-content="slot-name" required>
     <button data-string="Save" data-action="save">Save</button>
   </div>
   <div data-ui="slots" data-content="slots">
@@ -83,7 +83,7 @@ save-screen {
 
 ## Replace or extend it
 
-The words come from translation strings (`Save`, `SlotOverwrite`, `Overwrite`, `Cancel`). The placeholder "Save Slot Name" is written in the markup, not translated. To draw the screen differently, subclass it or give it a template (see [Components](README.md#change-or-replace-a-component)); keep the `[data-content="slot-name"]` field (the `save` listener reads it) and a `<slot-container type="save">` whose `label` is your `SaveLabel`.
+The words come from translation strings (`Save`, `SlotOverwrite`, `Overwrite`, `Cancel`, and `SaveSlotName` for the field's placeholder, which `data-string-placeholder` names). To draw the screen differently, subclass it or give it a template (see [Components](README.md#change-or-replace-a-component)); keep the `[data-content="slot-name"]` field (the `save` listener reads it) and a `<slot-container type="save">` whose `label` is your `SaveLabel`.
 
 ## Related pages
 

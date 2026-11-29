@@ -16,7 +16,7 @@ The main screen is the first thing players see after the game loads: the title s
 | Where it lives | In `index.html`, inside `<visual-novel>` (the starter game has it) |
 | Built on | `ScreenComponent` |
 | Screen name | `main` |
-| Source | [`src/components/main-screen/`](https://github.com/Monogatari/Monogatari/tree/v2.8.1/src/components/main-screen) |
+| Source | [`src/components/main-screen/`](https://github.com/Monogatari/Monogatari/tree/v2.9.0/src/components/main-screen) |
 
 ## When it appears
 
@@ -39,7 +39,7 @@ Then give the screen a picture and style the title in `style/main.css`. Paths in
 
 ```css
 main-screen {
-  background-image: url('../assets/scenes/rooftop.svg');
+  background-image: url('../assets/scenes/afternoon.jpg');
 }
 
 main-screen .game-title {
@@ -49,7 +49,7 @@ main-screen .game-title {
 }
 ```
 
-![The main screen with a rooftop at sunset behind it, the title After the Bell at the top and the menu buttons at the bottom right|The same screen with the title and the background above](../assets/components/main-screen-styled.webp)
+![The main screen with the Palacio de Bellas Artes in the afternoon behind it, the title After the Bell at the top and the menu buttons at the bottom right|The same screen with the title and the background above](../assets/components/main-screen-styled.webp)
 
 Every screen already covers its picture (`background-size: cover`, centered), so one rule is enough.
 
@@ -60,13 +60,13 @@ The main screen plays the music named by the `MainScreenMusic` setting while it'
 ```js
 // js/script.js
 monogatari.assets('music', {
-  'afternoon': 'afternoon.mp3'
+  'theme': 'theme.mp3',
 });
 ```
 
 ```js
 // js/options.js, inside monogatari.settings({ … })
-'MainScreenMusic': 'afternoon',
+'MainScreenMusic': 'theme',
 ```
 
 The music keeps playing while the player visits the settings, help or load screens from the main menu, and stops when the game starts. If no music asset has that name, the debug module shows "The music "afternoon" is not defined." and the screen stays silent.

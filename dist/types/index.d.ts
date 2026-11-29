@@ -12,6 +12,7 @@
  * =============================================================================
  */
 import '@fortawesome/fontawesome-free/js/all';
+import Monogatari from './monogatari';
 /**
  * =============================================================================
  * Exported Vendor Libraries
@@ -25,7 +26,6 @@ export { tsParticles } from '@tsparticles/engine';
 export * from '@tsparticles/slim';
 export * as RandomJS from './vendor/random-js';
 export * as Luxon from 'luxon';
-import Monogatari from './monogatari';
 /**
  * Export Monogatari Core
  */
@@ -35,6 +35,16 @@ export { default as ShadowComponent } from './lib/ShadowComponent';
 export * from './lib/ScreenComponent';
 export * from './lib/MenuComponent';
 export * from './lib/FancyError';
+/**
+ * The engine's types, for games and extensions written in TypeScript:
+ * StaticAction, StateMap, HistoryMap, GlobalsMap, GameSettings and the rest.
+ * Add your own keys to the maps with declaration merging:
+ *
+ *   declare module '@monogatari/core' {
+ *     interface StateMap { stamps: string[] }
+ *   }
+ */
+export type * from './lib/types';
 import AudioPlayer from './lib/AudioPlayer';
 export { AudioPlayer };
 export default Monogatari;

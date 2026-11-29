@@ -16,7 +16,7 @@ The quick menu is the bar of buttons the player has while playing: go back a ste
 | Tag | `<quick-menu>` |
 | Where it lives | In `index.html`, inside `<game-screen>` (the starter game has it) |
 | Built on | `MenuComponent` |
-| Source | [`src/components/quick-menu/`](https://github.com/Monogatari/Monogatari/tree/v2.8.1/src/components/quick-menu) |
+| Source | [`src/components/quick-menu/`](https://github.com/Monogatari/Monogatari/tree/v2.9.0/src/components/quick-menu) |
 
 ## The buttons it shows
 
@@ -26,7 +26,7 @@ The quick menu is the bar of buttons the player has while playing: go back a ste
 | `Hide` | Hide | `fas fa-eye` | `action: 'distraction-free'` | Hides the text box so the player can look at the scene, like the <kbd>H</kbd> key. While it's hidden the button reads **Show**, with the `fas fa-eye-slash` icon, and the bar loses its background. |
 | `Log` | Log | `far fa-comments` | `action: 'dialog-log'` | Opens the [Dialog Log](dialog-log.md). The dialog log adds this button after **Hide** when the game starts. |
 | `AutoPlay` | Auto | `fas fa-play-circle` | `action: 'auto-play'` | Turns auto-play on: the game moves to the next line by itself every few seconds (the player's Auto Play Speed). While it's on, the button reads **Stop** with the `fas fa-stop-circle` icon. |
-| `Skip` | Skip | `fas fa-fast-forward` | `action: 'skip'` | Turns skip mode on (the <kbd>S</kbd> key does too). Removed when the game starts if the `Skip` setting is `0` or less, which is the starter game's value. While it runs, the icon is `far fa-play-circle`. |
+| `Skip` | Skip | `fas fa-fast-forward` | `action: 'skip'` | Turns skip mode on, and off again with a second press (the <kbd>S</kbd> key does the same). Removed when the game starts if the `Skip` setting is `0` or less, which is the starter game's value. While it runs, the icon is `far fa-play-circle`. |
 | `Save` | Save | `fas fa-save` | `action: 'open-screen'`, `open: 'save'` | Opens the [Save Screen](save-screen.md). |
 | `Load` | Load | `fas fa-undo` | `action: 'open-screen'`, `open: 'load'` | Opens the [Load Screen](load-screen.md). |
 | `Settings` | Settings | `fas fa-cog` | `action: 'open-screen'`, `open: 'settings'` | Opens the [Settings Screen](settings-screen.md). |
@@ -34,11 +34,11 @@ The quick menu is the bar of buttons the player has while playing: go back a ste
 
 Opening any screen turns auto-play and skip mode off.
 
-![The game screen with the text box hidden: the two characters and the classroom, and the quick menu without its background, with Show instead of Hide|After pressing Hide: no text box, a see-through bar, and Show](../assets/components/quick-menu-hidden.webp)
+![The game screen with the text box hidden: the two characters in front of the palace, and the quick menu without its background, with Show instead of Hide|After pressing Hide: no text box, a see-through bar, and Show](../assets/components/quick-menu-hidden.webp)
 
 ## Add, remove or reorder buttons
 
-The quick menu has the same methods as the main menu: `addButton()`, `addButtonAfter()`, `addButtonBefore()`, `removeButton()`, `buttons()` and `button()`. The [Main Menu](main-menu.md#add-remove-or-reorder-buttons) page describes each one and the keys of a button. Call them inside the `init` part of `js/main.js`, the `.then(…)` after `monogatari.init('#monogatari')`: the engine connects the built-in menus to itself only while it starts, so called anywhere earlier they throw a `TypeError` and the rest of the file doesn't run.
+The quick menu has the same methods as the main menu: `addButton()`, `addButtonAfter()`, `addButtonBefore()`, `removeButton()`, `buttons()` and `button()`. The [Main Menu](main-menu.md#add-remove-or-reorder-buttons) page describes each one and the keys of a button. They work anywhere in your game's files; inside the `init` part of `js/main.js`, the `.then(…)` after `monogatari.init('#monogatari')`, they also see the **Log** button the dialog log adds when the game starts, and **Back** and **Skip** are already gone when the game turns them off.
 
 This adds a **Help** button before **Save** and removes **Quit**. `Help` already has a translation, so it needs no new string:
 
@@ -52,8 +52,8 @@ monogatari.init('#monogatari').then(() => {
     icon: 'fas fa-question-circle',
     data: {
       action: 'open-screen',
-      open: 'help'
-    }
+      open: 'help',
+    },
   });
 
   quickMenu.removeButton('Quit');
@@ -71,9 +71,9 @@ To set the whole list before the game starts, write it to the configuration, any
 
 ```html
 <quick-menu data-component="quick-menu" class="animated">
-  <button data-action="back" icon="fas fa-arrow-left" string="Back" tabindex="0">
+  <button data-action="back" icon="fas fa-arrow-left" string="Back" tabindex="0" aria-labelledby="quick-menu-label-0">
     <svg class="svg-inline--fa fa-arrow-left" data-icon="arrow-left" …></svg>
-    <span data-string="Back">Back</span>
+    <span data-string="Back" id="quick-menu-label-0">Back</span>
   </button>
   …
   <button data-action="end" icon="fas fa-times-circle" string="Quit" tabindex="0">…</button>

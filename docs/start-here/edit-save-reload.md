@@ -67,12 +67,14 @@ flowchart LR
 > [!TIP]
 > On a computer, put the editor and the browser side by side, so you can change a line and see the result without switching windows.
 
-## Served games: reload twice
+## Served games keep a copy of your files
 
-Opened from its file, a reload always shows your latest change. When the game is served at `http://localhost`, at `http://127.0.0.1` or at an `https://` address, the game keeps a copy of its own files, so it can load fast and play offline (the file `service-worker.js` does this). That changes what a reload shows:
+Opened from its file, a reload always shows your latest change. When the game is served at `http://localhost`, at `http://127.0.0.1` or at an `https://` address, the game keeps a copy of its own files, so it can load fast and play offline (the file `service-worker.js` does this). It checks that copy each time the game loads:
 
-- **After you change a file in `js/` or `style/`,** the first reload still shows the old version, because the game refreshes its copy in the background. Reload a second time and your change is there.
-- **After you replace a picture or a sound with a new file of the same name,** the game can keep showing the old one, reload after reload. Give the new file a new name, and change its name in the list in `js/script.js` (or in `style/main.css`) to match.
+- **After you change a file in `js/` or `style/`,** a reload shows your change: the game asks the server for those files every time, and uses its copy only when the server doesn't answer.
+- **After you replace a picture or a sound with a new file of the same name,** the first reload still shows the old one and fetches the new one meanwhile. Reload a second time and the new file is there.
+
+If a reload shows an old file anyway, reload while holding <kbd>Shift</kbd>, which skips every copy the browser kept (checked in Chromium). Firefox can also keep a stylesheet it loaded before the game's copy was set up, the first time you opened the game: close Firefox and open the game again, and from then on a reload shows your changes.
 
 [Your game's stylesheet](../style-and-design/stylesheet.md#when-a-change-doesnt-show) explains the same for styles.
 

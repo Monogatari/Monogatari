@@ -33,50 +33,50 @@ description: Free the memory taken by assets you preloaded and no longer need.
 
 ```js
 monogatari.assets('scenes', {
-  'classroom': 'classroom.svg',
-  'rooftop': 'rooftop.svg',
+  'afternoon': 'afternoon.jpg',
+  'nightLight': 'night-light.jpg',
 });
 
 monogatari.assets('music', {
-  'afternoon': 'afternoon.mp3',
+  'theme': 'theme.mp3',
 });
 
 monogatari.action('Preload').blocks({
   'chapter_one': {
-    scenes: ['classroom'],
-    music: ['afternoon'],
+    scenes: ['afternoon'],
+    music: ['theme'],
   },
 });
 
 monogatari.characters({
   'y': {
     name: 'Yui',
-    color: '#5bcaff',
+    color: '#c28cf0',
   },
 });
 
 monogatari.script({
   'Start': [
     'preload block chapter_one blocking',
-    'show scene classroom',
-    'play music afternoon with loop',
+    'show scene afternoon',
+    'play music theme with loop',
     'y Chapter one starts here.',
-    'stop music afternoon with fade 2',
-    'show scene rooftop',
+    'stop music theme with fade 2',
+    'show scene nightLight',
     'unload block chapter_one',
-    'y Chapter two. We won\'t be back in that classroom.',
+    'y Chapter two. The afternoon is over.',
     'end',
   ],
 });
 ```
 
-Put the scenes in `assets/scenes/` and `afternoon.mp3` in `assets/music/`. When chapter two starts, the classroom and the music are freed from memory.
+Put the scenes in `assets/scenes/` and `theme.mp3` in `assets/music/`. When chapter two starts, the afternoon scene and the music are freed from memory.
 
 ## Permanent
 
 `preload` keeps decoded audio in two places: in memory, for this session, and in the browser's IndexedDB storage, so that preloading it again in a later session doesn't download it. Without `permanent`, `unload` only frees the memory: the stored copy stays for next time. With `permanent`, it deletes the stored copy too, and the next preload downloads the file again.
 
-- `'unload music afternoon permanent'` deletes the stored copy of `afternoon`.
+- `'unload music theme permanent'` deletes the stored copy of `theme`.
 - `'unload block chapter_one permanent'` deletes the stored copies of the block's audio.
 - `'unload music permanent'`, without a name, and `'unload all permanent'` delete **every** stored audio copy, of every kind: music, sounds and voices.
 

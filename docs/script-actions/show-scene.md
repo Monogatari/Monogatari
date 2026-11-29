@@ -8,7 +8,7 @@ description: Change the background and clear the stage of characters, images and
 
 `show scene` starts a new scene: it changes the background, takes every character and image off the stage, and empties the text box. Use it when the story moves to another place or another time. To change the background and keep everything else, use [`show background`](show-background.md).
 
-![The classroom scene, with Yui smiling in the middle and her line in the text box|show scene classroom with fadeIn, then show character y happy](../assets/script-actions/show-scene-classroom.webp)
+![The Palacio de Bellas Artes in the afternoon, with Yui smiling in the middle and her line in the text box|show scene afternoon with fadeIn, then show character y happy](../assets/script-actions/show-scene-afternoon.webp)
 
 ## Syntax
 
@@ -31,8 +31,8 @@ Put your scene images in `assets/scenes/` and declare each one under a name in `
 
 ```js
 monogatari.assets('scenes', {
-  'classroom': 'classroom.svg',
-  'rooftop': 'rooftop.svg',
+  'afternoon': 'afternoon.jpg',
+  'nightLight': 'night-light.jpg',
 });
 ```
 
@@ -42,14 +42,14 @@ Any image format the browser shows works: JPEG, PNG, WebP, SVG. The image covers
 
 ```js
 monogatari.assets('scenes', {
-  'classroom': 'classroom.svg',
-  'rooftop': 'rooftop.svg',
+  'afternoon': 'afternoon.jpg',
+  'nightLight': 'night-light.jpg',
 });
 
 monogatari.characters({
   'y': {
     name: 'Yui',
-    color: '#5bcaff',
+    color: '#c28cf0',
     directory: 'yui',
     sprites: {
       happy: 'happy.png',
@@ -59,17 +59,17 @@ monogatari.characters({
 
 monogatari.script({
   'Start': [
-    'show scene classroom with fadeIn',
+    'show scene afternoon with fadeIn',
     'show character y happy',
-    'y Good morning! Ready for class?',
-    'show scene rooftop with fadeIn',
-    'y Lunch on the rooftop is the best.',
+    'y Good afternoon! Ready to draw?',
+    'show scene nightLight with fadeIn',
+    'y The palace looks even better at night.',
     'end',
   ],
 });
 ```
 
-Put the scenes in `assets/scenes/` and `happy.png` in `assets/characters/yui/`. The classroom fades in with Yui in it. When the player clicks past her line, the rooftop fades in, without Yui: the new scene took her off the stage, and her next line shows with the text box emptied first.
+Put the scenes in `assets/scenes/` and `happy.png` in `assets/characters/yui/`. The palace fades in with Yui in front of it. When the player clicks past her line, the palace at night fades in, without Yui: the new scene took her off the stage, and her next line shows with the text box emptied first.
 
 ## What a new scene clears
 
@@ -91,8 +91,7 @@ A scene name that isn't declared is read as a CSS value. Most typos (`'show scen
 
 `show scene` isn't a statement the player stops at. Going back past it brings back what was on screen before it: the previous scene or background, the characters and images that were on the stage, and the text box's mode.
 
-> [!NOTE]
-> Going back past the **first** `show scene` of the game doesn't remove it: its background stays on screen, behind the lines that came before it.
+Going back past the **first** `show scene` of the game removes its background too, so the lines before it show over the game screen's own background, as they did the first time.
 
 A save remembers the scene, and loading it shows it again, with the characters and images shown after it.
 

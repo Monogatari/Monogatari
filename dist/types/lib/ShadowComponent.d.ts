@@ -1,6 +1,6 @@
 import { $_, DOM } from '@aegis-framework/artemis';
-import { ShadowComponent as PandoraShadowComponent, Component as PandoraComponent, Properties } from '@aegis-framework/pandora';
-import type { Configuration } from './types';
+import { Component as PandoraComponent, Properties, ShadowComponent as PandoraShadowComponent } from '@aegis-framework/pandora';
+import type { Configuration, SaveSlot } from './types';
 import type { VisualNovelEngine } from './types/Monogatari';
 /**
  * A shadow component represents an object or content in the game that uses
@@ -34,6 +34,9 @@ declare class ShadowComponent<P extends Properties = Properties, S extends Prope
      * to avoid sharing state with other components.
      */
     static _configuration: Configuration;
+    /**
+     * @deprecated Never read: components are set up in the order they were registered.
+     */
     static _priority: number;
     /**
      * Reference to the Monogatari engine (set by engine on registration)
@@ -52,14 +55,20 @@ declare class ShadowComponent<P extends Properties = Properties, S extends Prope
      * @param  {Object|string} [object = null] - Object with which current
      * configuration will be updated with (i.e. Object.assign) or a string to access
      * a property.
+     * @param  {any} [value] - With a string as the first parameter, the value to
+     * set that property to.
      *
      * @return {any} - If the parameter sent was a string, the function will
      * return the value of the property whose name matches the parameter. If no
      * parameter was sent, then the function will return the whole configuration
      * object.
      */
-    static configuration(object?: string | Configuration | null): Configuration | unknown;
+    static configuration(object?: string | Configuration | null, value?: unknown): Configuration | unknown;
     static all(): DOM;
+    /**
+     * @static get - The elements of this component whose data-instance
+     * attribute is the given id
+     */
     static get(id: string): DOM;
     /**
      * @static onStart - This function acts as an event listener for when the game
@@ -84,9 +93,11 @@ declare class ShadowComponent<P extends Properties = Properties, S extends Prope
      * @static setup - The setup is the first step of the Mounting cycle, all
      * operations required for the component's setup should be implemented here.
      *
+     * @param  {string} selector - The CSS selector with which Monogatari has been
+     *                             initialized
      * @return {Promise} - Result of the setup operation
      */
-    static setup(): Promise<void>;
+    static setup(_selector?: string): Promise<void>;
     /**
      * @static shouldProceed - Either when the user clicks in the game to proceed or
      * the autoPlay feature is ready to go on, Monogatari will first check with
@@ -133,9 +144,12 @@ declare class ShadowComponent<P extends Properties = Properties, S extends Prope
      * @static bind - The binding is the second step of the Mounting cycle, all
      * operations related to event bindings or other sort of binding with the
      * HTML content generated in the setup phase should be implemented here.
+     *
+     * @param  {string} selector - The CSS selector with which Monogatari has been
+     *                             initialized
      * @return {Promise}
      */
-    static bind(): Promise<void>;
+    static bind(_selector?: string): Promise<void>;
     /**
      * @static init - The initialization is the last step of the Mounting cycle,
      * all final operations should be implemented here.
@@ -144,12 +158,13 @@ declare class ShadowComponent<P extends Properties = Properties, S extends Prope
      *                             initialized
      * @return {Promise} - Result of the initialization operation
      */
-    static init(): Promise<void>;
+    static init(_selector?: string): Promise<void>;
     /**
      * @static onSave - This function acts as an event listener for when a game
      * is saved. If the component needs to perform any particular actions when that
      * happens, this function must be implemented and it will be automatically
-     * called when a game is saved.
+     * called when a game is saved, manually or by an autosave, once the slot has
+     * been written. An error it throws is logged and doesn't undo the save.
      *
      * @param {Object} slot - The slot object that has just been saved.
      * @param {string} slot.key - The key used to save the slot in the local storage
@@ -157,7 +172,7 @@ declare class ShadowComponent<P extends Properties = Properties, S extends Prope
      *
      * @return {Promise}  description
      */
-    static onSave(): Promise<void>;
+    static onSave(_slot?: SaveSlot): Promise<void>;
     /**
      * @static reset - When a game ends using the 'end' statement or before a game
      * is loaded, Monogatari will perform a reset on all its components. If the component
@@ -188,7 +203,8 @@ declare class ShadowComponent<P extends Properties = Properties, S extends Prope
      */
     remove(): void;
     /**
-     * Find an instance by ID within this component type
+     * Find the elements of this component whose data-instance attribute is the
+     * given id (the same as the static get ())
      */
     instance(id: string): ReturnType<typeof $_>;
     /**

@@ -16,7 +16,7 @@ The load screen lists every save, each with its picture, name and date. Clicking
 | Where it lives | In `index.html`, inside `<visual-novel>` (the starter game has it) |
 | Built on | `ScreenComponent` |
 | Screen name | `load` |
-| Source | [`src/components/load-screen/`](https://github.com/Monogatari/Monogatari/tree/v2.8.1/src/components/load-screen) |
+| Source | [`src/components/load-screen/`](https://github.com/Monogatari/Monogatari/tree/v2.9.0/src/components/load-screen) |
 
 ## When it opens
 
@@ -32,15 +32,15 @@ With no saves, the list reads "No saved games".
 
 ## Autosaves
 
-When the `AutoSave` setting is a number above `0`, the engine saves the game by itself every that many minutes while it's being played, and the load screen adds a second list, **Auto Saved Games**. Autosaves take turns in a fixed number of slots, the `Slots` setting (`10` in the starter game): `AutoSave_1`, `AutoSave_2`, and so on, then back to the first. Their names are the date and time in a machine format (like `2026-11-28T12:50:41.471-06:00`). The starter game has `'AutoSave': 0`, so it has no autosave list.
+When the `AutoSave` setting is a number above `0`, the engine saves the game by itself every that many minutes while it's being played, and the load screen adds a second list, **Auto Saved Games**. Autosaves take turns in a fixed number of slots, the `Slots` setting (`10` in the starter game): `AutoSave_1`, `AutoSave_2`, and so on, then the one written longest ago. Their names are the date and time they were made, like "Nov 28, 2026, 4:54:08 PM". The starter game has `'AutoSave': 0`, so it has no autosave list.
 
-![The load screen with "No saved games" under Saved Games, and one save under Auto Saved Games whose name is a long date and time|With AutoSave on and one autosave](../assets/components/load-screen-autosave.webp)
+![The load screen with "No saved games" under Saved Games, and one save under Auto Saved Games whose name is its date and time|With AutoSave on and one autosave](../assets/components/load-screen-autosave.webp)
 
 ## Markup
 
 ```html
 <load-screen data-screen="load" class="animated active">
-  <button class="top left" data-action="back"><span class="fas fa-arrow-left"></span></button>
+  <button class="top left" data-action="back"><span class="fas fa-arrow-left"></span><span class="visually-hidden" data-string="Back">Back</span></button>
   <h2 data-string="Load">Load</h2>
   <div data-ui="saveSlots">
     <h3 data-string="LoadSlots">Saved Games</h3>

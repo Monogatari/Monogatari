@@ -22,8 +22,8 @@ With `ForceAspectRatio` at `'None'`, the game fills the window and the scene cov
 
 ```js
 monogatari.settings({
-	'AspectRatio': '16:9',
-	'ForceAspectRatio': 'Global'
+  'AspectRatio': '16:9',
+  'ForceAspectRatio': 'Global',
 });
 ```
 
@@ -35,7 +35,7 @@ monogatari.settings({
 
 The same game in a window wider than 16:9 (1200 × 500), with each value:
 
-![The classroom scene fills the whole window, cut at the top|'None': the scene covers the window.](../assets/configuration/force-aspect-ratio-none.webp)
+![The palace scene fills the whole window, cut at the top and the bottom|'None': the scene covers the window.](../assets/configuration/force-aspect-ratio-none.webp)
 
 ![The scene is a 16:9 picture in the middle with black bands on each side, while the text box and quick menu run across the whole window|'Visuals': the scene keeps its shape; the text box doesn't.](../assets/configuration/force-aspect-ratio-visuals.webp)
 
@@ -45,15 +45,15 @@ The same game in a window wider than 16:9 (1200 × 500), with each value:
 
 ## Ask players to turn their device
 
-On a phone or tablet held the other way, a game drawn for a wide screen is hard to play. Set `Orientation` to the way your game should be held, and players holding it the other way see a message over the game until they turn their device:
+On a phone or tablet held the other way, a game drawn for a wide screen is hard to play. Set `Orientation` to the way your game should be held, and players holding it the other way see a message over the game asking them to turn their device:
 
 ```js
 monogatari.settings({
-	'Orientation': 'landscape'
+  'Orientation': 'landscape',
 });
 ```
 
-![A phone screen held upright, with a white box reading "Please rotate your device to play" over the main menu|The starter game on a phone held upright.](../assets/configuration/orientation-warning.webp)
+![A phone screen held upright, with a white box reading "Please rotate your device to play" and an OK button over the main menu|The starter game on a phone held upright.](../assets/configuration/orientation-warning.webp)
 
 | `Orientation` | Effect |
 | :--- | :--- |
@@ -61,13 +61,15 @@ monogatari.settings({
 | `'landscape'` | The message appears on phones and tablets held upright. |
 | `'portrait'` | The message appears on phones and tablets held sideways. |
 
-The starter game sets `'landscape'`, so while you try it on a phone held upright, you see this message: turn the phone, or set `'any'`. The message is in the player's language, and it only appears on phones and tablets; a desktop browser never shows it, whatever the window's shape.
+The message goes away when the player turns the device. Its **OK** button closes it too, so a player whose screen rotation is locked, or who prefers to, can keep playing the other way; turning the device the wrong way again brings it back. The starter game sets `'landscape'`, so while you try it on a phone held upright, you see this message: turn the phone, press **OK**, or set `'any'`. The message is in the player's language, and it only appears on phones and tablets; a desktop browser never shows it, whatever the window's shape.
+
+Before 2.9.0 the message had no button, so a player holding the device upright couldn't play at all.
 
 If your game is drawn upright, also change `"orientation": "landscape"` to `"portrait"` in the starter game's `manifest.json`, the file browsers read when a player installs the game to their home screen.
 
 ## Desktop builds
 
-In a desktop build made with Electron or Electrobun, `ForceAspectRatio` at `'Global'` also fixes the window's shape: the player can't resize it by dragging, and picks a size from the settings screen's **Resolution** list instead. See [Window size in desktop builds](player-preferences.md#window-size-in-desktop-builds).
+In a desktop build made with Electron or Electrobun, `ForceAspectRatio` at `'Global'` also fixes the window's shape: the player picks a size from the settings screen's **Resolution** list, and in the Electron app can't resize the window by dragging (Electrobun has no way to lock a window's size). See [Window size in desktop builds](player-preferences.md#window-size-in-desktop-builds).
 
 ## Related pages
 

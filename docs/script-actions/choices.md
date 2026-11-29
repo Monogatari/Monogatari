@@ -10,7 +10,7 @@ A `Choice` shows a list of buttons and holds the game until the player picks one
 
 [TOC]
 
-![The classroom with Yui in the middle, three buttons over her (Read the first page, Find its owner, and a dimmed Give it to the teacher) and her line at the bottom|A choice with a Dialog line and a disabled option, dimmed with the CSS from Hide or disable an option](../assets/script-actions/choices-menu.webp)
+![The palace in the afternoon with Yui in the middle, three buttons over her (Read the first page, Find its owner, and a dimmed Give it to the teacher) and her line at the bottom|A choice with a Dialog line and a disabled option, which shows dimmed](../assets/script-actions/choices-menu.webp)
 
 ## Syntax
 
@@ -19,15 +19,15 @@ A `Choice` shows a list of buttons and holds the game until the player picks one
   'Choice': {
     'Dialog': '<a dialog statement shown with the options>',
     'Class': '<classes for the menu>',
-    'Timer': { time: 5000, callback: function () { … } },
+    'Timer': { time: 5000, callback: function() { … } },
     '<option key>': {
       'Text': '<button label>',
       'Do': '<statement to run>',
-      'Condition': function () { … },
-      'Clickable': function () { … },
+      'Condition': function() { … },
+      'Clickable': function() { … },
       'Class': '<classes for the button>',
-      'onChosen': function () { … },
-      'onRevert': function () { … },
+      'onChosen': function() { … },
+      'onRevert': function() { … },
     },
   },
 },
@@ -48,7 +48,7 @@ Each option:
 | Property | Type | Default | What it does |
 | --- | --- | --- | --- |
 | `Text` | text | (required) | The button's label. HTML and `{{variables}}` work in it. |
-| `Do` | text | (required) | The statement to run when it's picked: a text statement such as a line of dialog, `'jump Label'` or `'next'`. Object statements don't work here. |
+| `Do` | text | (required) | The statement to run when it's picked: a text statement such as a line of dialog, `'jump Label'` or `'next'`. Object statements don't work here: see [Carry on with the script](#carry-on-with-the-script). |
 | `Condition` | function | always shown | The option only shows when it returns `true`. |
 | `Clickable` | function | always clickable | The option shows disabled unless it returns `true`. |
 | `Class` | text | none | CSS classes for the option's button. |
@@ -58,13 +58,13 @@ Each option:
 Inside these functions and the timer's `callback`, `this` is the engine (the `monogatari` object), as long as you write them as `function () { … }`.
 
 > [!WARNING]
-> Every option needs a `Do` with a text statement. Picking an option without one, or with an object in it, closes the menu and leaves the game stuck: clicks do nothing until the page is reloaded.
+> Every option needs a `Do` with a text statement. While you develop, an option without one, or with an object in it, opens the dialog *The option "…" has no statement to run* when the menu shows. Picking it goes on with the statement after the choice.
 
 ## A basic choice
 
 ```js
 monogatari.characters({
-  'y': { name: 'Yui', color: '#5bcaff' },
+  'y': { name: 'Yui', color: '#c28cf0' },
 });
 
 monogatari.script({
@@ -104,27 +104,27 @@ Yui asks her question, and the two buttons show in the middle of the screen. Pic
 
 ```js
 monogatari.assets('scenes', {
-  'classroom': 'classroom.svg',
+  'afternoon': 'afternoon.jpg',
 });
 
 monogatari.characters({
   'y': {
     name: 'Yui',
-    color: '#5bcaff',
+    color: '#c28cf0',
     directory: 'yui',
     sprites: {
-      'normal': 'normal.png',
+      'happy': 'happy.png',
     },
   },
 });
 
 monogatari.script({
   'Start': [
-    'show scene classroom',
-    'show character y normal',
+    'show scene afternoon',
+    'show character y happy',
     {
       'Choice': {
-        'Dialog': 'y Someone left a notebook. What should we do?',
+        'Dialog': 'y Someone left a sketchbook. What should we do?',
         'Read': {
           'Text': 'Read the first page',
           'Do': 'jump Read',
@@ -136,14 +136,14 @@ monogatari.script({
         'Teacher': {
           'Text': 'Give it to the teacher',
           'Do': 'jump Teacher',
-          'Clickable': function () {
+          'Clickable': function() {
             return this.storage('teacherIsHere') === true;
           },
         },
         'Keep': {
           'Text': 'Keep it',
           'Do': 'jump Keep',
-          'Condition': function () {
+          'Condition': function() {
             return this.storage('feelingBold') === true;
           },
         },
@@ -169,13 +169,18 @@ monogatari.storage({
 
 **Give it to the teacher** shows but can't be clicked, and **Keep it** doesn't show at all. Return `true` or `false` from these functions: returning nothing counts as `false`. They can also return a Promise; it counts as `false` only when it resolves to `false` or fails.
 
-A disabled option's button has the `disabled` attribute. By default it looks like the other buttons, so give it a style in `style/main.css` that tells the player it can't be picked:
+A disabled option's button has the `disabled` attribute, and shows at half opacity with a "not allowed" mouse pointer. To give it a look of your own, style it in `style/main.css`:
 
 ```css
 choice-container button[disabled] {
-  opacity: 0.5;
+  opacity: 1;
+  text-decoration: line-through;
 }
 ```
+
+### When every option is hidden
+
+When no option's `Condition` lets it show, there's nothing to pick: the game passes over the choice, without its `Dialog`, and goes on with the statement after it. While you develop, the dialog *Every option of this choice is hidden* opens and names the options. Leave one option without a `Condition` if the player must always see the menu.
 
 ## Run code when an option is picked
 
@@ -191,10 +196,10 @@ monogatari.script({
         'Yes': {
           'Text': 'Yes, please',
           'Do': 'next',
-          'onChosen': function () {
+          'onChosen': function() {
             this.storage({ affection: this.storage('affection') + 1 });
           },
-          'onRevert': function () {
+          'onRevert': function() {
             this.storage({ affection: this.storage('affection') - 1 });
           },
         },
@@ -204,7 +209,7 @@ monogatari.script({
         },
       },
     },
-    'y Let\'s go to the rooftop, then.',
+    'y Let\'s wait for the lamps, then.',
     'end',
   ],
 });
@@ -212,8 +217,7 @@ monogatari.script({
 
 With `affection: 0` declared in `js/storage.js`, picking **Yes, please** adds one to it, and the game goes on to the next line. Going back from that line shows the menu again and takes the point away.
 
-> [!WARNING]
-> Give an option that has an `onChosen` a `Do` that moves on, such as `'next'` or a `jump`. When the `Do` is a line of dialog, going back from that line skips the menu: the player lands on the line before the choice, `onRevert` doesn't run, and the pick stays in the [choice history](#look-back-at-the-players-picks). Picking again then runs `onChosen` a second time.
+Without an `onRevert`, the player can't go back past the choice once they've picked that option: see [Going back](#going-back).
 
 ## Carry on with the script
 
@@ -242,6 +246,8 @@ monogatari.script({
 ```
 
 Picking **Tea** shows *Tea it is.*, then *Let's sit down.*; picking **Coffee** goes straight to *Let's sit down.* To run several statements for one option, put them in a label of their own and `jump` to it.
+
+An option whose `Do` is missing, empty or not text (an object or a function) also goes on with the statement after the choice, as `'next'` would, and opens an error dialog while you develop.
 
 ## Style a menu
 
@@ -279,7 +285,7 @@ See the [choice container component](../components/choice-container.md) for the 
     'Dialog': 'y Quick! Left or right?',
     'Timer': {
       time: 5000,
-      callback: function () {
+      callback: function() {
         this.element().find('[data-choice="Left"]').get(0).click();
       },
     },
@@ -291,7 +297,7 @@ See the [choice container component](../components/choice-container.md) for the 
 
 If the player picks an option first, the timer stops and the callback never runs. A callback that doesn't pick anything leaves the menu waiting, without the bar.
 
-![The classroom with Yui, the two buttons Left and Right over her, and a thin pale bar along the top left edge of the screen|A choice with a countdown: the bar at the top shrinks](../assets/script-actions/choices-timer.webp)
+![The palace at night with Yui, the two buttons Left and Right over her, and a thin grey bar along the top edge of the screen, two thirds of the way across|A choice with a countdown: the bar at the top shrinks](../assets/script-actions/choices-timer.webp)
 
 ## The menu in NVL mode
 
@@ -313,15 +319,24 @@ The choice holds the game until the player picks an option: clicks elsewhere and
 
 ## Going back
 
-Going back from the statement after a choice, or from the first line of the label an option jumped to, shows the menu again: the engine undoes the picked option's `Do` statement, runs its `onRevert`, and takes the pick off the choice history. Going back while the menu shows closes it and goes to the line before the choice.
+Going back from the line an option's `Do` showed, from the statement after a choice, or from the first line of the label an option jumped to, shows the menu again: the engine undoes the picked option's `Do` statement, runs its `onRevert`, and takes the pick off the choice history. A menu that was on an [NVL page](#the-menu-in-nvl-mode) comes back on that page, with the lines it had. Going back while the menu shows closes it and goes to the line before the choice.
 
-Going back from a line that an option's `Do` showed skips the menu and lands on the line before the choice, without running `onRevert` (see [Run code when an option is picked](#run-code-when-an-option-is-picked)).
+If the picked option has an `onChosen` but no `onRevert`, the player can't go back past the choice: they stay where they are, the line they're on is typed again, and the console shows *The choice taken is not reversible because it did not defined a `onRevert` function.*
 
-If the picked option has an `onChosen` but no `onRevert`, the player can't go back past the choice: going back types the current line again, and the console shows *The choice taken is not reversible because it did not defined a `onRevert` function.*
+A save made while the line an option's `Do` showed is on screen loads that line, not the menu: the player already picked.
+
+A choice the game passed over because every option was hidden is passed over going back too.
+
+Before 2.9.0, going back from the line an option's `Do` showed skipped the menu without running `onRevert`, and kept the pick in the choice history.
 
 ## What the debug module reports
 
-The choice has no error dialogs of its own. The `Do` statement opens its own dialogs when it fails (a `jump` to a label that doesn't exist, for example), and a mistake in `Condition`, `Clickable` or `onChosen` shows in the console.
+| Dialog title | When | What to do |
+| --- | --- | --- |
+| `Every option of this choice is hidden` | No option's `Condition` returned `true`. The game went on with the statement after the choice. | Check the `Condition` functions it lists, or leave one option without a `Condition`. |
+| `The option "<option>" has no statement to run` | The option's `Do` is missing, empty, or not text. It opens when the menu shows; picking the option goes on with the statement after the choice. | Give it a text statement, such as `'jump Library'`. |
+
+The `Do` statement opens its own dialogs when it fails (a `jump` to a label that doesn't exist, for example), and a mistake in `Condition`, `Clickable` or `onChosen` shows in the console. A pick whose `Do` failed still counts: going back shows the menu again and runs the option's `onRevert`. Before 2.9.0 going back from there skipped the menu and kept the pick.
 
 ## Related pages
 

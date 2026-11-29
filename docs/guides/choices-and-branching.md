@@ -19,14 +19,14 @@ A choice is an object statement. Each option has a key (its id), the `Text` on i
 ```js
 monogatari.script({
   'Start': [
-    'show scene classroom',
-    'show character y normal at center',
+    'show scene afternoon',
+    'show character y happy at center',
     {
       'Choice': {
-        'Dialog': 'y Where do you want to go after class?',
-        'Library': {
-          'Text': 'The library',
-          'Do': 'jump Library',
+        'Dialog': 'y Where should we go now?',
+        'Palace': {
+          'Text': 'Inside the palace',
+          'Do': 'jump Palace',
         },
         'Home': {
           'Text': 'Straight home',
@@ -36,8 +36,8 @@ monogatari.script({
     },
   ],
 
-  'Library': [
-    'y The library it is!',
+  'Palace': [
+    'y To the palace, then!',
     'end',
   ],
 
@@ -50,11 +50,11 @@ monogatari.script({
 
 - **`Dialog`** is a line shown in the text box together with the buttons, written like any other line. It's optional.
 - **`Do`** is a string statement, usually a `jump` to the label that continues that path. To carry on with the statement after the choice, use `'Do': 'next'`.
-- **The option's key** (`Library`, `Home`) never shows: players see its `Text`. `Dialog`, `Class` and `Timer` can't be option keys, because they're the choice's own settings.
+- **The option's key** (`Palace`, `Home`) never shows: players see its `Text`. `Dialog`, `Class` and `Timer` can't be option keys, because they're the choice's own settings.
 
 The game waits until the player picks an option. Each path then ends with `end`, or jumps back to a label the paths share.
 
-![Yui in a classroom, three buttons in the middle of the screen, and her question in the text box|A choice with a Dialog line. The second option can't be picked yet.](../assets/guides/choice-menu.webp)
+![Yui in front of the palace, three buttons in the middle of the screen, and her question in the text box|A choice with a Dialog line. The second option can't be picked yet.](../assets/guides/choice-menu.webp)
 
 [Choices](../script-actions/choices.md) has every property of a choice.
 
@@ -122,20 +122,20 @@ Then set it when the player picks, with `onChosen`, a function that runs right b
     'Tea': {
       'Text': 'Tea',
       'Do': 'jump Tea',
-      'onChosen': function () {
+      'onChosen': function() {
         this.storage({ drink: 'tea' });
       },
-      'onRevert': function () {
+      'onRevert': function() {
         this.storage({ drink: '' });
       },
     },
     'Coffee': {
       'Text': 'Coffee',
       'Do': 'jump Coffee',
-      'onChosen': function () {
+      'onChosen': function() {
         this.storage({ drink: 'coffee' });
       },
-      'onRevert': function () {
+      'onRevert': function() {
         this.storage({ drink: '' });
       },
     },
@@ -146,7 +146,7 @@ Then set it when the player picks, with `onChosen`, a function that runs right b
 Inside these functions, `this` is the engine, so `this.storage(…)` changes your variables. [Variables and Storage](variables-and-storage.md) explains variables.
 
 > [!IMPORTANT]
-> Monogatari doesn't undo what `onChosen` changed by itself. Without an `onRevert`, a player who goes back to the choice sees the buttons again, but `drink` keeps the value of their first pick.
+> Monogatari doesn't undo what `onChosen` changed by itself. Without an `onRevert`, the player can't go back past the choice once they've picked that option: **Back** leaves them on the line they're on.
 
 ## Branch the story on a variable
 
@@ -155,7 +155,7 @@ A `Conditional` statement runs one of its branches depending on what its `Condit
 ```js
 {
   'Conditional': {
-    'Condition': function () {
+    'Condition': function() {
       return this.storage('drink') === 'tea';
     },
     'True': 'y Another cup of tea?',
@@ -164,14 +164,14 @@ A `Conditional` statement runs one of its branches depending on what its `Condit
 },
 ```
 
-Returning `true` runs `True`, and returning `false`, or nothing, runs `False`. Each branch is a string statement: a line, a `jump`, a `show` statement. A branch that doesn't wait for the player, like `'show scene rooftop'`, runs and the game goes on to the statement after the `Conditional`.
+Returning `true` runs `True`, and returning `false`, or nothing, runs `False`. Each branch is a string statement: a line, a `jump`, a `show` statement. A branch that doesn't wait for the player, like `'show scene nightLight'`, runs and the game goes on to the statement after the `Conditional`.
 
 For more than two paths, return the name of the branch to run:
 
 ```js
 {
   'Conditional': {
-    'Condition': function () {
+    'Condition': function() {
       return this.storage('drink');
     },
     'tea': 'jump TeaEnding',
@@ -181,10 +181,9 @@ For more than two paths, return the name of the branch to run:
 },
 ```
 
-> [!WARNING]
-> Give every `Conditional` a `False` branch. When `Condition` returns `false` and there is no `False`, the game stops on the `Conditional`, with no error dialog. To carry on with the next statement instead, write `'False': 'next'`.
+A `Conditional` without a `False` branch goes on to the next statement when `Condition` returns `false`, as if its `False` were `'next'`. The same goes for a missing `True`.
 
-- **A name that matches no branch** opens a dialog titled `Conditional attempted to execute a non existent branch "water"` that lists the branches there are, and then runs `False`.
+- **A name that matches no branch** opens a dialog titled `Conditional attempted to execute a non existent branch "water"` that lists the branches there are, and then runs `False` (or goes on to the next statement when there is no `False`).
 - **Branch names are case-sensitive**: returning `true` runs `True`, while returning the text `'true'` runs a branch named `true`.
 - **A number** runs the branch with that number as its name: returning `1` runs `'1'`.
 - **A promise** is waited for: the branch is chosen by what it resolves to, and a promise that fails runs `False`.
@@ -201,22 +200,22 @@ Two functions on an option decide whether the player can pick it:
 ```js
 {
   'Choice': {
-    'Dialog': 'y Where do you want to go after class?',
-    'Library': {
-      'Text': 'The library',
-      'Do': 'jump Library',
+    'Dialog': 'y Where should we go now?',
+    'Palace': {
+      'Text': 'Inside the palace',
+      'Do': 'jump Palace',
     },
-    'Roof': {
-      'Text': 'The roof (you need the key)',
-      'Do': 'jump Roof',
-      'Clickable': function () {
-        return this.storage('hasKey');
+    'Gallery': {
+      'Text': 'The upper gallery (you need a ticket)',
+      'Do': 'jump Gallery',
+      'Clickable': function() {
+        return this.storage('hasTicket');
       },
     },
     'Secret': {
-      'Text': 'The secret room',
+      'Text': 'The hidden staircase',
       'Do': 'jump Secret',
-      'Condition': function () {
+      'Condition': function() {
         return this.storage('foundMap');
       },
     },
@@ -224,9 +223,9 @@ Two functions on an option decide whether the player can pick it:
 },
 ```
 
-With `hasKey: false` and `foundMap: false` declared in `js/storage.js`, "The roof" can't be picked until the player has the key, and "The secret room" isn't there at all until they find the map. A function that returns nothing counts as `false`.
+With `hasTicket: false` and `foundMap: false` declared in `js/storage.js`, "The upper gallery" can't be picked until the player has the ticket, and "The hidden staircase" isn't there at all until they find the map. A function that returns nothing counts as `false`.
 
-Make sure one option can always be picked: when every option is hidden, the game stays on the choice with no buttons to press.
+When every option is hidden, the game passes over the choice and goes on with the statement after it; while you develop, a dialog titled *Every option of this choice is hidden* tells you. A disabled option shows dimmed, but make sure one option can always be picked: with every option disabled, the player can only go back.
 
 ## Give a choice a time limit
 
@@ -235,13 +234,13 @@ A `Timer` puts a countdown bar at the top of the screen. When it runs out, the b
 ```js
 monogatari.script({
   'Start': [
-    'show scene rooftop',
+    'show scene afternoon',
     {
       'Choice': {
         'Dialog': 'y A paper plane is coming right at you!',
         'Timer': {
           'time': 5000,
-          'callback': function () {
+          'callback': function() {
             this.element().find('[data-choice="Duck"]').get(0).click();
           },
         },
@@ -262,7 +261,7 @@ monogatari.script({
 });
 ```
 
-![Two buttons, Duck and Try to catch it, over a rooftop at sunset, with a thin countdown bar at the top left of the screen|A timed choice: the bar at the top empties as time runs out.](../assets/guides/timed-choice.webp)
+![Two buttons, Duck and Try to catch it, over the palace in the afternoon, with a thin countdown bar at the top left of the screen|A timed choice: the bar at the top empties as time runs out.](../assets/guides/timed-choice.webp)
 
 - **`time`** is in milliseconds: `5000` is five seconds.
 - **`callback`** runs when the time is up. Here it clicks the `Duck` button, written `[data-choice="Duck"]` with the option's key, so the story goes on as if the player had picked it. A callback that picks nothing leaves the buttons on screen, and the game waits for the player.

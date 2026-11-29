@@ -10,9 +10,6 @@ description: Stop a voice before the player moves on, at once or with a fade-out
 
 Most games never need it: a voice already stops when the player moves on to the next line, or goes back. Use `stop voice` to cut a voice short while the player stays on the same line, for example a looping voice (a character humming, a radio host talking) under statements that move on by themselves.
 
-> [!IMPORTANT]
-> Voices only play in a game that is **served** (from a web host or a local server). Opened from its file, no voice plays, so there is nothing to stop. See [What works opened from a file](../start-here/open-your-game.md#what-works-opened-from-a-file).
-
 ## Syntax
 
 ```js
@@ -35,19 +32,19 @@ monogatari.assets('voices', {
 });
 
 monogatari.assets('scenes', {
-  'classroom': 'classroom.svg',
+  'afternoon': 'afternoon.jpg',
 });
 
 monogatari.characters({
   'y': {
     name: 'Yui',
-    color: '#5bcaff',
+    color: '#c28cf0',
   },
 });
 
 monogatari.script({
   'Start': [
-    'show scene classroom',
+    'show scene afternoon',
     'y Someone left the radio on.',
     'play voice radio with loop',
     'wait 3000',
@@ -60,7 +57,7 @@ monogatari.script({
 
 Put the recording, `radio-host.mp3`, in `assets/voices/`. When the player clicks past Yui's first line, the radio talks for three seconds, fades out over one more, and then Yui's second line shows. The `stop voice` is needed because no click comes between the voice and the end of the [`wait`](wait.md): a click would have stopped the voice by itself.
 
-The game waits for the fade, as with music: see [Stop Music](stop-music.md#the-game-waits-for-the-fade). Name the voice when you fade it out; `stop voice with fade <seconds>` without a name has the same problem with saves and going back as `stop music`.
+The game waits for the fade, as with music: see [Stop Music](stop-music.md#the-game-waits-for-the-fade).
 
 ## How it advances
 

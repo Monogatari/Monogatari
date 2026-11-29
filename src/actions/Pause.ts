@@ -1,122 +1,161 @@
+import { ActionApplyResult, ActionRevertResult, MediaChangeItem, MediaStateItem, MediaType } from '../lib/types';
 import Action from './../lib/Action';
-import { ActionApplyResult, ActionRevertResult, MediaType, MediaStateItem } from '../lib/types';
+import type AudioPlayer from './../lib/AudioPlayer';
+import { MEDIA_TYPES, mediaKeyOf } from './Play';
 
 export class Pause extends Action {
+  static override id = 'Pause';
 
-	static override id = 'Pause';
+  static override matchString([action]: string[]): boolean {
+    return action === 'pause';
+  }
 
-	static override matchString([action]: string[]): boolean {
-		return action === 'pause';
-	}
+  type: MediaType;
+  media: string;
+  player: any;
 
-	type: MediaType;
-	media: string;
-	player: any;
+  /** The names of the tracks this statement paused. */
+  pausedKeys: string[] = [];
 
-	constructor([pause, type, media]: string[]) {
-		super();
+  /** While going back: the record of what the statement paused, if it left one. */
+  change: MediaChangeItem | null = null;
 
-		this.type = type as MediaType;
-		this.media = media;
+  constructor([pause, type, media]: string[]) {
+    super();
 
-		if (typeof media === 'undefined') {
-			this.player = this.engine.mediaPlayers(type);
-		} else {
-			this.player = this.engine.mediaPlayer(type, media);
-		}
-	}
+    this.type = type as MediaType;
+    this.media = media;
 
-	override async willApply(): Promise<void> {
-		if (this.player) {
-			return Promise.resolve();
-		}
-		throw new Error('Media player was not defined.');
-	}
+    if (!MEDIA_TYPES.includes(this.type)) {
+      this.player = null;
+    } else if (typeof media === 'undefined') {
+      this.player = this.engine.mediaPlayers(type);
+    } else {
+      this.player = this.engine.mediaPlayer(type, media);
+    }
+  }
 
-	override async apply(): Promise<void> {
-		if (Array.isArray(this.player)) {
-			for (const player of this.player) {
-				player.pause();
-			}
-		} else {
-			this.player.pause();
-		}
-	}
+  /** The players the statement is about: every track of its kind, or the one it names. */
+  players(): AudioPlayer[] {
+    if (Array.isArray(this.player)) {
+      return this.player;
+    }
 
-	override async didApply(): Promise<ActionApplyResult> {
-		const currentState = this.engine.state(this.type);
+    return this.player ? [this.player] : [];
+  }
 
-		if (Array.isArray(this.player)) {
-			const updatedState = currentState.map((s: MediaStateItem) => ({
-				...s,
-				paused: true
-			}));
-			this.engine.state({ [this.type]: updatedState });
-		} else {
-			const updatedState = currentState.map((item: MediaStateItem) => {
-				if (typeof item.statement === 'string') {
-					const [play, type, media] = item.statement.split(' ');
-					// If this.media is undefined, pause all items
-					// If this.media is defined, only pause matching items
-					if (this.media === undefined || media === this.media) {
-						return { ...item, paused: true };
-					}
-				}
-				return item;
-			});
-			this.engine.state({ [this.type]: updatedState });
-		}
+  override async willApply(): Promise<void> {
+    if (!MEDIA_TYPES.includes(this.type)) {
+      throw new Error(`"${this.type}" is not a kind of audio: pause takes music, sound or voice.`);
+    }
 
-		return { advance: true };
-	}
+    // A track that isn't playing (never played, ended or stopped) has nothing
+    // to pause: the statement does nothing and the game goes on.
+    if (!this.player) {
+      this.engine.debug.debug(`Pause: the ${this.type} "${this.media}" isn't playing, so there is nothing to pause.`);
+    }
+  }
 
-	override async willRevert(): Promise<void> {
-		if (this.player) {
-			return Promise.resolve();
-		}
+  override async apply(): Promise<void> {
+    this.pausedKeys = [];
 
-		throw new Error('Media player was not defined.');
-	}
+    for (const player of this.players()) {
+      if (!player.paused && !player.ended) {
+        player.pause();
+        this.pausedKeys.push(player.dataset.key);
+      }
+    }
+  }
 
-	override async revert(): Promise<void> {
-		if (Array.isArray(this.player)) {
-			const promises = [];
-			for (const player of this.player) {
-				promises.push(player.play());
-			}
-			await Promise.all(promises);
-		} else {
-			await this.player.play();
-		}
-	}
+  override async didApply(): Promise<ActionApplyResult> {
+    const currentState = this.engine.state(this.type) as MediaStateItem[];
 
-	override async didRevert(): Promise<ActionRevertResult> {
-		const currentState = this.engine.state(this.type);
+    (this.engine.history('mediaChanges') as MediaChangeItem[]).push({ type: this.type, paused: [...this.pausedKeys] });
 
-		if (Array.isArray(this.player)) {
-			const updatedState = currentState.map((s: MediaStateItem) => ({
-				...s,
-				paused: false
-			}));
-			this.engine.state({ [this.type]: updatedState });
-		} else {
-			const updatedState = currentState.map((item: MediaStateItem) => {
-				if (typeof item.statement === 'string') {
-					const [play, type, media] = item.statement.split(' ');
+    const updatedState = currentState.map((item: MediaStateItem) => {
+      const key = mediaKeyOf(item.statement);
 
-					// If this.media is undefined, unpause all items
-					// If this.media is defined, only unpause matching items
-					if (this.media === undefined || media === this.media) {
-						return { ...item, paused: false };
-					}
-				}
-				return item;
-			});
-			this.engine.state({ [this.type]: updatedState });
-		}
+      if (typeof key === 'string' && this.pausedKeys.includes(key)) {
+        return { ...item, paused: true };
+      }
 
-		return { advance: true, step: true };
-	}
+      return item;
+    });
+
+    this.engine.state({ [this.type]: updatedState });
+
+    return { advance: true };
+  }
+
+  override async willRevert(): Promise<void> {
+    if (!MEDIA_TYPES.includes(this.type)) {
+      throw new Error('Media player was not defined.');
+    }
+
+    const changes = this.engine.history('mediaChanges') as MediaChangeItem[];
+    const last = changes[changes.length - 1];
+
+    if (typeof last === 'object' && last !== null && last.type === this.type && Array.isArray(last.paused)) {
+      this.change = last;
+      return;
+    }
+
+    // A pause played before 2.9.0 (in a game loaded from an older save) left
+    // no record: it resumes what it names, which has to be there.
+    if (this.player) {
+      return;
+    }
+
+    throw new Error('Media player was not defined.');
+  }
+
+  override async revert(): Promise<void> {
+    const promises: Promise<void>[] = [];
+
+    // Only the tracks this pause paused play again
+    if (this.change !== null) {
+      for (const key of this.change.paused ?? []) {
+        const player = this.engine.mediaPlayer(this.type, key) as AudioPlayer | undefined;
+
+        if (player && player.paused) {
+          promises.push(player.play());
+        }
+      }
+    } else {
+      for (const player of this.players()) {
+        promises.push(player.play());
+      }
+    }
+
+    await Promise.all(promises);
+  }
+
+  override async didRevert(): Promise<ActionRevertResult> {
+    const currentState = this.engine.state(this.type) as MediaStateItem[];
+    const resumed = this.change?.paused;
+
+    if (this.change !== null) {
+      (this.engine.history('mediaChanges') as MediaChangeItem[]).pop();
+    }
+
+    const updatedState = currentState.map((item: MediaStateItem) => {
+      const key = mediaKeyOf(item.statement);
+
+      const matches = typeof resumed === 'undefined'
+        ? this.media === undefined || key === this.media
+        : typeof key === 'string' && resumed.includes(key);
+
+      if (matches) {
+        return { ...item, paused: false };
+      }
+
+      return item;
+    });
+
+    this.engine.state({ [this.type]: updatedState });
+
+    return { advance: true, step: true };
+  }
 }
 
 export default Pause;

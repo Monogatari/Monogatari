@@ -8,7 +8,7 @@ description: The methods that register a game's files, preload them, keep what w
 
 An **asset** is a file your game shows or plays: a scene's picture, a song, a video. You register each one under a short name, and the script uses the name (`show scene forest`, `play music theme`). This page lists the methods that hold the names, load the files before they're needed, keep loaded files in memory, and reach the players that are playing.
 
-Music, sound and voice need the game to be served: the engine reads each audio file's data, which a browser refuses for a page opened from a file. See [What works opened from a file](../start-here/open-your-game.md#what-works-opened-from-a-file).
+Served, the engine reads each audio file's data and plays it through Web Audio. Opened from a file, a browser refuses to let the page read it, so the engine plays it through an `<audio>` element instead, without the audio effects. See [What works opened from a file](../start-here/open-your-game.md#what-works-opened-from-a-file).
 
 [TOC]
 
@@ -69,8 +69,8 @@ asset(category: string, name: string, file?: string | null): string | undefined
 ```
 
 ```js
-monogatari.asset('scenes', 'hall');               // 'hall.png'
-monogatari.asset('scenes', 'roof', 'roof.png');   // adds it, returns 'roof.png'
+monogatari.asset('scenes', 'hall'); // 'hall.png'
+monogatari.asset('scenes', 'roof', 'roof.png'); // adds it, returns 'roof.png'
 ```
 
 It returns the file, or `undefined` for a name the category doesn't have. A category that doesn't exist prints `Tried to interact with a non-existing asset type …` on the console and throws an error.
@@ -87,12 +87,12 @@ preload(): Promise<void>
 
 It does nothing (and resolves at once) when the `Preload` setting is `false`, in the desktop app, in a Cordova app, and in a game opened from a file. Otherwise it works one of two ways:
 
-- **Without a `default` preload block** (the starter game): it downloads every file of every category, and every character's pictures, so the browser has them in its cache. The engine doesn't keep them itself.
+- **Without a `default` preload block** (the starter game): it downloads every file of every category, and every character's pictures, so the browser has them in its cache. A file declared twice is downloaded once. The engine doesn't keep them itself.
 - **With a `default` block** (`monogatari.action('Preload').blocks({ default: { … } })`): it loads only the files the block lists, into the engine's [caches](#the-caches), ready to show and play at once. [Preload](../script-actions/preload.md) describes the blocks.
 
-It fires `willPreloadAssets`, then `assetQueued` for each file it starts (for each character, without a `default` block), `assetLoaded` as each one finishes, and `didPreloadAssets` at the end (see [Events](events.md#preloading-assets)). The [loading screen](../components/loading-screen.md) moves its bar with them.
+It fires `willPreloadAssets`, then `assetQueued` for each file it starts, `assetLoaded` or `assetFailed` as each one finishes, and `didPreloadAssets` when they all have (see [Events](events.md#preloading-assets)). The [loading screen](../components/loading-screen.md) moves its bar with them.
 
-A file that fails to load (a typo in its name, a missing file) makes the promise reject. The error goes to the console, `didPreloadAssets` doesn't fire, and the game goes on to the main menu.
+A file that fails to load (a typo in its name, a missing file) doesn't stop the others. Its error goes to the console, `assetFailed` fires for it, and the promise still resolves once every file has finished. With the debug file loaded, an error dialog then lists the files that failed (*Some of your game's files could not be preloaded*). The game goes on to the main menu, and asks for each failed file again when the story uses it. Before 2.9.0, one failed file made the promise reject and `didPreloadAssets` never fired.
 
 ## The caches
 
@@ -166,7 +166,7 @@ mediaPlayer(type: string, name: string): AudioPlayer | HTMLVideoElement | undefi
 mediaPlayer(type: string, name: string, player: AudioPlayer | HTMLMediaElement): AudioPlayer | HTMLMediaElement
 ```
 
-An `AudioPlayer` has `play()`, `pause()` and `stop()`, and the properties `volume` (0 to 1), `loop`, `paused`, `isPlaying`, `ended`, `duration` and `currentTime` (in seconds).
+An `AudioPlayer` has `play()`, `pause()` and `stop()`, `fadeIn(seconds, volume)` and `fadeOut(seconds)`, and the properties `volume` (0 to 1), `loop`, `paused`, `isPlaying`, `ended`, `duration` and `currentTime` (in seconds). In a game opened from a file, or for a track the browser didn't let the game read, the player plays through an `<audio>` element: it's still an `AudioPlayer`, with the same methods and properties, and it applies no effects.
 
 ```js
 const theme = monogatari.mediaPlayer('music', 'theme');
@@ -180,7 +180,7 @@ The music plays on, quieter. The next `play music` statement, or a change of the
 
 ### `removeMediaPlayer()`
 
-Stops a player and forgets it, or every player of a type.
+Stops a player and forgets it, or every player of a type. An `<audio>` or `<video>` element you registered with `mediaPlayer()` is paused and emptied, without firing an `error` event.
 
 ```ts
 removeMediaPlayer(type: string, name?: string): void
@@ -193,7 +193,7 @@ It doesn't change the [state](state-and-storage.md#state): the `music` list stil
 The Web Audio `AudioContext` the audio plays through, created while `init()` runs.
 
 ```ts
-audioContext: AudioContext | undefined
+audioContext: AudioContext | undefined;
 ```
 
 ## The main menu's music
@@ -205,7 +205,7 @@ The `MainScreenMusic` setting names a music asset that plays while the main menu
 The `<audio>` element that plays it, created by `init()`.
 
 ```ts
-ambientPlayer: HTMLAudioElement | null
+ambientPlayer: HTMLAudioElement | null;
 ```
 
 ### `playAmbient()`

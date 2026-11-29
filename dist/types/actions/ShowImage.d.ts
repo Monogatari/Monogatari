@@ -1,5 +1,5 @@
-import Action from './../lib/Action';
 import { ActionApplyResult, ActionRevertResult } from '../lib/types';
+import Action from './../lib/Action';
 export declare class ShowImage extends Action {
     static id: string;
     static setup(): Promise<void>;
@@ -9,6 +9,7 @@ export declare class ShowImage extends Action {
     asset: string;
     classes: string[];
     image: string;
+    position: string | undefined;
     constructor([show, type, asset, ...props]: string[]);
     apply(): Promise<void>;
     didApply({ updateHistory, updateState }?: {

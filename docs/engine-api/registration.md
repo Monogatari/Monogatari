@@ -93,7 +93,7 @@ Returns the registered actions, in the order the engine asks them.
 actions(): (typeof Action)[]
 ```
 
-Experimental actions are left out unless the `ExperimentalFeatures` setting is on. In 2.8.1 two of the 36 are experimental, `Show::Character::Layer` and `Hide::Character::Layer`, so the list has 34.
+Experimental actions are left out unless the `ExperimentalFeatures` setting is on. In 2.9.0 two of the 36 are experimental, `Show::Character::Layer` and `Hide::Character::Layer`, so the list has 34.
 
 ### `prepareAction()`
 
@@ -168,4 +168,4 @@ Returns the registered components.
 components(): (typeof Component)[]
 ```
 
-Experimental components are left out unless the `ExperimentalFeatures` setting is on. None of the 27 built-in components is experimental in 2.8.1.
+Experimental components are left out unless the `ExperimentalFeatures` setting is on. None of the 27 built-in components is experimental in 2.9.0.

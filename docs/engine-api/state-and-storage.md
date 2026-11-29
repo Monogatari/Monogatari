@@ -58,7 +58,7 @@ Read and change them from a function in the script, where `this` is the engine:
 ```js
 monogatari.script({
   'Start': [
-    function () {
+    function() {
       this.storage({ points: this.storage('points') + 1 });
     },
     'y You have {{points}} points.',
@@ -85,7 +85,7 @@ Changing a variable isn't undone when the player goes back, unless the statement
 Puts the values of your variables into a text, where it has `{{name}}`.
 
 ```ts
-replaceVariables(text: string): string
+replaceVariables(text: string, options?: { escapeValues?: boolean, reportMissing?: boolean }): string
 ```
 
 ```js
@@ -95,10 +95,17 @@ monogatari.replaceVariables('Hello, {{player.name}}.'); // 'Hello, Ana.'
 
 - A dot reaches into an object: `{{player.name}}`.
 - It first replaces `_(Key)` with the interface string of the player's language (see [`translate()`](translations.md#translate)).
-- It runs again on the result, so a value that holds `{{…}}` is replaced too.
-- A variable that doesn't exist opens an error dialog (with the debug module) and makes the whole text empty: `replaceVariables('Hello, {{nobody}}.')` returns `''`.
+- It runs again on the result, so a value that holds `{{…}}` is replaced too. A value that keeps adding variables (one that holds its own name, like `{ title: 'The {{title}}' }`) is read again 16 times at most; then the text is returned as it is and, with the debug module, the dialog **A variable's value keeps expanding** opens.
+- A variable that doesn't exist stays in the text as written, and opens an error dialog (with the debug module): `replaceVariables('Hello, {{nobody}}.')` returns `'Hello, {{nobody}}.'`.
+- `escapeValues: true` inserts each value as text, with `&`, `<`, `>` and quotes escaped, for a text you put into the page as HTML. The text around the variables is left as it is.
+- `reportMissing: false` opens no dialog for a missing variable.
 
-The engine runs every text statement through it before it reads it, which is why `{{…}}` works in dialog, in character names, in the credits, and in any statement: `'show scene {{place}}'` shows the scene the `place` variable names.
+```js
+monogatari.storage({ player: { name: '<b>Ana</b>' } });
+monogatari.replaceVariables('Hi, {{player.name}}.', { escapeValues: true }); // 'Hi, &lt;b&gt;Ana&lt;/b&gt;.'
+```
+
+The engine runs every text statement through it before it reads it, which is why `{{…}}` works in dialog, in character names, in the credits, and in any statement: `'show scene {{place}}'` shows the scene the `place` variable names. It matches the statement with the values as they are, then, for a line of dialog, inserts them escaped: see [Dialogs](../script-actions/dialogs.md#variables-in-the-text). Character names, choices, messages, inputs and the dialog log escape the values too.
 
 ## The state
 
@@ -120,7 +127,7 @@ state(object: object): object
 
 ```js
 monogatari.state('label'); // 'Start'
-monogatari.state('step');  // 2
+monogatari.state('step'); // 2
 ```
 
 What the state holds:
@@ -139,6 +146,7 @@ What the state holds:
 | `particles` | `string` | The `show particles` statement, or `''`. |
 | `music`, `sound`, `voice` | `{ statement, paused }[]` | What's playing: each `play` statement and whether it's paused. |
 | `textboxHidden` | `boolean` | Whether a `hide textbox` statement hid the text box. |
+| `answeredChoice` | `{ label, step, option }` or `null` | While the line a choice option's `Do` showed is on screen, at the choice's own step: where the choice is and the option picked. Going back from that line shows the menu again, and a save made there loads that line. |
 
 The actions write these keys as they run and undo statements; changing them by hand doesn't change the screen, and a save or a rollback would then rebuild a screen that doesn't match. Keep your own data in the storage.
 
@@ -154,7 +162,7 @@ history(object: object): void
 
 `history()` returns every list. `history('jump')` returns one, and creates it (empty) if it doesn't exist. `history({ … })` replaces the lists the object names.
 
-The lists are `label`, `music`, `sound`, `voice`, `scene`, `background`, `sceneElements`, `sceneState`, `character`, `characterLayer`, `image`, `particle`, `video`, `canvas`, `nvl`, `clear`, `choice`, `jump` and `conditional`. `jump`, for example, holds an entry for each jump, with the label and step it left and the label it went to, so going back can return there.
+The lists are `label`, `music`, `sound`, `voice`, `scene`, `background`, `sceneElements`, `sceneState`, `character`, `characterLayer`, `image`, `particle`, `video`, `canvas`, `nvl`, `clear`, `choice`, `choiceOutcome`, `jump`, `conditional`, `particleState`, `gallery` and `textbox`. `jump`, for example, holds an entry for each jump, with the label and step it left and the label it went to, so going back can return there. `choice` holds the key of each option the player picked; `choiceOutcome` holds, for every choice the game went through, its label and step and the option picked, or `null` when every option was hidden.
 
 A save holds the history, and a new game empties it. Your game has no reason to change it; an action of your own may keep a list here (see [Extending Monogatari](../extending/README.md)).
 
@@ -240,7 +248,7 @@ Stores a value under a name and reads it back.
 template(key: string, value?: any): any
 ```
 
-It returns the value. In 2.8.1 no part of the engine reads what you store here; it's a place of your own, like `global()`.
+It returns the value. No part of the engine reads what you store here; it's a place of your own, like `global()`.
 
 ### `fn()`
 
@@ -250,4 +258,14 @@ Stores a pair of functions under a name.
 fn(name: string, functions?: { apply?: function; revert?: function }): { apply: function; revert: function }
 ```
 
-It returns the pair. Functions you leave out become functions that return `true`, so `fn('name')` with no second argument replaces what was stored with that pair: there is no way to read without writing. In 2.8.1 no part of the engine calls these functions. For a function the script runs and can undo, use a [function statement](../script-actions/javascript.md).
+It returns the pair. A function you leave out of the object becomes one that returns `true`. `fn('name')` with no second argument reads the pair without changing it; when nothing is stored under that name, it returns a pair of functions that return `true` and stores nothing. No part of the engine calls these functions. For a function the script runs and can undo, use a [function statement](../script-actions/javascript.md).
+
+```js
+monogatari.fn('greet', {
+  apply: () => console.log('Hello'),
+});
+
+monogatari.fn('greet').apply(); // logs Hello
+```
+
+Before 2.9.0, `fn('name')` alone replaced what was stored with two functions that return `true`.

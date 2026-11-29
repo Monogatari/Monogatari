@@ -1,68 +1,68 @@
+import { ActionApplyResult, ActionRevertResult } from '../lib/types';
 import Action from './../lib/Action';
 import { FancyError } from './../lib/FancyError';
-import { ActionApplyResult, ActionRevertResult } from '../lib/types';
 
 export class Vibrate extends Action {
+  static override id = 'Vibrate';
 
-	static override id = 'Vibrate';
+  static override matchString([action]: string[]): boolean {
+    return action === 'vibrate';
+  }
 
-	static override matchString([action]: string[]): boolean {
-		return action === 'vibrate';
-	}
+  // The vibration pattern, in milliseconds. A word that isn't a number
+  // counts as 0, and is reported in willApply().
+  time: number[] | undefined;
 
-	time: number[] | undefined;
+  invalidTimes: string[];
 
-	constructor([action, ...time]: string[]) {
-		super();
+  constructor([action, ...time]: string[]) {
+    super();
 
-		// First check if vibration is available available
-		if (navigator) {
-			if (typeof navigator.vibrate === 'function') {
-				// Since time can be a pattern made of different lengths, we have
-				// to use an array
-				this.time = [];
-				for (const i in time) {
-					// Check if all times are valid integers
-					if (!isNaN(Number(time[i]))) {
-						this.time[i] = parseInt(time[i]);
-					} else {
-						FancyError.show('action:vibrate:invalid_time', {
-							time: time[i],
-							statement: `<code class='language=javascript'>"${this._statement}"</code>`,
-							label: this.engine.state('label'),
-							step: this.engine.state('step')
-						});
-					}
-				}
-			} else {
-				console.warn('Vibration is not supported in this platform.');
-			}
-		} else {
-			console.warn('Vibration is not supported in this platform.');
-		}
-	}
+    this.time = [];
+    this.invalidTimes = [];
 
-	override async willApply(): Promise<void> {
-		if (typeof this.time !== 'undefined') {
-			return;
-		}
-		throw new Error('Time for vibration was not provided');
-	}
+    for (const value of time) {
+      if (isNaN(Number(value))) {
+        this.invalidTimes.push(value);
+        this.time.push(0);
+      } else {
+        this.time.push(parseInt(value));
+      }
+    }
+  }
 
-	override async apply(): Promise<void> {
-		if (this.time) {
-			navigator.vibrate(0);
-			navigator.vibrate(this.time);
-		}
-	}
+  override async willApply(): Promise<void> {
+    // Reported here rather than in the constructor, where the statement isn't
+    // known yet, so the dialog names it and going back doesn't show it again.
+    for (const time of this.invalidTimes) {
+      FancyError.show('action:vibrate:invalid_time', {
+        time,
+        statement: `<code class='language-javascript'>"${this._statement}"</code>`,
+        label: this.engine.state('label'),
+        step: this.engine.state('step'),
+      });
+    }
+  }
 
-	override async didApply(): Promise<ActionApplyResult> {
-		return { advance: true };
-	}
+  override async apply(): Promise<void> {
+    // Browsers without the Vibration API (Firefox, Safari) skip the
+    // statement, and the game goes on.
+    if (typeof navigator === 'undefined' || typeof navigator.vibrate !== 'function') {
+      console.warn('Vibration is not supported in this platform.');
+      return;
+    }
 
-	override async didRevert(): Promise<ActionRevertResult> {
-		return { advance: true, step: true };
-	}
+    navigator.vibrate(0);
+    navigator.vibrate(this.time ?? []);
+  }
+
+  override async didApply(): Promise<ActionApplyResult> {
+    return { advance: true };
+  }
+
+  override async didRevert(): Promise<ActionRevertResult> {
+    return { advance: true, step: true };
+  }
 }
 
 export default Vibrate;

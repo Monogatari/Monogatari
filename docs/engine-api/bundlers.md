@@ -1,7 +1,7 @@
 ---
 title: Using a Bundler
 order: 12
-description: The optional way to build a Monogatari 2.8.1 game as a JavaScript project with a bundler, from the npm package's entry points to debug mode and TypeScript.
+description: The optional way to build a Monogatari 2.9.0 game as a JavaScript project with a bundler, from the npm package's entry points to debug mode and TypeScript.
 ---
 
 # Using a Bundler
@@ -17,7 +17,7 @@ You might choose it when you already build web projects with a bundler, when you
 
 ## Get the package
 
-The engine is published on npm as `@monogatari/core`. Version 2.8.1 is the one npm installs by default:
+The engine is published on npm as `@monogatari/core`. Version 2.9.0 is the one npm installs by default:
 
 ```bash
 npm install @monogatari/core
@@ -146,12 +146,46 @@ Leave the script tag out of your release build. [Debugging](debugging.md) explai
 
 ## TypeScript
 
-The package ships its declarations (`dist/types/index.d.ts`), and they type-check with `"moduleResolution": "Bundler"`. `monogatari.state('label')` is a `string`, `monogatari.settings()` a typed object, and so on.
+The package ships its declarations (`dist/types/index.d.ts`), and they type-check with `"moduleResolution": "Bundler"`. `monogatari.state('label')` is a `string`, `monogatari.settings()` a typed object, and so on. They need TypeScript 5.0 or later.
 
-With `strict` on, `registerAction()` refuses a class that extends `Action`, because its declared constructor doesn't match the one the method expects. Cast the class:
+The engine's types come from the package's entry point too, so your code can import them by name, and a class that extends `Action` goes to `registerAction()` as it is, with `strict` on:
 
 ```ts
-monogatari.registerAction(Stamp as unknown as Parameters<typeof monogatari.registerAction>[0]);
+import Monogatari, { Action } from '@monogatari/core';
+import type { ActionApplyResult, StateMap, StaticAction } from '@monogatari/core';
+
+class Stamp extends Action {
+  static override id = 'Stamp';
+
+  static override matchString(statement: string[]): boolean {
+    return statement[0] === 'stamp';
+  }
+
+  stamp: string;
+
+  constructor([, stamp]: string[]) {
+    super();
+    this.stamp = stamp;
+  }
+
+  override async didApply(): Promise<ActionApplyResult> {
+    return { advance: true };
+  }
+}
+
+Monogatari.registerAction(Stamp);
 ```
 
-The engine's own types (`StaticAction`, `StateMap` and the rest) aren't exported from the package's entry point, so your code can't import them by name.
+To give your own state, history or storage keys a type, add them to the engine's maps (`StateMap`, `HistoryMap`, `GlobalsMap`) with declaration merging, in any `.ts` file of your project:
+
+```ts
+declare module '@monogatari/core' {
+  interface StateMap {
+    stamps: string[];
+  }
+}
+```
+
+`monogatari.state('stamps')` is then a `string[]`.
+
+Before 2.9.0, these types weren't exported, and `strict` refused a class that extends `Action` in `registerAction()` unless it was cast (`Stamp as unknown as Parameters<typeof monogatari.registerAction>[0]`).

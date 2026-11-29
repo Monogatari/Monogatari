@@ -11,18 +11,18 @@ Monogatari plays three kinds of audio, each from its own folder and with its own
 | Kind | Folder | For |
 | :--- | :--- | :--- |
 | **Music** | `assets/music` | Background music, usually looping. |
-| **Sound** | `assets/sounds` | Sound effects: a door, footsteps, a school bell. |
+| **Sound** | `assets/sounds` | Sound effects: a door, footsteps, a bell. |
 | **Voice** | `assets/voices` | A recorded voice for a line of dialog. |
 
 This page shows how to add each one and control it from your script.
 
 [TOC]
 
-## The game must be served to play audio
+## Audio in a game opened from a file
 
-Monogatari loads each audio file with a request that a browser only allows for a page that comes from a web address. Opened from its file, Chrome and Firefox both refuse it: the music, sound or voice doesn't play, and no error dialog opens. When the `play` statement comes right after a line of dialog or another `play`, the game stops there: the line before it stays on screen and clicks do nothing. Anywhere else it costs the player one more click.
+Served, Monogatari reads each audio file and plays it through the browser's Web Audio feature, which is what lets a track take [audio effects](../script-actions/play-music.md#audio-effects). Opened from its file, Chrome and Firefox don't let the game read the file that way, so Monogatari plays it through a plain audio player instead: music, sounds and voices play, loop, fade, pause and stop as they do served, but the effects don't apply.
 
-So while you work on the audio, open the game served: from your game's web host, or from an editor that previews the folder through a web address. [What works opened from a file](../start-here/open-your-game.md#what-works-opened-from-a-file) lists the ways to do that, what each browser does with a game opened from its file, and everything else that differs. The main menu's music is the exception: it plays opened from a file too ([see below](#music-for-the-main-menu)).
+So you can write and hear your game's audio opened from a file. Check the effects in the game served: from your game's web host, or from an editor that previews the folder through a web address. [What works opened from a file](../start-here/open-your-game.md#what-works-opened-from-a-file) lists the ways to do that, and everything else that differs.
 
 ## Add music
 
@@ -31,7 +31,7 @@ Put the music files in `assets/music`:
 ```text
 assets/
   music/
-    afternoon.mp3
+    theme.mp3
     library.mp3
 ```
 
@@ -39,7 +39,7 @@ Declare them in `js/script.js`, in the `monogatari.assets('music', { … })` cal
 
 ```js
 monogatari.assets('music', {
-  afternoon: 'afternoon.mp3',
+  theme: 'theme.mp3',
   library: 'library.mp3',
 });
 ```
@@ -50,17 +50,17 @@ The browser decodes the files itself, so use a format every browser plays: MP3 i
 
 ```js
 'Start': [
-  'show scene classroom with fadeIn',
-  'play music afternoon with loop',
-  'The bell had rung an hour ago.',
+  'show scene afternoon with fadeIn',
+  'play music theme with loop',
+  'The drawing class had ended an hour ago.',
   'end',
 ],
 ```
 
 The music starts with the scene and plays under the lines that follow, across labels and scene changes, until something stops it. Without `loop`, it plays once and stops.
 
-> [!WARNING]
-> A misspelled name, or a file that isn't in the folder, stops the game on that statement, with no error dialog. The browser's console says "Unable to decode audio data". This goes for sounds and voices too: when the game stops right before some audio, check its name in the statement, in `monogatari.assets()` and on the file.
+> [!TIP]
+> A misspelled name, or a file that isn't in the folder, doesn't stop the game: the story goes on in silence. While you develop, an error dialog says *The music "afternon" could not be loaded.* and shows the file it looked for. This goes for sounds and voices too: when some audio doesn't play, check its name in the statement, in `monogatari.assets()` and on the file.
 
 The words after `with` change how it plays, in any order:
 
@@ -74,18 +74,18 @@ The words after `with` change how it plays, in any order:
 'play music library with loop fade 2 volume 60',
 ```
 
-Several tracks can play at once: `play music rain with loop` while `afternoon` plays adds rain on top. A track can also take audio effects, like a filter or an echo: [Play Music](../script-actions/play-music.md) lists every word.
+Several tracks can play at once: `play music rain with loop` while `theme` plays adds rain on top. A track can also take audio effects, like a filter or an echo: [Play Music](../script-actions/play-music.md) lists every word.
 
 ## Stop or pause music
 
 ```js
-'stop music afternoon with fade 2',  // fades afternoon out over 2 seconds
+'stop music theme with fade 2',      // fades theme out over 2 seconds
 'stop music',                        // stops every track at once
 'pause music',                       // pauses every track
 'play music',                        // resumes what was paused
 ```
 
-A `stop` with `fade` holds the game until the fade ends: the line after `'stop music afternoon with fade 2'` shows 2 seconds later.
+A `stop` with `fade` holds the game until the fade ends: the line after `'stop music theme with fade 2'` shows 2 seconds later.
 
 [Stop Music](../script-actions/stop-music.md) and [Pause](../script-actions/pause.md) have the details.
 
@@ -102,7 +102,7 @@ monogatari.assets('sounds', {
 
 ```js
 'play sound bell',
-'The bell rang, and the hallway filled with voices.',
+'The bell rang, and the plaza filled with voices.',
 'play sound door',
 'Someone opened the door behind me.',
 ```
@@ -122,9 +122,9 @@ monogatari.assets('voices', {
 
 ```js
 'play voice yui-001',
-'y Morning! Did you finish the reading for today?',
+'y Hi, Mio! Did you finish your drawing of the palace?',
 'play voice yui-002',
-'y:sad I didn\'t either.',
+'y:worried I didn\'t either.',
 ```
 
 - **The voice stops when the player moves on**, so a player who reads faster than the recording doesn't hear two lines at once.
@@ -138,11 +138,11 @@ To play music on the main menu, name the track in the `MainScreenMusic` setting 
 
 ```js
 monogatari.settings({
-  'MainScreenMusic': 'afternoon',
+  'MainScreenMusic': 'theme',
 });
 ```
 
-The starter game's `js/options.js` already has a `'MainScreenMusic': ''` line: put the name between its quotes. The music stops when the game starts. It's played differently from the music of the story, so it works opened from a file too.
+The starter game's `js/options.js` already has a `'MainScreenMusic': ''` line: put the name between its quotes. The music stops when the game starts. It plays through a plain audio player, served or opened from a file, so it takes no effects.
 
 Browsers don't let a page play sound before the player has clicked or tapped it. When the browser holds the main menu's music back, Monogatari shows a **Click here to allow audio playback.** notice, and the music starts when the player clicks it. The music of the story doesn't have this problem: it starts after the player has clicked **Start**.
 
@@ -154,7 +154,7 @@ The settings screen has a volume slider for music, sound and voice (and one for 
 
 The game keeps track of what is playing:
 
-- **Going back** (rollback) past a `play` statement stops what it started, and going back past a `stop` statement plays that audio again (except a `stop` with a fade and no name: see [Stop Music](../script-actions/stop-music.md)).
+- **Going back** (rollback) past a `play` statement stops what it started, going back past a `stop` statement plays that audio again, and going back past a `pause` or a resume undoes only that.
 - **Loading a save** starts the music and sounds that were playing when the game was saved.
 
 You don't need any code for this.

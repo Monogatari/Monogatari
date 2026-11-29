@@ -22,11 +22,11 @@ A **save** is a copy of where the player is: the label and line of the script, t
 
 The **Save** button of the quick menu, or <kbd>Shift</kbd> + <kbd>S</kbd>, opens the save screen. Its name field starts with the date and time; the player can type a name of their own and press **Save**. Every save made this way goes in a new slot and appears on the screen at once. There's no other message. When the name field is empty, pressing Save does nothing.
 
-![The save screen: a name field that says "Rooftop" and a Save button, and two saves below it, each a card with a picture of the game at that moment, a name in its corner and a date|The save screen with two saves, "Classroom" and "Rooftop".](../assets/guides/saving-save-screen.webp)
+![The save screen: a name field that says "Lamps" and a Save button, and two saves below it, each a card with a picture of the game at that moment, a name in its corner and a date|The save screen with two saves, "Afternoon" and "Lamps".](../assets/guides/saving-save-screen.webp)
 
 To replace an old save instead, the player clicks its card. The game asks "Are you sure you want to overwrite this slot?" and shows the save's name in a field, so the player can change it before pressing **Overwrite**.
 
-![The question "Are you sure you want to overwrite this slot?" over the save screen, with the name "Classroom" in a field and the Overwrite and Cancel buttons|Overwriting a save. The name can be changed before overwriting.](../assets/guides/saving-overwrite.webp)
+![The question "Are you sure you want to overwrite this slot?" over the save screen, with the name "Afternoon" in a field and the Overwrite and Cancel buttons|Overwriting a save. The name can be changed before overwriting.](../assets/guides/saving-overwrite.webp)
 
 Players reach the save screen only during a game: the title screen has no Save button, and <kbd>Shift</kbd> + <kbd>S</kbd> does nothing there.
 
@@ -37,7 +37,7 @@ The **Load** button, on the main menu and on the quick menu, opens the load scre
 - **Saved Games**: the saves the player made.
 - **Auto Saved Games**: the [autosaves](#turn-on-autosave). This section only appears when autosave is on.
 
-![The load screen with a Saved Games section holding one save called Classroom, and an Auto Saved Games section holding three autosaves whose names are dates|The load screen with a save and three autosaves.](../assets/guides/saving-load-screen.webp)
+![The load screen with a Saved Games section holding one save called Afternoon, and an Auto Saved Games section holding three autosaves whose names are dates|The load screen with a save and three autosaves.](../assets/guides/saving-load-screen.webp)
 
 After loading, the player can go back through the lines before the save with the Back button.
 
@@ -65,13 +65,13 @@ Autosaves are off in the starter game. The `AutoSave` setting turns them on with
 'AutoSave': 5,
 ```
 
-Autosaves go round a set of slots: the first in slot 1, the next in slot 2, and so on up to the number in the `Slots` setting (10 in the starter game), then slot 1 again. The load screen shows them under Auto Saved Games. An autosave has no name of its own, so its card shows the date and time it was made in its corner as well, written in the long form the computer stores (`2026-11-28T12:52:28.915-06:00`).
+Autosaves go round a set of slots: the first in slot 1, the next in slot 2, and so on up to the number in the `Slots` setting (10 in the starter game). Once every slot is used, the next autosave replaces the oldest one. The load screen shows them under Auto Saved Games. An autosave has no name of its own, so its card shows the date and time it was made in its corner as well.
 
 Some details that matter when you choose the number:
 
-- The minutes count from the moment the game opens, on the title screen too. An autosave only happens while a game is being played; when the time comes on the title screen, nothing is saved, but the next autosave still moves on to the next slot.
-- Every time the page opens, autosaves start again from slot 1, so the first autosave of a new visit replaces the one in slot 1, whatever its age.
-- An autosave made while the game screen shows has a picture of it. One made while the player is on another screen (the settings, say) shows the scene behind it instead.
+- The minutes count from the moment the game opens, on the title screen too. An autosave only happens while a game is being played; when the time comes on the title screen, nothing is saved.
+- The slots go round across visits too: the first autosave of a new visit goes to an empty slot, or replaces the oldest one.
+- An autosave made while the game screen or the save screen shows has a picture of the game. One made while the player is on another screen (the settings, say) shows the scene behind it instead.
 
 ## Pictures on save cards
 
@@ -98,7 +98,7 @@ Players keep their saves when you release a new version. A save remembers its pl
 
 - **New labels** don't bother old saves.
 - **Lines added or removed** in a label move its saves: a save loads at the same line number, which is now a different line. Add new lines after the place players are likely to have saved, or in new labels.
-- **A renamed or deleted label** breaks every save made in it. Loading such a save leaves the player on an empty screen, and the browser's console shows `Cannot read properties of undefined (reading 'length')`. Keep the old label names.
+- **A renamed or deleted label** breaks every save made in it. Such a save doesn't load: clicking it does nothing, and while you develop an error dialog names the missing label. Keep the old label names.
 - **A new variable in `js/storage.js`**: old saves get its starting value when they load.
 - **The `Name` setting**: don't change it. Change `Version` for each release.
 

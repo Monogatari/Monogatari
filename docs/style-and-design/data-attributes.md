@@ -20,7 +20,7 @@ These attributes are in the markup from the start. They tell you what an element
 | `data-component` | every component, with its tag name as the value | `text-box`, `quick-menu`, `main-menu`, `save-slot`, `choice-container`… `[data-component="text-box"]` and the tag name `text-box` select the same element. |
 | `data-screen` | every screen | `main`, `game`, `load`, `save`, `settings`, `help`, `credits`, `loading`, `language-selection`, and `gallery` when the game declares gallery images (without them the engine removes the gallery screen). |
 | `data-content` | the parts inside a component | In the text box: `name`, `character-name`, `side-image`, `character-expression`, `text`, `dialog`. In the game screen: `visuals`, the area that holds the scene and the sprites. In a save slot: `background`, the slot's picture. Each [component's page](../components/README.md) lists its own. |
-| `data-ui` | parts the engine fills in, an older naming that's still in use | `who` (the speaking character's name), `say` (the dialog), `face` (the expression next to the text), `background` (the scene), `particles`, `slots`, `message-content`, `broadcast` (the bar at the top of the screen that asks the player to allow audio, or says a new version of the game is ready). |
+| `data-ui` | parts the engine fills in, an older naming that's still in use | `who` (the speaking character's name), `say` (the dialog), `face` (the expression next to the text), `background` (the scene), `particles`, `slots`, `message-content`, `broadcast` (the bar at the top of the screen that asks the player to allow audio, or says a new version of the game is ready), `announcer` (the hidden element that screen readers read new dialog lines from). |
 | `data-string` | text the engine translates | The key of the text in the translations, such as `data-string="Start"`. The engine replaces the element's text when the language changes. |
 | `data-settings` | the groups on the settings screen | `audio`, `text-speed`, `auto-play-speed`, `language`, `resolution`. `[data-settings="audio"]` selects the volume sliders and their titles. |
 
@@ -53,7 +53,7 @@ These attributes change while the game plays. Each one is a way to style a momen
 
 ```css
 [data-component="text-box"][data-speaking="m"] {
-	background-color: rgba(60, 30, 70, 0.8);
+  background-color: rgba(60, 30, 70, 0.8);
 }
 ```
 
@@ -65,7 +65,7 @@ The text box is purple while Mio (`m`) speaks and goes back to the usual color o
 
 ```css
 game-screen[data-label="Chapter2"] text-box {
-	background-color: rgba(20, 60, 40, 0.8);
+  background-color: rgba(20, 60, 40, 0.8);
 }
 ```
 

@@ -8,14 +8,14 @@ description: The window a show message statement opens, with a title, a subtitle
 
 A message is a window over the game with a title, a subtitle and a body, which can hold any HTML: links, lists, pictures. The game waits until the player presses **Close**, then moves on. Use it for a letter the character reads, a note found on a desk, or links at the end of a demo.
 
-![A white window over the dimmed classroom with the title Help, the subtitle Some useful links, a link to Monogatari and a Close button|A message with a link](../assets/components/message-modal.webp)
+![A white window over the dimmed palace scene with the title Help, the subtitle Some useful links, a link to Monogatari and a Close button|A message with a link](../assets/components/message-modal.webp)
 
 | | |
 | --- | --- |
 | Tag | `<message-modal>` |
 | Where it lives | Created by the Message action inside `<game-screen>` |
 | Built on | `Component` |
-| Source | [`src/components/message-modal/`](https://github.com/Monogatari/Monogatari/tree/v2.8.1/src/components/message-modal) |
+| Source | [`src/components/message-modal/`](https://github.com/Monogatari/Monogatari/tree/v2.9.0/src/components/message-modal) |
 
 ## How to show one
 
@@ -27,8 +27,8 @@ monogatari.action('message').messages({
   'Letter': {
     title: 'A letter',
     subtitle: 'Left on your desk',
-    body: '<p>Meet me on the rooftop after class.</p><p>{{player.name}}, don\'t be late.</p>'
-  }
+    body: '<p>Meet me in front of the palace after class.</p><p>{{player.name}}, don\'t be late.</p>',
+  },
 });
 ```
 
@@ -36,7 +36,7 @@ monogatari.action('message').messages({
 'show message Letter'
 ```
 
-The `title`, `subtitle`, `body` and `actionString` can use variables like `{{player.name}}`. Words after the message's name in the statement become classes on the element: `'show message Letter handwritten'` adds `handwritten`.
+The `title`, `subtitle`, `body` and `actionString` can use variables like `{{player.name}}`; their values are shown as text, while the HTML you write in the message works. Words after the message's name in the statement become classes on the element: `'show message Letter handwritten'` adds `handwritten`.
 
 Never write `<message-modal>` in `index.html`.
 
@@ -81,10 +81,9 @@ A title, subtitle or body that's empty is left out. The body goes inside a `<p>`
 | `title` | `string` | `null` | The title. |
 | `subtitle` | `string` | `null` | The subtitle. |
 | `body` | `string` | `''` | The body, as HTML. |
-| `actionString` | `string` | `'Close'` | The button's label, as the name of a translation string. |
+| `actionString` | `string` | `'Close'` | The button's label: the key of a translation string, or the text itself. |
 
-> [!NOTE]
-> The button keeps `data-string="Close"`, so when the interface is translated again (for example after the player changes the language) it reads **Close** in that language, even with another `actionString`.
+A key shows its translation and the button gets `data-string` with that key, so when the interface is translated again (for example after the player changes the language) the button follows. Text that isn't a key shows as written, with no `data-string`.
 
 ## Events
 
@@ -92,7 +91,7 @@ None of its own. While it's open, the component tells the engine not to move for
 
 ## Style it
 
-The window covers the game screen with a translucent black layer and shows a white box in the middle, 90% of the screen wide. Links in it are `#00bcd4`. In your game's `style/main.css`, a class from the statement lets you style one message differently:
+The window covers the game screen with a translucent black layer and shows a white box in the middle, 90% of the screen wide on a phone and narrower on wider screens (40% at 1280 pixels; [Responsiveness](../style-and-design/responsiveness.md#how-the-interface-adapts) lists each width). Links in it are `#00bcd4` (the `--link-color` [variable](../style-and-design/css-variables.md#the-engines-variables)). In your game's `style/main.css`, a class from the statement lets you style one message differently:
 
 ```css
 message-modal .modal__content {

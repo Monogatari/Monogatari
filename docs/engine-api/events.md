@@ -48,11 +48,11 @@ In a listener written with `function`, `this` is the `<visual-novel>` element, n
 
 The browser runs your files before it has read the page's `<body>`, where `<visual-novel>` is. `monogatari.on()` attaches the listener to that element, so it needs the element to exist:
 
-- **At the top of a file** (outside `$_ready`), the element isn't there yet. The listener is never added, and with the debug module an error dialog opens, titled `engine:element:not_ready`.
+- **At the top of a file** (outside `$_ready`), the element isn't there yet. The listener is never added, and with the debug module an error dialog opens, titled *Main element is not ready yet*.
 - **Inside `$_ready`, before `init()`**, the element exists and the engine hasn't started: the listener hears every event from `willInit` on.
 - **After `init()` resolved**, the start-up events have already fired.
 
-![An error dialog titled engine:element:not_ready, whose message reads object Object|What a listener added at the top of js/main.js opens. In 2.8.1 the dialog shows the error's identifier as its title, and its message is unreadable.](../assets/engine-api/listener-added-too-early.webp)
+![An error dialog titled "Main element is not ready yet", whose message reads "Monogatari attempted to execute a function when the main element was not fully loaded yet."|What a listener added at the top of js/main.js opens. Its help section shows where to move the code.](../assets/engine-api/listener-added-too-early.webp)
 
 Calls at the top of your files that change the state or the configuration (`state({ … })`, `configuration('credits', { … })`) fire their events too, before the element exists. Those events are fired on `window` once the page has loaded, so `monogatari.on()` listeners don't hear them.
 
@@ -76,7 +76,7 @@ Returns nothing. With a selector, `this` in the callback is the matching element
 ```js
 let picks = 0;
 
-monogatari.on('click', '[data-choice]', function () {
+monogatari.on('click', '[data-choice]', function() {
   picks += 1;
   console.log(`Picked "${this.dataset.choice}", ${picks} picks so far`);
 });
@@ -128,7 +128,7 @@ These are the events of a few common moments, in the order the engine fired them
 
 ```text
 willInit > willSetup > didSetup > willBind > didBind > willLocalize > didLocalize > didInit
-> willPreloadAssets > assetQueued (one per file) > assetLoaded (one per file) > didPreloadAssets
+> willPreloadAssets > assetQueued (one per file) > assetLoaded or assetFailed (one per file) > didPreloadAssets
 ```
 
 The main menu appears after `didPreloadAssets`. Opened from a file, the preloading doesn't run, and the list ends at `didInit`.
@@ -189,9 +189,12 @@ The statement the player saved on runs after `didLoadGame`.
 | Event | Detail | When it fires |
 | :--- | :--- | :--- |
 | `willPreloadAssets` | | The preloading starts. |
-| `assetQueued` | | A file is added to the list. Without a `default` preload block, it fires once per file of each asset category and once per character (not per picture). |
+| `assetQueued` | `{ name, type, category }` | A file is added to the list, once per file. Without a `default` preload block, a file declared twice (a sprite that is also an expression) is queued once. |
 | `assetLoaded` | `{ name, type, category }` | A file finished loading. Without a `default` block, `name` is the file name (`'hall.png'`) and `type` is `'image'` or `'file'`; with one, `name` is the asset's name and `type` is `'image'` or `'audio'`. `category` is `'scenes'`, `'music'`, `'characters'` and so on. |
-| `didPreloadAssets` | | Every file loaded. It doesn't fire if a file failed to load. |
+| `assetFailed` | `{ name, type, category, url, error }` | A file couldn't be loaded: `url` is the address that was asked for and `error` what the browser reported. Each queued file ends with either `assetLoaded` or `assetFailed`. |
+| `didPreloadAssets` | | Every file has finished, loaded or failed. |
+
+Before 2.9.0, `assetQueued` fired once per character instead of once per picture, `assetFailed` didn't exist, and one file that failed kept `didPreloadAssets` from firing.
 
 ### Statements
 
@@ -222,7 +225,7 @@ The [type writer](../components/type-writer.md) fires these as a line of dialog 
 
 | Event | Detail | When it fires |
 | :--- | :--- | :--- |
-| `didStartTyping` | | A line starts typing. It fires twice for each typed line: once when the line is handed to the type writer, and again as the type writer starts typing it. |
+| `didStartTyping` | | A line starts typing. It fires once for each typed line. Before 2.9.0 it fired twice. |
 | `didFinishTyping` | | The whole line is on the screen: it finished typing, the player clicked to finish it, or it was shown at once. |
 
 A line shown at once, without typing (the `TypeAnimation` setting off, or a character whose `type_animation` is `false`), fires only `didFinishTyping`.
@@ -250,7 +253,7 @@ monogatari.on('didUpdateState', (event) => {
 
 | Event | Detail | When it fires |
 | :--- | :--- | :--- |
-| `willLoadGame` | | [`loadFromSlot()`](saving-and-loading.md#loadfromslot) starts: the player picked a slot, or your code called it. The game hasn't been reset yet. |
+| `willLoadGame` | | [`loadFromSlot()`](saving-and-loading.md#loadfromslot) read the save and is about to load it: the player picked a slot, or your code called it. The game hasn't been reset yet. A slot that can't be loaded (no save, or its label is gone) fires nothing. |
 | `didLoadGame` | | The save is loaded: the state and the storage are back, the scene, characters and music are rebuilt, and the game screen shows. The statement the player saved on hasn't run yet. |
 
 Saving fires no event.
@@ -264,7 +267,7 @@ Saving fires no event.
 | `configurationElementWillUpdate` | | `configuration(key, object)` is about to change a part. |
 | `configurationElementUpdate::<key>` | `{ newConfiguration, oldConfiguration }` | The same moment, with the part's key in the name: `configurationElementUpdate::credits`. `newConfiguration` is the object given, `oldConfiguration` the part as it was. |
 | `configurationElementDidUpdate` | | The part changed. |
-| `configurationWillUpdate`, `configurationDidUpdate` | | `configuration(object)` was called. In 2.8.1 that form changes nothing. |
+| `configurationWillUpdate`, `configurationDidUpdate` | | Before and after `configuration(object)` changes its parts. Each part fires the three events above in between. |
 
 The quick menu sets its own buttons as the game starts, so `configurationElementUpdate::quick-menu` fires during `init()`.
 
@@ -299,7 +302,7 @@ $_ready(() => {
 
 monogatari.script({
   'Chapter2': [
-    function () {
+    function() {
       this.trigger('chapterStarted', { chapter: 2 });
     },
     'y A new day.',

@@ -1,7 +1,11 @@
-import Action from '../lib/Action';
 import { Util } from '@aegis-framework/artemis';
+
+import Action from '../lib/Action';
 import { FancyError } from '../lib/FancyError';
 import { ActionApplyResult, ActionRevertResult } from '../lib/types';
+
+// What a branch the Conditional doesn't have runs: the next statement.
+const MISSING_BRANCH = 'next';
 
 export class Conditional extends Action {
   static override id = 'Conditional';
@@ -33,9 +37,9 @@ export class Conditional extends Action {
     return typeof statement.Conditional !== 'undefined';
   }
 
-  static override async shouldProceed(_options?: { userInitiated?: boolean; skip?: boolean; autoPlay?: boolean; }): Promise<void> {
+  static override async shouldProceed(_options?: { userInitiated?: boolean; skip?: boolean; autoPlay?: boolean }): Promise<void> {
     if (Conditional.blocking) {
-      throw new Error('Contitional is still running action');
+      throw new Error('Conditional is still running action');
     }
   }
 
@@ -47,13 +51,16 @@ export class Conditional extends Action {
     // Prevent modifying the history if the action that was just reverted was
     // this conditional
     const justRolledBack = this.engine.global('_conditional_just_rolled_back');
+
     if (justRolledBack.pop()) {
       return Promise.resolve();
     }
 
     const pendingRollback = this.engine.global('_conditional_pending_rollback');
+
     while (pendingRollback.pop()) {
       const currentStatement = this.engine.label()[this.engine.state('step') as number] as { Conditional?: object } | undefined;
+
       if (typeof currentStatement !== 'undefined' && currentStatement !== null) {
         if (typeof currentStatement.Conditional === 'object') {
           this.engine.history('conditional').pop();
@@ -68,6 +75,7 @@ export class Conditional extends Action {
     // if (!restoringState) {
     const pendingRollback = this.engine.global('_conditional_pending_rollback');
     pendingRollback.pop();
+
     // }
   }
 
@@ -82,68 +90,94 @@ export class Conditional extends Action {
     this.result = { advance: true, step: false };
   }
 
-  override async apply(): Promise<void> {
-    // Call the condition function. Since the function might use a
-    // Promise.reject () to return as false, we also define a catch
-    // block to run the False branch of the condition.
+  /**
+   * The statement a branch runs. A branch the Conditional doesn't have (no
+   * `False` when the Condition returned false, for example) goes on to the
+   * next statement, as a `'next'` branch would.
+   */
+  branchStatement(branch: string): unknown {
+    const statement = this.statement[branch];
+
+    if (typeof statement === 'undefined' || statement === null) {
+      return MISSING_BRANCH;
+    }
+
+    return statement;
+  }
+
+  /**
+   * Call the Condition and find the name of the branch it picked. Since the
+   * function might use a Promise.reject () to return as false, a failure picks
+   * the False branch.
+   */
+  async pickBranch(): Promise<string> {
+    const availableBranches = Object.keys(this.statement).filter((b) => b !== 'Condition');
+
+    let returnValue: unknown;
+
     try {
-      let returnValue = await Util.callAsync(this.statement.Condition, this.engine);
-      Conditional.blocking = true;
+      returnValue = await Util.callAsync(this.statement.Condition, this.engine);
+    } catch {
+      return 'False';
+    }
 
-      if (typeof returnValue === 'number') {
-        if (returnValue < 0) {
-          FancyError.show('action:conditional:negative_value', {
-            value: returnValue,
-            availableBranches: Object.keys(this.statement).filter(b => b !== 'Condition')
-          });
-          throw new Error('Invalid negative value');
-        }
+    if (typeof returnValue === 'number') {
+      if (returnValue < 0) {
+        FancyError.show('action:conditional:negative_value', {
+          value: returnValue,
+          availableBranches,
+        });
 
-        if (!Number.isInteger(returnValue)) {
-          FancyError.show('action:conditional:non_integer_value', {
-            value: returnValue,
-            availableBranches: Object.keys(this.statement).filter(b => b !== 'Condition')
-          });
-          throw new Error('Invalid non-integer value');
-        }
-
-        returnValue = `${returnValue}`;
+        return 'False';
       }
 
-        // Check if the function returned true so we run the True branch
-      // of the conditional. If false is returned, we run the False
-      // branch of the conditional and if a string is returned, we use
-      // it as a key so we run the branch that has that key
-      if (returnValue === true) {
-        this.branch = 'True';
-        const runResult = await this.engine.run(this.statement.True);
-        this.result = { ...runResult, step: false };
-        Conditional.blocking = false;
-      } else if (typeof returnValue === 'string') {
-        const branch = this.statement[returnValue];
+      if (!Number.isInteger(returnValue)) {
+        FancyError.show('action:conditional:non_integer_value', {
+          value: returnValue,
+          availableBranches,
+        });
 
-        if (typeof branch === 'undefined') {
-          FancyError.show('action:conditional:branch_not_found', {
-            branch: returnValue,
-            availableBranches: Object.keys(this.statement).filter(b => b !== 'Condition')
-          });
-          throw new Error('Non existent branch');
-        }
-
-        this.branch = returnValue;
-        const runResult = await this.engine.run(branch);
-        this.result = { ...runResult, step: false };
-        Conditional.blocking = false;
-      } else {
-        this.branch = 'False';
-        const runResult = await this.engine.run(this.statement.False);
-        this.result = { ...runResult, step: false };
-        Conditional.blocking = false;
+        return 'False';
       }
-    } catch (e) {
-      this.branch = 'False';
-      const runResult = await this.engine.run(this.statement.False);
+
+      returnValue = `${returnValue}`;
+    }
+
+    // Check if the function returned true so we run the True branch
+    // of the conditional. If false is returned, we run the False
+    // branch of the conditional and if a string is returned, we use
+    // it as a key so we run the branch that has that key
+    if (returnValue === true) {
+      return 'True';
+    }
+
+    if (typeof returnValue === 'string') {
+      if (typeof this.statement[returnValue] === 'undefined') {
+        FancyError.show('action:conditional:branch_not_found', {
+          branch: returnValue,
+          availableBranches,
+        });
+
+        return 'False';
+      }
+
+      return returnValue;
+    }
+
+    return 'False';
+  }
+
+  override async apply(): Promise<void> {
+    this.branch = await this.pickBranch();
+
+    // Only the Condition decides the branch: an error in the branch it runs
+    // is that statement's own, and doesn't run another branch.
+    Conditional.blocking = true;
+
+    try {
+      const runResult = await this.engine.run(this.branchStatement(this.branch));
       this.result = { ...runResult, step: false };
+    } finally {
       Conditional.blocking = false;
     }
   }
@@ -160,6 +194,7 @@ export class Conditional extends Action {
     if (updateHistory) {
       (this.engine.history('conditional') as string[]).push(this.branch);
     }
+
     // }
 
     Conditional.blocking = false;
@@ -169,12 +204,17 @@ export class Conditional extends Action {
 
   override async willRevert(): Promise<void> {
     const conditionalHistory = this.engine.history('conditional') as string[];
+
     if (conditionalHistory.length > 0) {
       const conditional = conditionalHistory[conditionalHistory.length - 1];
-      if (typeof this.statement[conditional] !== 'undefined') {
-        return Promise.resolve();
+
+      // A True or False branch the Conditional doesn't have went on to the
+      // next statement, and is reverted the same way.
+      if (typeof this.statement[conditional] !== 'undefined' || conditional === 'True' || conditional === 'False') {
+        return;
       }
     }
+
     throw new Error('Conditional history was empty.');
   }
 
@@ -184,7 +224,8 @@ export class Conditional extends Action {
 
     Conditional.blocking = true;
 
-    const revertResult = await this.engine.revert(this.statement[conditional]);
+    const revertResult = await this.engine.revert(this.branchStatement(conditional));
+
     if (revertResult) {
       this.result = revertResult;
     }

@@ -25,12 +25,14 @@ The last three only turn the animation off for one kind of line while it stays o
 
 ```js
 monogatari.settings({
-	'TypeAnimation': true,
-	'NarratorTypeAnimation': false
+  'TypeAnimation': true,
+  'NarratorTypeAnimation': false,
 });
 ```
 
-How fast the letters appear is the `TextSpeed` preference, the pause in milliseconds between two letters. Players change it with the **Text Speed** slider, whose right end is the slowest. See [Text speed](player-preferences.md#text-speed).
+To show a blinking cursor after the last typed letter, set `'TypingCursor': true`; the [Type Writer](../components/type-writer.md#show-a-typing-cursor) page has the CSS variables that style it.
+
+How fast the letters appear is the `TextSpeed` preference, the pause in milliseconds between two letters. Players change it with the **Text Speed** slider, whose right end is the fastest. See [Text speed](player-preferences.md#text-speed).
 
 ## A click while a line types
 
@@ -38,8 +40,8 @@ The first click (or <kbd>Space</kbd>, or <kbd>→</kbd>) on a line that's still 
 
 | `InstantText` | What the first click does |
 | :--- | :--- |
-| `true` (the starter game) | Shows the rest of the line at once. Text effects that were still to play are dropped. |
-| `false` (the engine's default) | Types the rest of the line at top speed, about one letter each time the screen redraws, skipping the pauses written in it and keeping its effects. |
+| `true` (the starter game) | Shows the rest of the line at once, with its text effects. Markers that act while the line types (`{pause}`, `{speed}` and your own) and weren't reached don't run. |
+| `false` (the engine's default) | Types the rest of the line at top speed, about one letter each time the screen redraws, skipping the pauses written in it and running its other markers. |
 
 ## Skipping
 
@@ -47,7 +49,7 @@ Skipping moves through the story by itself, one line every few milliseconds, for
 
 ```js
 monogatari.settings({
-	'Skip': 100
+  'Skip': 100,
 });
 ```
 
@@ -56,25 +58,10 @@ monogatari.settings({
 | `0` (the default) | Skipping is off, and the quick menu has no **Skip** button. |
 | A number above `0` | The quick menu has a **Skip** button, and the game moves to the next line every that many milliseconds while skipping. |
 
-The quick menu's buttons are decided when the game starts, so set `Skip` in `js/options.js`. While skipping, each line that's still typing is finished first (as `InstantText` says) and the game moves on at the next step. Skipping waits at a choice, and picking an option turns it off. Opening a menu, such as the save screen, turns it off too.
+The quick menu's buttons are decided when the game starts, so set `Skip` in `js/options.js`. The player starts skipping with the **Skip** button or the <kbd>S</kbd> key, and stops it with a second press. While skipping, each line that's still typing is finished first (as `InstantText` says) and the game moves on at the next step. Skipping waits at a choice and goes on once the player picks an option. Opening a menu, such as the save screen, turns it off.
 
-> [!WARNING]
-> In Monogatari 2.8.1, the **Skip** button and the <kbd>S</kbd> key don't start skipping: the engine checks the wrong value to know whether skipping is on, so every press turns it off. Until a later version fixes it, add these lines to `js/main.js`, inside the `monogatari.init ('#monogatari').then (() => { … })` block, where the comment says "3. Inside the init function":
->
-> ```js
-> // Make the Skip button and the S key work in Monogatari 2.8.1.
-> monogatari.unregisterListener ('skip');
-> monogatari.registerListener ('skip', {
-> 	keys: 's',
-> 	callback: () => {
-> 		if (monogatari.global ('playing')) {
-> 			monogatari.skip (!monogatari.global ('skip'));
-> 		}
-> 	}
-> });
-> ```
->
-> With them, the button and the key start skipping, and a second press stops it.
+> [!NOTE]
+> Before 2.9.0, the **Skip** button and the <kbd>S</kbd> key didn't start skipping.
 
 Your own code can start and stop skipping with `monogatari.skip(true)` and `monogatari.skip(false)`. `monogatari.skip(true)` does nothing while `Skip` is `0`.
 

@@ -15,7 +15,7 @@ A canvas object is drawing code of your own: a starry sky, a mini-game, a custom
 | Tag | `<canvas-container>` |
 | Where it lives | Created by the Canvas action on the game screen |
 | Built on | `Component` |
-| Source | [`src/components/canvas-container/`](https://github.com/Monogatari/Monogatari/tree/v2.8.1/src/components/canvas-container) |
+| Source | [`src/components/canvas-container/`](https://github.com/Monogatari/Monogatari/tree/v2.9.0/src/components/canvas-container) |
 
 ## How to show one
 
@@ -28,7 +28,7 @@ monogatari.action('canvas').objects({
     layers: ['sky', 'stars'],
     props: {},
     state: {},
-    start: function ({ sky, stars }, props, state, container) {
+    start: ({ sky, stars }, props, state, container) => {
       const width = container.offsetWidth;
       const height = container.offsetHeight;
 
@@ -50,8 +50,8 @@ monogatari.action('canvas').objects({
         starsContext.fill();
       }
     },
-    stop: function () {}
-  }
+    stop: () => {},
+  },
 });
 ```
 
@@ -115,7 +115,7 @@ None of its own.
 
 ## Style it
 
-The container fills its place (`width` and `height` `100%`), and the canvases are centered in it. A canvas keeps the size your code gives it (`layer.width`, `layer.height`), so set it from the container's size in `start`, as above. In `immersive` mode the container covers the game screen with a black background (`z-index: 20`); in `character` mode it's at most `80vh` tall and as wide as its canvases.
+The container fills its place (`width` and `height` `100%`), and the canvases are centered in it. A canvas keeps the size your code gives it (`layer.width`, `layer.height`), so set it from the container's size in `start`, as above. In `immersive` mode the container covers the game screen with a black background (`z-index: 20`); in `modal` mode it's above the stage's particles (`z-index: 2`), so the player can click it; in `character` mode it's at most `80vh` tall and as wide as its canvases.
 
 ```css
 /* style/main.css */

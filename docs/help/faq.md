@@ -1,7 +1,7 @@
 ---
 title: FAQ
 order: 3
-description: Short answers to the questions people ask most about Monogatari 2.8.1, from licensing and the tools you need to keyboard shortcuts and where saves are kept.
+description: Short answers to the questions people ask most about Monogatari 2.9.0, from licensing and the tools you need to keyboard shortcuts and where saves are kept.
 ---
 
 # FAQ
@@ -10,7 +10,18 @@ description: Short answers to the questions people ask most about Monogatari 2.8
 
 ## Is Monogatari free?
 
-Yes. Monogatari is released under the MIT License: you can use it for free and commercial games alike, change it, and ship it with your game. Keep the `LICENSE` file that comes in the starter game's `engine/` folder.
+Yes. Monogatari is released under the MIT License: you can use it for free and commercial games alike, change it, and ship it with your game. Keep the `LICENSE` file that comes in the starter game's `engine/` folder. The sample art, Yui, Mio and the Palacio de Bellas Artes, isn't part of that: see the next question.
+
+## Can I use Yui, Mio and the tutorial's backgrounds in my game?
+
+Yui and Mio, the characters of the tutorial and of these docs, and the pictures of the Palacio de Bellas Artes used as their backgrounds, were drawn by [Queen BeeBee](https://queenbeebee.carrd.co/) for the Monogatari project. Unlike the engine, they aren't covered by the MIT License. They come with terms of their own, in `TERMS.txt` in the [tutorial assets](https://storage.monogatari.io/releases/monogatari-tutorial-assets-v2.9.0.zip) and in the [character art download](https://storage.monogatari.io/releases/monogatari-characters-v2.9.0.zip):
+
+- **You may** use them to learn and to try things out, and in a game you give away for free, changed or not (cropped, mirrored, recolored, the characters' parts combined into new expressions).
+- **You must always credit Queen BeeBee**, by name and with a link to `https://queenbeebee.carrd.co/`, in your game's credits and wherever you share it: "Yui, Mio and the backgrounds by Queen BeeBee (https://queenbeebee.carrd.co/)".
+- **You may not use them in anything that makes money**: a game or app that is sold or asks for money (a price, pay-what-you-want, donations, paid content, in-app purchases, subscriptions or ads), merchandise, or selling the pictures.
+- **You may not use them with AI**: to train or test a model, as input or reference for AI-made pictures or video, or by uploading them to a service that does that.
+
+Any other use needs permission first; ask on [GitHub](https://github.com/Monogatari/Monogatari/issues) if you're not sure. For a game you'll sell, draw or commission pictures of your own: the engine itself is free for commercial games.
 
 ## Is it really a game engine?
 
@@ -24,7 +35,7 @@ Some optional tools need a computer: a local web server, the desktop builds, the
 
 ## Do I need a web server?
 
-Not to start. Opened from its file (by double-clicking `index.html`), the game shows its scenes, characters and dialog. Some parts need the game **served**, from a web address that starts with `http://` or `https://`: opened from its file, music, sounds and voices don't play, and a `play` right after a line of dialog stops the game. Putting the game online serves it, with no tools. [What works opened from a file](../start-here/open-your-game.md#what-works-opened-from-a-file) has the full list.
+Not to start. Opened from its file (by double-clicking `index.html`), the game shows its scenes, characters and dialog. Some parts need the game **served**, from a web address that starts with `http://` or `https://`: opened from its file, the audio effects don't apply, save pictures come out black and the game can't play offline. Putting the game online serves it, with no tools. [What works opened from a file](../start-here/open-your-game.md#what-works-opened-from-a-file) has the full list.
 
 ## Can I make a game on a phone or a tablet?
 
@@ -36,7 +47,7 @@ A little. The script is a list of lines in quotes, separated by commas, inside a
 
 ## Which version of Monogatari do these docs describe?
 
-Monogatari **2.8.1**, the version in `monogatari-v2.8.1.zip`. To check a game's version, open it in the browser, open the [console](diagnosing-errors.md#the-browser-console), type `monogatari.version` and press <kbd>Enter</kbd>: it answers `'2.8.1'`. A game made with Monogatari v1 has no `engine/` folder; see [Upgrading from v1.4.1](../upgrading/from-v1.4.1.md).
+Monogatari **2.9.0**, the version in `monogatari-v2.9.0.zip`. To check a game's version, open it in the browser, open the [console](diagnosing-errors.md#the-browser-console), type `monogatari.version` and press <kbd>Enter</kbd>: it answers `'2.9.0'`. A game made with Monogatari v1 has no `engine/` folder; see [Upgrading from v1.4.1](../upgrading/from-v1.4.1.md).
 
 ## What keyboard shortcuts do players have?
 

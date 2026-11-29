@@ -33,9 +33,9 @@ A line whose first word is neither a character's id nor the start of a statement
 
 ```js
 'Start': [
-  'show scene classroom',
-  'The bell had rung an hour ago.',
-  'By now the classroom was empty.',
+  'show scene afternoon',
+  'The drawing class had ended an hour ago.',
+  'By now the path to the palace was empty.',
   'end',
 ],
 ```
@@ -63,15 +63,15 @@ Then start a line with the id and a space:
 
 The text box shows "Yui" in her color above the line. If the character is on screen, their sprite gets the `focus` class while they speak, which your styles can use to highlight them. [Characters and Sprites](characters.md) covers declaring characters, their sprites and side images.
 
-![Yui on the left and Mio on the right of a classroom, with Yui's name, side image and line in the text box|A character line: the name in the character's color, her side image and the line.](../assets/guides/dialog-character.webp)
+![Mio on the left and Yui on the right, in front of the Palacio de Bellas Artes, with Yui's name, side image and line in the text box|A character line: the name in the character's color, her side image and the line.](../assets/guides/dialog-character.webp)
 
 ### Show a side image with the line
 
 A character's **side image** is a small picture of their face next to the text, one per expression. Add the expression's name after the id, with a colon:
 
 ```js
-'y:happy Morning! Did you finish the reading for today?',
-'y:sad I didn\'t either.',
+'y:smiling Hi, Mio! Did you finish your drawing of the palace?',
+'y:worried I didn\'t either.',
 ```
 
 The expressions come from the character's `expressions`, and `default_expression` picks the one a line without an expression shows. An expression the character doesn't have shows no side image. [Show a side image](characters.md#show-a-side-image-in-the-text-box) shows how to declare them.
@@ -98,7 +98,7 @@ Two ways to write such a line:
 'Next time, bring a coat',            // statements are case-sensitive
 ```
 
-The same goes for character ids: a character whose id is `play` or `wait` never speaks, because `'play Are you there?'` runs the play action instead. Monogatari doesn't warn you about it, so pick ids that aren't on the list.
+The same goes for character ids: a character whose id is `play` or `wait` never speaks, because `'play Are you there?'` runs the play action instead. Pick ids that aren't on the list. With the debug module (the starter game loads it), an error dialog names such a character when the game starts.
 
 ## Quotes and apostrophes inside a line
 
@@ -117,18 +117,18 @@ Start a line with `nvl` to show it as narration on the page:
 
 ```js
 'Start': [
-  'show scene classroom',
-  'nvl The bell had rung an hour ago.',
-  'nvl By now the classroom was empty, except for the two of us.',
-  'nvl Yui was still at her desk, pretending to read.',
+  'show scene afternoon',
+  'nvl The drawing class had ended an hour ago.',
+  'nvl By now the path to the palace was empty, except for the two of us.',
+  'nvl Yui was still on the low wall, pretending to draw.',
   'clear',
-  'nvl She closed the book at last.',
+  'nvl She closed her sketchbook at last.',
   'y Are you waiting for me?',
   'end',
 ],
 ```
 
-![Three lines of narration on a full-screen page over a darkened classroom|An NVL page: each line goes under the one before.](../assets/guides/dialog-nvl.webp)
+![Three lines of narration on a full-screen page over the palace, darkened|An NVL page: each line goes under the one before.](../assets/guides/dialog-nvl.webp)
 
 - **`clear`** empties the page; the next `nvl` line starts a new one.
 - **A line that isn't NVL** (here, Yui's) turns the text box back into the usual box at the bottom.
@@ -148,12 +148,13 @@ Start a line with `centered` for a chapter title, a date, or a thought that stan
 
 The text box hides, and the line appears in the middle of the screen. The next click takes it away, and the next line brings the text box back.
 
-![A light screen with the words Chapter One: After the Bell in dark gray in the middle|A centered line.](../assets/guides/dialog-centered.webp)
+![The words Chapter One: After the Bell in white on a dark box in the middle of the screen, over the palace in the afternoon|A centered line.](../assets/guides/dialog-centered.webp)
 
-The centered line has no box behind it, and its text is dark gray, so it reads well over a light scene like the one above but disappears over a dark one. To change its color, add this to `style/main.css`:
+The centered line has the text box's colors, white text on a translucent dark box, so it reads over light and dark scenes. To drop the box and keep the text, add this to `style/main.css`:
 
 ```css
 centered-dialog {
+  background-color: transparent;
   color: #ffffff;
 }
 ```
@@ -192,10 +193,10 @@ The line shows in larger capitals; the next line takes the class off again. A li
 Inside a line, words between two **text effect** markers move or look different. The opening marker is the effect's name in braces; the closing one has a slash:
 
 ```js
-'y:surprised The test is {big}tomorrow{/big}? And it covers {rainbow}everything{/rainbow}? I have a {bold}terrible{/bold} feeling about this.',
+'y:worried The review is {big}tomorrow{/big}? And it covers {rainbow}everything{/rainbow}? I have a {bold}terrible{/bold} feeling about this.',
 ```
 
-![Yui in the classroom and her line in the text box, with the word tomorrow larger, everything in rainbow colors and terrible in bold|Three text effects in one line: big, rainbow and bold.](../assets/guides/dialog-text-effects.webp)
+![Yui in front of the palace and her line in the text box, with the word tomorrow larger, everything in rainbow colors and terrible in bold|Three text effects in one line: big, rainbow and bold.](../assets/guides/dialog-text-effects.webp)
 
 The effects that come with Monogatari:
 
@@ -206,8 +207,7 @@ The effects that come with Monogatari:
 | Moods | `angry`, `scared`, `happy`, `sad`, `mysterious`, `excited`, `shout`, `dizzy`, `dreamy` |
 | Plain styling | `bold`, `italic`, `big`, `small`, `whisper`, `robotic` |
 
-> [!IMPORTANT]
-> Text effects only show on a line that types out letter by letter. A line that appears all at once shows its words without their effects: that happens when typing is turned off ([see below](#typing-speed-and-turning-the-typing-off)), and when the player clicks to finish a line that is still typing while `'InstantText'` is `true`, as it is in the starter game's `js/options.js`. With `'InstantText': false`, a click makes the rest of the line type out very fast instead, and the effects stay.
+Effects show however the line appears: typed letter by letter, all at once because typing is turned off ([see below](#typing-speed-and-turning-the-typing-off)), or finished by the player's click. An effect that plays as each letter appears, such as `fade`, plays on the letters still to come when the click shows them. Before 2.9.0, a line that appeared at once lost its effects.
 
 ### Pause, or change the typing speed
 
@@ -248,8 +248,8 @@ Write a variable's name between double braces and the line shows its value:
 
 The variables come from the game's **storage**, which `js/storage.js` declares (the starter game declares `player.name` and asks for it at the start). A dot goes into a nested value: `{{player.name}}` is the `name` inside `player`. [Variables and Storage](variables-and-storage.md) explains how to declare and change them.
 
-- **A variable that doesn't exist** opens a dialog while you develop, titled `Variable "{{coins}}" does not exists in your storage`, and the whole line is shown empty. Declare every variable in `js/storage.js`, even the ones you only set later.
-- **The value is shown as HTML.** If the player types `<b>Kim</b>` as their name, the line shows "Kim" in bold. Keep that in mind when a variable holds what the player typed.
+- **A variable that doesn't exist** opens a dialog while you develop, titled `Variable "{{coins}}" does not exist in your storage`, and the line shows the variable as you wrote it: "You have {{coins}} coins left." Declare every variable in `js/storage.js`, even the ones you only set later.
+- **The value is shown as text.** If the player types `<b>Kim</b>` as their name, the line shows `<b>Kim</b>`, tags included, so nothing a player types can change the page. The line's own words keep their HTML: `'Hi <b>{{player.name}}</b>!'` shows the name in bold. If your own variables hold HTML on purpose, set `'AllowHTMLInVariables': true` in `js/options.js` to show it as HTML, but only when no variable holds what a player typed. Before 2.9.0, values were shown as HTML, and a missing variable emptied the whole line.
 - **Variables work in every statement**, not only in dialog: `'jump {{route}}'` jumps to the label `route` names, a choice's button text can hold one, and a character's `name` can be `'{{player.name}}'` for the player's own character.
 
 To ask the player for a value, like their name, use the [Input](../script-actions/input.md) action.

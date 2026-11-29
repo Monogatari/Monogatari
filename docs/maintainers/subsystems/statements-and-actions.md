@@ -100,7 +100,7 @@ flowchart TD
 - **An object** goes to each action's static `matchObject(statement)`. Every object action in v2 looks for its key: `Choice`, `Conditional`, `Function`, `Input`.
 - **A function** matches nothing, and `run()` handles it itself.
 
-`actions()` is `_actions` without the actions marked `_experimental`, unless the `ExperimentalFeatures` setting is on. The two experimental actions in 2.8.1 are `Show::Character::Layer` and `Hide::Character::Layer`. The static `match()` the base class declares is never called.
+`actions()` is `_actions` without the actions marked `_experimental`, unless the `ExperimentalFeatures` setting is on. The two experimental actions in 2.9.0 are `Show::Character::Layer` and `Hide::Character::Layer`. The static `match()` the base class declares is never called, and is marked `@deprecated`.
 
 The order of `_actions` in `src/index.ts` is the order of precedence:
 
@@ -135,7 +135,7 @@ sequenceDiagram
   Prep-->>Run: instance, or null (throws "did not match")
   Run->>Run: trigger willRunAction { action }
   Run->>Act: willApply()
-  Note over Run,Act: a throw stops the run and is rethrown
+  Note over Run,Act: a throw stops the run, is reported and rethrown
   Run->>Act: apply()
   Run->>Act: didApply()
   Act-->>Run: { advance }
@@ -151,11 +151,13 @@ sequenceDiagram
 In order:
 
 1. **`beforeRun()` on every registered action.** It is a broadcast, not a call on the action that will run: every action in `actions()` gets it, for every statement. `Conditional` uses it to clean up its rollback bookkeeping.
-2. **A `null` statement** throws `Statement was null.`
-3. **A function** runs with the engine as `this` through Artemis' `Util.callAsync()`, which awaits it if it returns a promise. While it runs, the deprecated global `block` is `true`. If it returns anything but `false` and the position didn't change meanwhile, the run calls `engine.next()`; `false` leaves the game waiting for the player. If it throws, the debug module shows `engine:run:function_error` and the run resolves with `{ advance: false }`.
-4. **`prepareAction()`**, then the `willRunAction` event with `{ action }` as its detail.
-5. **`willApply()`, `apply()`, `didApply()`**, each awaited. A throw in any of them is logged in the debug group and rethrown: the run rejects, and nothing after it happens. Throwing from `willApply()` is how an action refuses a statement (`Jump` does it for a label that doesn't exist, after showing its error).
-6. **`didApply()` returns `{ advance }`**, destructured right there. The `didRunAction` event fires, then `afterRun({ advance })` on every action.
+2. **A `null` statement** throws `Statement was null.`; an `undefined` one (a label with no statement at this step, like an empty label after a `jump`) shows `engine:script:label_ended` and throws.
+3. **A function** runs with the engine as `this` through Artemis' `Util.callAsync()`, which awaits it if it returns a promise. While it runs, the deprecated global `block` is `true`. If it returns anything but `false` and the position didn't change meanwhile, the run calls `engine.next()`; `false` leaves the game waiting for the player. If it throws, `block` is cleared, the debug module shows `engine:run:function_error` and the run resolves with `{ advance: false }`.
+4. **`prepareAction()`**, then the `willRunAction` event with `{ action }` as its detail. `prepareAction()` puts the statement and the cycle in the action class's `_preparing` while the constructor runs, so the base `Action` constructor sets `this._statement` and `this._cycle` before a subclass's constructor body reads them. An object statement no action matches shows `engine:run:no_action` and throws.
+5. **`willApply()`, `apply()`, `didApply()`**, each awaited. A throw in any of them (or in the constructor) is logged, reported and rethrown: the run rejects, and nothing after it happens. Throwing from `willApply()` is how an action refuses a statement, usually after showing its own error (`Jump` does it for a label that doesn't exist). So the report, `engine:run:statement_failed`, only opens when no other error dialog opened while the statement ran: `run()` counts the open `[data-error]` dialogs and `FancyError.queue` when it starts.
+6. **`didApply()` returns `{ advance }`.** A result that isn't an object counts as `{ advance: false }`, with a warning on the console. The `didRunAction` event fires, then `afterRun({ advance })` on every action.
+
+When the statement is the one at the current position (`label[step]` is the statement itself, not a choice's `Do` or a sub-action), `run()` also records whether it failed, in a set of failed positions (`"label::step"`) kept per engine in `src/engine/lifecycle.ts`. A later success at the same position removes it. [Going back](#going-back-over-a-failed-statement) uses the set.
 7. **Advancing.** When `advance` is `true`, the caller allowed it (`shouldAdvance`), and the state is still at `initialLabel` and `initialStep`, the run awaits `engine.next()`. The position check is there because an action can await something long (a notification's permission prompt) while the player clicks ahead.
 
 So a statement that advances on its own (`next`, `wait 500`, `show scene`, a function) holds its run open until the next one settles, and a chain of them resolves from the inside out.
@@ -164,9 +166,13 @@ So a statement that advances on its own (`next`, `wait 500`, `show scene`, a fun
 
 `next(engine)` adds one to `state.step` and runs the statement at the new position, from a `setTimeout(…, 0)`. The timer empties the call stack between statements: a long chain of statements that advance on their own would otherwise overflow it (commit `c81a3760`, "Prevent stack overflows").
 
-When the run resolves, `next()` sets the global `_engine_block` back to `false`. When it rejects, `next()` resolves anyway and leaves `_engine_block` as it was. That matters, because `proceed()` is what set it (next section), and a game whose `_engine_block` stays `true` can neither proceed nor roll back. The [pitfalls](#pitfalls-and-history) list the ways to get there.
+Whether the run resolves or rejects, `next()` sets the global `_engine_block` back to `false` and resolves. That matters, because `proceed()` is what set it (next section), and a game whose `_engine_block` stayed `true` could neither proceed nor roll back. A failed statement is reported by `run()`, so `next()` only releases the lock: the step stays at the failed statement, and the next click runs the one after it.
 
-There is no check for the end of a label. When the step goes past the last statement, `label[step]` is `undefined`, `prepareAction()` finds no action, `run()` throws, and the game stops without a dialog. Every label must end in `end` or `jump`.
+Before it moves, `next()` checks the end of the label. When the next step would be past the last statement, it shows `engine:script:label_ended`, releases the lock and stays where it is, so the game keeps showing the last statement and **Back** still works. Every label should end in `end` or `jump`.
+
+### Going back over a failed statement
+
+`revert()` undoes `label[step - 1]`. When that position is in the set of failed positions, the statement never finished applying, and its `revert()` would fail or undo something else (a `Jump` that never moved would pop the history of an earlier jump). So `revert()` steps over it: it calls `afterRevert()` on every action, moves `step` back, and reverts the statement before it, as an action that returns `{ advance: true, step: true }` would. A failed first statement of the game (step 0, with no jump into its label) has nothing before it, so `revert()` leaves the game where it is.
 
 ### The player moves the game: `proceed()`
 
@@ -180,7 +186,7 @@ Everything that moves the game forward at the player's request goes through `pro
 | Skip | the timer in `skip()`, only while the game screen is visible and `playing` is set | `skip: true` |
 | Actions | `Message` when the player closes it, `Input` once the player's answer passes its `Validation` function and `Save` has run, `Video` when a video that should advance ends | `userInitiated: true` (`Video`: all `false`) |
 
-`proceed()` awaits `shouldProceed()`, sets `_engine_block` to `true`, awaits `willProceed()`, then calls `next()`.
+`proceed()` awaits `shouldProceed()`, sets `_engine_block` to `true`, awaits `willProceed()`, then calls `next()`. The checks are asynchronous, so between the first check and setting the lock the engine is marked as checking (a `WeakSet` in `lifecycle.ts`): a second `proceed()` or `rollback()` in that moment throws `Another proceed or rollback is being checked.`, and a double click moves the game once. When `willProceed()` rejects, `proceed()` clears `_engine_block`, shows `engine:lifecycle:will_proceed_error` and rethrows. `rollback()` does the same around `shouldRollback()` and `willRollback()`.
 
 **`shouldProceed()`** refuses (rejects with `Extra condition check failed.`) at once if any of these holds:
 
@@ -189,10 +195,10 @@ Everything that moves the game forward at the player's request goes through `pro
 - the deprecated `block` or `_executing_sub_action` globals are set;
 - `_engine_block` is set: a proceed is still running.
 
-Otherwise it calls every action's static `shouldProceed(options)` and every component's, and rejects if any of them rejects. The ones that refuse in 2.8.1:
+Otherwise it calls every action's static `shouldProceed(options)` and every component's, and rejects if any of them rejects. The ones that refuse in 2.9.0:
 
 - `Dialog` while the type-writer is still typing: it finishes the text (`stopTyping()`) and refuses, so the first click completes the line and the second moves on ([Text and the Type-Writer](text-and-the-type-writer.md));
-- `Choice`, `Conditional`, `Input`, `Message`, `Notification`, `Video` and `Wait` while their static `blocking` is `true`;
+- `Choice`, `Conditional`, `Input`, `Message`, `Video` and `Wait` while their static `blocking` is `true` (`Notification` has the same check, but since 2.9.0 never sets the flag: it doesn't wait for the permission question);
 - the `game-screen` component while the game screen is hidden;
 - the instances of `choice-container`, `message-modal` and `text-input` while they are on screen (the base `Component.shouldProceed()` asks every instance).
 
@@ -205,21 +211,21 @@ With the debug level at 4 or above (the starter game's `js/main.js` sets 5), the
 An action that must hold the game until the player does something (pick a choice, close a message, wait out a timer) keeps a static flag and refuses in its static `shouldProceed()` while it's set:
 
 ```ts
-static override async shouldProceed (): Promise<void> {
+static override async shouldProceed(): Promise<void> {
   if (Choice.blocking) {
     throw new Error ('Choice is waiting for input');
   }
 }
 ```
 
-The flag is static because there is one engine per page and the engine only asks the class. The action sets it in `apply()`, returns `{ advance: false }` from `didApply()`, and clears it when the player acts: `Choice`'s `[data-choice]` click handler runs the chosen option's `Do` statement and clears the flag once that run settles, and `Message` clears it and calls `proceed()` when the player closes the message. Each also clears it in `willRollback()`, so going back isn't blocked by something the rollback removes. Before commit `14494a78` (December 2025), actions set the shared globals `block` and `_executing_sub_action` instead; those are deprecated and nothing in 2.8.1 sets `_executing_sub_action` any more.
+The flag is static because there is one engine per page and the engine only asks the class. The action sets it in `apply()`, returns `{ advance: false }` from `didApply()`, and clears it when the player acts: `Choice`'s `[data-choice]` click handler runs the chosen option's `Do` statement and clears the flag once that run settles, and `Message` clears it and calls `proceed()` when the player closes the message. Each also clears it in `willRollback()`, so going back isn't blocked by something the rollback removes. Before commit `14494a78` (December 2025), actions set the shared globals `block` and `_executing_sub_action` instead; those are deprecated and nothing in 2.9.0 sets `_executing_sub_action` any more.
 
 ### Statements inside statements
 
 `Choice`, `Conditional` and `Placeholder` run statements nested in their own:
 
-- **`Conditional`** calls its `Condition` function (with the engine as `this`), then `await engine.run(branch)` on the branch it returned: `True` for `true`, `False` for `false`, the branch named by a string, or `'0'`, `'1'`… for a whole number. Its `didApply()` always returns `{ advance: false }`: the branch's own run already advanced if it wanted to. Any error inside `apply()`, including one thrown by the branch it ran, runs the `False` branch instead.
-- **`Choice`** builds its `Dialog` line with `prepareAction()` and drives its life cycle directly, then puts a `choice-container` on screen. When the player clicks an option, its handler calls the option's `onChosen` function, if any, then `engine.run(option.Do)`.
+- **`Conditional`** calls its `Condition` function (with the engine as `this`) in `pickBranch()`, then `await engine.run(branch)` on the branch it returned: `True` for `true`, `False` for `false`, the branch named by a string, or `'0'`, `'1'`… for a whole number. A branch it doesn't have runs `'next'` instead. Its `didApply()` always returns `{ advance: false }`: the branch's own run already advanced if it wanted to. Only an error in the `Condition` picks `False`; an error in the branch it ran fails the Conditional like any statement.
+- **`Choice`** builds its `Dialog` line with `prepareAction()` and drives its life cycle directly, then puts a `choice-container` on screen. When the player clicks an option, its handler calls the option's `onChosen` function, if any, then `engine.run(option.Do)` (`'next'` when the `Do` isn't text), then records the pick in `history('choice')` and `history('choiceOutcome')`. With every option hidden, `didApply()` returns `{ advance: true }` and the menu never shows.
 - **`Placeholder`** (`$ name`) takes the statement saved with `monogatari.$('name', statement)`, builds its action with `prepareAction()`, and forwards `willApply()`, `apply()` and `didApply()` to it. A name starting with `_` is a function: it is called with the remaining words as arguments, and what it returns is the statement.
 
 `Jump` works differently: its `apply()` records the jump in the `jump` history, sets `state` to the new label at step 0, and calls `engine.run()` on its first statement without awaiting it. Its own `didApply()` returns `{ advance: false }`.
@@ -237,7 +243,7 @@ Two things run listeners:
 
 If a callback returns a falsy value, `runListener()` stops the event's propagation and calls `preventDefault()`. The built-in listeners return nothing, so their clicks stop there.
 
-The listeners 2.8.1 registers:
+The listeners 2.9.0 registers:
 
 | Listener | Registered in | Key |
 | --- | --- | --- |
@@ -299,7 +305,7 @@ export interface StaticAction {
   beforeRevert: (context: ActionRevertContext) => Promise<void>;
   afterRevert: (context: ActionRevertContext) => Promise<void>;
 
-  new (...args: unknown[]): ActionInstance;
+  new (...args: any[]): ActionInstance;
 }
 ```
 
@@ -359,19 +365,24 @@ The globals this subsystem reads and writes, from `GlobalsMap` in the same file 
 ```ts
 export interface GlobalsMap {
   playing: boolean;
+
   /** @deprecated Each action should use its `blocking` attribute */
   block: boolean;
+
   distraction_free: boolean;
   on_splash_screen: boolean;
   _engine_block: boolean;
+
   /** @deprecated Each action should use its `blocking` attribute */
   _executing_sub_action: boolean;
+
   _didSetup: boolean;
   _didBind: boolean;
   _didInit: boolean;
   _first_run: boolean;
   _auto_play_timer: ReturnType<typeof setTimeout> | (() => void) | null;
   skip: ReturnType<typeof setTimeout> | null;
+
   // …
 }
 ```
@@ -404,32 +415,32 @@ A listener, as `engine._listeners` stores it (`src/monogatari.ts`):
 1. Create `src/actions/Ring.ts`. Start from the closest real action: `Next.ts` for one that advances, `Wait.ts` for one that blocks, `ShowImage.ts` for one that shows something and has to undo it.
 
    ```ts
-   import Action from './../lib/Action';
    import { ActionApplyResult, ActionRevertResult } from '../lib/types';
+   import Action from './../lib/Action';
 
    export class Ring extends Action {
      static override id = 'Ring';
 
-     static override matchString ([action]: string[]): boolean {
+     static override matchString([action]: string[]): boolean {
        return action === 'ring';
      }
 
      sound: string;
 
-     constructor ([action, sound]: string[]) {
-       super ();
+     constructor([action, sound]: string[]) {
+       super();
        this.sound = sound;
      }
 
-     override async apply (): Promise<void> {
+     override async apply(): Promise<void> {
        // The work: elements, media, state
      }
 
-     override async didApply (): Promise<ActionApplyResult> {
+     override async didApply(): Promise<ActionApplyResult> {
        return { advance: true };
      }
 
-     override async didRevert (): Promise<ActionRevertResult> {
+     override async didRevert(): Promise<ActionRevertResult> {
        return { advance: true, step: true };
      }
    }
@@ -449,18 +460,18 @@ A game adds actions from its own files, before `init()`: in `js/script.js`, or i
 
 ```js
 class Ring extends Monogatari.Action {
-	static id = 'Ring';
+  static id = 'Ring';
 
-	static matchString ([action]) {
-		return action === 'ring';
-	}
+  static matchString([action]) {
+    return action === 'ring';
+  }
 
-	async didApply () {
-		return { advance: true };
-	}
+  async didApply() {
+    return { advance: true };
+  }
 }
 
-monogatari.registerAction (Ring);
+monogatari.registerAction(Ring);
 ```
 
 `registerAction(action)` puts the action at the front of the list, ahead of every built-in: it can take statements that start with a built-in's keyword. [Extending Monogatari](../../extending/README.md) covers this from the game developer's side.
@@ -470,11 +481,11 @@ monogatari.registerAction (Ring);
 There is no position argument for "before `Dialog`". Take `Dialog` out and put it back after:
 
 ```js
-const dialog = monogatari.action ('Dialog');
+const dialog = monogatari.action('Dialog');
 
-monogatari.unregisterAction ('Dialog');
-monogatari.registerAction (Ring, true);
-monogatari.registerAction (dialog, true);
+monogatari.unregisterAction('Dialog');
+monogatari.registerAction(Ring, true);
+monogatari.registerAction(dialog, true);
 ```
 
 `unregisterAction(id)` removes every action with that id, compared without case. Exercise 1 checks all three placements.
@@ -484,11 +495,11 @@ monogatari.registerAction (dialog, true);
 Register a listener and give an element its name in `data-action`:
 
 ```js
-monogatari.registerListener ('ring-bell', {
-	keys: 'b',
-	callback () {
-		this.run ('ring bell', false);
-	}
+monogatari.registerListener('ring-bell', {
+  keys: 'b',
+  callback() {
+    this.run('ring bell', false);
+  },
 });
 ```
 
@@ -506,19 +517,18 @@ Set a static flag in `apply()`, refuse in `shouldProceed()`, clear the flag and 
 
 - **Lowercase dialog that starts with a keyword isn't dialog.** `'next time, then.'` is taken by `Next` and skipped; `'wait for me'` is a `Wait` that leaves the previous line on screen and waits for a click; `'end of the line'` ends the game. Matchers are case-sensitive, so `'Next time, then.'` is dialog. Game developers hit this; it is the order of precedence working as designed.
 - **Two spaces turn a statement into dialog.** `split(' ')` keeps empty words, so `'show  scene  #224466'` is `['show', '', 'scene', '', '#224466']`: no matcher takes it, and `Dialog` shows it as text.
-- **A label without `end` stops the game silently.** `next()` runs `label[step]` past the end, `run()` throws `The action did not match any of the ones registered.`, and `_engine_block` stays set: clicks and the Back button do nothing, and no dialog explains why.
-- **A failed statement locks the game.** The same happens whenever a statement that `proceed()` started throws in `willApply()`, `apply()` or `didApply()`: `jump` to a label that doesn't exist shows its error, and after the player closes it, nothing moves (`next()` in `src/engine/lifecycle.ts` doesn't clear `_engine_block` when the run rejects). A custom `didApply()` that forgets to return does the same.
-- **A function statement that throws locks the game too.** `run()` sets `block` before calling the function and only clears it when the function succeeds. After the error dialog, `shouldProceed()` refuses forever. Exercise 4 fixes it in your copy. `actions/functions.spec.js` checks that the error shows, not that the game goes on, which is why it was missed.
-- **The Skip button and the <kbd>s</kbd> key never turn skipping on.** The `skip` listener in `setup()` checks `this.global('skip') !== null`, but since the TypeScript migration (`bbc0c637`, December 2025) `global()` returns `undefined` for `null`, so the listener always calls `skip(false)`. Calling `monogatari.skip(true)` from code works. The `auto-play` listener was changed to `=== undefined` in the same migration and works. Exercise 3 fixes skip.
-- **Stopping auto-play lets one more statement through.** `autoPlay(true)` stores the timer *function* in `_auto_play_timer`, and `autoPlay(false)` passes that function to `clearTimeout()`, which ignores it. The pending tick still fires once. The bug predates the TypeScript migration.
+- **A failed statement locked the game until 2.9.0.** `next()` didn't clear `_engine_block` when the run rejected, so any statement that `proceed()` started and that threw (a `jump` to a label that doesn't exist, a label without `end`, a custom `didApply()` that forgot to return) left clicks and **Back** doing nothing. A function statement that threw did the same through `block`, which `run()` only cleared when the function succeeded; `actions/functions.spec.js` checked that the error showed, not that the game went on, which is why it was missed. Exercise 4 rebuilds that fix on the `v2.8.1` tag; `engine/failed-statements.spec.js` covers every case now.
+- **The Skip button and the <kbd>s</kbd> key never turned skipping on, until 2.9.0.** The `skip` listener in `setup()` checked `this.global('skip') !== null`, but since the TypeScript migration (`bbc0c637`, December 2025) `global()` returns `undefined` for `null`, so the listener always called `skip(false)`. A global that holds `null` reads as `undefined`, so never compare one with `null`: the `auto-play` listener compares with `undefined`, and the fixed `skip` listener checks truthiness. Exercise 3 rebuilds the fix on the `v2.8.1` tag.
+- **Stopping auto-play let one more statement through, until 2.9.0.** `autoPlay(true)` stored the timer *function* in `_auto_play_timer`, and `autoPlay(false)` passed that function to `clearTimeout()`, which ignored it, so the pending tick still fired once. The function stays in `_auto_play_timer` (games read it to know auto-play is on); the timeout id now lives in a `WeakMap` in `src/engine/ui.ts`, and a tick only schedules the next one while `_auto_play_timer` still holds its own function.
+- **A button on the game screen could advance the game, until 2.9.0.** The game screen's click listener is delegated with `[data-screen="game"] *:not([data-action])…`, and Artemis calls it with the closest element that matches. For a click on the button itself, that's the button's parent, which isn't inside a `data-action` element, so the game advanced unless the engine's own `data-action` listener stopped the event first (only for a real click whose listener returned something falsy). The listener now checks the element that was clicked.
 - **`onStart()` only runs from the Start button.** With `ShowMainScreen: false` (or a game started some other way), `showMainScreen()` runs the first statement without calling `onStart()`. No built-in action implements `onStart()`, so nothing in the engine notices.
-- **Hooks the engine never calls.** `onSave()` (nothing calls it on a save), `interrupt()` and the static `match()` are declared in `Action.ts` and described in the old docs, but no code in 2.8.1 calls them. `monogatari.fn()` stores functions in `_functions` that nothing reads.
+- **Hooks the engine never calls.** `interrupt()` and the static `match()` are declared in `Action.ts` and described in the old docs, but no code calls them; 2.9.0 marks both `@deprecated` rather than removing them in a minor release. `onSave()` was in the same list until 2.9.0, which calls it after every save. `monogatari.fn()` stores functions in `_functions` that nothing reads.
 - **Replacing a listener doesn't rebind its key.** `registerListener(name, listener, true)` swaps the entry in `_listeners` and returns, but Mousetrap still holds the old callback. After `init()`, a replaced `distraction-free` runs the new callback on a click and the old one on <kbd>h</kbd>. Unregister it (which unbinds the key) and register it again instead.
-- **The type comment of `registerAction()` is backwards.** `src/lib/types/Monogatari.ts` says `naturalPosition: true` inserts "at natural priority position" and `false` appends. The code does the opposite: `true` appends (after `Dialog`), `false` prepends.
+- **The type comment of `registerAction()` was backwards** until 2.9.0: `src/lib/types/Monogatari.ts` said `naturalPosition: true` inserts "at natural priority position" and `false` appends. The code does the opposite: `true` appends (after `Dialog`), `false` prepends.
 - **The specs run with experimental actions on, games don't.** `init()` turns `ExperimentalFeatures` on under Cypress, and the starter game's `js/options.js` sets it to `false`. In a real game, `show character y:body happy` is a line of dialog, because `Show::Character::Layer` is filtered out of `actions()`.
-- **`Conditional` swallows its branch's errors.** Its `apply()` wraps everything in one `try`, so a `True` branch that fails (a `jump` to a missing label) runs the `False` branch as well, after the error dialog.
-- **Statements are changed in place.** `Choice.apply()` writes `_key` into each option of the script's own object, `Input`'s constructor fills in missing `Options`, `Timer` and `Attributes`, and `Function.willApply()` copies a v1 `Reverse` into `Revert`. Nothing freezes statements in v2.
-- **How the code got here.** The `setTimeout` in `next()` came with `c81a3760` (2018, "Prevent stack overflows"); `_engine_block` with `49760ac1` (2019); `beforeRun`, `afterRun`, `beforeRevert` and `afterRevert` with `d2aff1d8` (2020); a function's `false` return as the advance signal with `66b87239` (2020); the per-action `blocking` flags replaced the shared `block` global in `14494a78` (December 2025); the position check in `run()` arrived with `0d2e4b12` (March 2026), and `eb1ea6bf` ("Split the engine", March 2026) moved this code from `src/monogatari.ts` into `src/engine/lifecycle.ts`, `input.ts` and `ui.ts`. `88425293` (March 2026) made `data-action` clicks stop bubbling and taught the game screen to ignore clicks inside `data-action` and `data-delete` elements, so a button on the game screen no longer advances the game.
+- **`Conditional` swallowed its branch's errors** until 2.9.0. Its `apply()` wrapped everything in one `try`, so a `True` branch that failed (a `jump` to a missing label) ran the `False` branch as well, after the error dialog.
+- **Statements were changed in place** until 2.9.0: `Choice.apply()` wrote `_key` into each option of the script's own object, `Input`'s constructor filled in its defaults, and `Function.willApply()` copied a v1 `Reverse` into `Revert`. The three actions work on copies now. Nothing freezes statements in v2, so a new action must not write into its statement either.
+- **How the code got here.** The `setTimeout` in `next()` came with `c81a3760` (2018, "Prevent stack overflows"); `_engine_block` with `49760ac1` (2019); `beforeRun`, `afterRun`, `beforeRevert` and `afterRevert` with `d2aff1d8` (2020); a function's `false` return as the advance signal with `66b87239` (2020); the per-action `blocking` flags replaced the shared `block` global in `14494a78` (December 2025); the position check in `run()` arrived with `0d2e4b12` (March 2026), and `eb1ea6bf` ("Split the engine", March 2026) moved this code from `src/monogatari.ts` into `src/engine/lifecycle.ts`, `input.ts` and `ui.ts`. `88425293` (March 2026) made `data-action` clicks stop bubbling and taught the game screen to ignore clicks inside `data-action` and `data-delete` elements, so a button on the game screen no longer advances the game (except for a click on the button itself, until 2.9.0, as the pitfall above explains).
 
 ## Exercises
 
@@ -551,65 +561,65 @@ git checkout -- src dist/engine/core
 `cypress/e2e/exercises/action-order.spec.js`:
 
 ```js
-context ('Exercise: who takes a statement', function () {
+context ('Exercise: who takes a statement', function() {
 
-	beforeEach (() => {
-		cy.open ();
+  beforeEach(() => {
+    cy.open();
 
-		// The built-in actions get their engine reference in setup (), so wait for init () to finish
-		cy.get ('@monogatari').invoke ('global', '_didInit').should ('equal', true);
-	});
+    // The built-in actions get their engine reference in setup (), so wait for init () to finish
+    cy.get ('@monogatari').invoke ('global', '_didInit').should ('equal', true);
+  });
 
-	// Matches "bell …" and "wait bell …"
-	const defineBell = (win) => {
-		return class Bell extends win.Monogatari.Action {
-			static id = 'Bell';
+  // Matches "bell …" and "wait bell …"
+  const defineBell = (win) => {
+    return class Bell extends win.Monogatari.Action {
+      static id = 'Bell';
 
-			static matchString ([first, second]) {
-				return first === 'bell' || (first === 'wait' && second === 'bell');
-			}
+      static matchString([first, second]) {
+        return first === 'bell' || (first === 'wait' && second === 'bell');
+      }
 
-			async didApply () {
-				return { advance: true };
-			}
-		};
-	};
+      async didApply() {
+        return { advance: true };
+      }
+    };
+  };
 
-	const takenBy = (engine, statement) => {
-		return engine.prepareAction (statement, { cycle: 'Application' }).constructor.id;
-	};
+  const takenBy = (engine, statement) => {
+    return engine.prepareAction(statement, { cycle: 'Application' }).constructor.id;
+  };
 
-	it ('Takes both statements when registered at the front', function () {
-		cy.window ().then ((win) => {
-			this.monogatari.registerAction (defineBell (win));
+  it ('Takes both statements when registered at the front', function() {
+    cy.window().then((win) => {
+      this.monogatari.registerAction(defineBell(win));
 
-			expect (takenBy (this.monogatari, 'bell')).to.equal ('Bell');
-			expect (takenBy (this.monogatari, 'wait bell')).to.equal ('Bell');
-		});
-	});
+      expect(takenBy(this.monogatari, 'bell')).to.equal ('Bell');
+      expect(takenBy(this.monogatari, 'wait bell')).to.equal ('Bell');
+    });
+  });
 
-	it ('Takes no string at all when registered at the end', function () {
-		cy.window ().then ((win) => {
-			this.monogatari.registerAction (defineBell (win), true);
+  it ('Takes no string at all when registered at the end', function() {
+    cy.window().then((win) => {
+      this.monogatari.registerAction(defineBell(win), true);
 
-			expect (takenBy (this.monogatari, 'bell')).to.equal ('Dialog');
-			expect (takenBy (this.monogatari, 'wait bell')).to.equal ('Wait');
-		});
-	});
+      expect(takenBy(this.monogatari, 'bell')).to.equal ('Dialog');
+      expect(takenBy(this.monogatari, 'wait bell')).to.equal ('Wait');
+    });
+  });
 
-	it ('Loses only to the built-ins when placed right before Dialog', function () {
-		cy.window ().then ((win) => {
-			const dialog = this.monogatari.action ('Dialog');
+  it ('Loses only to the built-ins when placed right before Dialog', function() {
+    cy.window().then((win) => {
+      const dialog = this.monogatari.action ('Dialog');
 
-			this.monogatari.unregisterAction ('Dialog');
-			this.monogatari.registerAction (defineBell (win), true);
-			this.monogatari.registerAction (dialog, true);
+      this.monogatari.unregisterAction ('Dialog');
+      this.monogatari.registerAction(defineBell(win), true);
+      this.monogatari.registerAction(dialog, true);
 
-			expect (takenBy (this.monogatari, 'bell')).to.equal ('Bell');
-			expect (takenBy (this.monogatari, 'wait bell')).to.equal ('Wait');
-			expect (takenBy (this.monogatari, 'Hello there.')).to.equal ('Dialog');
-		});
-	});
+      expect(takenBy(this.monogatari, 'bell')).to.equal ('Bell');
+      expect(takenBy(this.monogatari, 'wait bell')).to.equal ('Wait');
+      expect(takenBy(this.monogatari, 'Hello there.')).to.equal ('Dialog');
+    });
+  });
 });
 ```
 
@@ -631,118 +641,118 @@ The class extends the page's `Monogatari.Action` (`win.Monogatari`), not a class
 `cypress/e2e/exercises/gate.spec.js`:
 
 ```js
-context ('Exercise: an action that holds the game', function () {
+context ('Exercise: an action that holds the game', function() {
 
-	beforeEach (() => {
-		cy.open ();
-		cy.get ('@monogatari').invoke ('global', '_didInit').should ('equal', true);
-	});
+  beforeEach(() => {
+    cy.open();
+    cy.get ('@monogatari').invoke ('global', '_didInit').should ('equal', true);
+  });
 
-	const defineGate = (win) => {
-		class Gate extends win.Monogatari.Action {
-			static id = 'Gate';
+  const defineGate = (win) => {
+    class Gate extends win.Monogatari.Action {
+      static id = 'Gate';
 
-			static blocking = false;
+      static blocking = false;
 
-			static matchString ([action]) {
-				return action === 'gate';
-			}
+      static matchString([action]) {
+        return action === 'gate';
+      }
 
-			static async shouldProceed () {
-				if (Gate.blocking) {
-					throw new Error ('The gate is closed.');
-				}
-			}
+      static async shouldProceed() {
+        if (Gate.blocking) {
+          throw new Error ('The gate is closed.');
+        }
+      }
 
-			static async willRollback () {
-				Gate.blocking = false;
-				this.engine.element ().find ('[data-gate]').remove ();
-			}
+      static async willRollback() {
+        Gate.blocking = false;
+        this.engine.element().find ('[data-gate]').remove();
+      }
 
-			async apply () {
-				const button = win.document.createElement ('button');
+      async apply() {
+        const button = win.document.createElement ('button');
 
-				button.dataset.gate = '';
-				button.dataset.action = 'open-gate';
-				button.textContent = 'Open the gate';
-				button.style.cssText = 'position: absolute; top: 40%; left: 50%; transform: translateX(-50%); z-index: 10;';
+        button.dataset.gate = '';
+        button.dataset.action = 'open-gate';
+        button.textContent = 'Open the gate';
+        button.style.cssText = 'position: absolute; top: 40%; left: 50%; transform: translateX(-50%); z-index: 10;';
 
-				this.engine.element ().find ('[data-screen="game"]').append (button);
-				Gate.blocking = true;
-			}
+        this.engine.element().find ('[data-screen="game"]').append(button);
+        Gate.blocking = true;
+      }
 
-			async didApply () {
-				return { advance: false };
-			}
-		}
+      async didApply() {
+        return { advance: false };
+      }
+    }
 
-		return Gate;
-	};
+    return Gate;
+  };
 
-	it ('Holds the game until the gate is opened', function () {
-		cy.window ().then ((win) => {
-			const Gate = defineGate (win);
+  it ('Holds the game until the gate is opened', function() {
+    cy.window().then((win) => {
+      const Gate = defineGate(win);
 
-			this.monogatari.registerAction (Gate);
-			this.monogatari.registerListener ('open-gate', {
-				callback: () => {
-					this.monogatari.element ().find ('[data-gate]').remove ();
-					Gate.blocking = false;
-					this.monogatari.proceed ({ userInitiated: true, skip: false, autoPlay: false });
-				}
-			});
-		});
+      this.monogatari.registerAction(Gate);
+      this.monogatari.registerListener ('open-gate', {
+        callback: () => {
+          this.monogatari.element().find ('[data-gate]').remove();
+          Gate.blocking = false;
+          this.monogatari.proceed({ userInitiated: true, skip: false, autoPlay: false });
+        }
+      });
+    });
 
-		this.monogatari.setting ('TypeAnimation', false);
-		this.monogatari.script ({
-			'Start': [
-				'Before the gate.',
-				'gate',
-				'Through the gate.',
-				'end'
-			]
-		});
+    this.monogatari.setting ('TypeAnimation', false);
+    this.monogatari.script({
+      'Start': [
+        'Before the gate.',
+        'gate',
+        'Through the gate.',
+        'end'
+      ]
+    });
 
-		cy.start ();
-		cy.get ('text-box').contains ('Before the gate.');
-		cy.proceed ();
-		cy.get ('[data-gate]').should ('be.visible');
+    cy.start();
+    cy.get ('text-box').contains ('Before the gate.');
+    cy.proceed();
+    cy.get ('[data-gate]').should ('be.visible');
 
-		// A click anywhere else is refused while the gate is closed
-		cy.proceed ();
-		cy.get ('text-box').contains ('Before the gate.');
-		cy.get ('@monogatari').invoke ('state', 'step').should ('equal', 1);
+    // A click anywhere else is refused while the gate is closed
+    cy.proceed();
+    cy.get ('text-box').contains ('Before the gate.');
+    cy.get ('@monogatari').invoke ('state', 'step').should ('equal', 1);
 
-		cy.get ('[data-gate]').click ();
-		cy.get ('[data-gate]').should ('not.exist');
-		cy.get ('text-box').contains ('Through the gate.');
-	});
+    cy.get ('[data-gate]').click();
+    cy.get ('[data-gate]').should ('not.exist');
+    cy.get ('text-box').contains ('Through the gate.');
+  });
 
-	it ('Clears the gate when the player goes back', function () {
-		cy.window ().then ((win) => {
-			this.monogatari.registerAction (defineGate (win));
-		});
+  it ('Clears the gate when the player goes back', function() {
+    cy.window().then((win) => {
+      this.monogatari.registerAction(defineGate(win));
+    });
 
-		this.monogatari.setting ('TypeAnimation', false);
-		this.monogatari.script ({
-			'Start': [
-				'Before the gate.',
-				'gate',
-				'Through the gate.',
-				'end'
-			]
-		});
+    this.monogatari.setting ('TypeAnimation', false);
+    this.monogatari.script({
+      'Start': [
+        'Before the gate.',
+        'gate',
+        'Through the gate.',
+        'end'
+      ]
+    });
 
-		cy.start ();
-		cy.proceed ();
-		cy.get ('[data-gate]').should ('be.visible');
-		cy.rollback ();
-		cy.get ('[data-gate]').should ('not.exist');
-		cy.get ('text-box').contains ('Before the gate.');
-		cy.get ('@monogatari').invoke ('state', 'step').should ('equal', 0);
-		cy.proceed ();
-		cy.get ('[data-gate]').should ('be.visible');
-	});
+    cy.start();
+    cy.proceed();
+    cy.get ('[data-gate]').should ('be.visible');
+    cy.rollback();
+    cy.get ('[data-gate]').should ('not.exist');
+    cy.get ('text-box').contains ('Before the gate.');
+    cy.get ('@monogatari').invoke ('state', 'step').should ('equal', 0);
+    cy.proceed();
+    cy.get ('[data-gate]').should ('be.visible');
+  });
 });
 ```
 
@@ -751,6 +761,8 @@ The inline style keeps the button above the particles layer and clear of the qui
 </details>
 
 ### Exercise 3: make the skip toggle work
+
+This exercise fixes a 2.8.1 bug that 2.9.0 fixed, so make the scratch copy from the tag: `git worktree add --detach ../monogatari-exercises v2.8.1`.
 
 **What to do.** In a game with `Skip` above 0, the quick menu's **Skip** button and the <kbd>s</kbd> key should turn skipping on, and pressing them again should turn it off. Find why they don't in 2.8.1, and fix it.
 
@@ -782,51 +794,53 @@ The listener compares with `null`, and `global('skip')` returns `undefined` when
 `cypress/e2e/exercises/skip-toggle.spec.js`:
 
 ```js
-context ('Exercise: the skip toggle', function () {
+context('Exercise: the skip toggle', () => {
+  beforeEach(() => {
+    cy.open();
+    cy.get('@monogatari').invoke('global', '_didInit').should('equal', true);
+  });
 
-	beforeEach (() => {
-		cy.open ();
-		cy.get ('@monogatari').invoke ('global', '_didInit').should ('equal', true);
-	});
+  it('Turns skipping on and off with the s key', function() {
+    this.monogatari.setting('TypeAnimation', false);
+    this.monogatari.setting('Skip', 100);
+    this.monogatari.script({
+      'Start': [
+        'One.',
+        'Two.',
+        'Three.',
+        'Four.',
+        'Five.',
+        'Six.',
+        'Seven.',
+        'Eight.',
+        'end',
+      ],
+    });
 
-	it ('Turns skipping on and off with the s key', function () {
-		this.monogatari.setting ('TypeAnimation', false);
-		this.monogatari.setting ('Skip', 100);
-		this.monogatari.script ({
-			'Start': [
-				'One.',
-				'Two.',
-				'Three.',
-				'Four.',
-				'Five.',
-				'Six.',
-				'Seven.',
-				'Eight.',
-				'end'
-			]
-		});
+    cy.start();
+    cy.get('text-box').contains('One.');
 
-		cy.start ();
-		cy.get ('text-box').contains ('One.');
+    cy.get('body').type('s');
+    cy.get('text-box').contains('Four.');
 
-		cy.get ('body').type ('s');
-		cy.get ('text-box').contains ('Four.');
+    cy.get('body').type('s');
+    cy.get('@monogatari').invoke('global', 'skip').should('equal', undefined);
 
-		cy.get ('body').type ('s');
-		cy.get ('@monogatari').invoke ('global', 'skip').should ('equal', undefined);
-		cy.get ('@monogatari').invoke ('state', 'step').then ((step) => {
-			cy.wait (500);
-			cy.get ('@monogatari').invoke ('state', 'step').should ('equal', step);
-		});
-	});
+    cy.get('@monogatari').invoke('state', 'step').then((step) => {
+      cy.wait(500);
+      cy.get('@monogatari').invoke('state', 'step').should('equal', step);
+    });
+  });
 });
 ```
 
-The spec presses the key because the starter game's `Skip` is 0 when the quick menu initializes, so its Skip button isn't there; the button runs the same listener. Run `actions/next.spec.js`, `actions/wait.spec.js` and `actions/choices.spec.js` too: they pass with the fix.
+The spec presses the key because the starter game's `Skip` is 0 when the quick menu initializes, so its Skip button isn't there; the button runs the same listener. Run `actions/next.spec.js`, `actions/wait.spec.js` and `actions/choices.spec.js` too: they pass with the fix. 2.9.0 has the same fix in `src/monogatari.ts`, and `engine/skip-and-auto-play.spec.js` tests the button too, by changing the `Skip` setting before the engine starts.
 
 </details>
 
 ### Exercise 4: let the game go on after a function fails
+
+This exercise fixes a 2.8.1 bug that 2.9.0 fixed, so make the scratch copy from the tag: `git worktree add --detach ../monogatari-exercises v2.8.1`.
 
 **What to do.** Play `'Before.'`, then a function statement that throws, then `'After.'`. Close the error dialog and click: the game should show `'After.'`. Find why 2.8.1 stays on `'Before.'`, and fix it.
 
@@ -851,43 +865,42 @@ The spec presses the key because the starter game's `Skip` is 0 when the quick m
 `cypress/e2e/exercises/function-error.spec.js`:
 
 ```js
-context ('Exercise: a function statement that throws', function () {
+context('Exercise: a function statement that throws', () => {
+  beforeEach(() => {
+    cy.open();
+    cy.get('@monogatari').invoke('global', '_didInit').should('equal', true);
+  });
 
-	beforeEach (() => {
-		cy.open ();
-		cy.get ('@monogatari').invoke ('global', '_didInit').should ('equal', true);
-	});
+  it('Lets the player go on once the error is dismissed', function() {
+    this.monogatari.setting('TypeAnimation', false);
+    this.monogatari.script({
+      'Start': [
+        'Before.',
+        () => {
+          throw new Error('Broken on purpose');
+        },
+        'After.',
+        'end',
+      ],
+    });
 
-	it ('Lets the player go on once the error is dismissed', function () {
-		this.monogatari.setting ('TypeAnimation', false);
-		this.monogatari.script ({
-			'Start': [
-				'Before.',
-				function () {
-					throw new Error ('Broken on purpose');
-				},
-				'After.',
-				'end'
-			]
-		});
+    cy.start();
+    cy.get('text-box').contains('Before.');
+    cy.proceed();
 
-		cy.start ();
-		cy.get ('text-box').contains ('Before.');
-		cy.proceed ();
+    // The debug module shows the error; the player closes it
+    cy.get('.fancy-error').contains('An error occurred while trying to run a Function.');
+    cy.get('.fancy-error button').contains('Ok').click();
+    cy.get('.fancy-error').should('not.exist');
 
-		// The debug module shows the error; the player closes it
-		cy.get ('.fancy-error').contains ('An error occurred while trying to run a Function.');
-		cy.get ('.fancy-error button').contains ('Ok').click ();
-		cy.get ('.fancy-error').should ('not.exist');
-
-		cy.get ('@monogatari').invoke ('global', 'block').should ('equal', false);
-		cy.proceed ();
-		cy.get ('text-box').contains ('After.');
-	});
+    cy.get('@monogatari').invoke('global', 'block').should('equal', false);
+    cy.proceed();
+    cy.get('text-box').contains('After.');
+  });
 });
 ```
 
-After the error, the game stays at step 1, the function's own step, until the next click: the `catch` resolves the run with `{ advance: false }`, so it doesn't advance on its own. The same lock happens through `_engine_block` when an action's run rejects inside `next()`; fixing that one means deciding what the game should do after a failed statement, which is a design question, not a one-line change.
+After the error, the game stays at step 1, the function's own step, until the next click: the `catch` resolves the run with `{ advance: false }`, so it doesn't advance on its own. The same lock happens through `_engine_block` when an action's run rejects inside `next()`. Fixing that one meant deciding what the game does after a failed statement; 2.9.0's answer is in [Moving forward](#moving-forward-next): the game waits on the failed statement, the next click goes on, and going back steps over it.
 
 </details>
 

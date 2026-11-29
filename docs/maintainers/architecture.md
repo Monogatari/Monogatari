@@ -100,13 +100,17 @@ sequenceDiagram
   Engine->>Actions: willProceed() on each
   Engine->>Engine: next(): state({ step: step + 1 })
   Engine->>Action: run(): willApply(), apply(), didApply()
-  Action-->>Engine: { advance: false }
+  alt the statement throws
+    Engine->>Engine: run() shows the error and remembers the position
+  else
+    Action-->>Engine: { advance: false }
+  end
   Engine->>Engine: global('_engine_block', false)
 ```
 
 The right arrow and the space bar call the same `proceed()` (bound in `bind()` with Mousetrap). Auto-play and skip call it from timers in `src/engine/ui.ts` with `autoPlay: true` or `skip: true`, so an action's `shouldProceed()` can treat them differently. Any rejection in the chain stops the click; the listener logs the reason with `debug.log()`, visible at debug level 4 and above.
 
-Clicks on buttons don't reach the game screen's listener. `bind()` handles every click on a `[data-action]` element: it stops the event from propagating and calls `runListener()` with the element's `data-action` value, which runs the listeners registered under that name (`registerListener('save', …)` and so on).
+Clicks on buttons don't move the game. `bind()` handles every click on a `[data-action]` element: it stops the event from propagating and calls `runListener()` with the element's `data-action` value, which runs the listeners registered under that name (`registerListener('save', …)` and so on). The game screen's listener sits on the same element, so stopping propagation doesn't keep the click from it: it checks the clicked element itself, and ignores a click on or inside a `data-action`, `data-delete` or `data-choice` element.
 
 ## Rollback, one revert at a time
 
@@ -123,7 +127,9 @@ sequenceDiagram
   Engine->>Actions: shouldRollback() on each, then willRollback()
   Engine->>Engine: global('_engine_block', true), previous()
   Engine->>Engine: revert(): label()[step - 1]<br/>(at step 0, the statement that jumped here)
-  alt a plain function
+  alt a statement that failed when it ran
+    Engine->>Engine: step over it: step - 1, revert() the one before
+  else a plain function
     Engine->>Engine: refuse: step - 1, then proceed() runs the current statement again
   else an action
     Engine->>Action: prepareAction(cycle 'Revert'), willRevert(), revert(), didRevert()
@@ -177,7 +183,7 @@ The page's structure is in `dist/index.html`, not generated: a `<visual-novel>` 
 - **Elements an action creates** (`choice-container`, `message-modal`, `text-input`, `timer-display`, `centered-dialog`, `character-sprite`, `canvas-container`) are made with `document.createElement()` in the action, given props with `setProps()`, and appended to the game screen. They aren't in `index.html`. The engine itself creates `alert-modal` (`src/engine/ui.ts`), and `type-writer` wraps each character it types, except spaces, in a `type-character`.
 - **Components take part in the game's flow** through the same static methods as actions: `shouldProceed()`, `willProceed()`, `shouldRollback()`, `willRollback()`, `onStart()`, `onLoad()`, `onReset()`. By default the static method asks every instance on the page.
 
-`monogatari.configuration()` holds data some components render from: the main menu's and quick menu's buttons (`'main-menu'`, `'quick-menu'`) and the credits. A game changes a menu by changing its configuration, which fires `configurationElementUpdate::<name>`.
+`monogatari.configuration()` holds data some components render from: the main menu's and quick menu's buttons (`'main-menu'`, `'quick-menu'`) and the credits. A game changes a menu by changing its configuration, which fires `configurationElementUpdate::<name>` and redraws the menu on screen.
 
 ## The build
 

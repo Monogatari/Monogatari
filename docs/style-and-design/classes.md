@@ -27,7 +27,7 @@ These come and go on their own. Style them to change how a state looks.
 | `unread` | the text box | In NVL mode, while there's more text below the part you can see. The engine shades the bottom edge of the box. |
 | `named`, `unnamed` | each line in an NVL text box, and each entry of the dialog log (`[data-spoke]`) | `named` for a character's line, `unnamed` for the narrator. |
 | `nvl-dialog-footer` | a line in an NVL text box | On the last line a speaker said before someone else spoke. |
-| `cursor` | the letter where the typing cursor is | Only when the cursor is turned on (see [CSS Variables](css-variables.md#the-typing-cursor)). |
+| `cursor` | the letter where the typing cursor is | Only when the cursor is turned on with the `TypingCursor` setting or a type writer's `showCursor` (see [CSS Variables](css-variables.md#the-typing-cursor)). |
 | `forceAspectRatio` | the scene area (`[data-content="visuals"]`) or the whole game | When the `ForceAspectRatio` setting is `'Visuals'` or `'Global'` (see [Responsiveness](responsiveness.md#keep-the-scene-in-proportion)). |
 | `immersive` | a video | In `fullscreen` mode, when the browser can't show the video full screen: the class makes it fill the game screen instead. |
 
@@ -37,7 +37,7 @@ The `focus` class is a ready-made hook for a common effect. This rule darkens ev
 
 ```css
 [data-screen="game"] [data-character]:not(.focus) {
-	filter: brightness(0.6);
+  filter: brightness(0.6);
 }
 ```
 
@@ -64,8 +64,8 @@ Then style the class in `style/main.css`:
 
 ```css
 text-box.whisper [data-content="text"] {
-	font-style: italic;
-	opacity: 0.8;
+  font-style: italic;
+  opacity: 0.8;
 }
 ```
 
@@ -85,12 +85,12 @@ gives Yui's sprite the classes `animated left fadeIn` and the attribute `data-po
 
   ```css
   [data-screen="game"] [data-sprite].quarter {
-  	left: 25%;
+    left: 25%;
   }
   ```
 
-  Now `'show character y normal at quarter'` puts Yui a quarter of the way across the screen, measured to the middle of the sprite.
-- **Animations.** Words after `with` become classes too. Most are animation names, listed in [Animations](animations.md), but any class works: `'show character y normal with blurred'` and a `.blurred { filter: blur(3px); }` rule in your stylesheet blur Yui.
+  Now `'show character y happy at quarter'` puts Yui a quarter of the way across the screen, measured to the middle of the sprite.
+- **Animations.** Words after `with` become classes too. Most are animation names, listed in [Animations](animations.md), but any class works: `'show character y happy with blurred'` and a `.blurred { filter: blur(3px); }` rule in your stylesheet blur Yui.
 
 The same works with `show scene` and `show background`, whose words after `with` go on the background element (`[data-ui="background"]`), and with `show video` and `show canvas`.
 
@@ -100,19 +100,19 @@ A choice can name classes for the whole set of buttons and for each button:
 
 ```js
 {
-	'Choice': {
-		'Class': 'big-choices',
-		'Dialog': 'y Want to walk home together?',
-		'Yes': {
-			'Text': 'Sure',
-			'Class': 'choice-yes',
-			'Do': 'jump Yes'
-		},
-		'No': {
-			'Text': 'Not today',
-			'Do': 'jump No'
-		}
-	}
+  'Choice': {
+    'Class': 'big-choices',
+    'Dialog': 'y Want to walk home together?',
+    'Yes': {
+      'Text': 'Sure',
+      'Class': 'choice-yes',
+      'Do': 'jump Yes'
+    },
+    'No': {
+      'Text': 'Not today',
+      'Do': 'jump No'
+    }
+  }
 }
 ```
 
@@ -130,7 +130,7 @@ Dialog and messages are HTML, so you can wrap words in an element with a class:
 
 ```css
 .highlight {
-	color: #f6c879;
+  color: #f6c879;
 }
 ```
 
@@ -147,12 +147,13 @@ The engine's stylesheet includes Kayros CSS, which brings helper classes for lay
 | `background-image` | Makes a background picture cover the element, centered and not repeated. |
 | `modal`, `modal--active` | A box over a dimmed screen, and showing it (see the table above). |
 | `modal--transparent` | Removes the dimmed layer of a `modal`. |
+| `visually-hidden` | Hides text from the screen but not from screen readers. The engine uses it for the names of the round back buttons; use it for a button of yours that only shows an icon: `<button data-action="back"><span class="fas fa-arrow-left"></span><span class="visually-hidden">Back</span></button>`. |
 
 ## Classes with styles the engine never adds
 
-The engine's stylesheet has a rule for an `rtl` class on the text box, but nothing in 2.8.1 adds it. You can add it yourself with a [dialog class](#on-the-text-box-dialog-classes), as in `'y:happy:rtl Over here.'`: it swaps the text box's columns, so the character's portrait (the expression next to the text) and name move to the right. The dialog itself stays on the left.
+The engine's stylesheet has rules for three classes on the text box that nothing in the engine adds: `rtl`, `side-image--non-independent` and `side-image--unconstrained`. Add them yourself with a [dialog class](#on-the-text-box-dialog-classes), as in `'y:happy:rtl Over here.'`. [Text Box](../components/text-box.md#classes-from-your-script) shows what each one does. In a game in a language written from right to left, the text box already puts the side image, the name and the line on the right, so `rtl` changes nothing there.
 
-The stylesheet also has rules for `side-image--non-independent` and `side-image--unconstrained` on the text box, but they set values the text box already has, so adding them changes nothing. The `top` class on the round back buttons of the menu screens, and `row__column--12` on the help screen, have no rule at all.
+The `top` class on the round back buttons of the menu screens, and `row__column--12` on the help screen, have no rule at all.
 
 ## Related pages
 

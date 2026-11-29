@@ -23,14 +23,15 @@ This subsystem sits between the save and load screens ([Components and Screens](
 
 | File | What it does | Cypress specs |
 | --- | --- | --- |
-| `src/engine/persistence.ts` | `gameObject()`, `saveTo()`, `resetGame()`, `upgrade()`, `setupStorage()`, `loadFromSlot()` (with the v1 save format conversion) | `components/save-screen.spec.js`, `components/load-screen.spec.js`, `components/save-screen-screenshots.spec.js` |
+| `src/engine/persistence.ts` | `gameObject()`, `saveTo()`, `nextAutoSaveSlot()` and `autoSave()`, `resetGame()`, `upgrade()`, `storageName()`, `setupStorage()`, `openStorage()`, `loadFromSlot()` (with the v1 save format conversion) | `components/save-screen.spec.js`, `components/load-screen.spec.js`, `components/save-screen-screenshots.spec.js`, `storage.spec.js`, `autosave.spec.js`, `actions/end.spec.js` |
 | `src/migrations/index.ts` | `migrate()`: runs every engine migration, in order, on every save that is loaded | none directly; the load tests in the action specs load saves through it |
 | `src/migrations/20200310-add-pause-state-to-media-state.ts` | Turns media state entries saved as strings into `{ statement, paused }` | none |
 | `src/migrations/20211223-add-previous-statement-to-show-history.ts` | Turns character history entries saved as strings into `{ statement, previous }` | none |
-| `src/monogatari.ts` | The `Storage` property, the three screenshot callbacks, `preference()`/`preferences()` (they write `Settings`), `setup()` (reads `Settings`, records `storageStructure`), `init()` (sets up storage when nothing did, starts the autosave timer), `onLoad()` (runs every action's `onLoad()` by `loadingOrder`), and the public wrappers of the functions in `persistence.ts` | `main_menu_after_load.spec.js` |
+| `src/monogatari.ts` | The `Storage` property, the three screenshot callbacks, `preference()`/`preferences()` (they write `Settings`), `setup()` (opens the storage with `openStorage()`, reads `Settings`, records `storageStructure`), `init()` (sets up storage when nothing did, starts the autosave timer), `onLoad()` (runs every action's `onLoad()` by `loadingOrder`), and the public wrappers of the functions in `persistence.ts` | `main_menu_after_load.spec.js` |
 | `src/engine/ui.ts` | `showScreen()` takes the screenshot when the save screen opens; `captureGameScreenshot()` | `components/save-screen-screenshots.spec.js` |
 | `src/engine/assets.ts` | `screenshotSpace()`: the IndexedDB space the default screenshot callbacks use | `components/save-screen-screenshots.spec.js` |
-| `src/lib/FileSystemStorage.ts` | A storage space that sends every operation to a desktop host and waits for its answer | none |
+| `src/lib/FileSystemStorage.ts` | A storage space that sends every operation to a desktop host and waits up to 5 seconds for its answer, then falls back to IndexedDB; runs the upgrades when it opens | none |
+| `dist/engine/desktop/storage.js` | The desktop hosts' side of `FileSystem`: one JSON file per key, in the app's data folder | none |
 | `src/lib/DesktopBridge.ts` | `getDesktopBridge()`: `window.electron`, else `window.electrobun`, else `null` | none |
 | `src/components/save-screen/index.ts` | The name field, the `save` listener | `components/save-screen.spec.js` |
 | `src/components/load-screen/index.ts` | A slot container for saves, and one for autosaves when `AutoSave` is on | `components/load-screen.spec.js` |
@@ -49,12 +50,28 @@ This subsystem sits between the save and load screens ([Components and Screens](
 - `preferences(object)`, when the space has no name yet. The starter's `js/options.js` calls `monogatari.preferences({...})` right after `monogatari.settings({...})`, so in a game made from the starter, storage is set up **inside `options.js`**, before `storage.js`, `script.js` and `main.js` run.
 - `init()`, when the space still has no name.
 
-`setupStorage()` reads three settings at that moment and never again: `Name` (made into a slug with Artemis `Text.friendly()`, so `My Visual Novel` becomes `my-visual-novel`), `Version`, and `Storage` (`Adapter`, `Store`, `Endpoint`). Then it:
+`setupStorage()` reads three settings at that moment and never again: `Name` (made into a slug by `storageName()`, which uses Artemis `Text.friendly()`, so `My Visual Novel` becomes `my-visual-novel`; a name with no Latin letters or digits keeps its own letters, `物語`, and one made only of symbols is named after their code points), `Version`, and `Storage` (`Adapter`, `Store`, `Endpoint`). Then it:
 
 1. picks the adapter from `Storage.Adapter`;
 2. asks the browser to keep the data (`navigator.storage.persist()`), except in desktop apps and Cordova, and logs a warning when the browser says no;
-3. builds the space: `new Space(adapter, { name, version, store, endpoint, props })`, unless the adapter was `FileSystem` and a desktop bridge exists;
+3. builds the space: `new Space(adapter, { name, version, store, endpoint, props })`, unless the adapter was `FileSystem` and a desktop bridge exists. An IndexedDB space whose `Version` reads as less than 1 (`0.0.0`, empty) is opened at version 1, the lowest IndexedDB accepts;
 4. hands every upgrade registered with `monogatari.upgrade()` to the space (see [Migrating saves](#migrating-saves)).
+
+It doesn't open the space. The first operation does, and `setup()` makes that `openStorage()`, before it reads `Settings`. By then `js/main.js` has set the debug level, so its dialogs show. `openStorage()`:
+
+1. shows `engine:storage:filesystem_no_bridge` when `Adapter` is `FileSystem` and there was no bridge;
+2. with IndexedDB, shows `engine:storage:invalid_version` for a `Version` below 1, and opens the space. When the open fails and the database already exists at a higher version (`Version` went down), it opens the space at that version (`adapter.numericVersion`) and shows `engine:storage:version_lowered`. When the database doesn't have the `Store` (it changed after release) and has one store, it goes on with that store and shows `engine:storage:store_not_found`;
+3. with LocalStorage, copies the unprefixed keys a 2.8.1 game with a non-Latin `Name` wrote (see below), and when keys of a higher version exist, configures the space with that version and shows `engine:storage:version_lowered`;
+4. shows `engine:storage:upgrade_failed` when a game's upgrade threw, and `engine:storage:open_failed` for any other failure.
+
+An IndexedDB connection stays open for as long as the page is, and a newer `Version` opened in another tab or window can only upgrade the database once every other connection is closed. `openStorage()` handles both sides of that, with the bar at the top of the game that also announces new content (`[data-ui="broadcast"]`):
+
+- **The older tab.** Once its space is open, a `versionchange` listener on the `IDBDatabase` closes the connection and shows the `StorageUpdated` string, asking the player to reload; a click on the bar reloads. That tab's engine can't write into the upgraded database anyway.
+- **The newer tab.** A tab with an engine from before 2.9.0 has no such listener, so the newer tab's open is `blocked` until it closes. Artemis's adapter makes its open request itself, so `watchBlockedOpen()` wraps `indexedDB.open` for the space's database name while `space.open()` runs, shows the `StorageBlocked` string when the request is blocked, and removes it when it succeeds.
+
+`cypress/e2e/storage.spec.js` covers both, holding a connection from the spec as the other tab would.
+
+The recovery keeps the players' saves: a lowered `Version` or a changed `Store` makes the game go on with the data it has, and the dialog tells the developer what to change back. The database a version check reads is opened without a version, and its `upgradeneeded` aborts, so a check never creates one.
 
 Where the data ends up depends on the adapter. The keys below are the ones the starter game produces with `Name: 'My Visual Novel'`, `Version: '0.1.0'` and `Store: 'GameData'`:
 
@@ -62,14 +79,16 @@ Where the data ends up depends on the adapter. The keys below are the ones the s
 | --- | --- | --- | --- |
 | `LocalStorage` (the engine's default) | `window.localStorage` | `my-visual-novel::GameData::0.1.0_Save_1795891427822` | On the first read, every key of the older version is copied to the new prefix and the old one removed; upgrades run after the copy |
 | `SessionStorage` | `window.sessionStorage` | The same as LocalStorage | Nothing is copied; `upgrade()` logs a warning and does nothing |
-| `IndexedDB` (what `dist/js/options.js` sets) | A database named `my-visual-novel`, opened at version `100000000` (`0.1.0` as a number), object store `GameData` with `keyPath: 'id'` | A record `{ ...value, id: 'Save_1795891428792' }` | The same database is opened at the higher version; the records stay. Upgrades hang (see [Pitfalls](#pitfalls-and-history)) |
+| `IndexedDB` (what `dist/js/options.js` sets) | A database named `my-visual-novel`, opened at version `100000000` (`0.1.0` as a number), object store `GameData` with `keyPath: 'id'` | A record `{ ...value, id: 'Save_1795891428792' }` | The same database is opened at the higher version; the records stay. Upgrades run inside the version change |
 | `RemoteStorage` | An HTTP API at `<Endpoint>/<Store>/` | `POST`/`PUT`/`GET`/`DELETE <Endpoint>/GameData/Save_1` | The client can't upgrade; `upgrade()` rejects |
-| `FileSystem` | A desktop host, through `window.electron` or `window.electrobun` | Whatever the host does with `monogatari:storage-set { key, value, requestId }` | Upgrades are stored and never run |
+| `FileSystem` | A desktop host, through `window.electron` or `window.electrobun`. The starter's hosts write `<app data folder>/Storage/my-visual-novel/GameData/` | A file per key: `Save_1795905110677.json`, `Settings.json` | On the first operation, the upgrades from the version in the `__monogatari_storage_version__` entry to the new one run once, in order, and the entry takes the new version |
 | Anything else | IndexedDB | As IndexedDB, without the `id` key path | As IndexedDB |
 
 The adapters come from Artemis 0.6 (`node_modules/@aegis-framework/artemis`, its `Space` and `SpaceAdapter/*`). The version number is `versionToNumber()` from Artemis: the first three parts of the version times 10¹², 10⁸ and 10⁴. A LocalStorage key prefix is `<name>::<store>::<version>_` when all three are set.
 
-`FileSystem` wraps the bridge in a `FileSystemStorage`. Every operation sends a message on a `monogatari:storage-*` channel (`get`, `set`, `update`, `remove`, `get-all`, `keys`, `contains`, `clear`) with a `requestId`, and waits for a `monogatari:storage-response` carrying the same `requestId` and either `data` or `error`. With no bridge, the engine calls `FancyError.show('engine:storage:filesystem_no_bridge')` and falls back to IndexedDB. In a game made from the starter the player sees no dialog: storage is set up in `options.js`, and the debug level stays at `0` until `main.js` raises it, so `FancyError.show()` does nothing ([Errors and the Debug Module](errors-and-the-debug-module.md)).
+`FileSystem` wraps the bridge in a `FileSystemStorage`. Every operation sends a message on a `monogatari:storage-*` channel (`get`, `set`, `update`, `remove`, `get-all`, `keys`, `contains`, `clear`) with a `requestId`, the storage's `name` and `store`, and waits for a `monogatari:storage-response` carrying the same `requestId` and either `data` or `error`. The hosts answer with `dist/engine/desktop/storage.js` (Electron's main process listens on each channel; Electrobun's view script forwards them as one `storage-request` RPC request). When an answer takes more than 5 seconds, as with a host from before 2.9.0, the storage shows `engine:storage:filesystem_no_answer` once and sends every operation, that one included, to an IndexedDB space with the same name instead. With no bridge, the engine falls back to IndexedDB, and `openStorage()` shows `engine:storage:filesystem_no_bridge`. Before 2.9.0 `setupStorage()` showed it, while `js/options.js` ran with the debug level still at `0`, so it never appeared in a game made from the starter.
+
+A `Name` with no Latin letters or digits gave 2.8.1 an empty slug. IndexedDB refused to open without a name, and LocalStorage kept the keys with no prefix (`Settings`, `Save_1`, the way v1.4.1 and an empty `Adapter` do). The first time such a game opens in 2.9.0 with LocalStorage, `openStorage()` copies `Settings` and the `<SaveLabel>_<n>` and `<AutoSaveLabel>_<n>` keys into the named space, when it has no `Settings` yet, and leaves the originals.
 
 ### The player's preferences: the `Settings` key
 
@@ -88,10 +107,10 @@ Preferences (language, volumes, text speed, auto-play speed) are not part of any
 1. It returns `undefined` and writes nothing unless the global `playing` is `true`.
 2. It takes the date with Luxon (`DateTime.now().toISO()`, with the time zone offset) and a timestamp in milliseconds.
 3. `gameObject()` collects `{ history, state, storage }`: the engine's live objects, which the adapter serializes when it writes.
-4. An empty `name` becomes the date.
+4. An empty `name` becomes the date and time as the player reads it (`DATETIME_MED_WITH_SECONDS`, like the save screen's default name). `save-slot` shows a 2.8.1 slot whose name is its ISO date the same way.
 5. The thumbnail `image` is the third word of `state.background` (`show background forest with fadeIn` gives `forest`), or of `state.scene` when there is no background.
 6. The key is `` `${setting(prefix)}_${id || timestamp}` ``. `prefix` is the **name of a setting** (`'SaveLabel'` or `'AutoSaveLabel'`), not the label itself: `saveTo('Save')` throws "Tried to access non existent setting".
-7. When `Screenshots` is on, it takes the screenshot `showScreen('save')` captured before it hid the game screen (`_pendingScreenshot`), or captures the game screen now (an autosave, or a call from code while the game screen shows). It passes the JPEG `Blob` to `onSaveScreenshot(slotKey, blob)` and records the key it returns. A failure is a debug warning; the slot is written without a screenshot.
+7. When `Screenshots` is on and the game screen is hidden, it uses the screenshot `showScreen('save')` captured before it hid the game screen (`_pendingScreenshot`), without using it up: every save made in that visit to the save screen, autosaves included, gets it, and `showScreen()` drops it when the player opens another screen. When the game screen shows (an autosave during play, a call from code), it captures it now. It passes the JPEG `Blob` to `onSaveScreenshot(slotKey, blob)` and records the key it returns. A failure is a debug warning; the slot is written without a screenshot.
 8. It writes the slot with `Storage.set(key, data)` and returns what the space returns, `{ key, value }`.
 
 The default `onSaveScreenshot` stores the blob in a second space: an IndexedDB database named `<name>_Screenshots`, store `screenshots`, under the key `<slot key>__screenshot`. This database exists whatever the main adapter is. `onLoadScreenshot(key)` turns the blob back into a data URL for the slot's thumbnail, and `onDeleteScreenshot(key)` removes it when the slot is deleted.
@@ -105,7 +124,7 @@ Four things call `saveTo()`:
 | The autosave timer | `saveTo('AutoSaveLabel', id)` | `AutoSave_1` to `AutoSave_<Slots>` |
 | Game code, and `cy.save(n)` in the specs | `saveTo('SaveLabel', n)` | `Save_<n>` |
 
-`saveTo()` calls no hook. `Action.onSave()` and `Component.onSave()` exist in the base classes and their types, but nothing in the engine calls them.
+Once `Storage.set()` has written the slot, `saveTo()` calls `runSaveHooks()`: every action's and every component's static `onSave({ key, value })`, all at once, with the slot's storage key and what was saved. A hook that throws is logged with the action's id or the component's tag and doesn't undo the save. Before 2.9.0 nothing called `onSave()`, although the base classes said it ran on every save.
 
 ```mermaid
 sequenceDiagram
@@ -131,9 +150,9 @@ sequenceDiagram
 
 ### Autosave
 
-`init()` starts the autosave timer when `AutoSave` is a number other than `0`: a `setInterval` of `AutoSave × 60000` milliseconds, kept in the global `_auto_save_interval`. Each tick saves to `AutoSave_<current_auto_save_slot>` and moves the counter on, from `1` to `Slots` and back to `1`. `Slots` limits only these: manual saves have no limit.
+`init()` starts the autosave timer when `AutoSave` is a number other than `0`: a `setInterval` of `AutoSave × 60000` milliseconds, kept in the global `_auto_save_interval`. Each tick calls `autoSave()`, which does nothing unless the global `playing` is `true` (the main menu uses up no slot). It asks `nextAutoSaveSlot()` for the slot, saves to `AutoSave_<slot>`, and sets the global `current_auto_save_slot` to the slot the next autosave will use. `Slots` limits only these: manual saves have no limit.
 
-The tick runs from the moment `init()` finishes, on the main menu too. `saveTo()` writes nothing while the game isn't playing, but the counter moves on anyway. The counter starts at `1` on every page load, so the first autosave after a reload overwrites `AutoSave_1`, whichever slot is oldest.
+`nextAutoSaveSlot()` reads `AutoSave_1` to `AutoSave_<Slots>` from the storage and returns the first one that's missing, or else the one whose `date` is the oldest. Reading the storage each time keeps the order across page loads and after the player deletes a slot. Before 2.9.0 a counter in memory did this: it started at `1` on every page load and moved on at every tick, saved or not.
 
 When `AutoSave` is `0`, `init()` hides `[data-screen="load"] [data-ui="autoSaveSlots"]`, and `load-screen` doesn't render the autosave container at all.
 
@@ -153,12 +172,12 @@ When `AutoSave` is `0`, `init()` hides `[data-screen="load"] [data-ui="autoSaveS
 
 ```mermaid
 flowchart TD
-  click(["Click on a slot in the load screen"]) --> start["loadFromSlot('Save_1'): cursor 'wait', playing = true, event willLoadGame"]
-  start --> reset["resetGame(): auto-play and skip off, storage merged with storageStructure,<br/>step 0, every history emptied, every action's reset(), every component's onReset()"]
+  click(["Click on a slot in the load screen"]) --> get["loadFromSlot('Save_1'): cursor 'wait', Storage.get('Save_1')"]
+  get -- "missing key, or its label isn't in the script" --> refused(["A dialog, cursor 'auto', the promise rejects:<br/>the game stays as it was"])
+  get --> start["playing = true, event willLoadGame"]
+  start --> reset["resetGame(): auto-play and skip off, storage replaced with storageStructure,<br/>step 0, every history emptied, every action's reset(), every component's onReset()"]
   reset --> hide["hideScreens()"]
-  hide --> get["Storage.get('Save_1')"]
-  get -- "missing key: rejects" --> broken(["The game is already reset: no screen shows,<br/>the cursor stays 'wait'"])
-  get --> format{"data.Engine?"}
+  hide --> format{"data.Engine?"}
   format -- "yes: a v1 save" --> legacy["Convert Engine.* and Show into state and history"]
   format -- "no" --> migrate["migrate(data.game), then state(), history(), storage()"]
   legacy --> clamp
@@ -170,8 +189,8 @@ flowchart TD
 
 In order:
 
-1. **Reset.** `resetGame()` turns auto-play off (and skip, when `Skip` is above `0`), merges `storageStructure` into the storage, sets `step` to `0` and `label` to the `Label` setting, clears the deprecated `block` global, empties every history array, and calls every action's static `reset()` and every component's `onReset()`. The state keys of actions are not touched here: each action's `reset()` puts its own key back to empty (`ShowImage.reset()` removes the images and sets `images: []`).
-2. **Read.** `Storage.get(slot)`.
+1. **Read and check.** `Storage.get(slot)`, then the label the save was made at (`Engine.Label` for a v1 save, `game.state.label` for the others) must be a label of the script. When the key is missing, the value isn't an object, or the label is gone, it shows `engine:storage:slot_not_found` or `engine:storage:slot_label_not_found`, puts the cursor back and rejects, before anything changes. `slot-container` catches that rejection. Only then does it set `playing` and fire `willLoadGame`.
+2. **Reset.** `resetGame()` turns auto-play off (and skip, when `Skip` is above `0`), replaces the storage with `storageStructure`, sets `step` to `0` and `label` to the `Label` setting, clears the deprecated `block` global, empties every history array, and calls every action's static `reset()` and every component's `onReset()`. The state keys of actions are not touched here: each action's `reset()` puts its own key back to empty (`ShowImage.reset()` removes the images and sets `images: []`).
 3. **Convert or migrate.** A save with an `Engine` property comes from v1.4.1 or earlier: its `Engine.Step`, `Label`, `Scene`, `Song`, `Sound`, `Particles`, the `Show` list and the `*History` arrays become the current state and history, with `img/` paths turned into `assets/`. Any other save goes through `migrate(data.game)`, and its `state`, `history` and `storage` are written back with `state()`, `history()` and `storage()`. `state()` and `storage()` merge deeply (arrays are replaced, objects merged); `history()` replaces each history array.
 4. **Clamp the step.** When the saved step is past the end of the label (the script got shorter since the save was made), the step becomes the label's last statement.
 5. **Redraw.** `engine.onLoad()` sets the global `_restoring_state`, groups the actions by `loadingOrder`, and runs the groups one after another; inside a group, the `onLoad()` hooks run at the same time. The components' `onLoad()` hooks run alongside the action groups. `Scene` has `loadingOrder = -2`, so the scene is drawn before anything is placed on it; `ShowCharacterLayer` has `1`, so the characters exist before their layers are added; the others have `0`.
@@ -188,7 +207,7 @@ What an action does in `onLoad()` follows one pattern: read the statements its s
 | `ShowBackground` | `background` | `0` |
 | `ShowCharacter` | `characters` | `0` |
 | `ShowImage` | `images` | `0` |
-| `Play` | `music`, `sound`, `voice` (and pauses the entries saved with `paused: true`) | `0` |
+| `Play` | `music`, `sound`, `voice` (one entry per track name; the entries saved with `paused: true` are created paused) | `0` |
 | `Video` | `videos` | `0` |
 | `Canvas` | `canvas` | `0` |
 | `Particles` | `particles` | `0` |
@@ -201,14 +220,12 @@ Two mechanisms change saved data, for two different owners.
 
 **Engine migrations** (`src/migrations/`) fix saves written by older engine versions. `migrate()` passes the `game` object of every loaded save (v2 format) through each function in the `migrations` array, in order, and the load uses what comes out. They run on every load of every save, so each one must leave alone a save that is already in the new shape. The two that exist turn strings into objects and pass objects through.
 
-**Game upgrades** (`monogatari.upgrade(oldVersion, newVersion, { storage, replaceStorage })`) change a game's saved data when the game's `Version` changes. `upgrade()` only records the callbacks in `_upgrade['<old>::<new>']`. `setupStorage()` then registers, for each one, a space upgrade that:
+**Game upgrades** (`monogatari.upgrade(oldVersion, newVersion, { storage, replaceStorage })`) change a game's saved data when the game's `Version` changes. `upgrade()` records the callbacks in `_upgrade['<old>::<new>']`. `setupStorage()` registers each recorded one with the space (`registerUpgrade()`), and `upgrade()` registers its own at once when the space is already set up and not open yet, so a call from `js/script.js` or `js/main.js` still counts. Called after the space opened, it shows `engine:storage:upgrade_too_late`.
 
-1. reads every key of the space with `getAll()` (the saves and `Settings`),
-2. calls `storage(oldData)` and takes the object it returns,
-3. with `replaceStorage: true`, removes every key that object doesn't have,
-4. writes every key of that object with `set()`.
+The space runs a registered upgrade while it opens, when it finds data from the older version:
 
-The space runs it while it opens, when it finds data from the older version. With LocalStorage that is the first read after the `Version` change, after the keys have been copied to the new prefix.
+- **LocalStorage** runs it after the keys have been copied to the new prefix, with the space already usable: the upgrade reads every key with `getAll()` (the saves and `Settings`), awaits `storage(oldData)`, with `replaceStorage: true` removes every key the result doesn't have, and writes every key of the result with `set()`. A rejection rolls the copy back, and the space throws.
+- **IndexedDB** runs it inside `onupgradeneeded`, where the space can't be read: `getAll()` would wait for the open that is waiting for the upgrade. `upgradeIndexedDB()` uses the version change transaction instead: a cursor reads every record (the `id` key path removed), `storage(oldData)` runs synchronously, and `delete()` and `put()` write the result in the same transaction. A function that throws, returns a promise or a value IndexedDB can't keep aborts the transaction: the database keeps its version and its data, the open fails, and `openStorage()` shows `engine:storage:upgrade_failed` with the error.
 
 ## The data
 
@@ -294,17 +311,26 @@ export interface StorageInterface {
 The settings this subsystem reads, from `GameSettings` in `src/lib/types/GameSettings.ts`:
 
 ```ts
-Name: string;          // part of every key: changing it after release orphans every save
-Version: string;       // part of every key; a change triggers the upgrades
-Slots: number;         // autosave slots only
-SaveLabel: string;     // 'Save'
+Name: string; // part of every key: changing it after release orphans every save
+
+Version: string; // part of every key; a change triggers the upgrades
+
+Slots: number; // autosave slots only
+
+SaveLabel: string; // 'Save'
+
 AutoSaveLabel: string; // 'AutoSave'
-AutoSave: number;      // minutes; 0 turns autosave off
+
+AutoSave: number; // minutes; 0 turns autosave off
+
 Storage: {
-  Adapter: string;     // 'LocalStorage' | 'SessionStorage' | 'IndexedDB' | 'RemoteStorage' | 'FileSystem'
+  Adapter: string; // 'LocalStorage' | 'SessionStorage' | 'IndexedDB' | 'RemoteStorage' | 'FileSystem'
+
   Store: string;
+
   Endpoint: string;
-};
+}
+
 Screenshots: boolean;
 ```
 
@@ -330,7 +356,7 @@ static onDeleteScreenshot: (key: string) => Promise<void>;
 - **A save holds the stores, never the screen.** `loadFromSlot()` knows only `state`, `history` and `storage`. Anything an action shows must be recorded in its state key, put back to empty in `reset()`, and drawn again in `onLoad()`. An action that skips one of the three either loses what it showed or shows it twice (Exercise 2 shows both).
 - **`onLoad()` replays without recording.** The replay passes `{ updateHistory: false, updateState: false }` to `didApply()`; the state was already written back by the load.
 - **`loadFromSlot()` doesn't run the saved statement.** Every caller runs `label()[state('step')]` afterwards, as `slot-container` and `cy.load()` do (Exercise 1).
-- **Storage is set up once.** `Name`, `Version` and `Storage` must be set, and every `monogatari.upgrade()` called, before the first `preferences()` call (in the starter, between `settings()` and `preferences()` in `js/options.js`). A later change to these settings has no effect, and a later `upgrade()` is recorded but never runs.
+- **Storage is set up once and opened once.** `Name`, `Version` and `Storage` must be set before the first `preferences()` call (in the starter, in the `settings()` call at the top of `js/options.js`): a later change has no effect. `monogatari.upgrade()` must be called before the space opens, which is `setup()` in `init()` unless game code used the storage earlier.
 - **`Name` and `Version` are part of every key.** Renaming a released game hides every save made under the old name. A `Version` change moves LocalStorage keys automatically; it is the time for upgrades.
 - **Engine migrations must be idempotent.** They run on every load, on saves of every age.
 - **A slot key is `<label>_<number>`.** `slot-container` parses the part after the label as a number to sort the slots, and treats any key that contains `__screenshot` as something else. A custom screenshot callback should keep that suffix.
@@ -396,67 +422,67 @@ const RenameSomething = (save: SaveGameData): SaveGameData => {
 export default RenameSomething;
 ```
 
-Then add it at the end of the `migrations` array in `src/migrations/index.ts`. Write it so that a save already in the new shape goes through unchanged. Exercise 3 does this end to end.
+Then add it at the end of the `MIGRATIONS` array in `src/migrations/index.ts`. Write it so that a save already in the new shape goes through unchanged. Exercise 3 does this end to end.
 
 ### Migrate a game's saves between versions
 
-This is for game developers, but maintainers get asked about it. In `js/options.js`, after `monogatari.settings({...})` (with the new `Version`) and **before** `monogatari.preferences({...})`:
+This is for game developers, but maintainers get asked about it. In any of the game's files, outside the function given to `monogatari.init()`, with the new `Version` in `monogatari.settings({...})`:
 
 ```js
-monogatari.upgrade ('1.0.0', '1.1.0', {
-	storage: (data) => {
-		const renamed = {};
+monogatari.upgrade('1.0.0', '1.1.0', {
+  storage: (data) => {
+    const renamed = {};
 
-		for (const [key, value] of Object.entries (data)) {
-			if (key.indexOf ('Save_') === 0) {
-				renamed[key] = { ...value, name: `${value.name} (from 1.0.0)` };
-			} else {
-				renamed[key] = value;
-			}
-		}
+    for (const [key, value] of Object.entries(data)) {
+      if (key.indexOf('Save_') === 0) {
+        renamed[key] = { ...value, name: `${value.name} (from 1.0.0)` };
+      } else {
+        renamed[key] = value;
+      }
+    }
 
-		return renamed;
-	}
+    return renamed;
+  },
 });
 ```
 
-`data` holds every key of the space: the saves and `Settings`. This was run with the LocalStorage adapter: after the `Version` change, the saved slot's name had the suffix. With the IndexedDB adapter (the starter's), the same call hangs the game before the main menu shows; see the pitfalls.
+`data` holds every key of the space: the saves and `Settings`. This was run with the LocalStorage and the IndexedDB adapters (`cypress/e2e/storage.spec.js`): after the `Version` change, the saved slot's name had the suffix. With IndexedDB, `storage` must return the data, not a promise.
 
 ### Keep screenshots somewhere else
 
 Replace the three callbacks, in `js/main.js` or anywhere before the first save. This keeps them in the game's own storage space, as data URLs:
 
 ```js
-const blobToDataURL = (blob) => new Promise ((resolve, reject) => {
-	const reader = new FileReader ();
+const blobToDataURL = (blob) => new Promise((resolve, reject) => {
+  const reader = new FileReader();
 
-	reader.onload = () => resolve (reader.result);
-	reader.onerror = () => reject (reader.error);
-	reader.readAsDataURL (blob);
+  reader.onload = () => resolve(reader.result);
+  reader.onerror = () => reject(reader.error);
+  reader.readAsDataURL(blob);
 });
 
 monogatari.onSaveScreenshot = async (slotKey, blob) => {
-	const key = `${slotKey}__screenshot`;
+  const key = `${slotKey}__screenshot`;
 
-	await monogatari.Storage.set (key, await blobToDataURL (blob));
+  await monogatari.Storage.set(key, await blobToDataURL(blob));
 
-	return key;
+  return key;
 };
 
 monogatari.onLoadScreenshot = async (key) => {
-	try {
-		return await monogatari.Storage.get (key);
-	} catch {
-		return '';
-	}
+  try {
+    return await monogatari.Storage.get(key);
+  } catch {
+    return '';
+  }
 };
 
 monogatari.onDeleteScreenshot = async (key) => {
-	try {
-		await monogatari.Storage.remove (key);
-	} catch {
-		// Already gone
-	}
+  try {
+    await monogatari.Storage.remove(key);
+  } catch {
+    // Already gone
+  }
 };
 ```
 
@@ -465,26 +491,18 @@ With LocalStorage, this writes `…_Save_<id>__screenshot` next to the slot, cre
 ### Load a slot from code
 
 ```js
-monogatari.loadFromSlot ('Save_1').then (() => {
-	monogatari.run (monogatari.label ()[monogatari.state ('step')]);
+monogatari.loadFromSlot('Save_1').then(() => {
+  monogatari.run(monogatari.label()[monogatari.state('step')]);
 });
 ```
 
 ## Pitfalls and history
 
-- **Variables created during a game survive a reset and a load.** `resetGame()` merges `storageStructure` into the storage instead of replacing it (`src/engine/persistence.ts:121-124`). A variable the game created after setup (`monogatari.storage({ metTheCat: true })` without declaring `metTheCat` in `js/storage.js`) stays after `end`, into the next new game, and into any save loaded later, even one made before the variable existed. Declared variables are fine: the reset and the load both overwrite them. The merge goes back to "Reset storage after game ends" (`770c9e16`, 2017). Exercise 4 in [State, Storage and Rollback](state-storage-and-rollback.md) fixes it, and the same change keeps those variables out of a loaded game.
-- **Loading a missing slot breaks the game.** `loadFromSlot()` resets the game before it reads the slot (`src/engine/persistence.ts:297-300`), and nothing catches the `KeyNotFoundError`. In a browser: the promise rejects, the step is `0`, the scene is empty, no screen shows, and the cursor stays on `wait`.
-- **`monogatari.upgrade()` hangs IndexedDB games.** The upgrade callback that `setupStorage()` registers calls `engine.Storage.getAll()` (`src/engine/persistence.ts:255-256`). IndexedDB runs upgrades while it opens, and `getAll()` waits for that same open to finish, which waits for the upgrade. With the starter's settings and an upgrade registered, `setup()` never gets past `Storage.get('Settings')`: no screen shows and `_didInit` stays `false`. Without the upgrade, the same version change opens normally. LocalStorage isn't affected: it marks itself open before it runs upgrades.
-- **The `FileSystem` adapter has no host to talk to.** `FileSystemStorage` sends `monogatari:storage-*` messages, but the Electron preload passes only five channels (`dist/engine/electron/preload.js:4-10`: `window-info-request`, `window-info-reply`, `resize-request`, `resize-reply`, `quit-request`), `dist/engine/electron/index.js` handles no storage channel, and the Electrobun view's `send()` (`dist/engine/electrobun/view.ts`) ignores every other channel. Each request waits forever, so a game set to `FileSystem` stops before the main menu in both desktop hosts. This was reproduced in Chromium with a stand-in `window.electron` that filters channels the way the preload does; with a stand-in that answers the messages, the same game starts. `FileSystemStorage.upgrade()` also stores its callbacks and never runs them (`src/lib/FileSystemStorage.ts:169-172`). Both arrived with "Add screenshots and file system storage" (`78cfbcda`).
-- **`onSave()` is never called.** `Action.onSave()` (`src/lib/Action.ts:248`) and `Component.onSave()` (`src/lib/Component.ts:245`) are documented as running when a game is saved; `saveTo()` calls neither. Replacing every registered action's and component's `onSave` and saving through the save screen records no call.
-- **Only the first save of a visit to the save screen gets a screenshot.** `saveTo()` consumes `_pendingScreenshot`; a second save (or an overwrite) in the same visit tries to capture the game screen, which is hidden by then, and writes the slot without a screenshot (`src/engine/persistence.ts:72-77`, `captureGameScreenshot()` in `src/engine/ui.ts`). The thumbnail falls back to the scene.
-
-  ![Two save slots side by side: the first shows a small capture of the game screen with the text box, the second only the scene's color|Two saves made in one visit to the save screen: only the first has a screenshot](../../assets/maintainers/saving-two-saves-one-visit.webp)
-
-- **A dead error.** Screenshots were first stored in the main space, and LocalStorage or SessionStorage with `Screenshots` showed `engine:screenshots:storage_incompatible`. "Move screenshots to their own blob storage" (`4b5fff30`, June 2026) moved them to their own IndexedDB database and removed the check, but the error is still registered in `debug/index.js:751`, and `_hasCustomSaveScreenshot` is still set by the `onSaveScreenshot` setter and never read.
-- **`loadingOrder` groups are sorted as text.** `engine.onLoad()` sorts the distinct orders with `.sort()` and no comparator (`src/monogatari.ts:682`). `-2`, `0` and `1` come out right; `2` and `10` would run `10` first.
-- **The autosave counter.** It starts at `1` on every page load and moves on while the game isn't playing, so which autosave slot gets overwritten next is close to arbitrary. The timer is never cleared.
-- **The adapter can't change after setup.** `components/save-screen-screenshots.spec.js` switches `Storage` to IndexedDB after `cy.open()`; that changes the setting, not the space. The tests pass because the starter already uses IndexedDB.
+- **The `FileSystem` adapter had no host before 2.9.0.** "Add screenshots and file system storage" (`78cfbcda`) added `FileSystemStorage`, but no host answered it: the Electron preload passed only its five window channels, and the Electrobun view never connected. Each request waited forever, so a game set to `FileSystem` stopped before the main menu in both hosts, and `upgrade()` stored its callbacks without running them. 2.9.0 added the hosts' side (`dist/engine/desktop/storage.js`), the 5-second timeout with its IndexedDB fallback, and the upgrades. The fallback is what a game sees when its `engine/core/` is new but its `engine/electron/` files are old: [The Starter Game and Desktop Hosts](../the-starter-game-and-desktop-hosts.md) covers both.
+- **`onSave()` was never called** before 2.9.0, though `Action.onSave()` and `Component.onSave()` were documented as running on every save. 2.9.0 calls them from `saveTo()` after the slot is written (`cypress/e2e/engine/api.spec.js`).
+- **A dead error.** Screenshots were first stored in the main space, and LocalStorage or SessionStorage with `Screenshots` showed `engine:screenshots:storage_incompatible`. "Move screenshots to their own blob storage" (`4b5fff30`, June 2026) moved them to their own IndexedDB database and removed the check. The error stayed registered in `debug/index.js` until 2.9.0 removed it, and `_hasCustomSaveScreenshot` is still set by the `onSaveScreenshot` setter and never read.
+- **`loadingOrder` groups were sorted as text** until 2.9.0: `engine.onLoad()` sorted the distinct orders with `.sort()` and no comparator, so `2` and `10` ran `10` first. It sorts them as numbers now (`.sort((a, b) => a - b)` in `onLoad()` in `src/monogatari.ts`), checked by `cypress/e2e/actions/action.spec.js`.
+- **The adapter can't change after setup.** Changing the `Storage`, `Name` or `Version` setting after `setupStorage()` changes the setting, not the space. A spec that needs other values opens the game with `cy.openWithOptions()`, which changes `js/options.js` before the page loads (`storage.spec.js`, `autosave.spec.js`, the LocalStorage test of `components/save-screen-screenshots.spec.js`). Before 2.9.0, `save-screen-screenshots.spec.js` switched `Storage` after `cy.open()` and passed only because the starter already used IndexedDB.
 - **A failing spec at v2.8.1.** `components/load-screen.spec.js`, "Gives priority to the last known background", expects the slot's thumbnail to be the background image. Since "Change service worker cache strategy & fix CSP for screenshots" (`f6bf8beb`) turned `Screenshots` on in the starter, the thumbnail is the screenshot, and the expected URL also names an asset host (`datadyne.perfectdark.space`) that `cy.loadTestAssets()` no longer uses (it loads from `datadyne.hyuchia.com`). It fails on a clean checkout. So does "Shows the correct background on when both scene and background are used" in `actions/show_scene.spec.js`, on the same host name, after the load itself has passed its checks.
 - **History.** The step clamp is from "Go back to the last statement of a label if the step is out of scope" (`3e3c11cb`, 2020). The persistent-storage request is from `2e66b879` (2020), the RemoteStorage headers from `074681be` (2020), the filter for corrupted slots from "Filter invalid save files" (`dd4625c6`, 2020), the `Set` that keeps an overwrite from adding a slot from `47900193` (2020). `loadingOrder` came with "Allow setting a loading order for actions in case they have dependencies" (`14b32488`, 2021), and the `src/migrations/` folder with "Update how character history is handled to improve rollback" (`441c699e`, 2021). The starter switched to IndexedDB in `8e2e75ba` (December 2025).
 
@@ -512,45 +530,44 @@ The specs use the repository's commands from `cypress/support/commands.js` (`cy.
 `cypress/e2e/exercises/load-from-code.spec.js`:
 
 ```js
-context ('Load a slot from code', function () {
+context('Load a slot from code', () => {
+  beforeEach(() => {
+    cy.open();
+    cy.clearStorage();
+  });
 
-	beforeEach (() => {
-		cy.open ();
-		cy.clearStorage ();
-	});
+  it('Shows the saved line again and puts the state back', function() {
+    this.monogatari.setting('TypeAnimation', false);
+    this.monogatari.script({
+      'Start': [
+        'show scene #224466',
+        'Before',
+        'After',
+        'end',
+      ],
+    });
 
-	it ('Shows the saved line again and puts the state back', function () {
-		this.monogatari.setting ('TypeAnimation', false);
-		this.monogatari.script ({
-			'Start': [
-				'show scene #224466',
-				'Before',
-				'After',
-				'end'
-			]
-		});
+    cy.start();
+    cy.get('text-box').contains('Before');
+    cy.save(1);
 
-		cy.start ();
-		cy.get ('text-box').contains ('Before');
-		cy.save (1);
+    cy.proceed();
+    cy.get('text-box').contains('After');
+    cy.wrap(this.monogatari).invoke('state', 'step').should('equal', 2);
 
-		cy.proceed ();
-		cy.get ('text-box').contains ('After');
-		cy.wrap (this.monogatari).invoke ('state', 'step').should ('equal', 2);
+    cy.then(() => {
+      const engine = this.monogatari;
 
-		cy.then (() => {
-			const engine = this.monogatari;
+      return engine.loadFromSlot('Save_1').then(() => {
+        return engine.run(engine.label()[engine.state('step')]);
+      });
+    });
 
-			return engine.loadFromSlot ('Save_1').then (() => {
-				return engine.run (engine.label ()[engine.state ('step')]);
-			});
-		});
-
-		cy.wrap (this.monogatari).invoke ('state', 'step').should ('equal', 1);
-		cy.wrap (this.monogatari).invoke ('state', 'scene').should ('equal', 'show scene #224466');
-		cy.get ('[data-screen="game"]').should ('be.visible');
-		cy.get ('text-box [data-ui="say"]').invoke ('text').invoke ('trim').should ('equal', 'Before');
-	});
+    cy.wrap(this.monogatari).invoke('state', 'step').should('equal', 1);
+    cy.wrap(this.monogatari).invoke('state', 'scene').should('equal', 'show scene #224466');
+    cy.get('[data-screen="game"]').should('be.visible');
+    cy.get('text-box [data-ui="say"]').invoke('text').invoke('trim').should('equal', 'Before');
+  });
 });
 ```
 
@@ -575,93 +592,93 @@ context ('Load a slot from code', function () {
 // A small action that shows a word on the game screen and records its
 // statement in the state, so a save can bring it back.
 const defineStamp = (Action) => {
-	class Stamp extends Action {
-		static id = 'Stamp';
+  class Stamp extends Action {
+    static id = 'Stamp';
 
-		static matchString ([keyword]) {
-			return keyword === 'stamp';
-		}
+    static matchString([keyword]) {
+      return keyword === 'stamp';
+    }
 
-		// A load runs resetGame () first: remove what this action shows and
-		// empty its state key, so the game being left doesn't leak into the
-		// loaded one.
-		static async reset () {
-			this.engine.element ().find ('[data-stamp]').remove ();
-			this.engine.state ({ stamps: [] });
-		}
+    // A load runs resetGame () first: remove what this action shows and
+    // empty its state key, so the game being left doesn't leak into the
+    // loaded one.
+    static async reset() {
+      this.engine.element().find ('[data-stamp]').remove();
+      this.engine.state({ stamps: [] });
+    }
 
-		// Then onLoad () replays the statements the save recorded, without
-		// recording them a second time.
-		static async onLoad () {
-			for (const statement of this.engine.state ('stamps') || []) {
-				const action = this.engine.prepareAction (statement, { cycle: 'Application' });
+    // Then onLoad () replays the statements the save recorded, without
+    // recording them a second time.
+    static async onLoad() {
+      for (const statement of this.engine.state ('stamps') || []) {
+        const action = this.engine.prepareAction(statement, { cycle: 'Application' });
 
-				await action.willApply ();
-				await action.apply ();
-				await action.didApply ({ updateState: false });
-			}
-		}
+        await action.willApply();
+        await action.apply();
+        await action.didApply({ updateState: false });
+      }
+    }
 
-		constructor ([keyword, word]) {
-			super ();
-			this.word = word;
-		}
+    constructor([keyword, word]) {
+      super();
+      this.word = word;
+    }
 
-		async apply () {
-			this.engine.element ().find ('[data-screen="game"]').append (`<p data-stamp="${this.word}">${this.word}</p>`);
-		}
+    async apply() {
+      this.engine.element().find ('[data-screen="game"]').append (`<p data-stamp="${this.word}">${this.word}</p>`);
+    }
 
-		async didApply ({ updateState = true } = {}) {
-			if (updateState === true) {
-				this.engine.state ({ stamps: [...(this.engine.state ('stamps') || []), this._statement] });
-			}
+    async didApply({ updateState = true } = {}) {
+      if (updateState === true) {
+        this.engine.state({ stamps: [...(this.engine.state ('stamps') || []), this._statement] });
+      }
 
-			return { advance: true };
-		}
-	}
+      return { advance: true };
+    }
+  }
 
-	return Stamp;
+  return Stamp;
 };
 
-context ('A custom action after a load', function () {
+context ('A custom action after a load', function() {
 
-	beforeEach (() => {
-		cy.open ();
-		cy.clearStorage ();
-	});
+  beforeEach(() => {
+    cy.open();
+    cy.clearStorage();
+  });
 
-	it ('Shows what the save recorded, once', function () {
-		this.monogatari.setting ('TypeAnimation', false);
-		this.monogatari.script ({
-			'Start': [
-				'stamp gold',
-				'Before',
-				'stamp silver',
-				'After',
-				'end'
-			]
-		});
+  it ('Shows what the save recorded, once', function() {
+    this.monogatari.setting ('TypeAnimation', false);
+    this.monogatari.script({
+      'Start': [
+        'stamp gold',
+        'Before',
+        'stamp silver',
+        'After',
+        'end'
+      ]
+    });
 
-		cy.window ().then ((win) => {
-			this.monogatari.registerAction (defineStamp (win.Monogatari.Action));
-		});
+    cy.window().then((win) => {
+      this.monogatari.registerAction(defineStamp(win.Monogatari.Action));
+    });
 
-		cy.start ();
-		cy.get ('text-box').contains ('Before');
-		cy.save (1);
+    cy.start();
+    cy.get ('text-box').contains ('Before');
+    cy.save(1);
 
-		cy.proceed ();
-		cy.get ('text-box').contains ('After');
-		cy.get ('[data-stamp]').should ('have.length', 2);
+    cy.proceed();
+    cy.get ('text-box').contains ('After');
+    cy.get ('[data-stamp]').should ('have.length', 2);
 
-		cy.get ('[data-component="quick-menu"] [data-action="open-screen"][data-open="load"]').click ();
-		cy.get ('[data-component="load-screen"] [data-component="save-slot"]').first ().click ();
+    cy.get ('[data-component="quick-menu"] [data-action="open-screen"][data-open="load"]').click();
+    cy.get ('[data-component="load-screen"] [data-component="save-slot"]').first().click();
 
-		cy.get ('text-box').contains ('Before');
-		cy.wrap (this.monogatari).invoke ('state', 'stamps').should ('deep.equal', ['stamp gold']);
-		cy.get ('[data-stamp]').should ('have.length', 1);
-		cy.get ('[data-stamp="gold"]').should ('be.visible');
-	});
+    cy.get ('text-box').contains ('Before');
+    cy.wrap(this.monogatari).invoke ('state', 'stamps').should ('deep.equal', ['stamp gold']);
+    cy.get ('[data-stamp]').should ('have.length', 1);
+    cy.get ('[data-stamp="gold"]').should ('be.visible');
+  });
 });
 ```
 
@@ -691,17 +708,17 @@ import type { SaveGameData } from '../lib/types';
  * reads in its onLoad ().
  */
 const RenameTextBoxHiddenState = (save: SaveGameData): SaveGameData => {
-	const { state } = save;
+  const { state } = save;
 
-	if (typeof state.textBoxHidden === 'boolean') {
-		if (typeof state.textboxHidden !== 'boolean') {
-			state.textboxHidden = state.textBoxHidden;
-		}
+  if (typeof state.textBoxHidden === 'boolean') {
+    if (typeof state.textboxHidden !== 'boolean') {
+      state.textboxHidden = state.textBoxHidden;
+    }
 
-		delete state.textBoxHidden;
-	}
+    delete state.textBoxHidden;
+  }
 
-	return save;
+  return save;
 };
 
 export default RenameTextBoxHiddenState;
@@ -713,50 +730,49 @@ In `src/migrations/index.ts`, import it and add it last:
 import RenameTextBoxHiddenState from './20261128-rename-textbox-hidden-state';
 
 const migrations: Migration[] = [
-	AddPauseStateToMediaState as unknown as Migration,
-	AddPreviousStatementToShowHistory as unknown as Migration,
-	RenameTextBoxHiddenState as unknown as Migration
+  AddPauseStateToMediaState as unknown as Migration,
+  AddPreviousStatementToShowHistory as unknown as Migration,
+  RenameTextBoxHiddenState as unknown as Migration,
 ];
 ```
 
 `cypress/e2e/exercises/save-migration.spec.js`:
 
 ```js
-context ('A save-data migration', function () {
+context('A save-data migration', () => {
+  beforeEach(() => {
+    cy.open();
+    cy.clearStorage();
+  });
 
-	beforeEach (() => {
-		cy.open ();
-		cy.clearStorage ();
-	});
+  it('Reads a save that used the old state key', function() {
+    this.monogatari.setting('TypeAnimation', false);
+    this.monogatari.script({
+      'Start': [
+        'Before',
+        'end',
+      ],
+    });
 
-	it ('Reads a save that used the old state key', function () {
-		this.monogatari.setting ('TypeAnimation', false);
-		this.monogatari.script ({
-			'Start': [
-				'Before',
-				'end'
-			]
-		});
+    cy.start();
+    cy.get('text-box').contains('Before');
 
-		cy.start ();
-		cy.get ('text-box').contains ('Before');
+    cy.then(async () => {
+      const engine = this.monogatari;
+      const { value } = await engine.saveTo('SaveLabel', 1, 'Old format');
 
-		cy.then (async () => {
-			const engine = this.monogatari;
-			const { value } = await engine.saveTo ('SaveLabel', 1, 'Old format');
+      // Write the slot the way the older build stored it
+      delete value.game.state.textboxHidden;
+      value.game.state.textBoxHidden = true;
 
-			// Write the slot the way the older build stored it
-			delete value.game.state.textboxHidden;
-			value.game.state.textBoxHidden = true;
+      await engine.Storage.set('Save_1', value);
+      await engine.loadFromSlot('Save_1');
+    });
 
-			await engine.Storage.set ('Save_1', value);
-			await engine.loadFromSlot ('Save_1');
-		});
-
-		cy.wrap (this.monogatari).invoke ('state', 'textboxHidden').should ('equal', true);
-		cy.wrap (this.monogatari).invoke ('state').its ('textBoxHidden').should ('be.undefined');
-		cy.get ('text-box').should ('not.be.visible');
-	});
+    cy.wrap(this.monogatari).invoke('state', 'textboxHidden').should('equal', true);
+    cy.wrap(this.monogatari).invoke('state').its('textBoxHidden').should('be.undefined');
+    cy.get('text-box').should('not.be.visible');
+  });
 });
 ```
 
@@ -773,5 +789,5 @@ context ('A save-data migration', function () {
 - [State, Storage and Rollback](state-storage-and-rollback.md): the stores a save copies, `resetGame()` and what `reset()` must do.
 - [Statements and Actions](statements-and-actions.md): `prepareAction()` and the life cycle `onLoad()` replays.
 - [Components and Screens](components-and-screens.md): `showScreen()`, the screens and the alert used to confirm an overwrite or a deletion.
-- [The Starter Game and Desktop Hosts](../the-starter-game-and-desktop-hosts.md): the Electron and Electrobun hosts the `FileSystem` adapter would need.
+- [The Starter Game and Desktop Hosts](../the-starter-game-and-desktop-hosts.md): the Electron and Electrobun hosts that answer the `FileSystem` adapter.
 - [Testing](../testing.md): running the Cypress specs.

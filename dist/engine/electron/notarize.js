@@ -1,25 +1,53 @@
 /* eslint no-undef: off */
 
-require ('dotenv').config ();
+/**
+ * =======================================
+ * Monogatari macOS Notarization
+ * =======================================
+ *
+ * electron-builder runs this after it signs the macOS app (the "afterSign"
+ * entry in package.json), to send the app to Apple for notarization. It needs
+ * three values, from the environment or from a .env file next to
+ * package.json:
+ *
+ *   APPLEID      The Apple ID of your Apple Developer account.
+ *   APPLEIDPASS  An app-specific password for that Apple ID.
+ *   APPLETEAM    Your team ID, on the Membership page of your developer account.
+ *
+ * Without any of them, the app is built without being notarized.
+ * */
 
-const { build: { appId }} = require('./../../package.json');
+const REQUIRED_VARIABLES = ['APPLEID', 'APPLEIDPASS', 'APPLETEAM'];
 
-const { notarize } = require ('@electron/notarize');
+require('dotenv').config();
 
-exports.default = async function notarizing (context) {
-	const { electronPlatformName, appOutDir } = context;
+const { notarize } = require('@electron/notarize');
 
-	if (electronPlatformName !== 'darwin') {
-		return;
-	}
+exports.default = async (context) => {
+  const { electronPlatformName, appOutDir } = context;
 
-	const appName = context.packager.appInfo.productFilename;
+  if (electronPlatformName !== 'darwin') {
+    return;
+  }
 
-	return await notarize({
-		appBundleId: appId,
-		appPath: `${appOutDir}/${appName}.app`,
-		appleId: process.env.APPLEID,
-		appleIdPassword: process.env.APPLEIDPASS,
-		// ascProvider: process.env.APPLETEAM
-	});
+  const missing = REQUIRED_VARIABLES.filter((name) => !process.env[name]);
+
+  if (missing.length === REQUIRED_VARIABLES.length) {
+    console.log('Skipping notarization: set APPLEID, APPLEIDPASS and APPLETEAM to notarize the macOS app.');
+
+    return;
+  }
+
+  if (missing.length > 0) {
+    throw new Error(`Notarization needs ${missing.join(', ')} as well. Set them in the environment or in a .env file next to package.json.`);
+  }
+
+  const appName = context.packager.appInfo.productFilename;
+
+  return await notarize({
+    appPath: `${appOutDir}/${appName}.app`,
+    appleId: process.env.APPLEID,
+    appleIdPassword: process.env.APPLEIDPASS,
+    teamId: process.env.APPLETEAM,
+  });
 };

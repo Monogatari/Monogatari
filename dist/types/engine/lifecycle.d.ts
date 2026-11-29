@@ -1,6 +1,6 @@
-import type { VisualNovelEngine } from '../lib/types/Monogatari';
-import type { ActionInstance } from '../lib/types';
 import type TypeWriterComponent from '../components/type-writer';
+import type { ActionInstance } from '../lib/types';
+import type { VisualNovelEngine } from '../lib/types/Monogatari';
 /**
  * @static assertAsync - This function will run any function asynchronously
  * regardless of if the function to be run is async or not.
@@ -12,19 +12,19 @@ import type TypeWriterComponent from '../components/type-writer';
  * @returns {Promise} - Resolves if the function returned true and rejects if
  * the function returned false.
  */
-export declare function assertAsync(engine: VisualNovelEngine, callable: (...args: unknown[]) => unknown, self?: unknown, args?: unknown[] | null): Promise<void>;
+export declare const assertAsync: (engine: VisualNovelEngine, callable: (...args: unknown[]) => unknown, self?: unknown, args?: unknown[] | null) => Promise<void>;
 /**
  * @static next - Advance to the next statement on the script
  *
  * @returns {void}
  */
-export declare function next(engine: VisualNovelEngine): Promise<void>;
+export declare const next: (engine: VisualNovelEngine) => Promise<void>;
 /**
  * @static revert - Revert to the previous statement on the script
  *
  * @returns {void}
  */
-export declare function previous(engine: VisualNovelEngine): Promise<void>;
+export declare const previous: (engine: VisualNovelEngine) => Promise<void>;
 export declare function prepareAction(engine: VisualNovelEngine, statement: string, { cycle, extras }: {
     cycle: 'Application' | 'Revert';
     extras?: Record<string, unknown>;
@@ -43,7 +43,7 @@ export declare function prepareAction(engine: VisualNovelEngine, statement: stri
  *
  * @returns {Promise} - Whether the game was able to go back or not
  */
-export declare function revert(engine: VisualNovelEngine, statement?: unknown, shouldAdvance?: boolean, shouldStepBack?: boolean): Promise<{
+export declare const revert: (engine: VisualNovelEngine, statement?: unknown, shouldAdvance?: boolean, shouldStepBack?: boolean) => Promise<{
     advance: boolean;
     step: boolean;
 } | void>;
@@ -59,40 +59,40 @@ export declare function revert(engine: VisualNovelEngine, statement?: unknown, s
  * @returns {Promise} - Resolves if the statement was run correctly or rejects
  * if it couldn't be run correctly.
  */
-export declare function run(engine: VisualNovelEngine, statement: unknown, shouldAdvance?: boolean): Promise<{
+export declare const run: (engine: VisualNovelEngine, statement: unknown, shouldAdvance?: boolean) => Promise<{
     advance: boolean;
 }>;
-export declare function proceed(engine: VisualNovelEngine, { userInitiated, skip, autoPlay }?: {
-    userInitiated?: boolean | undefined;
-    skip?: boolean | undefined;
-    autoPlay?: boolean | undefined;
-}): Promise<void>;
-export declare function rollback(engine: VisualNovelEngine): Promise<void>;
 /**
  * @static shouldProceed - Check if the game can proceed
  *
  * @returns {Promise} - Resolves if the game can proceed or reject if it
  * can't proceed right now.
  */
-export declare function shouldProceed(engine: VisualNovelEngine, { userInitiated, skip, autoPlay }: {
+export declare const shouldProceed: (engine: VisualNovelEngine, { userInitiated, skip, autoPlay }: {
     userInitiated?: boolean | undefined;
     skip?: boolean | undefined;
     autoPlay?: boolean | undefined;
-}): Promise<unknown[]>;
-export declare function willProceed(engine: VisualNovelEngine): Promise<unknown[]>;
-/**
- * @static stopTyping - Stop the typing effect.
- *
- * @param component - A TypeWriter component instance
- * @returns {void}
- */
-export declare function stopTyping(engine: VisualNovelEngine, component: TypeWriterComponent): void;
+}) => Promise<unknown[]>;
+export declare const willProceed: (engine: VisualNovelEngine) => Promise<unknown[]>;
 /**
  * @static shouldRollback - Check if the game can revert
  *
  * @returns {Promise} - Resolves if the game can be reverted or reject if it
  * can't be reverted right now.
  */
-export declare function shouldRollback(engine: VisualNovelEngine): Promise<unknown[]>;
-export declare function willRollback(engine: VisualNovelEngine): Promise<unknown[]>;
+export declare const shouldRollback: (engine: VisualNovelEngine) => Promise<unknown[]>;
+export declare const willRollback: (engine: VisualNovelEngine) => Promise<unknown[]>;
+export declare const proceed: (engine: VisualNovelEngine, { userInitiated, skip, autoPlay }?: {
+    userInitiated?: boolean | undefined;
+    skip?: boolean | undefined;
+    autoPlay?: boolean | undefined;
+}) => Promise<void>;
+export declare const rollback: (engine: VisualNovelEngine) => Promise<void>;
+/**
+ * @static stopTyping - Stop the typing effect.
+ *
+ * @param component - A TypeWriter component instance
+ * @returns {void}
+ */
+export declare const stopTyping: (engine: VisualNovelEngine, component: TypeWriterComponent) => void;
 //# sourceMappingURL=lifecycle.d.ts.map

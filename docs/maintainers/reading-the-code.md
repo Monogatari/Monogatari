@@ -79,14 +79,14 @@ Components follow Pandora's model: the static side has the same mounting methods
 - **Component tags** are set with `static override tag = 'save-screen'` or after the class (`GameScreen.tag = 'game-screen'`). Screens get `data-screen` from their tag minus `-screen` in `ScreenComponent.willMount()`.
 - **Data attributes** tie the markup to the code: `data-action` (a button's listener), `data-screen`, `data-component`, `data-content` (a part of a component, found with `content(name)`), `data-ui`, `data-string` (a translated string).
 - **Files:** actions are named after their class (`InputModal.ts` holds the action whose id is `'Input'`), component folders after their tag, translation files after the language (`Espanol.ts`, `日本語.ts`).
-- **Formatting is mixed.** `.editorconfig` and `CONTRIBUTING.md` ask for two spaces, `src/monogatari.ts` and `src/lib/Action.ts` use them, and most other files (`src/engine/lifecycle.ts`, `src/lib/Component.ts`, the actions) use tabs. Older code puts a space before call parentheses (`this.state ('step')`), newer code doesn't. ESLint checks neither, so follow the file you're editing.
+- **The house style** is `@aegis-framework/eslint-config`, the one every Aegis Framework project uses: two-space indentation, no space before parentheses (`this.state('step')`), single quotes and semicolons, braces on every `if`, `else` and loop, a blank line around every block, arrow functions, constants at the top of their file in uppercase, and imports in three sorted groups. `bun run lint` checks all of it, and `bunx eslint . --fix` applies almost all of it. 2.9.0 formatted the whole repository with it, so older commits look different: tabs, and a space before call parentheses (`this.state ('step')`).
 
 ## Search recipes
 
 **Which action takes a statement.** In the browser console of a running game (see [Debugging the Engine](debugging-the-engine.md#the-browser-console)):
 
 ```js
-monogatari.prepareAction('show scen beach', { cycle: 'Application' }).constructor.id
+monogatari.prepareAction('show scen beach', { cycle: 'Application' }).constructor.id;
 ```
 
 This prints `"Dialog"`: nothing else matches the misspelled statement, so it would be shown as a line of narration. `'show scene beach'` prints `"Scene"`. `monogatari.actions().map((action) => action.id)` lists the actions in matching order; the two experimental ones (`Show::Character::Layer`, `Hide::Character::Layer`) are missing from it unless the game sets `ExperimentalFeatures: true`.

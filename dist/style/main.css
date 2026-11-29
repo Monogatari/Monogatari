@@ -60,12 +60,12 @@ button:hover {
 **/
 
 /* Slots Style */
-[data-component="save-slot"] figure {
+[data-component="save-slot"] {
 
 }
 
-/* Slot's Image Style */
-[data-component="save-slot"] img {
+/* Slot's Image Style (the picture is the background of this element) */
+[data-component="save-slot"] [data-content="background"] {
 
 }
 
@@ -100,7 +100,9 @@ button:hover {
 
 }
 
-/* Character Name Style */
+/* Character Name Style. Its color comes from the character's color, or from
+the --character-name-color variable for characters without one: a color here
+doesn't show. */
 [data-ui="who"] {
 
 }
@@ -126,7 +128,9 @@ button:hover {
  * ===========================
 **/
 
-/* These styles are applied to the Mobile version of the Quick Menu */
+/* These styles apply at every screen size. On narrow screens the Quick Menu
+is a row of icons at the top; from 601px it's a bar at the bottom, which the
+rules in the 601px block at the end of this file can change. */
 
 /* Quick Menu Style */
 [data-component="quick-menu"] {
@@ -134,17 +138,17 @@ button:hover {
 }
 
 /* Quick Menu Buttons Style */
-[data-component="quick-menu"] span {
+[data-component="quick-menu"] button {
 
 }
 
 /* Quick Menu Buttons Style on Hover */
-[data-component="quick-menu"] span:hover {
+[data-component="quick-menu"] button:hover {
 
 }
 
 /* Quick Menu Buttons Icon Style */
-[data-component="quick-menu"] > span > .fa {
+[data-component="quick-menu"] svg {
 
 }
 
@@ -185,22 +189,22 @@ input[type=range]::-ms-fill-upper {
 
 /** Medium Screens, Phablets (601px) **/
 @media screen and (min-width: 37.56255em) {
-	/* Styles for the desktop version of the Quick Menu */
+  /* Styles for the desktop version of the Quick Menu */
 
-	/* Quick Menu Style */
-	[data-component="quick-menu"] {
+  /* Quick Menu Style */
+  [data-component="quick-menu"] {
 
-	}
+  }
 
-	/* Quick Menu Buttons Style */
-	[data-component="quick-menu"] span {
+  /* Quick Menu Buttons Style */
+  [data-component="quick-menu"] button {
 
-	}
+  }
 
-	/* Quick Menu Buttons Style on Hover */
-	[data-component="quick-menu"] span:hover {
+  /* Quick Menu Buttons Style on Hover */
+  [data-component="quick-menu"] button:hover {
 
-	}
+  }
 }
 
 /** Medium Devices, Tablets (992px)**/

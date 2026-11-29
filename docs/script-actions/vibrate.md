@@ -28,7 +28,7 @@ It uses the browser's [Vibration feature](https://developer.mozilla.org/en-US/do
 monogatari.characters({
   'y': {
     name: 'Yui',
-    color: '#5bcaff',
+    color: '#c28cf0',
   },
 });
 
@@ -49,30 +49,11 @@ On a phone, the first vibration lasts 0.4 seconds. The second is two short beats
 ## Browsers without vibration
 
 - **A computer** has no vibration motor: in Chrome, `vibrate` does nothing, and the game goes on.
-- **A browser without the Vibration feature**, such as Firefox, can't run the statement: it fails, as described in [When a statement fails](README.md#when-a-statement-fails), without an error dialog (the console says *Vibration is not supported in this platform.*). If the `vibrate` comes right after a line the player clicked past, the game stops responding.
+- **A browser without the Vibration feature**, such as Firefox, skips the statement, and the game goes on. The console says *Vibration is not supported in this platform.*
 
-The [MDN compatibility table](https://developer.mozilla.org/en-US/docs/Web/API/Navigator/vibrate#browser_compatibility) lists which browsers have the feature. Since you can't know which browser your players use, check before vibrating, with a [Conditional](conditionals.md):
+The [MDN compatibility table](https://developer.mozilla.org/en-US/docs/Web/API/Navigator/vibrate#browser_compatibility) lists which browsers have the feature. You can write `vibrate` wherever the story calls for it: players whose browser can't vibrate feel nothing, and the story goes on the same.
 
-```js
-monogatari.script({
-  'Start': [
-    'y Is that your phone?',
-    {
-      'Conditional': {
-        'Condition': function () {
-          return typeof navigator.vibrate === 'function';
-        },
-        'True': 'vibrate 400',
-        'False': 'next',
-      },
-    },
-    'y It\'s ringing!',
-    'end',
-  ],
-});
-```
-
-Where vibration exists, the device vibrates; elsewhere, [`next`](next.md) runs instead and the story carries on. A [placeholder](placeholder.md) saves you from repeating the Conditional each time: register it once with `monogatari.$('buzz', { 'Conditional': … })` and write `'$ buzz'`.
+Before 2.9.0, the statement failed in a browser without the feature, as described in [When a statement fails](README.md#when-a-statement-fails), and if it came right after a line the player clicked past, the game stopped responding.
 
 ## How it advances
 
@@ -86,7 +67,7 @@ The vibration starts, and the game moves on to the next statement at once, witho
 
 | Dialog title | When | What to do |
 | --- | --- | --- |
-| `The specified time was not an integer` | A word in the pattern isn't a number: `'vibrate long'`. That word counts as 0 milliseconds, and the game goes on. | Write each time as a number of milliseconds. |
+| `The specified time was not an integer` | A word in the pattern isn't a number: `'vibrate long'`. The dialog shows in every browser, with or without vibration, and names the statement. That word counts as 0 milliseconds, and the game goes on. | Write each time as a number of milliseconds. |
 
 ## Related pages
 

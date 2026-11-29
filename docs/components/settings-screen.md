@@ -17,7 +17,7 @@ The settings screen is where players adjust the game to their liking: the volume
 | Where it lives | In `index.html`, inside `<visual-novel>` (the starter game has it) |
 | Built on | `ScreenComponent` |
 | Screen name | `settings` |
-| Source | [`src/components/settings-screen/`](https://github.com/Monogatari/Monogatari/tree/v2.8.1/src/components/settings-screen) |
+| Source | [`src/components/settings-screen/`](https://github.com/Monogatari/Monogatari/tree/v2.9.0/src/components/settings-screen) |
 
 ## When it opens
 
@@ -28,7 +28,7 @@ The main menu's and the quick menu's **Settings** buttons, `monogatari.showScree
 | Section | Control | Preference | What it does |
 | --- | --- | --- | --- |
 | Audio | Four sliders, `0` to `1` | `Volume` (`Music`, `Sound`, `Voice`, `Video`) | The volume of each kind of sound. The music slider also sets the main menu music. |
-| Text Speed | A slider, `1` to `50` | `TextSpeed` | The delay between two typed letters, in milliseconds: further right is **slower**. |
+| Text Speed | A slider, `1` to `50` | `TextSpeed` | How fast lines type: further right is **faster**. The slider's right end sets the delay between two letters to `1` millisecond, its left end to `50`. |
 | Autoplay Speed | A slider, `0` to `60` | `AutoPlaySpeed` | How many seconds auto-play waits before the next line. |
 | Language | A list of your script's languages | `Language` | The language of the story and the interface. Only when the `MultiLanguage` setting is `true`. |
 | Resolution | A list of window sizes and Full Screen | `Resolution` | The window's size. Only in a desktop build. |
@@ -37,42 +37,41 @@ The preferences are saved in the game's storage as soon as they change, and thei
 
 - **Text Speed** is hidden when the `TypeAnimation` setting is `false`, since nothing is typed.
 - **Language** is removed when `MultiLanguage` is `false`, as in the starter game.
-- **Resolution** is removed everywhere except in a desktop build (Electron or Electrobun), where it lists window sizes that keep the `AspectRatio` setting's proportions and fit the screen. This part is described from the engine's code; it wasn't run for these docs.
+- **Resolution** is removed everywhere except in a desktop build (Electron or Electrobun). There, it's hidden unless the `ForceAspectRatio` setting is `'Global'`, and then lists window sizes that keep the `AspectRatio` setting's proportions and fit the screen (see [Window size in desktop builds](../configuration-options/player-preferences.md#window-size-in-desktop-builds); checked in both apps on Linux).
 - **Audio** is replaced by "Audio settings are not supported on iOS" when the browser says it runs on iOS, where the system controls the volume.
 
 ![The settings screen in Spanish, with a Lenguaje section and a list showing English|A game in several languages adds the Language section](../assets/components/settings-screen-language.webp)
 
-> [!NOTE]
-> In 2.8.1 the language list is filled when the game starts. If the player then picks a language on the [Language Selection Screen](language-selection-screen.md), the list still shows the previous one (as in the screenshot) until the game is opened again; the game itself is in the chosen language.
+Each time the screen opens, its sliders and its language list show the player's preferences as they are then, so a preference your game changes from its code (`monogatari.preference('TextSpeed', 10)`) shows there too, and so does a language picked on the [Language Selection Screen](language-selection-screen.md). Before 2.9.0, the screen read the preferences once, when the game started.
 
 ## Markup
 
 ```html
 <settings-screen data-screen="settings" class="animated active">
-  <button class="top left" data-action="back"><span class="fas fa-arrow-left"></span></button>
+  <button class="top left" data-action="back"><span class="fas fa-arrow-left"></span><span class="visually-hidden" data-string="Back">Back</span></button>
   <h2 data-string="Settings">Settings</h2>
   <div class="settings">
     <div class="settings-group">
       <div data-settings="audio" data-content="audio-settings" class="vertical vertical--center text--center">
         <h3 data-string="Audio">Audio</h3>
-        <span data-string="Music">Music Volume</span>
-        <input type="range" min="0.0" max="1.0" step="0.1" data-action="set-volume" data-target="music">
+        <span data-string="Music" id="settings-music-volume-label">Music Volume</span>
+        <input type="range" min="0.0" max="1.0" step="0.1" data-action="set-volume" data-target="music" aria-labelledby="settings-music-volume-label">
         …sound, voice and video…
       </div>
     </div>
     <div class="settings-group">
       <div data-settings="text-speed">
-        <h3 data-string="TextSpeed">Text Speed</h3>
-        <input type="range" min="1" max="50" step="1" data-action="set-text-speed">
+        <h3 data-string="TextSpeed" id="settings-text-speed-label">Text Speed</h3>
+        <input type="range" min="1" max="50" step="1" data-action="set-text-speed" aria-labelledby="settings-text-speed-label">
       </div>
       <div data-settings="auto-play-speed">
-        <h3 data-string="AutoPlaySpeed">Autoplay Speed</h3>
-        <input type="range" min="0" max="60" step="1" data-action="set-auto-play-speed" data-content="auto-play-speed-controller">
+        <h3 data-string="AutoPlaySpeed" id="settings-auto-play-speed-label">Autoplay Speed</h3>
+        <input type="range" min="0" max="60" step="1" data-action="set-auto-play-speed" data-content="auto-play-speed-controller" aria-labelledby="settings-auto-play-speed-label">
       </div>
       <div data-settings="language" data-content="language-settings">
-        <h3 data-string="Language">Language</h3>
+        <h3 data-string="Language" id="settings-language-label">Language</h3>
         <div class="horizontal horizontal--center" data-content="wrapper">
-          <select data-action="set-language" data-content="language-selector">…</select>
+          <select data-action="set-language" data-content="language-selector" aria-labelledby="settings-language-label">…</select>
           <span class="fas fa-sort" data-select="set-language"></span>
         </div>
       </div>

@@ -34,14 +34,14 @@ Ko-fi: https://ko-fi.com/hyuchia
 
 A web browser and a way to edit text files. Nothing to install, no terminal and no build step: a Monogatari game is a web page, and people make them on computers, tablets and phones.
 
-1. **Get the starter game**: download [monogatari-v2.8.1.zip](https://storage.monogatari.io/releases/monogatari-v2.8.1.zip) and unzip it into a folder of its own (its files aren't inside a folder of their own).
+1. **Get the starter game**: download [monogatari-v2.9.0.zip](https://storage.monogatari.io/releases/monogatari-v2.9.0.zip) and unzip it into a folder of its own (its files aren't inside a folder of their own).
 2. **Open `index.html`** in your browser and play the sample game.
 3. **Open `js/script.js`** in your editor. The story is the list of lines inside `monogatari.script({ … })`. Change one, save the file and reload the game: your change is there.
 4. **Add a scene**: put an image in `assets/scenes/`, declare it and show it. [Show Scene](https://monogatari.io/v2/script-actions/show-scene) has the steps.
 
 The [Start Here](https://monogatari.io/v2/start-here) tutorial goes from that folder to a short finished story you can share.
 
-Opened from its file, most of a game works, but music, sound and voices don't play, and a few other things need the game *served* from a web address. [What works opened from a file](https://monogatari.io/v2/start-here/open-your-game#what-works-opened-from-a-file) lists them, with ways to serve a game that need no tools (putting it online is one). If you have a computer with [Bun](https://bun.sh) installed, `bun run serve` in the game's folder serves it at `http://localhost:5100`.
+Opened from its file, most of a game works, but music, sound and voices don't play, and a few other things need the game *served* from a web address. [What works opened from a file](https://monogatari.io/v2/start-here/open-your-game#what-works-opened-from-a-file) lists them, with ways to serve a game that need no tools (putting it online is one). If you have a computer with [Bun](https://bun.sh) installed, `bun run serve` in the game's folder serves it at `http://localhost:5100` and reloads the page each time you save a file.
 
 ## Documentation
 You can read the documentation at [monogatari.io/v2](https://monogatari.io/v2).

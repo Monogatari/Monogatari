@@ -5,11 +5,23 @@
  */
 
 credits-screen {
+  [data-content='credits'] {
+    width: 100%;
+    max-width: 40rem;
+    margin: 0 auto;
+    padding: 0 1rem;
+  }
+
   p {
     display: flex;
     flex-direction: row;
     justify-content: space-between;
     align-items: center;
     gap: 1rem;
+  }
+
+  /* A line with no role, like a note of thanks, is centered */
+  p > span:only-child {
+    margin: 0 auto;
   }
 }

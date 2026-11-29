@@ -8,14 +8,14 @@ description: The bar at the top of the screen that shrinks while a timed choice 
 
 A `Choice` or an `Input` can have a time limit. While it runs, a thin bar along the top of the game screen shrinks from full width to nothing. When it's gone, the engine runs the function you gave and removes the bar. That bar is a `<timer-display>`.
 
-![The rooftop with two choices, Left and Right; a thin light bar along the top edge of the screen is a little more than half full|A timed choice, about half way through](../assets/components/timer-display.webp)
+![The Palacio de Bellas Artes at night, its lamps lit, with two choices, Left and Right; a thin light bar along the top edge of the screen is a little more than half full|A timed choice, about half way through](../assets/components/timer-display.webp)
 
 | | |
 | --- | --- |
 | Tag | `<timer-display>` |
 | Where it lives | Created by the Choice and Input actions at the start of `<game-screen>` |
 | Built on | `Component` |
-| Source | [`src/components/timer-display/`](https://github.com/Monogatari/Monogatari/tree/v2.8.1/src/components/timer-display) |
+| Source | [`src/components/timer-display/`](https://github.com/Monogatari/Monogatari/tree/v2.9.0/src/components/timer-display) |
 
 ## How to show one
 
@@ -27,7 +27,7 @@ Add a `Timer` to a `Choice` or an `Input` statement, with the time in millisecon
     'Dialog': 'y Quick, pick one!',
     'Timer': {
       time: 5000,
-      callback: function () {
+      callback: function() {
         document.querySelector('choice-container [data-choice="Left"]').click();
       }
     },

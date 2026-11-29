@@ -1,11 +1,36 @@
 import { $_, Text } from '@aegis-framework/artemis';
 import type { DOM } from '@aegis-framework/artemis';
+
+import { ActionApplyResult, ActionInstance, ActionRevertResult, MediaChangeItem, MediaStateItem, MediaType } from '../lib/types';
 import Action from './../lib/Action';
 import AudioPlayer from './../lib/AudioPlayer';
-import { ActionApplyResult, ActionRevertResult, MediaType, MediaStateItem, ActionInstance } from '../lib/types';
+import ElementAudioPlayer from './../lib/ElementAudioPlayer';
+import { FancyError } from './../lib/FancyError';
+import { openedFromFile } from './../lib/opened-from-file';
+
+/** The kinds of audio a play, pause or stop statement can be about. */
+export const MEDIA_TYPES: MediaType[] = ['music', 'sound', 'voice'];
+
+/** The seconds a `fade` word gives, or 0 when its value is missing or isn't a number. */
+export const fadeSeconds = (value: string | undefined): number => {
+  const match = typeof value === 'string' ? value.match(/\d*(\.\d*)?/) : null;
+  const seconds = match ? parseFloat(match[0]) : 0;
+
+  return Number.isFinite(seconds) ? seconds : 0;
+};
+
+/** The name of the track a `play <kind> <name> …` statement is about, or undefined for a plain `play <kind>`. */
+export const mediaKeyOf = (statement: string): string | undefined => {
+  const [, , media] = statement.split(' ');
+
+  if (typeof media === 'undefined' || media === 'with') {
+    return undefined;
+  }
+
+  return media;
+};
 
 export class Play extends Action {
-
   static override id = 'Play';
 
   static override async shouldProceed(context?: any): Promise<void> {
@@ -39,23 +64,29 @@ export class Play extends Action {
       this.engine.audioContext = new (window.AudioContext || (window as any).webkitAudioContext)();
     }
 
-    // Initialize AudioPlayer worklets for the audio context
-    AudioPlayer.initialize(this.engine.audioContext).catch((error: any) => {
-      console.warn('Failed to initialize AudioPlayer worklets:', error);
-    });
+    // The worklets the bitcrusher and autowah effects run on. A game opened
+    // from a file plays its tracks through <audio> elements, without effects,
+    // and the browser refuses the worklets there anyway.
+    if (!openedFromFile()) {
+      AudioPlayer.initialize(this.engine.audioContext).catch((error: any) => {
+        console.warn('Failed to initialize AudioPlayer worklets:', error);
+      });
+    }
 
     this.engine.history('music');
     this.engine.history('sound');
     this.engine.history('voice');
+    this.engine.history('mediaChanges');
     this.engine.state({
       music: [],
       sound: [],
-      voice: []
+      voice: [],
     });
   }
 
   static override async init(selector: string): Promise<void> {
     const mediaPlayers = Object.keys(this.engine.mediaPlayers());
+
     // Set the volume of all the media components on the settings screen
     for (const mediaType of mediaPlayers) {
       const element = this.engine.element().find(`[data-target="${mediaType}"]`).get(0) as HTMLInputElement | undefined;
@@ -95,6 +126,7 @@ export class Play extends Action {
           // Music volume should also affect the main screen ambient music
           if (target === 'music') {
             const ambientPlayer = engine.ambientPlayer as (HTMLAudioElement & { gainNode?: GainNode }) | null;
+
             if (ambientPlayer && ambientPlayer.gainNode && engine.audioContext) {
               ambientPlayer.gainNode.gain.setValueAtTime(value as number, engine.audioContext.currentTime);
             } else if (ambientPlayer && ambientPlayer.volume !== undefined) {
@@ -105,6 +137,7 @@ export class Play extends Action {
           for (const player of players) {
             // Handle both HTMLAudioElement and AudioPlayer
             const volumePercentage = player.dataset?.volumePercentage;
+
             if (volumePercentage && !isNaN(parseInt(volumePercentage))) {
               player.volume = (parseInt(volumePercentage) / 100) * (value as number);
             } else {
@@ -116,53 +149,59 @@ export class Play extends Action {
         const volumeSettings = engine.preference('Volume') as Record<string, number>;
         volumeSettings[Text.capitalize(target)] = value as number;
         engine.preferences(engine.preferences(), true);
-      }
+      },
     });
   }
 
   static override async onLoad(): Promise<void> {
-    const mediaPlayers = Object.keys(this.engine.mediaPlayers());
     const promises: Promise<unknown>[] = [];
-    const pausedMedia: { type: string; media: string }[] = [];
 
-    for (const mediaType of mediaPlayers) {
-      const state = this.engine.state(mediaType as keyof import('../lib/types').StateMap) as MediaStateItem[] | undefined;
+    for (const mediaType of MEDIA_TYPES) {
+      const state = this.engine.state(mediaType) as MediaStateItem[] | undefined;
 
-        if (typeof state !== 'undefined' && Array.isArray(state)) {
-        if (state.length > 0) {
-          for (const s of state) {
-            const action = this.engine.prepareAction(s.statement, { cycle: 'Application' }) as ActionInstance | null;
-            if (action !== null) {
-              const promise = action.willApply().then(() => {
-                return action.apply().then(() => {
-                  return action.didApply({ updateHistory: false, updateState: false });
-                });
-              });
+      if (!Array.isArray(state) || state.length === 0) {
+        continue;
+      }
 
-              promises.push(promise);
+      // One track per name: a save made before 2.9.0 could hold a track
+      // twice, and restoring both would leave a copy playing that nothing
+      // can stop. The latest item is the one that counts.
+      const tracks = new Map<string, MediaStateItem>();
 
-              // Track media that should be paused after restore
-              if (s.paused) {
-                const parts = s.statement.split(' ');
-                // Statement format: "play <type> <media> [options]"
-                if (parts.length >= 3) {
-                  pausedMedia.push({ type: parts[1], media: parts[2] });
-                }
-              }
-            }
-          }
+      for (const item of state) {
+        const key = mediaKeyOf(item.statement);
+
+        if (typeof key === 'undefined') {
+          continue;
         }
+
+        tracks.delete(key);
+        tracks.set(key, item);
+      }
+
+      const items = [...tracks.values()];
+
+      if (items.length !== state.length) {
+        this.engine.state({ [mediaType]: items });
+      }
+
+      for (const item of items) {
+        const action = this.engine.prepareAction(item.statement, { cycle: 'Application' }) as Play | null;
+
+        if (action === null) {
+          continue;
+        }
+
+        promises.push((async () => {
+          await action.willApply();
+          await action.apply({ paused: item.paused });
+          await action.didApply({ updateHistory: false, updateState: false });
+        })());
       }
     }
 
     if (promises.length > 0) {
       await Promise.all(promises);
-    }
-
-    // Restore paused state for media that was paused when saved
-    for (const { type, media } of pausedMedia) {
-      const player = this.engine.mediaPlayer(type, media);
-      player?.pause();
     }
   }
 
@@ -177,7 +216,7 @@ export class Play extends Action {
     this.engine.state({
       music: [],
       sound: [],
-      voice: []
+      voice: [],
     });
   }
 
@@ -188,6 +227,7 @@ export class Play extends Action {
   // Stop the voice player
   static shutUp(): void {
     const players = this.engine.mediaPlayers('voice', true);
+
     for (const media of Object.keys(players)) {
       this.engine.removeMediaPlayer('voice', media);
     }
@@ -195,13 +235,39 @@ export class Play extends Action {
     this.engine.state({ voice: [] });
   }
 
+  /** What the words after a track's name say about its `loop` and its volume. */
+  static optionsOf(props: string[]): { loop: boolean; volumePercentage: number } {
+    const volumePosition = props.indexOf('volume');
+    const volumePercentage = volumePosition > -1 ? parseInt(props[volumePosition + 1]) / 100 : 1;
+
+    return {
+      loop: props.indexOf('loop') > -1,
+      volumePercentage: Number.isFinite(volumePercentage) ? volumePercentage : 1,
+    };
+  }
+
   type: MediaType;
   directory: string;
-  mediaKey: string;
+  mediaKey: string | undefined;
   props: string[];
   mediaVolume: number;
   media: string;
   player: any;
+
+  /** The statement couldn't play (an unknown kind, or a file that didn't load): it changes nothing. */
+  failed: boolean = false;
+
+  /** The statement named a track that was already there, which goes on instead of starting over. */
+  replacing: boolean = false;
+
+  /** A new track was created paused, as a load restores a paused one. */
+  startedPaused: boolean = false;
+
+  /** A plain `play <kind>`: the names of the paused tracks it resumed. */
+  resumedKeys: string[] = [];
+
+  /** While going back: the record of what the statement changed, if it left one. */
+  change: MediaChangeItem | null = null;
 
   constructor([action, type, media, ...props]: string[]) {
     super();
@@ -215,22 +281,30 @@ export class Play extends Action {
       this.directory = this.type + 's';
     }
 
-    this.mediaKey = media;
-    this.props = props;
+    // `play music` and `play music with fade 2` name no track: they resume
+    // the paused ones. `with` is a word of the statement, not a name.
+    const named = typeof media !== 'undefined' && media !== 'with';
+
+    this.mediaKey = named ? media : undefined;
+    this.props = named || typeof media === 'undefined' ? props : [media, ...props];
 
     const volumeSettings = this.engine.preference('Volume') as Record<string, number>;
 
-    this.mediaVolume = volumeSettings[Text.capitalize(this.type)];
+    this.mediaVolume = typeof type === 'string' ? volumeSettings[Text.capitalize(this.type)] : 1;
 
-    // Check if a media was defined or just a `play music` was stated
-    if (typeof media !== 'undefined' && media !== 'with') {
+    if (!MEDIA_TYPES.includes(this.type)) {
+      this.player = null;
+      return;
+    }
+
+    if (named) {
       if (typeof this.engine.asset(this.directory, media) !== 'undefined') {
         this.media = this.engine.asset(this.directory, media) as string;
       } else {
         this.media = media;
       }
 
-      const player = this.engine.mediaPlayer(this.type, this.mediaKey);
+      const player = this.engine.mediaPlayer(this.type, media);
 
       // We'll create the player in the apply method since it's async
       this.player = typeof player === 'undefined' ? null : player;
@@ -239,31 +313,59 @@ export class Play extends Action {
     }
   }
 
-  async createAudioPlayer(paused = false, volume = 1): Promise<any> {
+  /** The address of the track's file. */
+  mediaUrl(): string {
+    const assetsPath = this.engine.setting('AssetsPath') as Record<string, string>;
+
+    return `${assetsPath.root}/${assetsPath[this.directory]}/${this.media}`;
+  }
+
+  async createAudioPlayer(paused = false, volume = 1): Promise<AudioPlayer> {
     const audioContext = this.engine.audioContext!;
-    const gainNode = audioContext.createGain();
-    gainNode.connect(audioContext.destination);
+    const url = this.mediaUrl();
+
+    const options = {
+      effects: this.parseEffects(),
+      paused: paused,
+      volume: volume,
+    };
 
     // Check if audio is already cached
     const cacheKey = `${this.directory}/${this.mediaKey}`;
     let audioBuffer = this.engine.audioBufferCache(cacheKey);
 
-    if (!audioBuffer) {
-      // Load and decode audio file
-      const assetsPath = this.engine.setting('AssetsPath') as Record<string, string>;
-      const response = await fetch(`${assetsPath.root}/${assetsPath[this.directory]}/${this.media}`);
-      const arrayBuffer = await response.arrayBuffer();
-      audioBuffer = await audioContext.decodeAudioData(arrayBuffer);
+    // Opened from a file, the browser won't let the page read the track's
+    // data, so it plays through an <audio> element instead: everything but
+    // the effects works.
+    if (!audioBuffer && openedFromFile()) {
+      return ElementAudioPlayer.load(audioContext, url, options);
     }
 
-    // Parse effects from props
-    const effects = this.parseEffects();
+    if (!audioBuffer) {
+      let response: Response;
+
+      try {
+        response = await fetch(url);
+      } catch {
+        // The browser refused to let the page read the file (from another
+        // site that doesn't allow it, for example). An <audio> element may
+        // still play it, and says so if it can't.
+        return ElementAudioPlayer.load(audioContext, url, options);
+      }
+
+      if (!response.ok) {
+        throw new Error(`The server answered ${response.status} ${response.statusText}`.trim());
+      }
+
+      audioBuffer = await audioContext.decodeAudioData(await response.arrayBuffer());
+    }
+
+    const gainNode = audioContext.createGain();
+    gainNode.connect(audioContext.destination);
 
     return new AudioPlayer(audioContext, audioBuffer, {
       outputNode: gainNode,
-      effects: effects,
-      paused: paused,
-      volume: volume
+      ...options,
     });
   }
 
@@ -299,11 +401,76 @@ export class Play extends Action {
     return effects;
   }
 
-  override async willApply(): Promise<void> {
-    if (this.player || this.mediaKey) {
-      if (this.player instanceof AudioPlayer) {
-        this.player.loop = false;
+  /** Whether the statement has words that change how a track plays: anything but `with` and `fade <seconds>`. */
+  changesTrack(): boolean {
+    const fadePosition = this.props.indexOf('fade');
+
+    return this.props.some((word, index) => {
+      return word !== 'with' && index !== fadePosition && (fadePosition === -1 || index !== fadePosition + 1);
+    });
+  }
+
+  /** Play a track (or resume it), then fade it in when the statement says `fade`. */
+  async start(player: AudioPlayer, fade: number | null): Promise<void> {
+    await player.play();
+
+    if (fade !== null) {
+      // The fade goes on while the game does
+      void player.fadeIn(fade, player.volume);
+    }
+  }
+
+  /** When the track ends on its own, the game forgets it. */
+  watchEnd(player: AudioPlayer): void {
+    const type = this.type;
+    const key = this.mediaKey;
+
+    player.onended = () => {
+      const remaining = (this.engine.state(type) as MediaStateItem[]).filter((item) => mediaKeyOf(item.statement) !== key);
+
+      this.engine.state({ [type]: remaining });
+
+      if (typeof key === 'string') {
+        this.engine.removeMediaPlayer(type, key);
       }
+    };
+  }
+
+  /** Tell the developer which track didn't load and why, and let the game go on. */
+  reportUnloadable(error: unknown): void {
+    const reason = error instanceof Error ? error.message : String(error);
+
+    console.error(`The ${this.type} "${this.mediaKey}" could not be loaded from ${this.mediaUrl()}:`, error);
+
+    FancyError.show('action:play:load_failed', {
+      type: this.type,
+      media: this.mediaKey,
+      url: this.mediaUrl(),
+      reason: reason,
+      statement: `<code class='language-javascript'>"${this._statement}"</code>`,
+      label: this.engine.state('label'),
+      step: this.engine.state('step'),
+    });
+  }
+
+  override async willApply(): Promise<void> {
+    if (!MEDIA_TYPES.includes(this.type)) {
+      this.failed = true;
+
+      console.error(`"${this._statement}": "${this.type}" isn't a kind of audio. Write music, sound or voice.`);
+
+      FancyError.show('action:play:invalid_type', {
+        type: this.type,
+        validTypes: MEDIA_TYPES,
+        statement: `<code class='language-javascript'>"${this._statement}"</code>`,
+        label: this.engine.state('label'),
+        step: this.engine.state('step'),
+      });
+
+      return;
+    }
+
+    if (this.player || this.mediaKey) {
       return;
     }
 
@@ -311,128 +478,285 @@ export class Play extends Action {
   }
 
   override async apply({ paused = false } = {}): Promise<void> {
+    if (this.failed) {
+      return;
+    }
+
     // Check if the audio should have a fade time
     const fadePosition = this.props.indexOf('fade');
+    const fade = fadePosition > -1 ? fadeSeconds(this.props[fadePosition + 1]) : null;
     const shouldLoop = this.props.indexOf('loop') > -1;
-    const volumePercentage = this.props.indexOf('volume') > -1 ? parseInt(this.props[this.props.indexOf('volume') + 1]) / 100 : 1;
+    const { volumePercentage } = Play.optionsOf(this.props);
     const volume = this.mediaVolume * volumePercentage;
+
+    // `play music` with no name resumes the paused music
+    if (typeof this.mediaKey === 'undefined') {
+      const players = (Array.isArray(this.player) ? this.player : []) as AudioPlayer[];
+      const promises: Promise<void>[] = [];
+
+      this.resumedKeys = [];
+
+      for (const player of players) {
+        if (player.paused && !player.ended) {
+          this.resumedKeys.push(player.dataset.key);
+          promises.push(this.start(player, fade));
+        }
+      }
+
+      await Promise.all(promises);
+      return;
+    }
 
     // Create player if it doesn't exist yet
     if (this.player === null) {
-      this.player = await this.createAudioPlayer(paused, volume);
-      this.engine.mediaPlayer(this.type, this.mediaKey, this.player);
-    }
-
-    if (this.player instanceof AudioPlayer) {
-      // Make the audio loop if it was provided as a prop
-      if (shouldLoop) {
-        this.player.loop = true;
+      try {
+        this.player = await this.createAudioPlayer(paused, volume);
+      } catch (error) {
+        // A file that's missing or can't be decoded doesn't stop the story:
+        // the developer sees why (with the debug module), the player goes on
+        // without the track.
+        this.failed = true;
+        this.reportUnloadable(error);
+        return;
       }
 
-      // Set volume through the AudioPlayer setter
-      this.player.volume = volume;
-      this.player.dataset.volumePercentage = (volumePercentage * 100).toString();
+      this.engine.mediaPlayer(this.type, this.mediaKey, this.player);
 
-      this.player.onended = () => {
-        const endState: Record<string, any> = {};
-        endState[this.type] = this.engine.state(this.type).filter((s: any) => s.statement !== this._statement);
-        this.engine.state(endState);
-        this.engine.removeMediaPlayer(this.type, this.mediaKey);
-      };
+      this.player.loop = shouldLoop;
+      this.player.dataset.volumePercentage = (volumePercentage * 100).toString();
+      this.startedPaused = paused === true;
+      this.watchEnd(this.player);
 
       if (paused === true) {
-        return Promise.resolve();
+        return;
       }
 
-      // Start playback first, then apply fade if requested
-      await this.player.play();
-
-      if (fadePosition > -1) {
-        const fadeTime = this.props[fadePosition + 1];
-        const match = fadeTime.match(/\d*(\.\d*)?/);
-        const duration = match ? parseFloat(match[0]) : 0;
-        // Don't await fadeIn - let it run in background while playback continues
-        this.player.fadeIn(duration, this.player.volume);
-      }
-
+      await this.start(this.player, fade);
       return;
-
     }
-    else if (this.player instanceof Array) {
-      const promises = [];
-      for (const player of this.player) {
-        if (player.paused && !player.ended) {
-          if (fadePosition > -1) {
-            const fadeTime = this.props[fadePosition + 1];
-            const match = fadeTime.match(/\d*(\.\d*)?/);
-            const duration = match ? parseFloat(match[0]) : 0;
-            player.fadeIn(duration);
-          }
-          promises.push(player.play());
-        }
-      }
-      await Promise.all(promises);
-    } else {
+
+    if (!(this.player instanceof AudioPlayer)) {
       throw new Error('An error occurred, you probably have a typo on the media you want to play.');
+    }
+
+    // A track by that name is already there: it goes on, it doesn't start
+    // over. Its own words (loop, volume) change it; a statement with no
+    // other words than `with` and `fade` only resumes it.
+    this.replacing = true;
+
+    if (this.changesTrack()) {
+      this.player.loop = shouldLoop;
+      this.player.volume = volume;
+      this.player.dataset.volumePercentage = (volumePercentage * 100).toString();
+    }
+
+    this.watchEnd(this.player);
+
+    if (!this.player.isPlaying) {
+      await this.start(this.player, fade);
     }
   }
 
   override async didApply({ updateHistory = true, updateState = true } = {}): Promise<ActionApplyResult> {
-    if (updateHistory === true) {
-      if (this.player instanceof AudioPlayer || this.mediaKey) {
-        this.engine.history(this.type).push(this._statement as string);
+    if (this.failed) {
+      return { advance: true };
+    }
+
+    const statement = this._statement as string;
+    const changes = this.engine.history('mediaChanges') as MediaChangeItem[];
+    const currentState = this.engine.state(this.type) as MediaStateItem[];
+
+    // A plain `play <kind>`: the tracks it resumed are playing again
+    if (typeof this.mediaKey === 'undefined') {
+      if (updateHistory === true) {
+        changes.push({ type: this.type, resumed: [...this.resumedKeys] });
       }
+
+      if (updateState === true) {
+        const updatedState = currentState.map((item: MediaStateItem) => {
+          const key = mediaKeyOf(item.statement);
+
+          if (typeof key === 'string' && this.resumedKeys.includes(key)) {
+            return { ...item, paused: false };
+          }
+
+          return item;
+        });
+
+        this.engine.state({ [this.type]: updatedState });
+      }
+
+      return { advance: true };
+    }
+
+    const key = this.mediaKey;
+
+    // The game keeps one state item per track: a statement naming a track
+    // that's already there takes its place, so a save restores it once.
+    if (this.replacing) {
+      const previous = currentState.find((item) => mediaKeyOf(item.statement) === key);
+
+      if (updateHistory === true) {
+        this.engine.history(this.type).push(statement);
+        changes.push({ type: this.type, name: key, replaced: previous });
+      }
+
+      if (updateState === true) {
+        const kept = this.changesTrack() || typeof previous === 'undefined' ? statement : previous.statement;
+        const item: MediaStateItem = { statement: kept, paused: false };
+        const others = currentState.filter((current) => mediaKeyOf(current.statement) !== key);
+        const position = currentState.findIndex((current) => mediaKeyOf(current.statement) === key);
+
+        if (position === -1) {
+          others.push(item);
+        } else {
+          others.splice(Math.min(position, others.length), 0, item);
+        }
+
+        this.engine.state({ [this.type]: others });
+      }
+
+      return { advance: true };
+    }
+
+    if (updateHistory === true) {
+      this.engine.history(this.type).push(statement);
     }
 
     if (updateState === true) {
-      const currentState = this.engine.state(this.type);
-      if (this.player instanceof AudioPlayer || this.mediaKey) {
-        const newItem: MediaStateItem = { statement: this._statement as string, paused: false };
-        this.engine.state({ [this.type]: [...currentState, newItem] });
-      } else if (this.player instanceof Array) {
-        const updatedState = currentState.map((item: MediaStateItem) => ({
-          ...item,
-          paused: false
-        }));
-        this.engine.state({ [this.type]: updatedState });
-      }
+      const newItem: MediaStateItem = { statement: statement, paused: this.startedPaused };
+      this.engine.state({ [this.type]: [...currentState, newItem] });
     }
 
     return { advance: true };
   }
 
+  /** The record this statement left in the `mediaChanges` history, if it's the latest one. */
+  lastChange(): MediaChangeItem | null {
+    const changes = this.engine.history('mediaChanges') as MediaChangeItem[];
+    const last = changes[changes.length - 1];
+
+    if (typeof last !== 'object' || last === null || last.type !== this.type) {
+      return null;
+    }
+
+    if (typeof this.mediaKey === 'undefined') {
+      return Array.isArray(last.resumed) ? last : null;
+    }
+
+    return last.name === this.mediaKey && 'replaced' in last ? last : null;
+  }
+
   override async revert(): Promise<void> {
-    if (typeof this.mediaKey !== 'undefined') {
-      this.engine.removeMediaPlayer(this.type, this.mediaKey);
-    } else if (this.player instanceof Array) {
-      for (const player of this.player) {
+    if (!MEDIA_TYPES.includes(this.type)) {
+      return;
+    }
+
+    this.change = this.lastChange();
+
+    // A plain `play <kind>`: pause again the tracks it resumed
+    if (typeof this.mediaKey === 'undefined') {
+      if (this.change !== null) {
+        for (const key of this.change.resumed ?? []) {
+          const player = this.engine.mediaPlayer(this.type, key) as AudioPlayer | undefined;
+
+          if (player && !player.paused && !player.ended) {
+            player.pause();
+          }
+        }
+
+        return;
+      }
+
+      // A resume played before 2.9.0 (in a game loaded from an older save)
+      // left no record: pause every track of that kind.
+      for (const player of (this.player ?? []) as AudioPlayer[]) {
         if (!player.paused && !player.ended) {
           player.pause();
         }
       }
+
+      return;
     }
+
+    // The statement played a track that was already there: the track goes
+    // back to how it was before it.
+    if (this.change !== null) {
+      const player = this.engine.mediaPlayer(this.type, this.mediaKey) as AudioPlayer | undefined;
+      const previous = this.change.replaced;
+
+      if (player instanceof AudioPlayer && typeof previous !== 'undefined') {
+        const { loop, volumePercentage } = Play.optionsOf(previous.statement.split(' ').slice(3));
+
+        player.loop = loop;
+        player.volume = this.mediaVolume * volumePercentage;
+        player.dataset.volumePercentage = (volumePercentage * 100).toString();
+
+        if (previous.paused && player.isPlaying) {
+          player.pause();
+        }
+      }
+
+      return;
+    }
+
+    this.engine.removeMediaPlayer(this.type, this.mediaKey);
   }
 
   override async didRevert(): Promise<ActionRevertResult> {
-    const currentState = this.engine.state(this.type);
-
-    if (typeof this.mediaKey !== 'undefined') {
-      const history = this.engine.history(this.type) as string[];
-      for (let i = history.length - 1; i >= 0; i--) {
-        if (history[i] === this._statement) {
-          history.splice(i, 1);
-          break;
-        }
-      }
-      const filteredState = currentState.filter((m: MediaStateItem) => m.statement !== this._statement);
-      this.engine.state({ [this.type]: filteredState });
-    } else if (this.player instanceof Array) {
-      const updatedState = currentState.map((item: MediaStateItem) => ({
-        ...item,
-        paused: true
-      }));
-      this.engine.state({ [this.type]: updatedState });
+    if (!MEDIA_TYPES.includes(this.type)) {
+      return { advance: true, step: true };
     }
+
+    const currentState = this.engine.state(this.type) as MediaStateItem[];
+
+    if (typeof this.mediaKey === 'undefined') {
+      const resumed = this.change?.resumed;
+
+      if (this.change !== null) {
+        (this.engine.history('mediaChanges') as MediaChangeItem[]).pop();
+      }
+
+      const updatedState = currentState.map((item: MediaStateItem) => {
+        const key = mediaKeyOf(item.statement);
+
+        if (typeof resumed === 'undefined' || (typeof key === 'string' && resumed.includes(key))) {
+          return { ...item, paused: true };
+        }
+
+        return item;
+      });
+
+      this.engine.state({ [this.type]: updatedState });
+
+      return { advance: true, step: true };
+    }
+
+    const key = this.mediaKey;
+    const history = this.engine.history(this.type) as unknown[];
+
+    for (let i = history.length - 1; i >= 0; i--) {
+      if (history[i] === this._statement) {
+        history.splice(i, 1);
+        break;
+      }
+    }
+
+    const others = currentState.filter((item: MediaStateItem) => mediaKeyOf(item.statement) !== key);
+
+    if (this.change !== null) {
+      (this.engine.history('mediaChanges') as MediaChangeItem[]).pop();
+
+      const previous = this.change.replaced;
+      const position = currentState.findIndex((item) => mediaKeyOf(item.statement) === key);
+
+      if (typeof previous !== 'undefined') {
+        others.splice(position === -1 ? others.length : Math.min(position, others.length), 0, previous);
+      }
+    }
+
+    this.engine.state({ [this.type]: others });
+
     return { advance: true, step: true };
   }
 }

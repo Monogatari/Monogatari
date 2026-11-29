@@ -89,8 +89,8 @@ export interface StaticAction {
   onLoad: () => Promise<void>;
 
   /**
-   * Called when a game is saved.
-   * @param slot - The slot object that has just been saved
+   * Called after a game is saved, once the slot has been written.
+   * @param slot - The slot that has just been saved: its storage key and value
    */
   onSave: (slot?: SaveSlot) => Promise<void>;
 
@@ -129,9 +129,11 @@ export interface StaticAction {
   // ===== Matching Methods =====
 
   /**
-   * Reserved for future use.
+   * Reserved for future use. The engine never calls it: statements are matched
+   * with `matchString()` and `matchObject()`.
    * @param statement - Statement to match
    * @returns Whether the action matches the statement
+   * @deprecated Never called. Implement `matchString()` or `matchObject()`.
    */
   match: (statement: unknown) => boolean;
 
@@ -180,10 +182,12 @@ export interface StaticAction {
   /**
    * Constructor - permissive to allow various action constructor signatures.
    * String statements are received as arrays of words split by spaces.
-   * The actual type is typically `string[] | Record<string, unknown>`, but we use
-   * a permissive signature to accommodate different action implementations.
+   * The actual type is typically `string[] | Record<string, unknown>`. The
+   * parameters are `any` so that a subclass declaring its own constructor
+   * (`constructor (statement: string[])`) is still assignable in strict mode:
+   * with `unknown`, parameter contravariance rejected every such subclass.
    */
-  new (...args: unknown[]): ActionInstance;
+  new (...args: any[]): ActionInstance;
 }
 
 /**
@@ -289,6 +293,7 @@ export interface ActionInstance {
 
   /**
    * Interrupt the action while it's still running (e.g., interrupt typing animation).
+   * @deprecated Never called by the engine.
    */
   interrupt: () => Promise<void>;
 }

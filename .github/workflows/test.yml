@@ -9,8 +9,8 @@ on:
       - '**.js'
       - '**.json'
       - '**.css'
+      - '**.html'
       - '**/test.yml'
-      - '!dist/**'
   pull_request:
     branches:
       - develop
@@ -19,7 +19,8 @@ on:
       - '**.js'
       - '**.json'
       - '**.css'
-      - '!dist/**'
+      - '**.html'
+      - '**/test.yml'
 
 jobs:
   cypress-run:
@@ -29,17 +30,35 @@ jobs:
       - uses: actions/checkout@v4
       - uses: oven-sh/setup-bun@v2
         with:
-          bun-version: latest
+          # The Bun the committed bundles are built with. Another version can
+          # write different bundles, and the check below would fail on that
+          # alone: change it together with the Bun you build releases with.
+          bun-version: 1.4.4
       - name: Install Dependencies
-        run: bun install
+        run: bun install --frozen-lockfile
       - name: Build
         run: bun run build
-      - name: Start Server
-        run: bunx serve dist -l 8080 &
-      - name: Wait for Server
-        run: bunx wait-on http://localhost:8080
+      # The specs and every game run the committed bundles, so a change to
+      # src/ must come with the files `bun run build` writes from it.
+      - name: Check the committed bundles match src/
+        run: |
+          changed="$(git status --porcelain -- dist/engine/core dist/engine/debug dist/types lib)"
+
+          if [ -n "$changed" ]; then
+            echo "$changed"
+            echo "::error::The committed bundles don't match src/. Run bun run build and commit the files it changes."
+            exit 1
+          fi
+      # Cypress serves the files itself (the specs visit ./dist/index.html),
+      # so no server is needed. Without the record key (a pull request from a
+      # fork), the specs still run, unrecorded.
       - name: Run Cypress Tests
-        run: bunx cypress run --record --browser chrome
+        run: |
+          if [ -n "$CYPRESS_RECORD_KEY" ]; then
+            bunx cypress run --record --browser chrome
+          else
+            bunx cypress run --browser chrome
+          fi
         env:
           CYPRESS_RECORD_KEY: ${{ secrets.CYPRESS_RECORD_KEY }}
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

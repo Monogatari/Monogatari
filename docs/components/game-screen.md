@@ -9,7 +9,7 @@ style: styles/docs.css
 
 The game screen is where the story happens. It holds the scene (backgrounds, characters, images, particles) and the interface around it: the [Text Box](text-box.md), the [Quick Menu](quick-menu.md) and the [Dialog Log](dialog-log.md). A click or tap anywhere on it moves the story to the next statement.
 
-![The game screen: a classroom scene with Yui standing in the middle, her line in the text box at the bottom and the quick menu below it|The game screen during the story](../assets/components/game-screen.webp)
+![The game screen: the Palacio de Bellas Artes in the afternoon with Yui standing in the middle, her line in the text box at the bottom and the quick menu below it|The game screen during the story](../assets/components/game-screen.webp)
 
 | | |
 | --- | --- |
@@ -17,7 +17,7 @@ The game screen is where the story happens. It holds the scene (backgrounds, cha
 | Where it lives | In `index.html`, inside `<visual-novel>` (the starter game has it) |
 | Built on | `ScreenComponent` |
 | Screen name | `game` |
-| Source | [`src/components/game-screen/`](https://github.com/Monogatari/Monogatari/tree/v2.8.1/src/components/game-screen) |
+| Source | [`src/components/game-screen/`](https://github.com/Monogatari/Monogatari/tree/v2.9.0/src/components/game-screen) |
 
 ## Where it lives
 
@@ -47,8 +47,8 @@ The screen draws one element of its own, the visuals, before the elements you wr
 <game-screen data-screen="game" class="animated active" data-label="Start">
   <div data-content="visuals">
     <div id="tsparticles" data-ui="particles"></div>
-    <div id="background" data-ui="background" style="background-image: url('assets/scenes/classroom.svg')"></div>
-    <img src="assets/characters/yui/normal.png" class="animated center fadeIn focus" data-character="y" data-sprite="normal" data-position="center">
+    <div id="background" data-ui="background" class="animated" style="background-image: url('assets/scenes/afternoon.jpg')"></div>
+    <img src="assets/characters/yui/happy.png" class="animated center fadeIn focus" data-character="y" data-sprite="happy" data-position="center" alt="Yui, happy">
   </div>
   <dialog-log>…</dialog-log>
   <text-box>…</text-box>

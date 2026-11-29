@@ -6,7 +6,7 @@ description: Set the scene with a background picture or a color, change it with 
 
 # Scenes and images
 
-The **scene** is the picture behind everything: the classroom, the street, the night sky. Over it go the characters, and any other picture the story needs, like a letter or a photo. This page shows how to add both to your game and change them as the story goes.
+The **scene** is the picture behind everything: a palace, a street, the night sky. Over it go the characters, and any other picture the story needs, like a letter or a photo. This page shows how to add both to your game and change them as the story goes.
 
 [TOC]
 
@@ -17,16 +17,16 @@ Put the picture in the `assets/scenes` folder of your game:
 ```text
 assets/
   scenes/
-    classroom.svg
-    rooftop.svg
+    afternoon.jpg
+    night.jpg
 ```
 
 Declare it in `js/script.js`, in the `monogatari.assets('scenes', { … })` call the starter game already has. Each entry pairs a name, which your script uses, with the file name:
 
 ```js
 monogatari.assets('scenes', {
-  classroom: 'classroom.svg',
-  rooftop: 'rooftop.svg',
+  afternoon: 'afternoon.jpg',
+  night: 'night.jpg',
 });
 ```
 
@@ -34,8 +34,8 @@ Then show it from the script:
 
 ```js
 'Start': [
-  'show scene classroom with fadeIn',
-  'The bell had rung an hour ago.',
+  'show scene afternoon with fadeIn',
+  'The drawing class had ended an hour ago.',
   'end',
 ],
 ```
@@ -54,13 +54,13 @@ Music, sound and voice keep playing.
 When you only want a different background, and the characters should stay, use `show background` instead:
 
 ```js
-'show scene classroom',
-'show character y normal at left',
-'show background rooftop with fadeIn',
-'y The sky is beautiful from up here.',
+'show scene afternoon',
+'show character y happy at right',
+'show background night with fadeIn',
+'y Look how fast it got dark.',
 ```
 
-Yui stays on the left while the background changes behind her. [Show Scene](../script-actions/show-scene.md) and [Show Background](../script-actions/show-background.md) have the details.
+Yui stays on the right while the background changes behind her. [Show Scene](../script-actions/show-scene.md) and [Show Background](../script-actions/show-background.md) have the details.
 
 ## Use a color as the scene
 
@@ -69,12 +69,9 @@ A CSS color works as a scene, with no picture to declare, and so does a gradient
 ```js
 'show scene #101418',
 'show scene rgb(240, 236, 228) with fadeIn',
-'show scene black',
+'show scene black with fadeIn',
 'show scene linear-gradient(#ffd6a5, #a0c4ff)',
 ```
-
-> [!WARNING]
-> A color name followed by `with` doesn't work: `'show scene black with fadeIn'` leaves the screen empty. Write the color as a code when you add an animation: `'show scene #000000 with fadeIn'`.
 
 A word that is neither a declared scene nor a color, like a misspelled scene name, leaves the screen black behind the text box, and no error dialog opens. Check the spelling against your `monogatari.assets('scenes', { … })` call when that happens.
 
@@ -83,8 +80,8 @@ A word that is neither a declared scene nor a color, like a misspelled scene nam
 `with` and an animation's name play that animation on the new scene as it appears:
 
 ```js
-'show scene classroom with fadeIn',
-'show scene rooftop with fadeIn duration 3s',
+'show scene afternoon with fadeIn',
+'show scene night with fadeIn duration 3s',
 ```
 
 The animations are the classes of [Animate.css](https://animate.style/) 4, written without its `animate__` prefix: `fadeIn`, `zoomIn`, `slideInLeft` and the rest. `duration` and a time after the animation set how long it takes. The new scene replaces the old one at once and the animation plays on it, so `fadeIn` fades it in from the black of the empty screen, not from the old scene.
@@ -111,20 +108,20 @@ Show and hide them from the script:
 
 ```js
 'Start': [
-  'show scene classroom',
+  'show scene afternoon',
   'show image note at right with fadeIn',
-  'A folded note was taped to my desk.',
+  'A folded note was tucked into my sketchbook.',
   'hide image note with fadeOut',
   'end',
 ],
 ```
 
-![A classroom with a handwritten note on the right that says Meet me on the roof after class|An image shown at right over the scene.](../assets/guides/scene-with-image.webp)
+![The palace in the afternoon, with a handwritten note on the right that says Meet me by the lamps when they light up|An image shown at right over the scene.](../assets/guides/scene-with-image.webp)
 
 - **`at`** places the image: `left`, `right`, `top` or `bottom` puts it against that edge, and without `at` it's in the middle.
 - **`with`** takes the same animations as scenes and characters.
 - **Showing an image that is already on screen** adds a second copy of it, and `hide image` then hides both.
-- **Hiding an image that isn't on screen** opens a dialog that says so, and the game stops on that statement.
+- **Hiding an image that isn't on screen** opens a dialog that says so, and the game skips the statement.
 
 [Show Image](../script-actions/show-image.md) and [Hide Image](../script-actions/hide-image.md) have the details.
 

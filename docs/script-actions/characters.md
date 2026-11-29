@@ -10,7 +10,7 @@ description: Show a character's sprite with show character, change its expressio
 
 [TOC]
 
-![The classroom with Yui standing on the left and Mio on the right, and Mio's line at the bottom left|Two characters, at left and right](../assets/script-actions/characters-two.webp)
+![The Palacio de Bellas Artes in the afternoon, Mio standing on the left and Yui on the right, facing each other, and Mio's line at the bottom left|Two characters, at left and right](../assets/script-actions/characters-two.webp)
 
 ## Syntax
 
@@ -37,44 +37,44 @@ Sprites are declared with the character, in `js/script.js`:
 monogatari.characters({
   'y': {
     name: 'Yui',
-    color: '#5bcaff',
+    color: '#c28cf0',
     directory: 'yui',
     sprites: {
-      'normal': 'normal.png',
       'happy': 'happy.png',
-      'sad': 'sad.png',
+      'smiling': 'smiling.png',
+      'worried': 'worried.png',
     },
   },
 });
 ```
 
-The files go in `assets/characters/`, inside the character's `directory` if it has one: `assets/characters/yui/normal.png`. A character needs a `sprites` object to be shown, even if it has a single sprite. See [Characters](../guides/characters.md) for everything a character's declaration can hold.
+The files go in `assets/characters/`, inside the character's `directory` if it has one: `assets/characters/yui/happy.png`. A character needs a `sprites` object to be shown, even if it has a single sprite. See [Characters](../guides/characters.md) for everything a character's declaration can hold.
 
 ## Show a character and change the expression
 
 ```js
 monogatari.assets('scenes', {
-  'classroom': 'classroom.svg',
+  'afternoon': 'afternoon.jpg',
 });
 
 monogatari.script({
   'Start': [
-    'show scene classroom',
-    'show character y normal with fadeIn',
+    'show scene afternoon',
+    'show character y happy with fadeIn',
     'y Hi! I\'m Yui.',
-    'show character y happy',
+    'show character y smiling',
     'y I\'m happy to meet you.',
     'end',
   ],
 });
 ```
 
-Put `classroom.svg` in `assets/scenes/`. Yui fades in at the center. At the next click her sprite changes to `happy.png` where she stands, and she says her second line.
+Put `afternoon.jpg` in `assets/scenes/`. Yui fades in at the center. At the next click her sprite changes to `smiling.png` where she stands, and she says her second line.
 
 Showing a character who is already on screen changes the same image: the new sprite replaces the old one, the old classes are replaced by the new statement's, and its animation plays again.
 
 > [!IMPORTANT]
-> A `show character` without `at` puts the character in the center, even if they were standing somewhere else. To change the expression of a character at the left, write the position again: `'show character y happy at left'`.
+> A `show character` without `at` puts the character in the center, even if they were standing somewhere else. To change the expression of a character at the left, write the position again: `'show character m smiling at left'`.
 
 ## Two characters on stage
 
@@ -82,26 +82,26 @@ Showing a character who is already on screen changes the same image: the new spr
 monogatari.characters({
   'm': {
     name: 'Mio',
-    color: '#f2a1c3',
+    color: '#ff8aa8',
     directory: 'mio',
     sprites: {
-      'normal': 'normal.png',
+      'happy': 'happy.png',
     },
   },
 });
 
 monogatari.script({
   'Start': [
-    'show scene classroom',
-    'show character y normal at left with fadeIn',
-    'show character m normal at right with fadeIn',
+    'show scene afternoon',
+    'show character m happy at left with fadeIn',
+    'show character y happy at right with fadeIn',
     'm You two know each other?',
     'end',
   ],
 });
 ```
 
-Add this character to the `monogatari.characters()` call that declares Yui, and put Mio's `normal.png` in `assets/characters/mio/`. Both statements move on by themselves, so the two characters fade in together, before Mio's line.
+Add this character to the `monogatari.characters()` call that declares Yui, and put Mio's `happy.png` in `assets/characters/mio/`. Both statements move on by themselves, so the two characters fade in together, before Mio's line.
 
 While a character speaks, their sprite gets the `focus` class (see [Dialog](dialogs.md#a-character-speaks)), which you can style in `style/main.css` to make the speaker stand out.
 
@@ -110,37 +110,37 @@ While a character speaks, their sprite gets the `focus` class (see [Dialog](dial
 Give a sprite an `end-` class, and the next `show character` for the same character plays that animation on the old sprite while the new one comes in:
 
 ```js
-'show character y normal with fadeIn end-fadeOut',
-'y Hmm...',
 'show character y happy with fadeIn end-fadeOut',
+'y Hmm...',
+'show character y smiling with fadeIn end-fadeOut',
 'y Got it!',
 ```
 
-At *Got it!*, `normal.png` fades out while `happy.png` fades in over it. Without the `end-` class, the image changes at once. The entry animation (the class written right before the `end-` one) comes off the old sprite, so it doesn't play again.
+At *Got it!*, `happy.png` fades out while `smiling.png` fades in over it. Without the `end-` class, the image changes at once. The entry animation (the class written right before the `end-` one) comes off the old sprite, so it doesn't play again.
 
 ## Leave with an exit animation
 
-The same `end-` class is the animation the sprite leaves with: `'hide character y'` after `'show character y normal with fadeIn end-fadeOut'` fades her out. See [Hide Character](hide-character.md).
+The same `end-` class is the animation the sprite leaves with: `'hide character y'` after `'show character y happy with fadeIn end-fadeOut'` fades her out. See [Hide Character](hide-character.md).
 
 ## Move a character
 
 `at` places the character at once. To slide from one position to the next, add the `move` class, and `transition` for the time it takes:
 
 ```js
-'show character y normal at left',
+'show character y happy at right',
 'y I\'ll stand over here.',
-'show character y normal at right with move transition 1s',
+'show character y happy at center with move transition 1s',
 'y Actually, over here is better.',
 ```
 
-Yui slides from the left to the right over one second. Without `transition`, the slide takes `0.2s`, the `--character-move-speed` CSS variable.
+Yui slides from the right to the center over one second. Without `transition`, the slide takes `0.2s`, the `--character-move-speed` CSS variable.
 
 ## Time an animation
 
 `duration` sets how long the animation of the `with` classes lasts:
 
 ```js
-'show character y normal with fadeIn duration 3s',
+'show character y happy with fadeIn duration 3s',
 ```
 
 The animations come from [animate.css](https://animate.style/) 4 and [CSShake](https://elrumordelaluz.github.io/csshake/), both included with the engine: `fadeIn`, `fadeInLeft`, `bounceIn`, `zoomIn`, `shake` and many more. See [Style and Design](../style-and-design/README.md).

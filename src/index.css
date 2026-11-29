@@ -33,6 +33,7 @@
 @import './components/character-sprite/index.css';
 @import './components/choice-container/index.css';
 @import './components/centered-dialog/index.css';
+@import './components/credits-screen/index.css';
 @import './components/dialog-log/index.css';
 @import './components/game-screen/index.css';
 @import './components/help-screen/index.css';

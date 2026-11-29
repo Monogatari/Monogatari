@@ -26,7 +26,7 @@ Declare the gallery's images in `js/script.js`, and put the files in `assets/gal
 
 ```js
 monogatari.assets('gallery', {
-  'rooftop-sunset': 'rooftop-sunset.png',
+  'palace-lamps': 'palace-lamps.png',
   'first-meeting': 'first-meeting.png',
 });
 ```
@@ -37,22 +37,22 @@ Once at least one gallery image is declared, a **Gallery** button appears in the
 
 ```js
 monogatari.characters({
-  'y': { name: 'Yui', color: '#5bcaff' },
+  'y': { name: 'Yui', color: '#c28cf0' },
 });
 
 monogatari.script({
   'Start': [
-    'y Look at the sunset from up here.',
-    'gallery unlock rooftop-sunset',
+    'y Look at the palace with its lamps lit.',
+    'gallery unlock palace-lamps',
     'y Let\'s remember this.',
     'end',
   ],
 });
 ```
 
-When the story reaches the second line, `rooftop-sunset` is unlocked. The player sees it the next time they open the gallery from the main menu.
+When the story reaches the second line, `palace-lamps` is unlocked. The player sees it the next time they open the gallery from the main menu.
 
-`'gallery lock rooftop-sunset'` locks it again, for example in a story that takes something away from the player.
+`'gallery lock palace-lamps'` locks it again, for example in a story that takes something away from the player.
 
 ## Unlocks outlast the game
 
@@ -70,10 +70,12 @@ The game moves on to the next statement at once.
 
 ## Going back
 
-`gallery` isn't a statement the player stops at. Going back over `gallery unlock` locks the image again, and going back over `gallery lock` unlocks it.
+`gallery` isn't a statement the player stops at. Going back over it puts the image back as it was before the statement ran:
 
-> [!NOTE]
-> In 2.8.1, going back over a `gallery unlock` locks the image even if it was already unlocked before, for example by an earlier playthrough or an earlier statement. The next time the player passes the statement, it's unlocked again.
+- Going back over `gallery unlock` locks the image again, unless it was already unlocked, for example by an earlier playthrough or an earlier statement. Then it stays unlocked.
+- Going back over `gallery lock` unlocks the image again, unless it was already locked.
+
+Before 2.9.0, going back always locked or unlocked the image, even when it had been that way before the statement.
 
 ## What the debug module reports
 

@@ -31,7 +31,7 @@ monogatari.action('Particles').particles({
 });
 
 monogatari.characters({
-  'y': { name: 'Yui', color: '#5bcaff' },
+  'y': { name: 'Yui', color: '#c28cf0' },
 });
 
 monogatari.script({
@@ -57,10 +57,7 @@ The game moves on to the next statement at once.
 
 ## Going back
 
-`hide particles` isn't a statement the player stops at. Going back over it starts the last particle effect shown with `show particles` again.
-
-> [!NOTE]
-> In 2.8.1 that happens even when nothing was showing when `hide particles` ran: going back over a second `hide particles` brings back the effect the first one had already stopped.
+`hide particles` isn't a statement the player stops at. Going back over it starts again the particle effect that was showing when it ran. If nothing was showing, for example after an earlier `hide particles`, nothing comes back.
 
 Whether particles are showing is part of the game state, so loading a save made after `hide particles` doesn't show them.
 

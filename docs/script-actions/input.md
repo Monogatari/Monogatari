@@ -10,7 +10,7 @@ An `Input` opens a dialog over the game that asks the player for a value: their 
 
 [TOC]
 
-![The classroom scene behind a dialog that asks "What is your name?", with a text field holding "Mio" and an OK button|An input asking for the player's name](../assets/script-actions/input-name.webp)
+![The palace behind a dialog that asks "What is your name?", with a text field holding "Mio" and an OK button|An input asking for the player's name](../assets/script-actions/input-name.webp)
 
 ## Syntax
 
@@ -20,9 +20,9 @@ An `Input` opens a dialog over the game that asks the player for a value: their 
     'Text': '<the question>',
     'Type': 'text',
     'Default': '<a starting value>',
-    'Validation': function (input) { … },
-    'Save': function (input) { … },
-    'Revert': function () { … },
+    'Validation': function(input) { … },
+    'Save': function(input) { … },
+    'Revert': function() { … },
     'Warning': '<text shown when Validation fails>',
   },
 },
@@ -30,7 +30,7 @@ An `Input` opens a dialog over the game that asks the player for a value: their 
 
 | Property | Type | Default | What it does |
 | --- | --- | --- | --- |
-| `Text` | text | (required) | The question. HTML and `{{variables}}` work in it. |
+| `Text` | text | (required) | The question. HTML and `{{variables}}` work in it; a variable's value shows as text. |
 | `Type` | text | `'text'` | The kind of field: see [Field types](#field-types). |
 | `Default` | text or number | none | The value the field starts with. For a list, the `value` of the option that starts selected. |
 | `Options` | list | none | The choices for `select`, `radio` and `checkbox`: `[{ value: 'tea', label: 'Tea' }, …]`. |
@@ -40,7 +40,7 @@ An `Input` opens a dialog over the game that asks the player for a value: their 
 | `Warning` | text | none | Shown under the field when `Validation` doesn't return `true`. `{{variables}}` work in it. |
 | `Attributes` | object | none | HTML attributes for the field, such as `{ 'maxlength': 12, 'placeholder': 'Your name' }`. |
 | `Class` | text | none | CSS classes for the dialog (the `text-input` element), separated by spaces. |
-| `actionString` | text | `'OK'` | The translation key for the button's label. See [The button's label](#the-buttons-label). |
+| `actionString` | text | `'OK'` | The button's label: the text itself, or a translation key. See [The button's label](#the-buttons-label). |
 | `Timer` | object | none | A countdown: `{ time: <milliseconds>, callback: function }`. See [Add a countdown](#add-a-countdown). |
 
 Inside the functions and the timer's `callback`, `this` is the engine (the `monogatari` object), as long as you write them as `function () { … }`.
@@ -53,7 +53,7 @@ The starter game's script starts with an input like this one:
 
 ```js
 monogatari.characters({
-  'y': { name: 'Yui', color: '#5bcaff' },
+  'y': { name: 'Yui', color: '#c28cf0' },
 });
 
 monogatari.script({
@@ -61,17 +61,17 @@ monogatari.script({
     {
       'Input': {
         'Text': 'What is your name?',
-        'Validation': function (input) {
+        'Validation': (input) => {
           return input.trim().length > 0;
         },
-        'Save': function (input) {
+        'Save': function(input) {
           this.storage({
             player: {
               name: input.trim(),
             },
           });
         },
-        'Revert': function () {
+        'Revert': function() {
           this.storage({
             player: {
               name: '',
@@ -123,7 +123,7 @@ The dialog asks for a name. Pressing **OK** (or <kbd>Enter</kbd>) with the field
 | `radio` | A list of `Options` where the player picks one. |
 | `checkbox` | A list of `Options` where the player picks any number. |
 
-`Default` works for `text`, `textarea`, `password`, `email`, `url`, `number`, `color`, `select`, `radio` and `checkbox`. The other types ignore it.
+`Default` works for every type except `file`: the browser doesn't let a page fill in a file field. Date and time fields take the browser's format: `'2026-05-01'` for `date`, `'13:45'` for `time`.
 
 ### Pick from a list
 
@@ -138,7 +138,7 @@ The dialog asks for a name. Pressing **OK** (or <kbd>Enter</kbd>) with the field
       { value: 'water', label: 'Water' },
     ],
     'Default': 'tea',
-    'Save': function (input) {
+    'Save': function(input) {
       this.storage({ drink: input });
     },
   },
@@ -160,7 +160,7 @@ The list starts on **Tea**. The value saved is the option's `value`, so picking 
       { value: 'olives', label: 'Olives' },
       { value: 'basil', label: 'Basil' },
     ],
-    'Save': function (input) {
+    'Save': function(input) {
       this.storage({ toppings: input });
     },
   },
@@ -185,7 +185,7 @@ The value is a list of the checked options' values, such as `['cheese', 'basil']
       'max': 99,
       'required': true,
     },
-    'Save': function (input) {
+    'Save': function(input) {
       this.storage({ age: parseInt(input) });
     },
   },
@@ -200,7 +200,7 @@ Submitting `150` shows the browser's own message (*Value must be less than or eq
 `Validation` gets the value and returns `true` to accept it. Anything else, including returning nothing, rejects it: the `Warning` shows and the dialog stays open.
 
 ```js
-'Validation': function (input) {
+'Validation': function(input) {
   return ['tea', 'coffee'].includes(input.toLowerCase());
 },
 'Warning': 'Please type tea or coffee.',
@@ -209,7 +209,7 @@ Submitting `150` shows the browser's own message (*Value must be less than or eq
 `Validation` can also return a Promise: the dialog waits for it, and only a Promise that resolves to `false` (or fails) rejects the value.
 
 > [!WARNING]
-> A `Validation` that doesn't return anything never accepts a value, so the player can't get past the input. Make sure every path through it ends in `return true` or `return false`.
+> A `Validation` that doesn't return anything refuses the value, so a function that never returns `true` keeps the player on the input. While you develop, the dialog *The input's Validation function returned "undefined"* opens each time that happens. Make sure every path through it ends in `return true` or `return false`.
 
 ## Store the value
 
@@ -217,15 +217,19 @@ Submitting `150` shows the browser's own message (*Value must be less than or eq
 
 ## The button's label
 
-`actionString` is a key in the engine's translations, not the label itself. `OK` exists in every language the engine comes with. For your own label, add it to the translations in `js/script.js`:
+`actionString` is the button's label: write the text itself, like `'actionString': 'Send it'`, or the key of a translation. The default, `OK`, is a key every language the engine comes with has, so it shows in the player's language. For a label of your own in a game with several languages, add a key to the translations of each language in `js/script.js`:
 
 ```js
 monogatari.translation('English', {
   'Continue': 'Continue',
 });
+
+monogatari.translation('Español', {
+  'Continue': 'Continuar',
+});
 ```
 
-then use `'actionString': 'Continue'`. A key that isn't in the translations shows `undefined` on the button and, while you develop, opens the error dialog *Translation for string "Continue" could not be found*. See [Translating your game](../guides/translating-your-game.md).
+then use `'actionString': 'Continue'`. A key follows the player's language, also when they change it while the input is open; a key the player's language lacks shows in English. Before 2.9.0, only keys worked: text showed `undefined`. See [Translating your game](../guides/translating-your-game.md).
 
 ## Add a countdown
 
@@ -235,18 +239,18 @@ then use `'actionString': 'Continue'`. A key that isn't in the translations show
 {
   'Input': {
     'Text': 'Quick, what\'s your name?',
-    'Validation': function (input) {
+    'Validation': function(input) {
       return input.trim().length > 0;
     },
-    'Save': function (input) {
+    'Save': function(input) {
       this.storage({ player: { name: input.trim() } });
     },
-    'Revert': function () {
+    'Revert': function() {
       this.storage({ player: { name: '' } });
     },
     'Timer': {
       time: 5000,
-      callback: function () {
+      callback: function() {
         const input = this.element().find('text-input').get(0);
 
         if (input.content('field').value().trim() === '') {
@@ -291,7 +295,11 @@ Without a `Revert` function, the player can't go back past the input: going back
 
 ## What the debug module reports
 
-The input has no error dialogs of its own. An `actionString` that isn't in the translations opens *Translation for string "…" could not be found* (see [above](#the-buttons-label)), and a mistake in your functions shows in the browser's console.
+| Dialog title | When | What to do |
+| --- | --- | --- |
+| `The input's Validation function returned "<value>"` | `Validation` returned something other than `true`, `false` or a Promise, often nothing at all. The value was refused. | End every path through the function with `return true` or `return false`. |
+
+An `actionString` that is a key in English but not in the player's language opens *Translation for string "…" could not be found* (see [above](#the-buttons-label)), and a mistake in your functions shows in the browser's console.
 
 ## Related pages
 

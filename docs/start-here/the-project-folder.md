@@ -10,7 +10,7 @@ style: styles/docs.css
 The starter game's folder holds more files than you'll ever touch. This page tells you what each one is for, so you know where to work and what to leave alone.
 
 ```text
-monogatari-v2.8.1/
+monogatari-v2.9.0/
 ├── index.html             the page that is your game
 ├── js/
 │   ├── options.js         your game's settings
@@ -103,7 +103,7 @@ These files are for tools that need a computer with **Bun** installed (see [Open
 | `serve.ts` | The local web server, `bun run serve`. |
 | `build-web.ts` | Makes a copy of your game ready to upload, with `bun run build:web`. [Share your game](share-your-game.md) shows how to do the same by hand. |
 | `package.json`, `bun.lock` | The list of tools for desktop apps, and the commands above. |
-| `engine/electron/`, `engine/electrobun/`, `electrobun.config.ts`, `jsconfig.node.json` | Turning your game into a desktop app for Windows, macOS or Linux. See [Desktop](../guides/releasing/desktop.md). |
+| `engine/electron/`, `engine/electrobun/`, `engine/desktop/`, `electrobun.config.ts`, `jsconfig.node.json` | Turning your game into a desktop app for Windows, macOS or Linux. See [Desktop](../guides/releasing/desktop.md). |
 
 ## Next
 

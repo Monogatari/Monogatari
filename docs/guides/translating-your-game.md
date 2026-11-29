@@ -43,8 +43,9 @@ The engine knows each language by the name it has in that language, and you writ
 Set the `Language` preference near the bottom of `js/options.js` to your language's name:
 
 ```js
-monogatari.preferences ({
+monogatari.preferences({
   'Language': 'Español',
+
   // …the other preferences stay as they are
 });
 ```
@@ -54,10 +55,7 @@ Open `index.html` again: the menus, the settings screen and the questions are no
 > [!NOTE]
 > The `Language` preference is a starting value. A player who already opened the game keeps the language it had then, because their preferences are stored. That includes you: after changing it, test in a private browser window, which starts with nothing stored.
 
-Two things don't follow the language on their own:
-
-- **The page's language.** `index.html` starts with `<html lang="en" …>`. Browsers and screen readers read it to know the page's language, and the engine doesn't change it. Set it to your language's code yourself, like `lang="es"` for Spanish.
-- **The save name field's placeholder**, "Save Slot Name", is always in English. Players only see it when they empty the field.
+The page's language follows too. `index.html` starts with `<html lang="en" …>`, and the engine changes it to the language's code (`lang="es"` for Spanish), which browsers and screen readers read to know the page's language. For a language written from right to left, such as Arabic, it also sets `dir="rtl"`: the menus, the quick menu and the text box are mirrored, and each screen's back button moves to the top right, its arrow pointing right.
 
 ## A game in several languages
 
@@ -72,18 +70,18 @@ Two things don't follow the language on their own:
 2. **Group the script by language** in `js/script.js`. Each language holds its own copy of the labels, with the same label names:
 
    ```js
-   monogatari.script ({
+   monogatari.script({
      'English': {
        'Start': [
-         'show scene classroom with fadeIn',
-         'y The last bell rang ten minutes ago.',
+         'show scene afternoon with fadeIn',
+         'y Class ended ten minutes ago.',
          'end',
        ],
      },
      'Español': {
        'Start': [
-         'show scene classroom with fadeIn',
-         'y La última campana sonó hace diez minutos.',
+         'show scene afternoon with fadeIn',
+         'y La clase terminó hace diez minutos.',
          'end',
        ],
      },
@@ -100,14 +98,14 @@ Two things don't follow the language on their own:
 
 ![The language selection screen: the title "Selecciona tu idioma", and two buttons, English with a United States flag and Español with a Mexican flag|The language selection screen. Its title changes every few seconds to say "Select your language" in each of the game's languages.](../assets/guides/translating-language-selection.webp)
 
-![The game screen in Spanish: Yui says "Hola. La última campana sonó hace diez minutos." and the quick menu reads Atrás, Ocultar, Historial, Auto, Guardar, Cargar, Configuración and Salir|After picking Español: the script's Spanish labels and the Spanish interface.](../assets/guides/translating-game-in-spanish.webp)
+![The game screen in Spanish: Yui says "La clase terminó hace diez minutos." and the quick menu reads Atrás, Ocultar, Historial, Auto, Guardar, Cargar, Configuración and Salir|After picking Español: the script's Spanish labels and the Spanish interface.](../assets/guides/translating-game-in-spanish.webp)
 
 The selection screen only shows on the first visit. To see it again while you test, open the game in a private browser window. To skip it, set `'LanguageSelectionScreen': false`: the game then starts in the `Language` preference, and players change it on the settings screen.
 
 A few details of the language choice on the settings screen:
 
 - It changes the interface at once. The line on screen and any choice already showing stay in the old language; the next line comes from the new language's script.
-- After a first visit in which the player picked a language on the selection screen, the settings screen's list shows the starting language selected instead of the one the player picked, until the page is opened again. The game itself uses the picked language.
+- It shows the language the player is using, including one they picked on the selection screen.
 
 ### Keep each language in its own file
 
@@ -115,10 +113,10 @@ A long script is easier to handle with one file per language. `monogatari.script
 
 ```js
 // js/script.js
-monogatari.script ({
+monogatari.script({
   'English': {
     'Start': [
-      'y The last bell rang ten minutes ago.',
+      'y Class ended ten minutes ago.',
       'end',
     ],
   },
@@ -127,7 +125,7 @@ monogatari.script ({
 
 ```js
 // js/script-es.js
-monogatari.script ({
+monogatari.script({
   'Español': {
     'Start': [
       'y La última campana sonó hace diez minutos.',
@@ -162,7 +160,7 @@ monogatari.translation('Español', {
   'Greeting': 'Hola',
 });
 
-monogatari.characters ({
+monogatari.characters({
   'y': {
     name: '_(YuiName)',
     color: '#5bcaff',
@@ -170,7 +168,7 @@ monogatari.characters ({
 });
 ```
 
-`_(Greeting)` then works in any line, in either language's script: `'y _(Greeting). The last bell rang ten minutes ago.'` shows "Hi there. The last bell rang ten minutes ago." in English. Keys work in dialog, in choice texts and in character names. A key with no text in the player's language stays on screen as written, `_(Greeting)`, so a missing translation shows up when you play.
+`_(Greeting)` then works in any line, in either language's script: `'y _(Greeting). Class ended ten minutes ago.'` shows "Hi there. Class ended ten minutes ago." in English. Keys work in dialog, in choice texts and in character names. A key with no text in the player's language stays on screen as written, `_(Greeting)`, so a missing translation shows up when you play.
 
 The labels of menu buttons you add are keys too, written without `_( )` (see [Add a button](the-interface.md#add-a-button)).
 
@@ -188,7 +186,7 @@ monogatari.translation('Español', {
 });
 ```
 
-The keys and their English texts are in the engine's [English translation file](https://github.com/Monogatari/Monogatari/blob/v2.8.1/src/translations/English.ts). Put these calls above `$_ready` in `js/main.js`, or in `js/script.js`.
+The keys and their English texts are in the engine's [English translation file](https://github.com/Monogatari/Monogatari/blob/v2.9.0/src/translations/English.ts). Put these calls above `$_ready` in `js/main.js`, or in `js/script.js`.
 
 ## A language the engine doesn't include
 
@@ -201,6 +199,7 @@ For a language that isn't one of the 18, the engine needs two things from you:
     ...monogatari.translation('English'),
     'Start': 'Inizia',
     'Load': 'Carica',
+
     // …and the rest of the keys
   });
   ```

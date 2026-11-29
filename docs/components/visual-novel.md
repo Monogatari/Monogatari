@@ -8,14 +8,14 @@ description: The root element of every Monogatari game, which holds all of its s
 
 `<visual-novel>` is the box your whole game lives in. Every screen (the main menu, the game itself, the settings, the save and load screens) is an element inside it, and the engine looks for those screens there. It draws nothing of its own: whatever you write inside it in `index.html` stays as you wrote it.
 
-![Mio and Yui in a classroom, with the text box and the quick menu at the bottom|Everything on screen is inside the visual-novel element](../assets/components/visual-novel.webp)
+![Mio on the left and Yui on the right in front of the Palacio de Bellas Artes, with the text box and the quick menu at the bottom|Everything on screen is inside the visual-novel element](../assets/components/visual-novel.webp)
 
 | | |
 | --- | --- |
 | Tag | `<visual-novel>` |
 | Where it lives | In `index.html`, inside `<div id="monogatari">` (the starter game has it) |
 | Built on | `Component` |
-| Source | [`src/components/visual-novel/`](https://github.com/Monogatari/Monogatari/tree/v2.8.1/src/components/visual-novel) |
+| Source | [`src/components/visual-novel/`](https://github.com/Monogatari/Monogatari/tree/v2.9.0/src/components/visual-novel) |
 
 ## Where it lives
 
@@ -59,7 +59,7 @@ Only the components that stay on the page for the whole game belong here: the sc
 | Inside `<game-screen>` | [Dialog Log](dialog-log.md), [Text Box](text-box.md), [Quick Menu](quick-menu.md) |
 
 > [!WARNING]
-> Keep every screen a button can open. If a screen's element is missing and the player presses its button (or your code calls `monogatari.showScreen()` for it), the engine closes the current screen and has nothing to open: the player is left with an empty page. To drop a screen, remove its button too (see [Main Menu](main-menu.md) and [Quick Menu](quick-menu.md)).
+> Keep every screen a button can open. If a screen's element is missing and the player presses its button (or your code calls `monogatari.showScreen()` for it), nothing opens: the current screen stays, and while the debug module is loaded a dialog says "The screen "…" is not in the page". To drop a screen, remove its button too (see [Main Menu](main-menu.md) and [Quick Menu](quick-menu.md)). Before 2.9.0, the engine closed the current screen anyway and left the player with an empty page.
 
 Don't add the elements that script actions create (`<choice-container>`, `<text-input>`, `<message-modal>`, `<timer-display>`, `<centered-dialog>`, `<canvas-container>`, `<alert-modal>`). Placed in the page by hand, they have nothing to show.
 
@@ -110,11 +110,13 @@ visual-novel {
   font-family: Georgia, serif;
 }
 
-[data-ui="broadcast"] {
-  background: #2b2233;
-  color: #ffffff;
+:root {
+  --broadcast-background-color: #2b2233;
+  --broadcast-text-color: #ffffff;
 }
 ```
+
+The bars' colors come from two [CSS variables](../style-and-design/css-variables.md), added in 2.9.0. For an older version, write the colors in a `[data-ui="broadcast"]` rule instead.
 
 | Hook | What it is |
 | --- | --- |

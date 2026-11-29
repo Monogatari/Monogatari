@@ -13,7 +13,7 @@ This page follows the data the engine keeps while a game runs, and the way the p
 
 ## What it's for
 
-A visual novel needs to answer two questions at any moment: what is on screen, and how did it get there. Monogatari 2.8.1 answers them with separate stores:
+A visual novel needs to answer two questions at any moment: what is on screen, and how did it get there. Monogatari 2.9.0 answers them with separate stores:
 
 - **`state()`**: what the game shows now. The label and step, the scene and background, the characters, images, videos, canvas objects and particles on screen, the music, sounds and voice playing, whether the text box is hidden. A save stores it, and a load rebuilds the screen from it.
 - **`history()`**: how the game got there. One array per kind of thing (`image`, `character`, `music`, `jump`, `choice`…), with the statements that were applied, in order. Rollback reads it to undo them.
@@ -51,7 +51,7 @@ Every store lives in a static field of the `Monogatari` class, and every accesso
 | --- | --- | --- | --- | --- | --- |
 | `state` | `state()`, `state('key')` | `state({ … })` | deep merge into a **new copy**, with `willUpdateState`/`didUpdateState` events | yes | `step` and `label` only; each action's `reset()` clears its own keys |
 | `history` | `history()`, `history('key')` | push into the array you read; `history({ key: [] })` replaces | the arrays are live and changed in place; `history(object)` is a shallow `Object.assign` | yes | every key set to `[]` |
-| `storage` | `storage()`, `storage('key')` | `storage({ … })` | deep merge into a new copy, no events | yes | merged back to the structure captured at setup (see [Pitfalls](#pitfalls-and-history)) |
+| `storage` | `storage()`, `storage('key')` | `storage({ … })` | deep merge into a new copy, no events | yes | replaced with the structure captured at setup |
 | `globals` | `globals()`, `global('key')` | `global('key', value)`, `globals({ … })` | `global()` assigns one key; `globals()` deep merges | no | not as a whole; actions reset their own in `reset()` |
 | `temp` | `temp('key')` | `temp('key', value)` | reading a key deletes it | no | no |
 | `$` (placeholders) | `$('name')` | `$('name', statement)`, `$({ … })` | `Object.assign` | no | no |
@@ -73,7 +73,7 @@ The deep merge is the `deeply` package (version 3.1.0), bound once at the top of
 
 ### What the defaults are
 
-`_state` starts with `step: 0`, `label: 'Start'` and one key per kind of thing on screen; actions re-declare their own keys in `setup()`. `init()` sets `label` to the `Label` setting before the game starts. `_history` starts with nineteen keys: `label`, `music`, `sound`, `voice`, `scene`, `background`, `sceneElements`, `sceneState`, `character`, `characterLayer`, `image`, `particle`, `video`, `canvas`, `nvl`, `clear`, `choice`, `jump`, `conditional`. The shapes are under [The data](#the-data).
+`_state` starts with `step: 0`, `label: 'Start'` and one key per kind of thing on screen; actions re-declare their own keys in `setup()`. `init()` sets `label` to the `Label` setting before the game starts. `_history` starts with twenty-seven keys: `label`, `music`, `sound`, `voice`, `mediaChanges`, `scene`, `background`, `sceneElements`, `sceneState`, `character`, `characterLayer`, `image`, `hideImage`, `particle`, `video`, `hideVideo`, `canvas`, `hideCanvas`, `nvl`, `clear`, `choice`, `choiceOutcome`, `jump`, `conditional`, `particleState`, `gallery`, `textbox`. The shapes are under [The data](#the-data).
 
 `setup()` saves `JSON.stringify(this.storage())` in the `storageStructure` global after the preferences load, before the components and actions are set up. Whatever `js/storage.js` declared before `init()` is what a reset goes back to.
 
@@ -87,27 +87,27 @@ The built-in actions follow one pattern, unified in commit `8d98ad9d` ("Ensure w
 
 | Action (`id`) | State key | History key | What `revert()` does |
 | --- | --- | --- | --- |
-| Show::Image, Hide::Image | `images` | `image` | Show removes the element and its entries; Hide applies the last `show image` for that asset again |
+| Show::Image, Hide::Image | `images` | `image`; `hideImage` (`{ asset, statements }`: the `show image` statements of the copies each hide removed) | Show removes the element and its entries; Hide applies again every statement it removed (the last `show image` for that asset, with a save from before 2.9.0) |
 | Show::Character, Hide::Character | `characters` (one statement per character); `characterLayers` with experimental features | `character` (`{ statement, previous }`); `characterLayer` with experimental features | Show removes the sprite and applies `previous`, the statement it replaced; Hide applies the last `show character` for that character again |
 | Show::CharacterLayer, Hide::CharacterLayer (experimental) | `characterLayers` | `characterLayer` | the same pattern, per layer |
 | Scene | `scene`; clears `characters` and `images` | `scene`, `sceneElements`, `sceneState` (and `background`, through the show background it runs) | reverts that background, puts back the sprites and images from `sceneElements` and their state from `sceneState`, and the text box mode |
 | Show::Background | `background` | `background` (falls back to `scene`) | pops its entry and applies the previous background |
-| Play | `music`, `sound`, `voice` (`{ statement, paused }` items) | `music`, `sound`, `voice` (statements) | removes the player, its history entry and its state item |
-| Stop | the media type's key | stopping everything pushes the whole state array onto the type's history | plays again what it stopped |
-| Pause | the `paused` flag of the media items | none | plays again and clears the flag |
-| Show::Video, Hide::Video | `videos` | `video` | Show removes the element and its entries; Hide applies the last matching `show video` again |
-| Canvas, HideCanvas | `canvas` | `canvas` | Canvas calls the object's `stop`, removes the container and its entries; HideCanvas applies the last matching `show canvas` again |
-| Particles, HideParticles | `particles` (one statement) | `particle` | Particles stops them and clears the state; HideParticles applies the last entry again |
-| Hide::TextBox, Show::TextBox | `textboxHidden` | none | sets the text box's `hidden` state the other way |
+| Play | `music`, `sound`, `voice` (`{ statement, paused }` items, one per track) | `music`, `sound`, `voice` (statements); `mediaChanges` (`{ type, name, replaced }` for a track already there, `{ type, resumed }` for a plain `play <kind>`) | removes the player, its history entry and its state item; puts a replaced track back as it was; pauses what a plain `play` resumed |
+| Stop | the media type's key | stopping everything pushes the whole state array onto the type's history; a named stop pushes `{ type, name, stopped }` onto `mediaChanges` | plays again what it stopped, paused if it was |
+| Pause | the `paused` flag of the media items | `mediaChanges` (`{ type, paused }`: the tracks it paused) | plays again what it paused and clears their flag |
+| Show::Video, Hide::Video | `videos` | `video`; `hideVideo` (the statement of the video each hide removed, or `null`) | Show removes the element and its entries; Hide applies again the `show video` it removed, if it removed one |
+| Canvas, HideCanvas | `canvas` | `canvas`; `hideCanvas` (the `show canvas` statement each hide in the script removed; a hide a canvas runs from its own code records nothing) | Canvas calls the object's `stop`, removes the container and its entries (only the entries when its own code already hid it); its static `willRollback()` does the same for a waiting `modal` or `immersive` canvas; HideCanvas applies again the statement it recorded, or the last matching `show canvas` for a hide from before 2.9.0 |
+| Particles, HideParticles | `particles` (one statement) | `particle`, and `particleState` (what showed before each show or hide particles) | both stop the particles and apply again the `particleState` entry they pushed, if it isn't empty |
+| Hide::TextBox, Show::TextBox | `textboxHidden` | `textbox` (whether the text box was hidden before each show or hide textbox) | sets the text box's `hidden` state back to the entry they pushed |
 | Dialog | none | `nvl` (the NVL text box HTML, saved when it is cleared) | applies the line again (ADV), or removes the last NVL entry or restores the saved NVL HTML ([Text and the Type-Writer](text-and-the-type-writer.md)) |
 | Clear | none | `clear` (the text box mode when it ran) | flags `_should_restore_nvl` when it cleared an NVL box |
 | Jump | `label`, `step` | `jump` (`{ source, destination }`), `label` (`{ label, step }`) | puts `label` and `step` back to the jump's source; `didRevert()` pops both histories |
-| Choice | none | `choice` (the key of the option picked, pushed by the click handler) | reverts the option's `Do` without advancing, runs its `onRevert`, shows the menu again |
+| Choice | `answeredChoice` (where the choice is and the option picked, while the line its `Do` showed is on screen at the choice's own step) | `choice` (the key of the option picked, pushed by the click handler), `choiceOutcome` (`{ label, step, option }` for each choice gone through, `option: null` when every option was hidden, plus the NVL page the menu was on) | reverts the option's `Do` without advancing, runs its `onRevert`, puts back the NVL page, shows the menu again; a choice passed over returns `{ advance: true, step: true }` like `next` |
 | Conditional | none | `conditional` (the branch taken) | reverts the statement of that branch |
 | Input | none (the game's `Save` writes storage) | none | runs the statement's `Revert` and shows the input again |
 | Function | none | none | runs the statement's `Revert` |
 | Message | none | none | shows the message again |
-| Gallery | none (the gallery screen's state) | none | locks what it unlocked, or the other way |
+| Gallery | none (the gallery screen's state) | `gallery` (whether the image was unlocked or locked before) | puts the image back as the entry says |
 | Next, Wait, Notify, Vibrate, Preload, Unload | none | none | nothing to undo; `didRevert()` says `advance: true` so the rollback goes on |
 | End | none | none | can't be reverted: `willRevert()` throws |
 | Placeholder | the stood-for action's | the stood-for action's | builds the stood-for statement's action and forwards each revert method to it |
@@ -119,13 +119,13 @@ Choice, Conditional and Input also keep globals (`_CurrentChoice`, `_ChoiceTimer
 With this script (and `TypeAnimation` off), here is what the stores hold. The values were read from a running game.
 
 ```js
-monogatari.script ({
+monogatari.script({
   'Start': [
     'One',
     'show image polaroid at left',
     'Two',
-    'end'
-  ]
+    'end',
+  ],
 });
 ```
 
@@ -225,16 +225,18 @@ When the player presses Back at step 0 of the target label, `rollback()` finds t
 
 A rollback that can't undo a statement leaves the player where they were. There are two ways it fails, handled in two places:
 
-- **`willRevert()`, `revert()` or `didRevert()` throws or rejects.** `revert()` catches it, logs it with `console.error` (when it is an object or a string), runs the statement at the current step again with `engine.run()`, and resolves. End does this on purpose (`willRevert()` throws), and so does Choice when the option picked has an `onChosen` without an `onRevert`, and Input without a `Revert`.
-- **`revert()` itself rejects**: the statement is a JavaScript function, no action matched it, or a `beforeRevert()` hook rejected. `previous()` catches it, clears `_engine_block`, moves `step` back by one (unless it is 0) and calls `proceed()`, whose `next()` moves the step forward again and runs the statement on screen once more.
+- **`willRevert()`, `revert()` or `didRevert()` throws or rejects.** `revert()` catches it, logs it with `console.error` (when it is an object or a string), puts `label` and `step` back to where they were when it started (going back across a jump had moved them to the jump's source), runs the statement at the current step again with `engine.run()`, and resolves. End does this on purpose (`willRevert()` throws), and so does Choice when the option picked has an `onChosen` without an `onRevert`, and Input without a `Revert`.
+- **`revert()` itself rejects**: the statement is a JavaScript function, no action matched it, or a `beforeRevert()` hook rejected. When going back from the first statement of a label had moved `label` and `step` to the jump's source, `revert()` puts them back first. `previous()` catches the rejection, clears `_engine_block`, moves `step` back by one and calls `proceed()`, whose `next()` moves the step forward again and runs the statement on screen once more. At step 0 there is no step before it, so `previous()` runs `label[0]` again in place with `engine.run()`. Before 2.9.0 the game stayed at the jump's source instead: going back from the first line of a label that a function statement jumped to ran the function again, and its side effects with it.
 
 Either way, the statement on screen runs again. Dialog's `willRollback()` already removed its entry from the dialog log, so running the line again writes it back once.
+
+A statement that **failed** when it ran is different again: `revert()` doesn't call its action at all. `run()` records the positions whose statement failed, and `revert()` steps over one of those (it moves `step` back and reverts the statement before it), since there is nothing to undo ([Statements and Actions](statements-and-actions.md#going-back-over-a-failed-statement)).
 
 A `{'Function': { Apply, Revert }}` statement without `Revert` is different: `revert()` calls `Util.callAsync(undefined, …)`, which fails inside the Function action's own `revert()`. That `catch` shows the `action:function:revert_error` dialog and the rollback goes on, past a statement whose effect was not undone.
 
 ### Resetting
 
-`resetGame()` in `src/engine/persistence.ts` runs when `end` finishes a game and at the start of every load. It turns off auto-play and skip, merges `storageStructure` back into the storage, sets `step` to 0 and `label` to the `Label` setting, clears the deprecated `block` global, sets every history key to `[]`, and awaits every action's `reset()` and every component's `onReset()`. Each action's `reset()` removes what it showed and resets its own state keys (`images`, `characters`, `scene`, `music`…) and globals.
+`resetGame()` in `src/engine/persistence.ts` runs when `end` finishes a game and at the start of every load. It turns off auto-play and skip, replaces the storage with `storageStructure`, sets `step` to 0 and `label` to the `Label` setting, clears the deprecated `block` global, sets every history key to `[]`, and awaits every action's `reset()` and every component's `onReset()`. Each action's `reset()` removes what it showed and resets its own state keys (`images`, `characters`, `scene`, `music`…) and globals.
 
 ### Settings and preferences, in brief
 
@@ -323,6 +325,9 @@ interface HistoryMap {
   choice: string[];
   conditional: string[];
   jump: JumpHistoryItem[];
+  particleState: string[];
+  gallery: string[];
+  textbox: boolean[];
   [key: string]: unknown[];
 }
 ```
@@ -353,10 +358,13 @@ interface GlobalsMap {
   distraction_free: boolean;
   _restoring_state: boolean;
   _engine_block: boolean;
+
   /** @deprecated Each action should use its `blocking` attribute */
   block: boolean;
+
   /** @deprecated Each action should use its `blocking` attribute */
   _executing_sub_action: boolean;
+
   storageStructure: string;
   _dialog_pending_revert: boolean;
   _should_restore_nvl: boolean;
@@ -366,6 +374,7 @@ interface GlobalsMap {
   _conditional_pending_rollback: boolean[];
   _conditional_just_rolled_back: boolean[];
   _input_just_rolled_back: boolean;
+
   // …and the others listed in src/lib/types/index.ts
   [key: string]: unknown;
 }
@@ -400,43 +409,43 @@ interface SaveGameData {
 Follow Show::Image (`src/actions/ShowImage.ts`). Declare the history and the state key in `setup()`, clear the state in `reset()`, record in `didApply()`, undo in `revert()` and `didRevert()`:
 
 ```ts
-static override async setup (): Promise<void> {
+static override async setup(): Promise<void> {
   this.engine.history ('stamp');
-  this.engine.state ({ stamps: [] });
+  this.engine.state({ stamps: [] });
 }
 
-static override async reset (): Promise<void> {
-  this.engine.element ().find ('[data-stamp]').remove ();
-  this.engine.state ({ stamps: [] });
+static override async reset(): Promise<void> {
+  this.engine.element().find ('[data-stamp]').remove();
+  this.engine.state({ stamps: [] });
 }
 
-override async didApply ({ updateHistory = true, updateState = true } = {}): Promise<ActionApplyResult> {
+override async didApply({ updateHistory = true, updateState = true } = {}): Promise<ActionApplyResult> {
   if (updateHistory === true) {
-    (this.engine.history ('stamp') as string[]).push (this._statement as string);
+    (this.engine.history ('stamp') as string[]).push(this._statement as string);
   }
 
   if (updateState === true) {
-    this.engine.state ({ stamps: [...(this.engine.state ('stamps') as string[]), this._statement as string] });
+    this.engine.state({ stamps: [...(this.engine.state ('stamps') as string[]), this._statement as string] });
   }
 
   return { advance: true };
 }
 
-override async revert (): Promise<void> {
-  this.engine.element ().find (`[data-stamp="${this.name}"]`).remove ();
+override async revert(): Promise<void> {
+  this.engine.element().find (`[data-stamp="${this.name}"]`).remove();
 }
 
-override async didRevert (): Promise<ActionRevertResult> {
+override async didRevert(): Promise<ActionRevertResult> {
   const history = this.engine.history ('stamp') as string[];
 
   for (let i = history.length - 1; i >= 0; i--) {
     if (history[i] === this._statement) {
-      history.splice (i, 1);
+      history.splice(i, 1);
       break;
     }
   }
 
-  this.engine.state ({ stamps: (this.engine.state ('stamps') as string[]).filter ((statement) => statement !== this._statement) });
+  this.engine.state({ stamps: (this.engine.state ('stamps') as string[]).filter((statement) => statement !== this._statement) });
 
   return { advance: true, step: true };
 }
@@ -449,19 +458,19 @@ Add an `onLoad()` that applies every statement in `state('stamps')` with `didApp
 Search the history backwards for the last statement that showed the same asset and apply it again, recording state but not history. This is `HideImage.revert()`:
 
 ```ts
-override async revert (): Promise<void> {
+override async revert(): Promise<void> {
   const history = this.engine.history ('image') as string[];
 
   for (let i = history.length - 1; i >= 0; i--) {
     const [, , asset] = history[i].split (' ');
 
     if (asset === this.asset) {
-      const action = this.engine.prepareAction (history[i], { cycle: 'Application' });
+      const action = this.engine.prepareAction(history[i], { cycle: 'Application' });
 
       if (action !== null) {
-        await action.willApply ();
-        await action.apply ();
-        await action.didApply ({ updateHistory: false, updateState: true });
+        await action.willApply();
+        await action.apply();
+        await action.didApply({ updateHistory: false, updateState: true });
       }
 
       return;
@@ -479,8 +488,8 @@ Throwing when nothing matches makes the rollback refuse instead of going on with
 When a new action waits for the player (it returns `advance: false` and shows something), remove what it shows in a static `willRollback()`, and clear its `blocking` flag there:
 
 ```ts
-static override async willRollback (): Promise<void> {
-  this.engine.element ().find ('[data-gate]').remove ();
+static override async willRollback(): Promise<void> {
+  this.engine.element().find ('[data-gate]').remove();
   Gate.blocking = false;
 }
 ```
@@ -495,26 +504,26 @@ In a game, a reversible function is the statement to reach for:
 
 ```js
 {'Function': {
-  'Apply': function () {
-    this.storage ({ points: this.storage ('points') + 10 });
+  'Apply': function() {
+    this.storage({ points: this.storage ('points') + 10 });
   },
-  'Revert': function () {
-    this.storage ({ points: this.storage ('points') - 10 });
+  'Revert': function() {
+    this.storage({ points: this.storage ('points') - 10 });
   }
 }}
 ```
 
-Returning `false` from `Revert` stops the rollback on that statement. An `Input` takes a `Revert` the same way, and a Choice option takes `onRevert` next to `onChosen`. The old name `Reverse` only half works (see [Pitfalls](#pitfalls-and-history)): write `Revert`.
+Returning `false` from `Revert` stops the rollback on that statement. An `Input` takes a `Revert` the same way, and a Choice option takes `onRevert` next to `onChosen`. The old name `Reverse` works too; write `Revert` in new code.
 
 ## Pitfalls and history
 
-- **Keys added during a game survive `end` and a load.** `resetGame()` calls `engine.storage(JSON.parse(storageStructure))`, which merges: the declared keys go back to their values, but a key the game added later (`storage({ secret: 'found' })`), or a nested key added under a declared object, stays in the next game. Loading a save merges the save's storage on top, so a key added in the current session and missing from the save survives the load too. Exercise 4 fixes it.
-- **`fn()` stores functions nobody reads.** `monogatari.fn(name, { apply, revert })` writes `_functions[name]`, and nothing in the engine reads `_functions`. Reversible code goes in a `Function` statement.
+- **Keys added during a game survived `end` and a load, before 2.9.0.** `resetGame()` called `engine.storage(JSON.parse(storageStructure))`, which merges: the declared keys went back to their values, but a key the game added later (`storage({ secret: 'found' })`), or a nested key added under a declared object, stayed in the next game, and in any save loaded after it. 2.9.0 replaces the storage instead. Exercise 4 has you find and fix it on the `v2.8.1` tag.
+- **`fn()` stores functions nobody reads.** `monogatari.fn(name, { apply, revert })` writes `_functions[name]`, and nothing in the engine reads `_functions`. Reversible code goes in a `Function` statement. Until 2.9.0, `fn(name)` alone also overwrote the stored pair with two functions that return `true`, because its defaults were applied before the check that something was given.
 - **`global()` hides `null`.** The `skip` listener in `setup()` tests `this.global('skip') !== null`. The global defaults to `null`, which `global()` returns as `undefined`, so the test is always true and the listener always calls `skip(false)`.
-- **Back from the line a choice's `Do` shows skips the menu.** Clicking an option runs its `Do` with `engine.run()` and leaves `step` on the Choice. When the `Do` is a line of dialog, Back from it undoes the statement before the Choice: the player lands before the menu, and the option stays in `history('choice')` until the game resets. With a `Do` that jumps, Back from the target label goes through the jump history and the menu shows again. The specs in `actions/choices.spec.js` always proceed past the `Do` line before rolling back.
+- **Back from the line a choice's `Do` shows stays on the choice's step.** Clicking an option runs its `Do` with `engine.run()` and leaves `step` on the Choice when the `Do` is a line of dialog. Until 2.9.0, Back from it undid the statement before the Choice: the player landed before the menu, and the option stayed in `history('choice')`. Now the click handler sets `state('answeredChoice')`, `revert()` in `lifecycle.ts` reverts the Choice itself when that matches the current position, and `Choice.revert()` undoes the `Do` without stepping back. `Choice.beforeRun()` clears `answeredChoice` as soon as a statement runs anywhere else.
 - **A `Function` without `Revert` doesn't stop the rollback.** It shows `action:function:revert_error`, then goes on to the statement before it, with the function's effect still in place. Input refuses instead (`willRevert()` throws without a `Revert`).
-- **`Reverse` works only after the statement ran in the same page.** `ReversibleFunction.willApply()` (`@Compatibility [<= v2.0.0-beta.15]`, `ccc55707`, 2020) copies `Reverse` to `Revert` by writing into the script's own object, and the revert cycle never calls `willApply()`. When the player loads a save past the statement and goes back over it, `Revert` is missing: the error dialog shows and the rollback passes over it.
-- **A failed rollback used to freeze the game** (`8a781e42`, 2019): `previous()` resolved without clearing anything. It now clears `_engine_block`, steps back and proceeds, and since `b11ad8a7` (2020) it doesn't step below 0.
+- **`Reverse` worked only after the statement ran in the same page** until 2.9.0. `ReversibleFunction.willApply()` (`@Compatibility [<= v2.0.0-beta.15]`, `ccc55707`, 2020) copied `Reverse` to `Revert` by writing into the script's own object, and the revert cycle never calls `willApply()`, so after loading a save the rollback found no `Revert`. The constructor picks `Revert` or `Reverse` now.
+- **A failed rollback used to freeze the game** (`8a781e42`, 2019): `previous()` resolved without clearing anything. It now clears `_engine_block`, steps back and proceeds, and since `b11ad8a7` (2020) it doesn't step below 0. Until 2.9.0, at step 0 it proceeded anyway, which moved the game one statement forward; it runs the statement on screen again now.
 - **Back on the first statement looped** (`e191017e`, 2020). `rollback()` now returns at step 0 unless a jump led there.
 - **Rollback changed the jump history** (`2659dd89`, 2019). Only `Jump.didRevert()` pops it now.
 - **Clicks during a revert** advanced the game mid-rollback, until `8af22546` (2019) set `_engine_block` around it.
@@ -522,7 +531,7 @@ Returning `false` from `Revert` stops the rollback on that statement. An `Input`
 - **Lines were logged twice after a rollback** (`6169653f`, `a0cf6f60`, 2020). Dialog writes to the log only in the `'Application'` cycle, and its `willRollback()` pops the entry of the line on screen.
 - **Character history items gained `previous`** in 2.1.0 (`441c699e`, 2021), so undoing a `show character` that replaced another sprite puts the old one back. The migration `20211223-add-previous-statement-to-show-history.ts` rewrites old saves. Media state items became `{ statement, paused }` in 2.0.0-beta.15, with the migration `20200310-add-pause-state-to-media-state.ts`.
 - **`block` and `_executing_sub_action` are deprecated** (`14494a78`, 2025) in favor of each action's static `blocking`, but `shouldRollback()` still reads both.
-- **`interrupt()`** is declared on `Action` "for future purposes"; the engine never calls it.
+- **`interrupt()`** is declared on `Action` "for future purposes"; the engine never calls it. 2.9.0 marks it `@deprecated`.
 
 ## Exercises
 
@@ -543,78 +552,78 @@ Each check is a Cypress spec. Put it in `cypress/e2e/exercises/`, run it with `b
 
 ```js
 const defineStamp = (Action) => {
-	class Stamp extends Action {
-		static id = 'Stamp';
+  class Stamp extends Action {
+    static id = 'Stamp';
 
-		static matchString ([action]) {
-			return action === 'stamp';
-		}
+    static matchString([action]) {
+      return action === 'stamp';
+    }
 
-		constructor ([action, name]) {
-			super ();
-			this.name = name;
-		}
+    constructor([action, name]) {
+      super();
+      this.name = name;
+    }
 
-		async apply () {
-			this.engine.element ().find ('[data-screen="game"]').append (`<p data-stamp="${this.name}">${this.name}</p>`);
-		}
+    async apply() {
+      this.engine.element().find ('[data-screen="game"]').append (`<p data-stamp="${this.name}">${this.name}</p>`);
+    }
 
-		async didApply () {
-			this.engine.history ('stamp').push (this._statement);
-			this.engine.state ({ stamps: [...(this.engine.state ('stamps') || []), this._statement] });
+    async didApply() {
+      this.engine.history ('stamp').push(this._statement);
+      this.engine.state({ stamps: [...(this.engine.state ('stamps') || []), this._statement] });
 
-			return { advance: true };
-		}
+      return { advance: true };
+    }
 
-		async revert () {
-			this.engine.element ().find (`[data-stamp="${this.name}"]`).remove ();
-		}
+    async revert() {
+      this.engine.element().find (`[data-stamp="${this.name}"]`).remove();
+    }
 
-		async didRevert () {
-			this.engine.history ('stamp').pop ();
-			this.engine.state ({ stamps: this.engine.state ('stamps').filter ((statement) => statement !== this._statement) });
+    async didRevert() {
+      this.engine.history ('stamp').pop();
+      this.engine.state({ stamps: this.engine.state ('stamps').filter((statement) => statement !== this._statement) });
 
-			return { advance: true, step: true };
-		}
-	}
+      return { advance: true, step: true };
+    }
+  }
 
-	return Stamp;
+  return Stamp;
 };
 
-context ('Exercise: an undoable stamp', function () {
-	beforeEach (() => {
-		cy.open ();
-	});
+context ('Exercise: an undoable stamp', function() {
+  beforeEach(() => {
+    cy.open();
+  });
 
-	it ('removes the stamp and goes back to the line before it', function () {
-		this.monogatari.setting ('TypeAnimation', false);
+  it ('removes the stamp and goes back to the line before it', function() {
+    this.monogatari.setting ('TypeAnimation', false);
 
-		cy.window ().then ((win) => {
-			this.monogatari.registerAction (defineStamp (win.Monogatari.Action));
-		});
+    cy.window().then((win) => {
+      this.monogatari.registerAction(defineStamp(win.Monogatari.Action));
+    });
 
-		this.monogatari.script ({
-			'Start': [
-				'One',
-				'stamp gold',
-				'Two',
-				'end'
-			]
-		});
+    this.monogatari.script({
+      'Start': [
+        'One',
+        'stamp gold',
+        'Two',
+        'end'
+      ]
+    });
 
-		cy.start ();
-		cy.proceed ();
-		cy.get ('text-box').contains ('Two');
-		cy.get ('[data-stamp="gold"]').should ('exist');
-		cy.wrap (this.monogatari).invoke ('state', 'stamps').should ('deep.equal', ['stamp gold']);
+    cy.start();
+    cy.proceed();
+    cy.get ('text-box').contains ('Two');
+    cy.get ('[data-stamp="gold"]').should ('exist');
+    cy.wrap(this.monogatari).invoke ('state', 'stamps').should ('deep.equal', ['stamp gold']);
 
-		cy.rollback ();
-		cy.get ('text-box').contains ('One');
-		cy.get ('[data-stamp="gold"]').should ('not.exist');
-		cy.wrap (this.monogatari).invoke ('state', 'step').should ('equal', 0);
-		cy.wrap (this.monogatari).invoke ('state', 'stamps').should ('deep.equal', []);
-		cy.wrap (this.monogatari).invoke ('history', 'stamp').should ('deep.equal', []);
-	});
+    cy.rollback();
+    cy.get ('text-box').contains ('One');
+    cy.get ('[data-stamp="gold"]').should ('not.exist');
+    cy.wrap(this.monogatari).invoke ('state', 'step').should ('equal', 0);
+    cy.wrap(this.monogatari).invoke ('state', 'stamps').should ('deep.equal', []);
+    cy.wrap(this.monogatari).invoke ('history', 'stamp').should ('deep.equal', []);
+  });
 });
 ```
 
@@ -638,41 +647,41 @@ The action is registered after `init()` (the page has already started the engine
 `cypress/e2e/exercises/points.spec.js`:
 
 ```js
-context ('Exercise: points that roll back', function () {
-	beforeEach (() => {
-		cy.open ();
-	});
+context('Exercise: points that roll back', () => {
+  beforeEach(() => {
+    cy.open();
+  });
 
-	it ('gives the points back when the player goes back', function () {
-		this.monogatari.setting ('TypeAnimation', false);
-		this.monogatari.storage ({ points: 0 });
+  it('gives the points back when the player goes back', function() {
+    this.monogatari.setting('TypeAnimation', false);
+    this.monogatari.storage({ points: 0 });
 
-		this.monogatari.script ({
-			'Start': [
-				'Before',
-				{'Function': {
-					'Apply': function () {
-						this.storage ({ points: this.storage ('points') + 10 });
-					},
-					'Revert': function () {
-						this.storage ({ points: this.storage ('points') - 10 });
-					}
-				}},
-				'After',
-				'end'
-			]
-		});
+    this.monogatari.script({
+      'Start': [
+        'Before',
+        {'Function': {
+          'Apply': function() {
+            this.storage({ points: this.storage('points') + 10 });
+          },
+          'Revert': function() {
+            this.storage({ points: this.storage('points') - 10 });
+          },
+        }},
+        'After',
+        'end',
+      ],
+    });
 
-		cy.start ();
-		cy.proceed ();
-		cy.get ('text-box').contains ('After');
-		cy.wrap (this.monogatari).invoke ('storage', 'points').should ('equal', 10);
+    cy.start();
+    cy.proceed();
+    cy.get('text-box').contains('After');
+    cy.wrap(this.monogatari).invoke('storage', 'points').should('equal', 10);
 
-		cy.rollback ();
-		cy.get ('text-box').contains ('Before');
-		cy.wrap (this.monogatari).invoke ('state', 'step').should ('equal', 0);
-		cy.wrap (this.monogatari).invoke ('storage', 'points').should ('equal', 0);
-	});
+    cy.rollback();
+    cy.get('text-box').contains('Before');
+    cy.wrap(this.monogatari).invoke('state', 'step').should('equal', 0);
+    cy.wrap(this.monogatari).invoke('storage', 'points').should('equal', 0);
+  });
 });
 ```
 
@@ -694,53 +703,53 @@ A plain function makes `revert()` reject; `previous()` steps back, proceeds, and
 `cypress/e2e/exercises/jump-rollback.spec.js`:
 
 ```js
-context ('Exercise: rolling back across a jump', function () {
-	beforeEach (() => {
-		cy.open ();
-	});
+context('Exercise: rolling back across a jump', () => {
+  beforeEach(() => {
+    cy.open();
+  });
 
-	it ('goes back to the label the jump came from', function () {
-		this.monogatari.setting ('TypeAnimation', false);
-		this.monogatari.script ({
-			'Start': [
-				'A0',
-				'A1',
-				'jump Other',
-				'Never shown'
-			],
-			'Other': [
-				'B0',
-				'B1',
-				'end'
-			]
-		});
+  it('goes back to the label the jump came from', function() {
+    this.monogatari.setting('TypeAnimation', false);
+    this.monogatari.script({
+      'Start': [
+        'A0',
+        'A1',
+        'jump Other',
+        'Never shown',
+      ],
+      'Other': [
+        'B0',
+        'B1',
+        'end',
+      ],
+    });
 
-		cy.start ();
-		cy.proceed ();
-		cy.proceed ();
-		cy.get ('text-box').contains ('B0');
-		cy.wrap (this.monogatari).invoke ('history', 'jump').should ('deep.equal', [
-			{ source: { label: 'Start', step: 2 }, destination: { label: 'Other', step: 0 } }
-		]);
+    cy.start();
+    cy.proceed();
+    cy.proceed();
+    cy.get('text-box').contains('B0');
+    cy.wrap(this.monogatari).invoke('history', 'jump').should('deep.equal', [
+      { source: { label: 'Start', step: 2 }, destination: { label: 'Other', step: 0 } },
+    ]);
 
-		cy.proceed ();
-		cy.get ('text-box').contains ('B1');
+    cy.proceed();
+    cy.get('text-box').contains('B1');
 
-		// Back inside the label: an ordinary step back
-		cy.rollback ();
-		cy.get ('text-box').contains ('B0');
-		cy.wrap (this.monogatari).invoke ('state').its ('label').should ('equal', 'Other');
-		cy.wrap (this.monogatari).invoke ('state').its ('step').should ('equal', 0);
+    // Back inside the label: an ordinary step back
+    cy.rollback();
+    cy.get('text-box').contains('B0');
+    cy.wrap(this.monogatari).invoke('state').its('label').should('equal', 'Other');
+    cy.wrap(this.monogatari).invoke('state').its('step').should('equal', 0);
 
-		// Back at step 0: the jump history takes the game to the jump's source,
-		// the Jump action reverts and the line before it shows
-		cy.rollback ();
-		cy.get ('text-box').contains ('A1');
-		cy.wrap (this.monogatari).invoke ('state').its ('label').should ('equal', 'Start');
-		cy.wrap (this.monogatari).invoke ('state').its ('step').should ('equal', 1);
-		cy.wrap (this.monogatari).invoke ('history', 'jump').should ('deep.equal', []);
-		cy.wrap (this.monogatari).invoke ('history', 'label').should ('deep.equal', []);
-	});
+    // Back at step 0: the jump history takes the game to the jump's source,
+    // the Jump action reverts and the line before it shows
+    cy.rollback();
+    cy.get('text-box').contains('A1');
+    cy.wrap(this.monogatari).invoke('state').its('label').should('equal', 'Start');
+    cy.wrap(this.monogatari).invoke('state').its('step').should('equal', 1);
+    cy.wrap(this.monogatari).invoke('history', 'jump').should('deep.equal', []);
+    cy.wrap(this.monogatari).invoke('history', 'label').should('deep.equal', []);
+  });
 });
 ```
 
@@ -749,6 +758,8 @@ The second Back starts at step 0 of `Other`. `rollback()` finds the jump whose d
 </details>
 
 ### Exercise 4: start every new game with the declared storage
+
+2.9.0 fixed the bug this exercise is about, so do it on the `v2.8.1` tag: make the scratch copy with `git worktree add --detach ../monogatari-v2.8.1 v2.8.1` instead of `HEAD`.
 
 **What to do.** Write a spec that plays a game whose function adds `storage({ secret: 'found', player: { name: 'Zed', nickname: 'Z' } })`, reaches `end`, and checks that the storage is back to what `dist/js/storage.js` declares (`{ player: { name: '' } }`). It fails on 2.8.1. Fix `resetGame()` so it passes.
 
@@ -762,40 +773,40 @@ The second Back starts at step 0 of `Other`. `rollback()` finds the jump whose d
 `cypress/e2e/exercises/reset-storage.spec.js`:
 
 ```js
-context ('Exercise: a new game starts with the declared storage', function () {
-	beforeEach (() => {
-		cy.open ();
-	});
+context('Exercise: a new game starts with the declared storage', () => {
+  beforeEach(() => {
+    cy.open();
+  });
 
-	it ('forgets variables the last game added', function () {
-		this.monogatari.setting ('TypeAnimation', false);
-		this.monogatari.script ({
-			'Start': [
-				'One',
-				function () {
-					this.storage ({
-						secret: 'found',
-						player: { name: 'Zed', nickname: 'Z' }
-					});
-				},
-				'Two',
-				'end'
-			]
-		});
+  it('forgets variables the last game added', function() {
+    this.monogatari.setting('TypeAnimation', false);
+    this.monogatari.script({
+      'Start': [
+        'One',
+        function() {
+          this.storage({
+            secret: 'found',
+            player: { name: 'Zed', nickname: 'Z' },
+          });
+        },
+        'Two',
+        'end',
+      ],
+    });
 
-		cy.start ();
-		cy.proceed ();
-		cy.get ('text-box').contains ('Two');
-		cy.wrap (this.monogatari).invoke ('storage', 'secret').should ('equal', 'found');
+    cy.start();
+    cy.proceed();
+    cy.get('text-box').contains('Two');
+    cy.wrap(this.monogatari).invoke('storage', 'secret').should('equal', 'found');
 
-		// 'end' resets the game and shows the main menu
-		cy.proceed ();
-		cy.get ('main-screen').should ('be.visible');
+    // 'end' resets the game and shows the main menu
+    cy.proceed();
+    cy.get('main-screen').should('be.visible');
 
-		cy.wrap (this.monogatari).invoke ('storage').should ('deep.equal', {
-			player: { name: '' }
-		});
-	});
+    cy.wrap(this.monogatari).invoke('storage').should('deep.equal', {
+      player: { name: '' },
+    });
+  });
 });
 ```
 
@@ -812,6 +823,8 @@ The fix, in `resetGame()` in `src/engine/persistence.ts`, replaces the storage i
 ```
 
 `_storage` is the static field behind `storage()` (declared `@internal` on `VisualNovelEngine`). A load calls `resetGame()` before it merges the save's storage, so the same change keeps a key from the current session out of a loaded game.
+
+2.9.0 made the same change in `resetGame()`. Its tests are "Resets the storage to what the game declared" in `cypress/e2e/actions/end.spec.js` and "Loads a save without the variables of the game being played" in `cypress/e2e/components/load-screen.spec.js`.
 
 </details>
 

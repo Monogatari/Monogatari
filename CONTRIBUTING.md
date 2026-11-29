@@ -69,12 +69,16 @@ the way to contribute. So let's start!
 
 6. Make all the changes you want. Please follow the coding guidelines
    described at the end of this document while making changes to the code.
-   During development you can keep the engine and styles rebuilding
-   automatically as you edit:
+   During development you can keep the engine, its styles and the debug
+   module rebuilding into `dist/engine/` automatically as you edit:
 
    ```bash
    bun run watch
    ```
+
+   Then serve `dist/` (the starter game) to try your changes in a browser:
+   in another terminal, `cd dist && bun run serve` starts a server at
+   `http://localhost:5100` that reloads the page when a file changes.
 
    When you're ready, produce the final build (this also runs the linter
    and the TypeScript type checker):
@@ -92,6 +96,13 @@ the way to contribute. So let's start!
    bun run check    # TypeScript type check (tsc --noEmit)
    bun run test     # Cypress end-to-end tests
    ```
+
+   `bun run test` runs every spec in Google Chrome, or in Chromium when
+   Chrome isn't installed. Add `--browser firefox` (or set the
+   `MONOGATARI_CYPRESS_BROWSER` environment variable) to use another
+   browser, and `--spec cypress/e2e/actions/dialog.spec.js` to run one
+   spec. `bun run test:open` opens Cypress's window, where you pick specs
+   and watch them play.
 
    Once everything passes, commit your changes.
 
@@ -139,9 +150,9 @@ variables.
 
 ### Indentation and Whitespace
 
-Indentation should use 2 space sized Space characters.
+Indent with 2 spaces, never tabs.
 
-### Semiconlons
+### Semicolons
 
 All statements should have their respective ending semicolon.
 
@@ -161,16 +172,18 @@ You should always prefer making code more readable:
 
 ```javascript
 if (something !== true) {
-    return false;
+  return false;
 }
 ```
 
-### Use Linters
-Monogatari ships with configurations for the following linters:
-* [ESlint](https://eslint.org/)
-
-Whenever possible, make sure to use the linters and comply with the
-specified rules on these files.
+### Use the Linter
+Monogatari's code follows one style, `@aegis-framework/eslint-config`, which
+the other Aegis Framework projects use too: two spaces, no space before
+parentheses, single quotes, semicolons, braces on every block, a blank line
+around blocks, arrow functions, constants at the top of their file. `bun run
+lint` checks it on every script, and `bun run build` runs it, so a change
+that builds is formatted. `bunx eslint . --fix` applies almost all of it for
+you.
 
 There's also an `.editorconfig` file shipped so if your editor
 supports it, it should take care of some of the formatting.

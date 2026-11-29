@@ -48,7 +48,7 @@ A menu the player sees several times is the classic use:
 monogatari.characters({
   'y': {
     name: 'Yui',
-    color: '#5bcaff',
+    color: '#c28cf0',
   },
 });
 
@@ -56,7 +56,7 @@ monogatari.$('ask', {
   'Choice': {
     'Dialog': 'y What do you want to know?',
     'School': {
-      'Text': 'About the school',
+      'Text': 'About the palace',
       'Do': 'jump School',
     },
     'Town': {
@@ -77,7 +77,7 @@ monogatari.script({
   ],
 
   'School': [
-    'y The school is older than it looks.',
+    'y The palace is older than it looks.',
     '$ ask',
   ],
 
@@ -103,11 +103,11 @@ When the name starts with an underscore (`_`), the placeholder holds a function 
 monogatari.characters({
   'y': {
     name: 'Yui',
-    color: '#5bcaff',
+    color: '#c28cf0',
   },
 });
 
-monogatari.$('_greet', function (time) {
+monogatari.$('_greet', (time) => {
   if (time === 'morning') {
     return 'y Good morning!';
   }

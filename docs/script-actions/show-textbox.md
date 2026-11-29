@@ -20,13 +20,13 @@ The statement is the two words `show textbox`, in lowercase and as one word `tex
 
 ```js
 monogatari.assets('scenes', {
-  'rooftop': 'rooftop.svg',
+  'nightLight': 'night-light.jpg',
 });
 
 monogatari.characters({
   'y': {
     name: 'Yui',
-    color: '#5bcaff',
+    color: '#c28cf0',
   },
 });
 
@@ -34,7 +34,7 @@ monogatari.script({
   'Start': [
     'y Come, I want to show you something.',
     'hide textbox',
-    'show scene rooftop with fadeIn',
+    'show scene nightLight with fadeIn',
     'wait',
     'show textbox',
     'y Beautiful, isn\'t it?',
@@ -43,7 +43,7 @@ monogatari.script({
 });
 ```
 
-Put `rooftop.svg` in `assets/scenes/`. After Yui's first line, the text box disappears and the rooftop fades in. [`wait`](wait.md) holds the game until the player clicks; then the text box comes back with Yui's next line.
+Put `night-light.jpg` in `assets/scenes/`. After Yui's first line, the text box disappears and the palace at night fades in. [`wait`](wait.md) holds the game until the player clicks; then the text box comes back with Yui's next line.
 
 The text box appears at once, without an animation. If it isn't hidden, `show textbox` changes nothing.
 
@@ -53,10 +53,9 @@ The text box shows, and the game moves on to the next statement at once.
 
 ## Going back
 
-`show textbox` isn't a statement the player stops at. Going back past it hides the text box.
+`show textbox` isn't a statement the player stops at. Going back past it hides the text box again if a `hide textbox` had hidden it, and leaves it showing if it was already showing.
 
-> [!WARNING]
-> Going back past a `show textbox` hides the text box even if it wasn't hidden before. Only write `show textbox` after a `hide textbox`. Otherwise, a player who goes back past it lands on a line with no text box, and while you develop, an error dialog says *A dialog is being shown while the textbox is hidden*.
+Before 2.9.0, going back past a `show textbox` always hid the text box, even if it hadn't been hidden.
 
 A save remembers whether the text box is hidden, and loading it hides it again if it was.
 

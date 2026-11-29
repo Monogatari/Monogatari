@@ -5,142 +5,161 @@
  */
 
 [data-spoke='_narrator'] p {
-	padding-left: 0;
+  padding-left: 0;
 }
 
 [data-ui='who'] {
-	display: block;
-	width: 100%;
-	margin: 0;
-	padding: 0.5rem 1rem;
+  display: block;
+  width: 100%;
+  margin: 0;
+  padding: 0.5rem 1rem;
 }
 
 [data-ui='say'],
 [data-content="dialog"] {
-	padding: 0 1rem;
+  padding: 0 1rem;
 }
 
 [data-ui='say'] span {
-	padding: 0;
-	margin: 0;
+  padding: 0;
+  margin: 0;
 }
 
 text-box {
-	display: grid;
-	grid-template-columns: auto minmax(70%, 1fr);
-	grid-template-rows: auto 1fr;
-	grid-template-areas: "header header" "side-image text";
+  display: grid;
+  grid-template-columns: auto minmax(70%, 1fr);
+  grid-template-rows: auto 1fr;
+  grid-template-areas: "header header" "side-image text";
 
-	background-color: var(--main-color);
-	min-height: 25%;
-	max-height: 25%;
-	overflow: hidden;
-	width: 100%;
-	z-index: 10;
-	text-align: left;
-	position: absolute;
-	bottom: 0;
-	color: rgb(255, 255, 255);
+  background-color: var(--main-color);
+  min-height: 25%;
+  max-height: 25%;
+  overflow: hidden;
+  width: 100%;
+  z-index: 10;
+  text-align: start;
+  position: absolute;
+  bottom: 0;
+  color: var(--text-box-text-color);
 
-	&::after {
-		content: ' ';
-		width: 100%;
-		height: 0;
-		display: block;
-		background: linear-gradient(180deg, rgba(0, 0, 0, 0) 0%, rgba(0, 0, 0, 0.22) 85%);
-		position: fixed;
-		bottom: 0;
-		transition: all ease 0.5s;
-	}
+  &::after {
+    content: ' ';
+    width: 100%;
+    height: 0;
+    display: block;
+    background: linear-gradient(180deg, rgba(0, 0, 0, 0) 0%, rgba(0, 0, 0, 0.22) 85%);
+    position: fixed;
+    bottom: 0;
+    transition: all ease 0.5s;
+  }
 
-	&.rtl {
-		grid-template-areas: "header header" "text side-image";
-		text-align: right;
-		grid-template-columns: minmax(70%, 1fr) auto;
-	}
+  /* The rtl class puts the side image, the name and the line on the right
+     in a left-to-right page. A page in a right-to-left language already lays
+     the text box out that way, so the class changes nothing there. */
+  :where(:root:not([dir='rtl'])) &.rtl {
+    grid-template-areas: "header header" "text side-image";
+    text-align: right;
+    grid-template-columns: minmax(70%, 1fr) auto;
 
-	&[mode="nvl"] {
-		max-height: 100%;
-		height: 100%;
+    /* The type writer is a flex container: its text goes to the right end. */
+    [data-ui="say"] {
+      justify-content: flex-end;
+    }
+  }
 
-		&.unread::after {
-			height: 2rem;
-		}
+  &[mode="nvl"] {
+    max-height: 100%;
+    height: 100%;
 
-		type-writer {
-			display: block;
-			width: 100%;
-			padding: 1rem;
-			margin: 0;
-		}
-	}
+    &.unread::after {
+      height: 2rem;
+    }
 
-	p,
-	type-writer {
-		display: block;
-		width: 100%;
-		padding: 1rem;
-		margin: 0;
-	}
+    type-writer {
+      display: block;
+      width: 100%;
+      padding: 1rem;
+      margin: 0;
+    }
+  }
 
-	.fa {
-		width: auto;
-		display: inline-block;
-	}
+  p,
+  type-writer {
+    display: block;
+    width: 100%;
+    padding: 1rem;
+    margin: 0;
+  }
 
-	[data-content="character-expression"] {
-		position: unset;
-		max-width: 100%;
-		object-fit: contain;
-	}
+  .fa {
+    width: auto;
+    display: inline-block;
+  }
 
-	[data-content="name"] {
-		grid-area: header;
-		grid-column-start: text-start;
-		display: flex;
-		color: var(--character-name-color);
-	}
+  [data-content="character-expression"] {
+    position: unset;
+    max-width: 100%;
+    object-fit: contain;
+  }
 
-	[data-content="text"] {
-		grid-area: text;
-		display: flex;
-		flex-direction: column;
-		overflow-y: auto;
-		max-height: 100%;
-	}
+  [data-content="name"] {
+    grid-area: header;
+    grid-column-start: text-start;
+    display: flex;
+    color: var(--character-name-color);
+  }
 
-	[data-content="dialog"] {
-		padding: 0 1rem;
-	}
+  [data-content="text"] {
+    grid-area: text;
+    display: flex;
+    flex-direction: column;
+    overflow-y: auto;
+    max-height: 100%;
+  }
 
-	[data-content="side-image"] {
-		grid-area: side-image;
-		grid-row-start: 1;
-		place-self: center;
-		display: flex;
-		justify-content: center;
-		align-items: center;
-		max-height: 100%;
-		height: 100%;
-		overflow-y: hidden;
-		z-index: 2;
-	}
+  [data-content="dialog"] {
+    padding: 0 1rem;
+  }
 
-	&.side-image--non-independent {
-		& [data-content="side-image"] {
-			grid-row-start: 1;
-		}
+  [data-content="side-image"] {
+    grid-area: side-image;
+    grid-row-start: 1;
+    place-self: center;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    max-height: 100%;
+    height: 100%;
+    overflow-y: hidden;
+    z-index: 2;
+  }
 
-		& [data-content="name"] {
-			grid-column-start: text-start;
-		}
-	}
+  /* The side image sits next to the text only, and the name spans the whole
+     width above both. By default, the side image takes the full height of the
+     box and the name starts above the text. */
+  &.side-image--non-independent {
+    & [data-content="side-image"] {
+      grid-row-start: 2;
+    }
 
-	&.side-image--unconstrained {
-		& [data-content="side-image"] {
-			max-width: none;
-		}
-	}
+    & [data-content="name"] {
+      grid-column-start: 1;
+    }
+  }
+
+  /* The name and the text get half of the box each, the name at the bottom of
+     its half, and the side image isn't limited in width. */
+  &.side-image--unconstrained {
+    grid-template-rows: 1fr 1fr;
+
+    & [data-content="side-image"] {
+      max-width: none;
+    }
+
+    & [data-content="name"] {
+      align-items: flex-end;
+    }
+  }
 }
 
 /** Medium Screens, Tablets (601px) **/
@@ -156,29 +175,29 @@ text-box {
 
 /** Medium Screens, Tablets (601px) **/
 @media screen and (min-width: 37.56255em) {
-	text-box {
-		bottom: var(--quick-menu-height);
+  text-box {
+    bottom: var(--quick-menu-height);
 
-		&[mode="nvl"] {
-			max-height: calc(100% - var(--quick-menu-height));
-			height: calc(100% - var(--quick-menu-height));
-		}
+    &[mode="nvl"] {
+      max-height: calc(100% - var(--quick-menu-height));
+      height: calc(100% - var(--quick-menu-height));
+    }
 
-		&::after {
-			bottom: var(--quick-menu-height);
-		}
-	}
+    &::after {
+      bottom: var(--quick-menu-height);
+    }
+  }
 }
 
 /** Medium Devices, Desktops (768px)**/
 @media screen and (min-width: 48em) {
-	text-box {
-		grid-template-columns: auto minmax(80%, 1fr);
+  text-box {
+    grid-template-columns: auto minmax(80%, 1fr);
 
-		&.rtl {
-			grid-template-columns: minmax(80%, 1fr) auto;
-		}
-	}
+    :where(:root:not([dir='rtl'])) &.rtl {
+      grid-template-columns: minmax(80%, 1fr) auto;
+    }
+  }
 }
 
 /** Medium Devices, Desktops (992px)**/

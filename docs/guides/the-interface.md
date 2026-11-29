@@ -32,7 +32,7 @@ A **screen** is one full view of the game: the title screen, the game itself, th
 
 ![The starter game's title screen: an empty light gray page with the Start, Load, Settings and Help buttons in the bottom right corner|The main screen of the starter game. It has no title or picture until you add them.](../assets/guides/interface-main-screen.webp)
 
-![The game screen: Yui stands in a classroom, the text box shows her name and the line "The last bell rang ten minutes ago.", and the quick menu along the bottom reads Back, Hide, Log, Auto, Save, Load, Settings and Quit|The game screen: the text box, and the quick menu under it.](../assets/guides/interface-game-screen.webp)
+![The game screen: Yui stands in front of the Palacio de Bellas Artes, the text box shows her name and the line "Class ended ten minutes ago.", and the quick menu along the bottom reads Back, Hide, Log, Auto, Save, Load, Settings and Quit|The game screen: the text box, and the quick menu under it.](../assets/guides/interface-game-screen.webp)
 
 ### Where the screens come from
 
@@ -80,24 +80,23 @@ What the quick menu buttons do:
 | Hide | Hides the text box so the player can see the scene. The button then says Show, and pressing it brings the text box back. |
 | Log | Opens the dialog log: the lines the player has read so far. |
 | Auto | Turns auto-play on: the story moves on by itself, a few seconds after each line finishes. While it runs, the button says Stop. |
-| Skip | Meant to move through the story quickly. See the warning below. |
+| Skip | Moves through the story quickly, for lines the player has read before. Pressing it again stops. It waits at choices. |
 | Save | Opens the save screen. |
 | Load | Opens the load screen. |
 | Settings | Opens the settings screen. |
 | Quit | Asks "Do you want to quit?", then ends the game and goes back to the title screen. |
 
-> [!WARNING]
-> In Monogatari 2.8.1, the Skip button and the <kbd>S</kbd> key don't start skipping: pressing them does nothing. Setting `Skip` above `0` only makes the button appear, so leave it at `0` for now.
+Skip only shows when the `Skip` setting is above `0`: the number is how many milliseconds each line stays while skipping. [Text, Skip and Auto-play](../configuration-options/text-and-auto-play.md#skipping) has the details.
 
 ### Where menu changes go
 
 Change the menus in `js/main.js`, inside the `init` function: the part the file marks with "3. Inside the init function". By then the engine has set the menus up, including the buttons it adds on its own.
 
 ```js
-$_ready (() => {
+$_ready(() => {
   // 2. Inside the $_ready function:
 
-  monogatari.init ('#monogatari').then (() => {
+  monogatari.init('#monogatari').then(() => {
     // 3. Inside the init function:
 
     // Your menu changes go here
@@ -105,8 +104,7 @@ $_ready (() => {
 });
 ```
 
-> [!WARNING]
-> A menu change written above `$_ready` (in part 1 of `js/main.js`) stops the game from starting. The page stays empty and, while the debug module is loaded, an error dialog says "An Unknown Error Occurred" with `Cannot read properties of undefined (reading 'configuration')`. Move the change inside the `init` function.
+The menu methods also work earlier, above `$_ready` or in `js/script.js`, and the menus show the change when they first appear. The `init` function is still the place for a change that names **Gallery** or **Credits**: the engine adds those two buttons when the game starts, so before that there's nothing to remove or to add a button after. Before 2.9.0, a menu change above `$_ready` stopped the game from starting, so a game that must run on an older version keeps its menu changes inside `init`.
 
 Each button is named by its **label key**: the word in its `string` property, like `Start` or `Settings`. The menus use these names to find buttons. The quick menu's names are `Back`, `Hide`, `Log`, `AutoPlay`, `Skip`, `Save`, `Load`, `Settings` and `Quit`. The buttons the engine adds to the main menu are `Gallery` and `Credits`.
 
@@ -141,7 +139,7 @@ monogatari.component('main-menu').addButtonAfter('Load', {
   });
   ```
 
-  Add it to every language your game offers. A key with no text in the player's language shows a button that says "undefined", and while you develop, an error dialog that says `Translation for string "Options" could not be found`.
+  Add it to every language your game offers. A key with no text in the player's language shows the English text, and one no language has shows a button that says "undefined"; while you develop, either opens an error dialog that says `Translation for string "Options" could not be found`.
 - `data` becomes the button's `data-` attributes. `action: 'open-screen'` with `open: 'settings'` opens the screen named `settings`; any name from [the screens table](#the-screens) works.
 - `icon` (optional) puts an icon before the label, named with the classes of a free Font Awesome icon, like `icon: 'fas fa-globe'`. The quick menu's buttons all have one. See [Icons](../style-and-design/icons.md).
 
@@ -209,7 +207,7 @@ Put it above `$_ready` in `js/main.js`. For a game in several languages, do it f
 
 ## The title screen
 
-![The title screen with a rooftop at sunset as its background picture, the white title "After the Bell" at the top, and New Game, Load, Extras, Settings and Website in the menu|The title screen after the changes in this section and the ones above: a title, a background picture, and a menu with new buttons.](../assets/guides/interface-custom-main-menu.webp)
+![The title screen with the Palacio de Bellas Artes in the afternoon as its background picture, the white title "After the Bell" at the top, and New Game, Load, Extras, Settings and Website in the menu|The title screen after the changes in this section and the ones above: a title, a background picture, and a menu with new buttons.](../assets/guides/interface-custom-main-menu.webp)
 
 ### Add a title
 
@@ -248,7 +246,7 @@ Register the track as music in `js/script.js` and name it in the `MainScreenMusi
 
 ```js
 // js/script.js
-monogatari.assets ('music', {
+monogatari.assets('music', {
   'title-theme': 'title-theme.mp3',
 });
 ```
@@ -270,7 +268,7 @@ The settings screen has the four volumes (music, sound effects, voices and video
 
 ![The settings screen: the Audio column with Music, Sound, Voice and Video volume sliders on the left, and the Text Speed and Auto Play Speed sliders on the right|The settings screen of the starter game.](../assets/guides/interface-settings-screen.webp)
 
-The values the game starts with are the **player preferences** in `js/options.js` (`monogatari.preferences({ … })`): the starting volumes, text speed and auto-play speed. See [Player Preferences](../configuration-options/player-preferences.md) for each one. The Text Speed slider sets the pause between letters, so the text types out faster with the slider to the left and slower to the right.
+The values the game starts with are the **player preferences** in `js/options.js` (`monogatari.preferences({ … })`): the starting volumes, text speed and auto-play speed. See [Player Preferences](../configuration-options/player-preferences.md) for each one. The text types out faster with the Text Speed slider further right.
 
 To hide a setting, hide its row in `style/main.css`. Each row has a `data-settings` attribute: `audio`, `text-speed`, `auto-play-speed`, `language` and `resolution`. This hides the auto-play speed:
 
@@ -335,12 +333,13 @@ These keys work while the story plays. None of them work while the player types 
 | <kbd>Space</kbd> or <kbd>→</kbd> | Next line. |
 | <kbd>←</kbd> | Back one step (only while `AllowRollback` is `true`). |
 | <kbd>H</kbd> | Hide or show the text box. |
+| <kbd>S</kbd> | Start or stop skipping (only while the `Skip` setting is above `0`). |
 | <kbd>Esc</kbd> | Open the settings screen, and from the settings screen, go back to the game. |
 | <kbd>Shift</kbd> + <kbd>S</kbd> | Open the save screen. |
 | <kbd>Shift</kbd> + <kbd>L</kbd> | Open the load screen. |
 | <kbd>Shift</kbd> + <kbd>Q</kbd> | Quit, after the player confirms. |
 
-The help screen also lists <kbd>A</kbd> for auto-play and <kbd>S</kbd> for skipping. In 2.8.1 neither key does anything: auto-play has no key, and skipping doesn't start (see [The menus](#the-menus)).
+When the game allows skipping (`Skip` above `0`), the help screen also lists <kbd>S</kbd> for it (see [The menus](#the-menus)). Auto-play has no key; before 2.9.0 the help screen listed an <kbd>A</kbd> key for it that did nothing.
 
 On the menus, <kbd>Tab</kbd> moves between buttons and <kbd>Enter</kbd> presses one. <kbd>Space</kbd> doesn't press a button: during the game it moves the story on instead, even when a quick menu button has the focus.
 

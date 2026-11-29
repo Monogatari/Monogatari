@@ -17,7 +17,7 @@ Your game's story is its **script**, in `js/script.js`. A script is a set of **l
 ```js
 monogatari.script({
   'Start': [
-    'show scene classroom with fadeIn',
+    'show scene afternoon with fadeIn',
     'y Good morning.',
     {
       'Choice': {
@@ -38,11 +38,11 @@ monogatari.script({
 
 A statement is one of three things:
 
-- **text**, such as `'show scene classroom with fadeIn'` or `'y Good morning.'`;
+- **text**, such as `'show scene afternoon with fadeIn'` or `'y Good morning.'`;
 - **an object** with one key, such as `{ 'Choice': { … } }`;
 - **a function**, which runs your own JavaScript (see [Functions](javascript.md)).
 
-Each kind of statement is run by an **action**: the part of the engine that knows how to show a scene, a line of dialog or a choice. The pages in this section describe the 36 actions that come with Monogatari 2.8.1.
+Each kind of statement is run by an **action**: the part of the engine that knows how to show a scene, a line of dialog or a choice. The pages in this section describe the 36 actions that come with Monogatari 2.9.0.
 
 ## How a statement finds its action
 
@@ -52,9 +52,9 @@ Each kind of statement is run by an **action**: the part of the engine that know
 2. the built-in actions;
 3. [Dialog](dialogs.md), last.
 
-The first action that understands the statement runs it. Dialog understands any text, so a statement no other action wants is shown as a line of narration: a typo like `'shw scene classroom'` shows up on screen as text.
+The first action that understands the statement runs it. Dialog understands any text, so a statement no other action wants is shown as a line of narration: a typo like `'shw scene afternoon'` shows up on screen as text.
 
-Statements are case-sensitive: `'Show scene classroom'` is a line of narration too.
+Statements are case-sensitive: `'Show scene afternoon'` is a line of narration too.
 
 The first word of a dialog line is a character's id, and the other actions are asked first. A character whose id is `end`, `jump`, `clear`, `next`, `wait`, `play`, `stop`, `pause`, `gallery`, `preload`, `unload`, `vibrate` or `$` can't speak: its lines run that action instead. A character whose id is `centered`, `nvl` or `narrator` takes that word's place, so it no longer means centered text, NVL or the narrator. Pick other ids.
 
@@ -73,7 +73,9 @@ Text statements can use the game's variables (kept with `monogatari.storage()`, 
 
 They're replaced before the statement is matched, so a variable can name an asset, a label or a character: `'show scene {{place}}'`, `'jump Day{{day}}'`. See [Variables and storage](../guides/variables-and-storage.md) for declaring and changing variables.
 
-A variable that doesn't exist empties the whole statement. While you develop, an error dialog opens (*Variable "{{nobody}}" does not exists in your storage*), and the game shows an empty line of narration in its place.
+A variable that doesn't exist stays in the statement as written, braces included. While you develop, an error dialog opens (*Variable "{{nobody}}" does not exist in your storage*). In a line of dialog the player sees `{{nobody}}`; in another statement, the statement usually fails on it (`'jump {{nobody}}'` looks for a label named `{{nobody}}`).
+
+In a line of dialog, a character's name, a choice, a message or an input, a variable's value is shown as text: HTML tags in it show as written instead of styling the text. The statement's own words keep their HTML.
 
 **What the game state records.** A statement that shows something on screen (a scene, an image, a character, a canvas, particles, a video) is recorded in the game state as you wrote it, with its `{{variables}}` still in it. Loading a save replaces them again with the values the variables have then. So `'show character y {{mood}}'` run while `mood` is `'happy'`, saved after `mood` changed to `'sad'`, comes back from the save with the `sad` sprite.
 
@@ -94,8 +96,7 @@ Some statements can't be gone back past. The player stays where they are, and th
 - a plain function statement (use a `{ 'Function': … }` statement with a `Revert` instead);
 - `end`;
 - a choice whose picked option has an `onChosen` but no `onRevert`;
-- an input without a `Revert` function;
-- a `show canvas` whose canvas was hidden by your own code instead of a `hide canvas` statement.
+- an input without a `Revert` function.
 
 The `AllowRollback` setting (`true` by default) turns going back on or off; when it's `false`, the **Back** button is removed. See [Configuration](../configuration-options/README.md).
 
@@ -105,17 +106,21 @@ The starter game's `index.html` loads the **debug module**, `engine/debug/debug.
 
 The debug module doesn't check your script in advance: it reports a mistake when the game reaches the statement. Without `debug.js` in `index.html`, or with the debug level at `0`, no dialog opens, and the statement fails silently. More details, and what to do about each error, are in [Diagnosing errors](../help/diagnosing-errors.md); the console is covered in [When something goes wrong](../start-here/when-something-goes-wrong.md).
 
-> [!NOTE]
-> The error dialog lists community forums under "Need More Help?". They no longer exist; use the GitHub issues link it also shows.
-
 ## When a statement fails
 
-A statement fails when the engine can't run it: a jump to a label that doesn't exist, hiding an image that isn't shown, an object statement no action knows. What the player sees depends on how the game reached it:
+A statement fails when the engine can't run it: a jump to a label that doesn't exist, hiding an image that isn't shown, an object statement no action knows. The error dialog says what went wrong and names the statement's label and step. When the statement's action has no message of its own for the problem, the dialog is **A statement failed**, with the action's name and the error's message.
 
-- **Reached by a click** (the statement before it waited for the player, like a line of dialog): the game stops responding. Clicks, the advance keys and **Back** do nothing until the page is reloaded; loading a save doesn't fix it.
-- **Reached on its own** (the statement before it moved on by itself, like a scene change): the game stops on the failed statement. The next click goes on to the statement after it.
+Once the player closes the dialog, the game waits on the failed statement:
 
-Either way, fix the statement: the error dialog, when there is one, names its label and step.
+- **The next click** goes on with the statement after it.
+- **Back** goes back to the line before it, and later, going back from further on steps over the failed statement.
+
+A label that runs out of statements (it has no `end` or `jump` at the end) shows **The label "…" ran out of statements** and stays on its last line. Back still works from there.
+
+Fix the statement either way. Without the debug module there is no dialog: the game skips the statement, and the player never learns what was meant to happen.
+
+> [!NOTE]
+> Before 2.9.0, a statement that failed right after a click stopped the game: clicks, the advance keys and **Back** did nothing until the page was reloaded.
 
 ## Every action
 

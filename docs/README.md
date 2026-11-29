@@ -9,9 +9,11 @@ style: styles/docs.css
 
 Monogatari is a free, open-source engine for visual novels: stories told with pictures, text, music and the player's choices. A Monogatari game is a web page, so it plays in a web browser, and you make one by editing a few text files.
 
-![A classroom with a window and a chalkboard. Yui, a girl with long purple hair, stands in the middle. Two buttons read "Read the first page" and "Find its owner", and the text box at the bottom shows Yui asking "What should we do with it?"|A choice in After the Bell, the short story you write in Start Here.](assets/start-here/choice.webp)
+![The Palacio de Bellas Artes in the afternoon light, at the end of a stone path. Yui, a girl with long purple hair, stands in the middle, looking worried. Two buttons read "Read the first page" and "Find its owner", and the text box at the bottom shows Yui asking "What should we do with it?"|A choice in After the Bell, the short story you write in Start Here.](assets/start-here/choice.webp)
 
-These docs describe Monogatari v2, version 2.8.1. If your game was made with version 1.4.1, read [Upgrading](upgrading/README.md) first.
+The pictures here and in the tutorial, the Palacio de Bellas Artes and the characters Yui and Mio, are by [Queen BeeBee](https://queenbeebee.carrd.co/). Every expression and layer of Yui and Mio is in [`monogatari-characters-v2.9.0.zip`](https://storage.monogatari.io/releases/monogatari-characters-v2.9.0.zip). Her pictures are for your own free games, under [their terms](help/faq.md#can-i-use-yui-mio-and-the-tutorials-backgrounds-in-my-game): always credit Queen BeeBee, and never use them with AI or in anything that makes money.
+
+These docs describe Monogatari v2, version 2.9.0. If your game was made with an older version (2.8, or 1.4.1), read [Upgrading](upgrading/README.md) first.
 
 ## Where do you start
 
@@ -24,7 +26,7 @@ These docs describe Monogatari v2, version 2.8.1. If your game was made with ver
 - **[I want to extend the engine](extending/README.md)**
   You write JavaScript and want your own statements or interface pieces. Extending Monogatari and the Engine API are for you.
 - **[I work on Monogatari itself](maintainers/README.md)**
-  You cloned the repository to fix the engine or release a new 2.8 version. Working on Monogatari explains how it's laid out, built and tested.
+  You cloned the repository to fix the engine or release a new version of Monogatari 2. Working on Monogatari explains how it's laid out, built and tested.
 
 </div>
 
@@ -41,7 +43,7 @@ These docs describe Monogatari v2, version 2.8.1. If your game was made with ver
 | [Extending Monogatari](extending/README.md) | Your own actions and components, changes to the built-in ones, interface translations, and the libraries the engine is built on. |
 | [Engine API](engine-api/README.md) | Every method, property and event of the `monogatari` object, and using the engine with a bundler. |
 | [Help](help/README.md) | The error dialogs explained, fixes for common problems, and where to ask. |
-| [Upgrading](upgrading/README.md) | What changed for games made with version 1.4.1. |
+| [Upgrading](upgrading/README.md) | What to change in a game made with 2.8, or with version 1.4.1. |
 | [Working on Monogatari](maintainers/README.md) | For people who work on the engine: a learning path, the architecture, each part of the engine, the tests and the release process. |
 
 ## A map of the docs
@@ -148,6 +150,7 @@ When something goes wrong.
 - FAQ
 
 ## Upgrading
+- From 2.8
 - From v1.4.1
 
 ## Working on Monogatari

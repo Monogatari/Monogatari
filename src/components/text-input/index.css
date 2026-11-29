@@ -5,66 +5,66 @@
  */
 
 text-input {
-	div {
-		width: auto;
-		padding: 1rem;
-	}
+  div {
+    width: auto;
+    padding: 1rem;
+  }
 
-	small {
-		margin: 0.5rem auto;
-	}
+  small {
+    margin: 0.5rem auto;
+  }
 
-	[data-content="message"] {
-		font-size: 1rem;
-	}
+  [data-content="message"] {
+    font-size: 1rem;
+  }
 
-	button {
-		width: 3.5rem;
-		height: 2rem;
-		font-size: 1rem;
-		padding: 0;
-	}
+  button {
+    width: 3.5rem;
+    height: 2rem;
+    font-size: 1rem;
+    padding: 0;
+  }
 
-	input {
-		background-color: #eee;
-		min-width: 50%;
-	}
+  input {
+    background-color: #eee;
+    min-width: 50%;
+  }
 
-	textarea {
-		resize: both;
-		width: 100%;
-	}
+  textarea {
+    resize: both;
+    width: 100%;
+  }
 
-	.input-pair {
-		display: flex;
-		justify-content: center;
-		align-items: center;
+  .input-pair {
+    display: flex;
+    justify-content: center;
+    align-items: center;
 
-		& [type="checkbox"] {
-			display: block;
-			appearance: checkbox;
-			min-width: auto;
-		}
+    & [type="checkbox"] {
+      display: block;
+      appearance: checkbox;
+      min-width: auto;
+    }
 
-		& [type="radio"] {
-			display: block;
-			appearance: radio;
-			min-width: auto;
-		}
-	}
+    & [type="radio"] {
+      display: block;
+      appearance: radio;
+      min-width: auto;
+    }
+  }
 }
 
 /** Medium Screens, Tablets (601px) **/
 @media screen and (min-width: 37.56255em) {
-	text-input {
+  text-input {
 
-		button {
-			width: 5rem;
-			height: 3rem;
-		}
+    button {
+      width: 5rem;
+      height: 3rem;
+    }
 
-		[data-content="message"] {
-			font-size: 1.5rem;
-		}
-	}
+    [data-content="message"] {
+      font-size: 1.5rem;
+    }
+  }
 }

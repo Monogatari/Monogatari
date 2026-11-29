@@ -1,7 +1,8 @@
-import Action from './../lib/Action';
 import { ActionApplyResult, ActionRevertResult } from '../lib/types';
+import Action from './../lib/Action';
 export declare class Dialog extends Action {
     static id: string;
+    static escapeInterpolatedValues: boolean;
     static shouldProceed(): Promise<void>;
     static willProceed(): Promise<void>;
     static willRollback(): Promise<void>;
@@ -21,6 +22,11 @@ export declare class Dialog extends Action {
     image: string | undefined;
     expression: string | undefined;
     id: string;
+    /**
+     * The position an NVL line is shown for when it's not the statement the
+     * game is on (a line shown again while going back).
+     */
+    private _nvlPosition;
     constructor(args: string[]);
     willApply(): Promise<void>;
     _handleCustomClasses(element: HTMLElement | undefined): void;

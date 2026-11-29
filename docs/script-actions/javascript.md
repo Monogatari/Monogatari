@@ -14,17 +14,17 @@ A function in the script runs your own JavaScript when the story reaches it: cha
 
 ```js
 // A plain function
-function () {
+function() {
   // your code
 },
 
 // A function the player can go back over
 {
   'Function': {
-    'Apply': function () {
+    'Apply': function() {
       // your code
     },
-    'Revert': function () {
+    'Revert': function() {
       // undo what Apply did
     },
   },
@@ -53,13 +53,13 @@ Returning a statement such as `'jump Ending'` doesn't run it: the engine never r
 
 ```js
 monogatari.characters({
-  'y': { name: 'Yui', color: '#5bcaff' },
+  'y': { name: 'Yui', color: '#c28cf0' },
 });
 
 monogatari.script({
   'Start': [
     'y Let\'s see how much money we have.',
-    function () {
+    function() {
       this.storage({ gold: this.storage('gold') + 10 });
     },
     'y We have {{gold}} coins now.',
@@ -83,7 +83,7 @@ After the first line, the next click runs the function and shows *We have 10 coi
 Return `false` to stop on the function until the player clicks, for example to let the player take in something your code changed:
 
 ```js
-function () {
+function() {
   document.body.style.filter = 'grayscale(1)';
   return false;
 },
@@ -96,7 +96,7 @@ The whole game turns grey, and the next click goes on. Going back doesn't undo i
 A function that returns a Promise holds the game until it resolves: the player can't click on, and auto-play waits.
 
 ```js
-function () {
+function() {
   return new Promise((resolve) => {
     setTimeout(resolve, 2000);
   });
@@ -110,7 +110,7 @@ The game waits two seconds, then goes on to the next statement. For a pause with
 Define the function once in `js/script.js`, above `monogatari.script(…)`, and use its name as a statement wherever you need it:
 
 ```js
-const addGold = function () {
+const addGold = function() {
   this.storage({ gold: this.storage('gold') + 10 });
 };
 
@@ -136,10 +136,10 @@ monogatari.script({
     'y Here, take this.',
     {
       'Function': {
-        'Apply': function () {
+        'Apply': function() {
           this.storage({ gold: this.storage('gold') + 10 });
         },
-        'Revert': function () {
+        'Revert': function() {
           this.storage({ gold: this.storage('gold') - 10 });
         },
       },
@@ -160,14 +160,14 @@ See the table under [Syntax](#syntax): the function's return value decides. Whil
 
 ## Going back
 
-- **A plain function** can't be gone back over. Going back from the line after it types that line again, and the player stays there.
+- **A plain function** can't be gone back over. Going back from the line after it types that line again, and the player stays there. One that threw an error is stepped over, since it didn't finish.
 - **A `Function` object** runs its `Revert` and continues back to the line before, unless `Revert` returns `false`. Without a `Revert`, going back over it opens an error dialog, then continues.
 
 ## What the debug module reports
 
 | Dialog title | When | What happens |
 | --- | --- | --- |
-| `An error occurred while trying to run a Function.` | A plain function threw an error or returned a rejected Promise. The dialog shows the error message. | The game is stuck: clicks do nothing until the page is reloaded. Fix the function. |
+| `An error occurred while trying to run a Function.` | A plain function threw an error or returned a rejected Promise. The dialog shows the error message. | The game waits there, and the next click goes on with the statement after the function. Fix the function. |
 | `An error occurred while trying to revert a Reversible Function.` (the text under it names `Apply`) | `Apply` threw an error or returned a rejected Promise. | The game moves on. |
 | `An error occurred while trying to revert a Reversible Function.` (the text under it names `Revert`) | `Revert` threw an error, returned a rejected Promise, or is missing. | Going back continues. |
 

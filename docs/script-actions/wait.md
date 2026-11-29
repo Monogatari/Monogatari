@@ -16,7 +16,7 @@ description: Pause the script for a number of milliseconds, or until the player 
 
 | Part | Type | Default | What it does |
 | --- | --- | --- | --- |
-| `<milliseconds>` | whole number | none: wait for a click | How long to wait, in milliseconds (1000 is one second). Only whole milliseconds count: `wait 1.5` waits 1 ms. A word that isn't a number also waits for a click, without an error dialog. |
+| `<milliseconds>` | whole number | none: wait for a click | How long to wait, in milliseconds (1000 is one second). Only whole milliseconds count: `wait 1.5` waits 1 ms. A word that isn't a number, like `wait 5s`, opens an error dialog, then waits for a click. |
 
 ## Pause for a moment
 
@@ -24,7 +24,7 @@ description: Pause the script for a number of milliseconds, or until the player 
 monogatari.characters({
   'y': {
     name: 'Yui',
-    color: '#5bcaff',
+    color: '#c28cf0',
   },
 });
 
@@ -32,7 +32,7 @@ monogatari.script({
   'Start': [
     'y The truth is...',
     'wait 2000',
-    'y I\'ve always liked this school.',
+    'y I\'ve always liked this place.',
     'end',
   ],
 });
@@ -44,8 +44,8 @@ Waits also time a run of statements that don't stop for the player, such as scen
 
 ```js
 monogatari.assets('scenes', {
-  'classroom': 'classroom.svg',
-  'rooftop': 'rooftop.svg',
+  'afternoon': 'afternoon.jpg',
+  'nightLight': 'night-light.jpg',
 });
 
 monogatari.assets('sounds', {
@@ -54,18 +54,18 @@ monogatari.assets('sounds', {
 
 monogatari.script({
   'Start': [
-    'show scene classroom with fadeIn',
+    'show scene afternoon with fadeIn',
     'wait 1500',
     'play sound bell',
     'wait 3000',
-    'show scene rooftop with fadeIn',
-    'y Finally, lunch.',
+    'show scene nightLight with fadeIn',
+    'y The lamps are on.',
     'end',
   ],
 });
 ```
 
-Put the scenes in `assets/scenes/` and `bell.mp3` in `assets/sounds/`. The classroom fades in, the bell rings a moment later, and three seconds after that the rooftop shows with Yui's line. The bell only rings in a served game: see [Play Sound](play-sound.md).
+Put the scenes in `assets/scenes/` and `bell.mp3` in `assets/sounds/`. The palace fades in in the afternoon, the bell rings a moment later, and three seconds after that the palace at night shows with Yui's line.
 
 ## Wait for a click
 
@@ -73,14 +73,14 @@ Put the scenes in `assets/scenes/` and `bell.mp3` in `assets/sounds/`. The class
 
 ```js
 monogatari.assets('scenes', {
-  'rooftop': 'rooftop.svg',
+  'nightLight': 'night-light.jpg',
 });
 
 monogatari.script({
   'Start': [
     'y Come, I want to show you something.',
     'hide textbox',
-    'show scene rooftop with fadeIn',
+    'show scene nightLight with fadeIn',
     'wait',
     'show textbox',
     'y Beautiful, isn\'t it?',
@@ -108,7 +108,11 @@ During a timed wait that follows a line the player clicked past, **Back** does n
 
 ## What the debug module reports
 
-Nothing. A time that isn't a number makes `wait` wait for a click, without an error dialog.
+| Dialog title | When | What to do |
+| --- | --- | --- |
+| `The specified time was not an integer` | The word after `wait` isn't a number: `'wait 5s'`, `'wait soon'`. The dialog names the statement. Once it's closed, the game waits for a click, as `wait` with no time does, so a released game (without the debug module) behaves the same. | Write the time as a number of milliseconds: `'wait 5000'`. |
+
+Before 2.9.0, no dialog showed for this.
 
 ## Related pages
 

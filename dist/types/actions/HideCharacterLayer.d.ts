@@ -1,5 +1,5 @@
-import Action from './../lib/Action';
 import { ActionApplyResult, ActionRevertResult } from '../lib/types';
+import Action from './../lib/Action';
 export declare class HideCharacterLayer extends Action {
     static id: string;
     static _experimental: boolean;

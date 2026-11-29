@@ -1,11 +1,12 @@
-import Action from './../lib/Action';
 import { Util } from '@aegis-framework/artemis';
-import { ActionRevertResult } from '../lib/types';
-import type TimerDisplayComponent from './../components/timer-display';
+
 import type TextInputComponent from './../components/text-input';
+import type TimerDisplayComponent from './../components/timer-display';
+import { FancyError } from '../lib/FancyError';
+import { ActionRevertResult } from '../lib/types';
+import Action from './../lib/Action';
 
 export class InputModal extends Action {
-
   static override id = 'Input';
   static override blocking = false;
 
@@ -49,7 +50,7 @@ export class InputModal extends Action {
     }
   }
 
-  static override async shouldProceed(_options?: { userInitiated?: boolean; skip?: boolean; autoPlay?: boolean; }): Promise<void> {
+  static override async shouldProceed(_options?: { userInitiated?: boolean; skip?: boolean; autoPlay?: boolean }): Promise<void> {
     if (InputModal.blocking) {
       throw new Error('Waiting for user input');
     }
@@ -67,47 +68,42 @@ export class InputModal extends Action {
 
   constructor({ Input }: any) {
     super();
-    this.statement = Input;
 
-    if (typeof this.statement.Validation !== 'function') {
-      this.statement.Validation = () => true;
+    // The action works on a copy with the defaults filled in, so the
+    // script's own object stays as it was written.
+    this.statement = {
+      ...Input,
+      Validation: typeof Input.Validation === 'function' ? Input.Validation : () => true,
+      Save: typeof Input.Save === 'function' ? Input.Save : () => true,
+      Warning: typeof Input.Warning === 'string' ? Input.Warning : '',
+      actionString: typeof Input.actionString === 'string' ? Input.actionString : 'OK',
+      Class: typeof Input.Class === 'string' ? Input.Class : '',
+      Default: ['string', 'number'].indexOf(typeof Input.Default) === -1 || Input.Default === '' ? null : Input.Default,
+      Type: typeof Input.Type === 'string' ? Input.Type : 'text',
+      Options: typeof Input.Options !== 'object' || Input.Options === null ? [] : Input.Options,
+      Timer: typeof Input.Timer !== 'object' ? null : Input.Timer,
+      Attributes: typeof Input.Attributes !== 'object' ? {} : Input.Attributes,
+    };
+  }
+
+  /**
+   * Run the game's Validation function and pass on what it returned. A
+   * result that is neither true, false nor a Promise refuses the value
+   * without telling the player why, so the developer gets a dialog.
+   */
+  validate(value: unknown): unknown {
+    const result = (this.statement.Validation as (...args: unknown[]) => unknown).call(this.engine, value);
+    const isPromise = result !== null && typeof result === 'object' && typeof (result as Promise<unknown>).then === 'function';
+
+    if (typeof result !== 'boolean' && !isPromise) {
+      FancyError.show('action:input:invalid_validation_result', {
+        result: String(result),
+        label: this.engine.state('label'),
+        step: this.engine.state('step'),
+      });
     }
 
-    if (typeof this.statement.Save !== 'function') {
-      this.statement.Save = () => true;
-    }
-
-    if (typeof this.statement.Warning !== 'string') {
-      this.statement.Warning = '';
-    }
-
-    if (typeof this.statement.actionString !== 'string') {
-      this.statement.actionString = 'OK';
-    }
-
-    if (typeof this.statement.Class !== 'string') {
-      this.statement.Class = '';
-    }
-
-    if (['string', 'number'].indexOf(typeof this.statement.Default) === -1 || this.statement.Default === '') {
-      this.statement.Default = null;
-    }
-
-    if (typeof this.statement.Type !== 'string') {
-      this.statement.Type = 'text';
-    }
-
-    if (typeof this.statement.Options !== 'object' || this.statement.Options === null) {
-      this.statement.Options = [];
-    }
-
-    if (typeof this.statement.Timer !== 'object') {
-      this.statement.Timer = null;
-    }
-
-    if (typeof this.statement.Attributes !== 'object') {
-      this.statement.Attributes = {};
-    }
+    return result;
   }
 
   override async apply(): Promise<void> {
@@ -115,35 +111,37 @@ export class InputModal extends Action {
 
     const input = document.createElement('text-input') as TextInputComponent;
 
-    const { Text, Warning, Save, Validation, actionString, Class, Type, Options, Default, Timer, Attributes } = this.statement;
+    const { Text, Warning, Save, actionString, Class, Type, Options, Default, Timer, Attributes } = this.statement;
 
     input.setProps({
-      text: this.engine.replaceVariables(Text),
+      text: this.engine.replaceVariables(Text, { escapeValues: true }),
       type: Type,
       options: Options,
       default: Default,
       warning: Warning,
       onSubmit: Save,
-      validate: Validation,
+      validate: (value: string | string[]) => this.validate(value) as boolean | Promise<boolean>,
       attributes: Attributes,
       actionString,
-        callback: () => {
+      callback: () => {
         const timer = this.engine.global('_InputTimer');
 
         if (typeof timer !== 'undefined' && timer !== null) {
           if (timer.props?.timer) {
             clearTimeout(timer.props.timer);
           }
+
           if (timer.parentNode !== null && timer.element) {
             timer.element().remove();
           }
+
           this.engine.global('_InputTimer', null);
         }
 
         InputModal.blocking = false;
         this.engine.proceed({ userInitiated: true, skip: false, autoPlay: false });
       },
-      classes: Class.trim()
+      classes: Class.trim(),
     });
 
     if (Timer !== null) {

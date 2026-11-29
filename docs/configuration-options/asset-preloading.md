@@ -29,17 +29,17 @@ Preloading runs once, after the game has set itself up and before its first scre
 - the game was opened from a file;
 - the game runs as a desktop app (Electron or Electrobun) or a Cordova app, where the files are already on the device.
 
-![A light gray screen with the title Loading, an empty bar and the text "Wait while the assets are loaded"|The loading screen while the game preloads.](../assets/configuration/loading-screen.webp)
+![A light gray screen with the title Loading, a bar filled a little over half way and the text "Wait while the assets are loaded"|The loading screen while the game preloads, five of its eight files in.](../assets/configuration/loading-screen.webp)
 
-The loading screen shows **Loading**, a bar and **Wait while the assets are loaded**. In 2.8.1 the bar stays empty while the files load. The screen closes when every file has loaded.
+The loading screen shows **Loading**, a bar and **Wait while the assets are loaded**. The bar fills as each file arrives, and the screen closes when every file has finished.
 
-If a file can't be loaded, because it's missing or misspelled, preloading stops there: the game moves on to its first screen at once and the browser's console shows the error. The game still plays, and a missing file shows up again when the story uses it.
+If a file can't be loaded, because it's missing or misspelled, the others still load. When they're all done, the game moves on to its first screen, the browser's console shows the error for each file that failed, and, with the debug file loaded, an error dialog lists them: *Some of your game's files could not be preloaded* (see [Diagnosing Errors](../help/diagnosing-errors.md#files-music-and-saving)). The game still plays, and a missing file is asked for again when the story uses it.
 
 ## Choose what to preload
 
 ### Without a `default` block: every asset
 
-By default, the game preloads every file it knows about: each asset of every kind you registered with `monogatari.assets()` (music, voices, sounds, videos, images, scenes, gallery) and each sprite and expression of every character. Images are downloaded and decoded; other files are downloaded so the browser has them in its cache.
+By default, the game preloads every file it knows about: each asset of every kind you registered with `monogatari.assets()` (music, voices, sounds, videos, images, scenes, gallery) and each sprite, expression and layer of every character, plus a `default_expression` that names a file rather than one of the character's expressions. A file declared twice, like a sprite that is also an expression, is downloaded once. Images are downloaded and decoded; other files are downloaded so the browser has them in its cache.
 
 This is the right choice for a small game. For a large one, the loading screen may take long, and every video is downloaded before the main menu.
 
@@ -49,14 +49,14 @@ A `default` block, set up with the [`preload` action](../script-actions/preload.
 
 ```js
 monogatari.action('Preload').blocks({
-	'default': {
-		'scenes': ['classroom'],
-		'music': ['afternoon'],
-		'sounds': ['bell'],
-		'characters': {
-			'y': ['normal', 'happy']
-		}
-	}
+  'default': {
+    'scenes': ['afternoon'],
+    'music': ['theme'],
+    'sounds': ['bell'],
+    'characters': {
+      'y': ['happy', 'smiling'],
+    },
+  },
 });
 ```
 
@@ -70,11 +70,13 @@ Put it in `js/script.js`, next to your assets. The block's lists hold the names 
 
 Use these keys exactly. A singular key such as `'sound'` is skipped, with **Preload: No loader registered for category "sound" in default block** in the console. Videos and the gallery can't be in a `default` block.
 
+A name that isn't declared (a typo, a file name such as `'afternoon.jpg'` instead of the name `'afternoon'`, or a sprite the character doesn't have) has nothing to load, and is skipped. While you develop, the dialog **The preload block "default" names files your game never declared** lists every such name, and the console lists them too. Before 2.9.0 they were skipped without a word.
+
 ### Turn preloading off
 
 ```js
 monogatari.settings({
-	'Preload': false
+  'Preload': false,
 });
 ```
 
@@ -88,54 +90,50 @@ The game registers it when `ServiceWorkers` is `true` and the game is served ove
 
 | Where the game runs | Console message |
 | :--- | :--- |
-| Opened from a file | **Service Workers are not available when opening the index.html file directly in your browser.** … |
-| Served over plain `http://` from another address (a computer on your network, for example) | **Service Workers are not available in this browser or have been disabled in the engine configuration.** … |
+| Opened from a file | **Offline play is off: browsers only run the service worker (service-worker.js) for a game served over https, or from localhost or 127.0.0.1 on your own computer, not for an index.html opened from a file.** … |
+| Served over plain `http://` from another address (a computer on your network, for example) | **Offline play is off: browsers only run the service worker (service-worker.js) for a game served over https, or from localhost or 127.0.0.1 on your own computer. This page comes over plain http from another address, so the game needs a connection to play.** … |
+| A browser without service workers, or with them turned off in its settings | **Offline play is off: this browser doesn't run service workers (service-worker.js), or they are turned off in its settings, so the game needs a connection to play.** |
 | Desktop or Cordova app | Nothing: the app doesn't use it. |
 
 ### What it does with each file
 
 | Files | What the service worker does |
 | :--- | :--- |
-| The files in its `files` list | Stores them when it installs, on the first visit: `index.html`, the engine, your `js` and `style` files, the manifest and the icons. |
-| Pages (`index.html`) | Asks the network first, and uses its copy when the player is offline. |
-| Files under `/assets/`, when the game is at the front of its website (`https://example.com/assets/…`) | Uses its copy when it has one, and only asks the network for files it doesn't have yet. |
-| Other `.js` and `.css` files | Answers with its copy and refreshes the copy in the background, for the next visit. |
-| Everything else | Asks the network first, and uses its copy when offline. |
+| The files in its `FILES` list | Stores them when it installs, on the first visit: `index.html`, the engine, your `js` and `style` files, the manifest and the icons. A file in the list that's missing on the host is skipped, and the console names it. |
+| Files in the game's `assets` folder | Answers with its copy when it has one, without waiting for the network, and asks the host in the background, once each time the game loads, whether the file changed. A changed file replaces the copy, for the next load. Files it doesn't have yet come from the network and are stored. |
+| Everything else from the game's site: the page, the engine, your `js` and `style` files | Asks the host first, so a changed file is used at once, and uses its copy when the player is offline. |
+| Files from other websites | Left to the browser: not stored, not available offline. |
+| A page of the game's site it never kept, asked for offline | A short page that says it couldn't load without a connection. |
 
-Because those files come from its copy, a player who has visited once keeps seeing an image or a sound you replaced under the same file name. To make every player download everything again, change the `version` near the top of `service-worker.js`:
+So a player gets your changed script or stylesheet on their next visit, and a picture, sound or font you replaced under the same file name by the visit after that, without a new file name.
+
+Asking the host whether a file changed costs a few bytes for each file that didn't: the service worker sends what the host said about its copy (the `ETag` or `Last-Modified` header), and a host that sees the same file answers "not modified" instead of sending it again. GitHub Pages and Netlify send those headers. On a host that sends neither, the files in `assets` stay as first stored; to make every player download everything again, change the `VERSION` near the top of `service-worker.js`:
 
 ```js
 // The name of your game, no spaces or special characters.
 const name = 'Monogatari';
 
-// The cache version.
+// The cache version. You don't need to change it when you edit or replace a
+// file: players get the new one on their next visit. Changing it makes every
+// player download the whole game again.
 const version = '0.1.1';
 ```
 
-The next time a player opens the game, the new service worker installs, deletes the old copies and the game shows **There is new content available, reload the page to get the latest version.** at the top of the screen.
+The next time a player opens the game, the new service worker installs, deletes its old copy and the game shows **There is new content available, reload the page to get the latest version.** at the top of the screen.
 
-Change `name` too, to your game's name without spaces. Each service worker deletes the copies that have its name and another version, so two games on the same website that both keep `'Monogatari'` share one copy, and delete each other's as soon as their versions differ.
+Change `NAME` too, to your game's name without spaces. The copy is named after `NAME` and the game's folder on the website, so two games in two folders of one website keep separate copies even when both keep `'Monogatari'`. If you changed the `root` of `AssetsPath` in `js/options.js`, set `ASSETS`, below `VERSION`, to the same folder.
 
 ### A game in a folder of a website
 
-The `files` list starts with `'/'`, the front page of the whole website. When your game lives in a folder (`https://example.com/my-game/`) and the website's front page doesn't exist, the service worker fails to install, and the game doesn't play offline (it still plays online). Change that first entry to `'./'`, the game's own folder. (In a folder, the files under `assets/` are also asked from the network first, like everything else.)
+A game in a folder (`https://example.com/my-game/`) works offline like one at the front of a site, even when the website's front page doesn't exist: every path in the service worker is relative to its own folder.
 
-```js
-const files = [
-
-	'./',
-
-	// General Files
-	'manifest.json',
-```
-
-A test with a server whose front page answers "not found" confirmed both: with `'/'` nothing was stored, and with `'./'` the game installed, stored its files and reopened offline.
+A game started before 2.9.0 has the older `service-worker.js`, which doesn't install there; [Web](../guides/releasing/web.md#a-game-started-before-290-update-its-service-worker) shows how to update it.
 
 ### Turn it off
 
 ```js
 monogatari.settings({
-	'ServiceWorkers': false
+  'ServiceWorkers': false,
 });
 ```
 
@@ -151,16 +149,16 @@ The service worker needs the game served. Putting it online is the way that need
 
 ```js
 monogatari.settings({
-	'AssetsPath': {
-		'root': 'https://cdn.example.com/my-game'
-	}
+  'AssetsPath': {
+    'root': 'https://cdn.example.com/my-game',
+  },
 });
 ```
 
 That site must:
 
 - use `https://`. The `Content-Security-Policy` line at the top of the starter game's `index.html` only allows the game's own address and `https://` addresses; anything else is blocked, and the console says the content security policy refused it;
-- send an `Access-Control-Allow-Origin` header that allows your game's address, for music, sounds and voices, which the game downloads to decode them. Without it, `play music` fails. Images show without it, but [save slot pictures](saving.md#save-slot-pictures) are black where they are.
+- send an `Access-Control-Allow-Origin` header that allows your game's address, for music, sounds and voices, which the game downloads to decode them. Without it, they play through a plain audio player, without their [audio effects](../script-actions/play-music.md#audio-effects), and they can't be preloaded. Images show without it, but [save slot pictures](saving.md#save-slot-pictures) are black where they are.
 
 The service worker doesn't keep files from another address for offline play.
 

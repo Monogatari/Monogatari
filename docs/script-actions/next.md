@@ -24,7 +24,7 @@ Each option of a [choice](choices.md) runs the statement in its `Do`. An option 
 monogatari.characters({
   'y': {
     name: 'Yui',
-    color: '#5bcaff',
+    color: '#c28cf0',
   },
 });
 
@@ -64,12 +64,12 @@ Put `'next'` where the removed statement was, and the positions stay the same:
 
 ```js
 monogatari.assets('scenes', {
-  'classroom': 'classroom.svg',
+  'afternoon': 'afternoon.jpg',
 });
 
 monogatari.script({
   'Start': [
-    'show scene classroom',
+    'show scene afternoon',
     'next',
     'y Good morning.',
     'end',

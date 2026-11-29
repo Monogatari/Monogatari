@@ -43,16 +43,17 @@ Every scratch spec uses the commands in `cypress/support/commands.js`: `cy.open(
 <div class="docs-steps">
 
 1. **Install and build.** Follow [Setting Up the Repository](setting-up.md) to `bun run build`. It cleans the build output, lints, type-checks and builds; on the machine these pages were written on it took 7 seconds and ended with `🎉 Build completed successfully!`. Then run `git status`: it shows nothing, because the committed bundles match `src/`.
-2. **Run one spec:** `bunx cypress run --browser chromium --spec cypress/e2e/actions/dialog.spec.js`. It plays 56 tests in about a minute and ends with `All specs passed!`.
-3. **Run the whole suite:** `bunx cypress run --browser chromium`. It runs 34 specs and 296 tests in about seven minutes. On the `v2.8.1` tag, two tests fail. Keep their names; the checkpoint asks about them.
-4. **Play the starter game.** Serve `dist/` (`cd dist && python3 -m http.server 8080`, or any static server) and open `http://localhost:8080`. Play through the sample story. Open the browser's developer tools and type `monogatari.state()` in the console: it prints the current label and step and what is on screen.
+2. **Run one spec:** `bun run test --spec cypress/e2e/actions/dialog.spec.js`. It plays 67 tests in about a minute and ends with `All specs passed!`.
+3. **Run the whole suite:** `bun run test`. It runs 69 specs and 610 tests in about eleven minutes, and they all pass.
+4. **Look at the release before it.** In a second worktree, check out the `v2.8.1` tag, install and build there, and run two specs: `git worktree add ../monogatari-2.8.1 v2.8.1`, then in that folder `bun install`, `bun run build` and `bunx cypress run --browser chromium --spec 'cypress/e2e/actions/show_scene.spec.js,cypress/e2e/components/load-screen.spec.js'`. Two tests fail there. Keep their names; the checkpoint asks about them. Remove the worktree when you're done (`git worktree remove ../monogatari-2.8.1`).
+5. **Play the starter game.** Serve `dist/` (`cd dist && python3 -m http.server 8080`, or any static server) and open `http://localhost:8080`. Play through the sample story. Open the browser's developer tools and type `monogatari.state()` in the console: it prints the current label and step and what is on screen.
 
 </div>
 
 **Checkpoint.** Every item holds:
 
 - `bun run build` passes and leaves `git status` clean.
-- You know which two tests fail on the tag and why. Find out with `git log -S` before you open the answer.
+- You know which two tests fail on the `v2.8.1` tag and why, and which commit fixed them. Find out with `git log -S` before you open the answer.
 - You can say where the starter game's copy of the engine lives (`dist/engine/core/`), and why a change to `src/` is committed together with it.
 
 <details class="docs-more">
@@ -62,7 +63,7 @@ The failures are "Show Scene: Shows the correct background on when both scene an
 
 `git log -S 'datadyne.hyuchia.com' -- cypress` finds commit `4b5fff30`, which moved the test assets in `cypress/support/commands.js` from `datadyne.perfectdark.space` to `datadyne.hyuchia.com` but left the two specs expecting the old host, which no longer resolves. Change the host in both specs and Show Scene passes.
 
-Load Screen still fails: the save slot shows a `data:image/jpeg` URL, a screenshot of the game. `git log -S "'Screenshots': true" -- dist/js/options.js` finds commit `f6bf8beb`, which turned save screenshots on in the starter game, and the specs load the starter game's `js/options.js`. Turning them off in that test (`this.monogatari.setting ('Screenshots', false);`, next to its `TypeAnimation` line) makes it pass. Both fixes were run on the tag: the two specs then pass 3 of 3 and 5 of 5. These are bugs in the tests, not in the engine, and they are worth a pull request of their own.
+Load Screen still fails: the save slot shows a `data:image/jpeg` URL, a screenshot of the game. `git log -S "'Screenshots': true" -- dist/js/options.js` finds commit `f6bf8beb`, which turned save screenshots on in the starter game, and the specs load the starter game's `js/options.js`. Turning them off in that test (`this.monogatari.setting ('Screenshots', false);`, next to its `TypeAnimation` line) makes it pass. Both fixes were run on the tag: the two specs then pass 3 of 3 and 5 of 5. These were bugs in the tests, not in the engine, and 2.9.0 fixed them: `git log --oneline v2.8.1..develop -- cypress/e2e/actions/show_scene.spec.js` finds the commit.
 
 </details>
 
@@ -79,50 +80,49 @@ Load Screen still fails: the save slot shows a `data:image/jpeg` URL, a screensh
 Work in your scratch worktree. Save this as `cypress/e2e/scratch.spec.js`. It listens to the two events the engine fires around every statement, `willRunAction` and `didRunAction`, and checks their order:
 
 ```js
-context ('Scratch', function () {
+context('Scratch', () => {
+  beforeEach(() => {
+    cy.open();
+    cy.loadTestAssets();
+  });
 
-	beforeEach (function () {
-		cy.open ();
-		cy.loadTestAssets ();
-	});
+  it('runs two statements on one click', function() {
+    this.monogatari.setting('TypeAnimation', false);
+    this.monogatari.script({
+      'Start': [
+        'First.',
+        'show scene #000000',
+        'Second.',
+        'end',
+      ],
+    });
 
-	it ('runs two statements on one click', function () {
-		this.monogatari.setting ('TypeAnimation', false);
-		this.monogatari.script ({
-			'Start': [
-				'First.',
-				'show scene #000000',
-				'Second.',
-				'end'
-			]
-		});
+    const seen = [];
 
-		const seen = [];
+    for (const name of ['willRunAction', 'didRunAction']) {
+      this.monogatari.on(name, (event) => {
+        seen.push(`${name} ${event.detail.action.constructor.id}`);
+      });
+    }
 
-		for (const name of ['willRunAction', 'didRunAction']) {
-			this.monogatari.on (name, (event) => {
-				seen.push (`${name} ${event.detail.action.constructor.id}`);
-			});
-		}
+    cy.start();
+    cy.get('text-box').contains('First.');
+    cy.wrap(seen).should('deep.equal', ['willRunAction Dialog', 'didRunAction Dialog']);
 
-		cy.start ();
-		cy.get ('text-box').contains ('First.');
-		cy.wrap (seen).should ('deep.equal', ['willRunAction Dialog', 'didRunAction Dialog']);
+    cy.then(() => {
+      seen.length = 0;
+    });
 
-		cy.then (() => {
-			seen.length = 0;
-		});
-
-		cy.get ('game-screen').click ();
-		cy.get ('text-box').contains ('Second.');
-		cy.wrap (this.monogatari).invoke ('state', 'step').should ('equal', 2);
-		cy.wrap (seen).should ('deep.equal', [
-			'willRunAction Scene',
-			'didRunAction Scene',
-			'willRunAction Dialog',
-			'didRunAction Dialog'
-		]);
-	});
+    cy.get('game-screen').click();
+    cy.get('text-box').contains('Second.');
+    cy.wrap(this.monogatari).invoke('state', 'step').should('equal', 2);
+    cy.wrap(seen).should('deep.equal', [
+      'willRunAction Scene',
+      'didRunAction Scene',
+      'willRunAction Dialog',
+      'didRunAction Dialog',
+    ]);
+  });
 });
 ```
 
@@ -143,12 +143,12 @@ The browser bundle has a linked source map that holds every file of `src/`, so t
 
 1. Serve `dist/` as in stage 1 and open the game.
 2. Open the developer tools (<kbd>F12</kbd>), go to **Sources**, press <kbd>Ctrl</kbd>+<kbd>P</kbd> and open `lifecycle.ts`.
-3. Find `export async function proceed` and set a breakpoint on its first line, `await shouldProceed (engine, { userInitiated, skip, autoPlay });` (line 495).
+3. Find `export const proceed` and set a breakpoint on its line `await shouldProceed(engine, { userInitiated, skip, autoPlay });` (line 1107 on `develop` at 2.9.0).
 4. Click **Start**, wait for the first line of text, then click the game screen.
 
 </div>
 
-The game stops on your breakpoint. The call stack reads, from the top: `proceed` in `src/engine/lifecycle.ts` line 495, `proceed` in `src/monogatari.ts` line 1842 (the engine object's wrapper), and the click listener in `src/components/game-screen/index.ts` line 25, called by Artemis's delegated event handler. Step into `shouldProceed()` to watch it ask every action and component, then press <kbd>F8</kbd> to let the game go on. (This stack was read through the Chrome DevTools Protocol on the starter game, with the source map applied.)
+The game stops on your breakpoint. The call stack reads, from the top: `proceed` in `src/engine/lifecycle.ts` line 1107, `proceed` in `src/monogatari.ts` line 2041 (the engine object's wrapper), and the click listener in `src/components/game-screen/index.ts` line 30, called by Artemis's delegated event handler. Step into `shouldProceed()` to watch it ask every action and component, then press <kbd>F8</kbd> to let the game go on. (This stack was read through the Chrome DevTools Protocol on the starter game, with the source map applied.)
 
 Put a breakpoint on line 345 of the same file instead, the first line of `run()`, and click **Start**: the stack is `run` in `lifecycle.ts`, `run` in `src/monogatari.ts` line 1820, and the `start` listener that `setup()` registers in `src/monogatari.ts`, at line 2034.
 
@@ -250,74 +250,73 @@ The commit's title has two parts. "Types not being generated": at the parent com
 1. **Write the spec first**, `cypress/e2e/actions/stamp.spec.js`. It shows the stamp, rolls back, and loads a save:
 
    ```js
-   context ('Stamp', function () {
+   context('Stamp', () => {
+     beforeEach(() => {
+       cy.open();
+       cy.loadTestAssets();
+     });
 
-   	beforeEach (function () {
-   		cy.open ();
-   		cy.loadTestAssets ();
-   	});
+     it('Shows the stamp and replaces it with the next one', function() {
+       this.monogatari.setting('TypeAnimation', false);
+       this.monogatari.script({
+         'Start': ['Before.', 'stamp Approved', 'After.', 'stamp Denied', 'Last.', 'end'],
+       });
 
-   	it ('Shows the stamp and replaces it with the next one', function () {
-   		this.monogatari.setting ('TypeAnimation', false);
-   		this.monogatari.script ({
-   			'Start': ['Before.', 'stamp Approved', 'After.', 'stamp Denied', 'Last.', 'end']
-   		});
+       cy.start();
+       cy.get('stamp-badge').should('not.exist');
 
-   		cy.start ();
-   		cy.get ('stamp-badge').should ('not.exist');
+       cy.proceed();
+       cy.get('text-box').contains('After.');
+       cy.get('stamp-badge').should('have.length', 1).and('contain', 'Approved');
+       cy.wrap(this.monogatari).invoke('state', 'stamp').should('equal', 'stamp Approved');
 
-   		cy.proceed ();
-   		cy.get ('text-box').contains ('After.');
-   		cy.get ('stamp-badge').should ('have.length', 1).and ('contain', 'Approved');
-   		cy.wrap (this.monogatari).invoke ('state', 'stamp').should ('equal', 'stamp Approved');
+       cy.proceed();
+       cy.get('text-box').contains('Last.');
+       cy.get('stamp-badge').should('have.length', 1).and('contain', 'Denied');
+     });
 
-   		cy.proceed ();
-   		cy.get ('text-box').contains ('Last.');
-   		cy.get ('stamp-badge').should ('have.length', 1).and ('contain', 'Denied');
-   	});
+     it('Puts the previous stamp back on rollback', function() {
+       this.monogatari.setting('TypeAnimation', false);
+       this.monogatari.script({
+         'Start': ['Before.', 'stamp Approved', 'After.', 'stamp Denied', 'Last.', 'end'],
+       });
 
-   	it ('Puts the previous stamp back on rollback', function () {
-   		this.monogatari.setting ('TypeAnimation', false);
-   		this.monogatari.script ({
-   			'Start': ['Before.', 'stamp Approved', 'After.', 'stamp Denied', 'Last.', 'end']
-   		});
+       cy.start();
+       cy.proceed();
+       cy.proceed();
+       cy.get('stamp-badge').should('contain', 'Denied');
 
-   		cy.start ();
-   		cy.proceed ();
-   		cy.proceed ();
-   		cy.get ('stamp-badge').should ('contain', 'Denied');
+       cy.rollback();
+       cy.get('text-box').contains('After.');
+       cy.get('stamp-badge').should('have.length', 1).and('contain', 'Approved');
+       cy.wrap(this.monogatari).invoke('state', 'stamp').should('equal', 'stamp Approved');
 
-   		cy.rollback ();
-   		cy.get ('text-box').contains ('After.');
-   		cy.get ('stamp-badge').should ('have.length', 1).and ('contain', 'Approved');
-   		cy.wrap (this.monogatari).invoke ('state', 'stamp').should ('equal', 'stamp Approved');
+       cy.rollback();
+       cy.get('text-box').contains('Before.');
+       cy.get('stamp-badge').should('not.exist');
+       cy.wrap(this.monogatari).invoke('state', 'stamp').should('equal', '');
+     });
 
-   		cy.rollback ();
-   		cy.get ('text-box').contains ('Before.');
-   		cy.get ('stamp-badge').should ('not.exist');
-   		cy.wrap (this.monogatari).invoke ('state', 'stamp').should ('equal', '');
-   	});
+     it('Brings the stamp back when a game is loaded', function() {
+       this.monogatari.setting('TypeAnimation', false);
+       this.monogatari.script({
+         'Start': ['stamp Approved', 'Stamped.', 'end'],
+       });
 
-   	it ('Brings the stamp back when a game is loaded', function () {
-   		this.monogatari.setting ('TypeAnimation', false);
-   		this.monogatari.script ({
-   			'Start': ['stamp Approved', 'Stamped.', 'end']
-   		});
+       cy.start();
+       cy.get('text-box').contains('Stamped.');
 
-   		cy.start ();
-   		cy.get ('text-box').contains ('Stamped.');
+       cy.save(1).then(() => {
+         cy.proceed();
+         cy.get('main-screen').should('be.visible');
+         cy.get('stamp-badge').should('not.exist');
 
-   		cy.save (1).then (() => {
-   			cy.proceed ();
-   			cy.get ('main-screen').should ('be.visible');
-   			cy.get ('stamp-badge').should ('not.exist');
-
-   			cy.load (1).then (() => {
-   				cy.get ('game-screen').should ('be.visible');
-   				cy.get ('stamp-badge').should ('have.length', 1).and ('contain', 'Approved');
-   			});
-   		});
-   	});
+         cy.load(1).then(() => {
+           cy.get('game-screen').should('be.visible');
+           cy.get('stamp-badge').should('have.length', 1).and('contain', 'Approved');
+         });
+       });
+     });
    });
    ```
 
@@ -325,93 +324,93 @@ The commit's title has two parts. "Types not being generated": at the parent com
 2. **The action**, `src/actions/Stamp.ts`. An action records what it shows in `state` (so a load can rebuild it) and in `history` (so a rollback can undo it), and undoes itself in `revert()`:
 
    ```ts
-   import Action from './../lib/Action';
    import { ActionApplyResult, ActionRevertResult } from '../lib/types';
+   import Action from './../lib/Action';
 
    /**
     * `stamp <words>` puts the words over the scene until the next `stamp`.
     */
    export class Stamp extends Action {
-   	static override id = 'Stamp';
+     static override id = 'Stamp';
 
-   	static override async setup (): Promise<void> {
-   		this.engine.history ('stamp');
-   		this.engine.state ({ stamp: '' });
-   	}
+     static override async setup(): Promise<void> {
+       this.engine.history('stamp');
+       this.engine.state({ stamp: '' });
+     }
 
-   	static override async reset (): Promise<void> {
-   		this.engine.element ().find ('stamp-badge').remove ();
-   		this.engine.state ({ stamp: '' });
-   	}
+     static override async reset(): Promise<void> {
+       this.engine.element().find('stamp-badge').remove();
+       this.engine.state({ stamp: '' });
+     }
 
-   	static override async onLoad (): Promise<void> {
-   		const statement = this.engine.state ('stamp') as string;
+     static override async onLoad(): Promise<void> {
+       const statement = this.engine.state('stamp') as string;
 
-   		if (statement === '') {
-   			return;
-   		}
+       if (statement === '') {
+         return;
+       }
 
-   		const action = this.engine.prepareAction (statement, { cycle: 'Application' });
+       const action = this.engine.prepareAction(statement, { cycle: 'Application' });
 
-   		if (action !== null) {
-   			await action.willApply ();
-   			await action.apply ();
-   			await action.didApply ({ updateHistory: false, updateState: false });
-   		}
-   	}
+       if (action !== null) {
+         await action.willApply();
+         await action.apply();
+         await action.didApply({ updateHistory: false, updateState: false });
+       }
+     }
 
-   	static override matchString ([action]: string[]): boolean {
-   		return action === 'stamp';
-   	}
+     static override matchString([action]: string[]): boolean {
+       return action === 'stamp';
+     }
 
-   	text: string;
+     text: string;
 
-   	constructor ([, ...words]: string[]) {
-   		super ();
-   		this.text = words.join (' ');
-   	}
+     constructor([, ...words]: string[]) {
+       super();
+       this.text = words.join(' ');
+     }
 
-   	override async apply (): Promise<void> {
-   		this.engine.element ().find ('stamp-badge').remove ();
+     override async apply(): Promise<void> {
+       this.engine.element().find('stamp-badge').remove();
 
-   		const badge = document.createElement ('stamp-badge');
+       const badge = document.createElement('stamp-badge');
 
-   		(badge as HTMLElement & { setProps: (props: Record<string, unknown>) => void }).setProps ({ text: this.text });
+       (badge as HTMLElement & { setProps: (props: Record<string, unknown>) => void }).setProps({ text: this.text });
 
-   		this.engine.element ().find ('[data-screen="game"] [data-content="visuals"]').append (badge);
-   	}
+       this.engine.element().find('[data-screen="game"] [data-content="visuals"]').append(badge);
+     }
 
-   	override async didApply ({ updateHistory = true, updateState = true } = {}): Promise<ActionApplyResult> {
-   		if (updateHistory === true) {
-   			(this.engine.history ('stamp') as string[]).push (this.engine.state ('stamp') as string);
-   		}
+     override async didApply({ updateHistory = true, updateState = true } = {}): Promise<ActionApplyResult> {
+       if (updateHistory === true) {
+         (this.engine.history('stamp') as string[]).push(this.engine.state('stamp') as string);
+       }
 
-   		if (updateState === true) {
-   			this.engine.state ({ stamp: this._statement as string });
-   		}
+       if (updateState === true) {
+         this.engine.state({ stamp: this._statement as string });
+       }
 
-   		return { advance: true };
-   	}
+       return { advance: true };
+     }
 
-   	override async revert (): Promise<void> {
-   		this.engine.element ().find ('stamp-badge').remove ();
+     override async revert(): Promise<void> {
+       this.engine.element().find('stamp-badge').remove();
 
-   		const previous = (this.engine.history ('stamp') as string[]).pop () ?? '';
+       const previous = (this.engine.history('stamp') as string[]).pop() ?? '';
 
-   		this.engine.state ({ stamp: previous });
+       this.engine.state({ stamp: previous });
 
-   		if (previous !== '') {
-   			const action = this.engine.prepareAction (previous, { cycle: 'Application' });
+       if (previous !== '') {
+         const action = this.engine.prepareAction(previous, { cycle: 'Application' });
 
-   			if (action !== null) {
-   				await action.apply ();
-   			}
-   		}
-   	}
+         if (action !== null) {
+           await action.apply();
+         }
+       }
+     }
 
-   	override async didRevert (): Promise<ActionRevertResult> {
-   		return { advance: true, step: true };
-   	}
+     override async didRevert(): Promise<ActionRevertResult> {
+       return { advance: true, step: true };
+     }
    }
 
    export default Stamp;
@@ -434,15 +433,15 @@ The commit's title has two parts. "Types not being generated": at the parent com
    class StampBadge extends Component<StampBadgeProps> {
    	static override tag = 'stamp-badge';
 
-   	constructor () {
-   		super ();
+   	constructor() {
+   		super();
 
    		this.props = {
    			text: ''
    		};
    	}
 
-   	override render (): string {
+   	override render(): string {
    		return `<span data-content="text">${this.props.text}</span>`;
    	}
    }
@@ -452,13 +451,13 @@ The commit's title has two parts. "Types not being generated": at the parent com
 
    ```css
    stamp-badge {
-   	position: absolute;
-   	top: 1rem;
-   	right: 1rem;
-   	padding: 0.5rem 1rem;
-   	border: 2px solid var(--character-name-color);
-   	color: var(--character-name-color);
-   	background: var(--main-color);
+     position: absolute;
+     top: 1rem;
+     right: 1rem;
+     padding: 0.5rem 1rem;
+     border: 2px solid var(--character-name-color);
+     color: var(--character-name-color);
+     background: var(--main-color);
    }
    ```
 
@@ -488,97 +487,96 @@ The commit's title has two parts. "Types not being generated": at the parent com
 **Do.** Save this as `cypress/e2e/scratch-saves.spec.js` in your scratch worktree and run it:
 
 ```js
-context ('Scratch: rollback and saves', function () {
+context('Scratch: rollback and saves', () => {
+  beforeEach(() => {
+    cy.open();
+    cy.loadTestAssets();
+  });
 
-	beforeEach (function () {
-		cy.open ();
-		cy.loadTestAssets ();
-	});
+  const purse = {
+    'Function': {
+      'Apply': function() {
+        this.storage({ gold: this.storage('gold') + 5 });
+      },
+      'Revert': function() {
+        this.storage({ gold: this.storage('gold') - 5 });
+      },
+    },
+  };
 
-	const purse = {
-		'Function': {
-			'Apply': function () {
-				this.storage ({ gold: this.storage ('gold') + 5 });
-			},
-			'Revert': function () {
-				this.storage ({ gold: this.storage ('gold') - 5 });
-			}
-		}
-	};
+  it('undoes a storage change only through the Revert function', function() {
+    this.monogatari.setting('TypeAnimation', false);
+    this.monogatari.storage({ gold: 0 });
+    this.monogatari.script({
+      'Start': ['You find a purse.', purse, 'You have {{gold}} gold.', 'end'],
+    });
 
-	it ('undoes a storage change only through the Revert function', function () {
-		this.monogatari.setting ('TypeAnimation', false);
-		this.monogatari.storage ({ gold: 0 });
-		this.monogatari.script ({
-			'Start': ['You find a purse.', purse, 'You have {{gold}} gold.', 'end']
-		});
+    cy.start();
+    cy.proceed();
+    cy.get('text-box').contains('You have 5 gold.');
+    cy.wrap(this.monogatari).invoke('storage', 'gold').should('equal', 5);
 
-		cy.start ();
-		cy.proceed ();
-		cy.get ('text-box').contains ('You have 5 gold.');
-		cy.wrap (this.monogatari).invoke ('storage', 'gold').should ('equal', 5);
+    cy.rollback();
+    cy.get('text-box').contains('You find a purse.');
+    cy.wrap(this.monogatari).invoke('storage', 'gold').should('equal', 0);
+    cy.wrap(this.monogatari).invoke('state', 'step').should('equal', 0);
+  });
 
-		cy.rollback ();
-		cy.get ('text-box').contains ('You find a purse.');
-		cy.wrap (this.monogatari).invoke ('storage', 'gold').should ('equal', 0);
-		cy.wrap (this.monogatari).invoke ('state', 'step').should ('equal', 0);
-	});
+  it('cannot roll back over a plain function', function() {
+    this.monogatari.setting('TypeAnimation', false);
+    this.monogatari.storage({ gold: 0 });
+    this.monogatari.script({
+      'Start': [
+        'You find a purse.',
+        function() {
+          this.storage({ gold: this.storage('gold') + 5 });
+        },
+        'You have {{gold}} gold.',
+        'end',
+      ],
+    });
 
-	it ('cannot roll back over a plain function', function () {
-		this.monogatari.setting ('TypeAnimation', false);
-		this.monogatari.storage ({ gold: 0 });
-		this.monogatari.script ({
-			'Start': [
-				'You find a purse.',
-				function () {
-					this.storage ({ gold: this.storage ('gold') + 5 });
-				},
-				'You have {{gold}} gold.',
-				'end'
-			]
-		});
+    cy.start();
+    cy.proceed();
+    cy.get('text-box').contains('You have 5 gold.');
 
-		cy.start ();
-		cy.proceed ();
-		cy.get ('text-box').contains ('You have 5 gold.');
+    cy.rollback();
+    cy.wait(500);
+    cy.get('text-box').contains('You have 5 gold.');
+    cy.wrap(this.monogatari).invoke('storage', 'gold').should('equal', 5);
+    cy.wrap(this.monogatari).invoke('state', 'step').should('equal', 2);
+  });
 
-		cy.rollback ();
-		cy.wait (500);
-		cy.get ('text-box').contains ('You have 5 gold.');
-		cy.wrap (this.monogatari).invoke ('storage', 'gold').should ('equal', 5);
-		cy.wrap (this.monogatari).invoke ('state', 'step').should ('equal', 2);
-	});
+  it('saves the state, the history and the storage, and loads them back', function() {
+    this.monogatari.setting('TypeAnimation', false);
+    this.monogatari.storage({ gold: 0 });
+    this.monogatari.script({
+      'Start': ['You find a purse.', purse, 'You have {{gold}} gold.', 'end'],
+    });
 
-	it ('saves the state, the history and the storage, and loads them back', function () {
-		this.monogatari.setting ('TypeAnimation', false);
-		this.monogatari.storage ({ gold: 0 });
-		this.monogatari.script ({
-			'Start': ['You find a purse.', purse, 'You have {{gold}} gold.', 'end']
-		});
+    cy.start();
+    cy.proceed();
+    cy.get('text-box').contains('You have 5 gold.');
 
-		cy.start ();
-		cy.proceed ();
-		cy.get ('text-box').contains ('You have 5 gold.');
+    cy.save(1).then(() => {
+      cy.then(() => this.monogatari.Storage.get('Save_1')).then((slot) => {
+        expect(Object.keys(slot)).to.include.members(['name', 'date', 'image', 'game']);
+        expect(Object.keys(slot.game)).to.have.members(['history', 'state', 'storage']);
+        expect(slot.game.state.step).to.equal(2);
+        expect(slot.game.storage.gold).to.equal(5);
+      });
 
-		cy.save (1).then (() => {
-			cy.then (() => this.monogatari.Storage.get ('Save_1')).then ((slot) => {
-				expect (Object.keys (slot)).to.include.members (['name', 'date', 'image', 'game']);
-				expect (Object.keys (slot.game)).to.have.members (['history', 'state', 'storage']);
-				expect (slot.game.state.step).to.equal (2);
-				expect (slot.game.storage.gold).to.equal (5);
-			});
+      cy.rollback();
+      cy.get('text-box').contains('You find a purse.');
+      cy.wrap(this.monogatari).invoke('storage', 'gold').should('equal', 0);
 
-			cy.rollback ();
-			cy.get ('text-box').contains ('You find a purse.');
-			cy.wrap (this.monogatari).invoke ('storage', 'gold').should ('equal', 0);
-
-			cy.load (1).then (() => {
-				cy.get ('text-box').contains ('You have 5 gold.');
-				cy.wrap (this.monogatari).invoke ('storage', 'gold').should ('equal', 5);
-				cy.wrap (this.monogatari).invoke ('state', 'step').should ('equal', 2);
-			});
-		});
-	});
+      cy.load(1).then(() => {
+        cy.get('text-box').contains('You have 5 gold.');
+        cy.wrap(this.monogatari).invoke('storage', 'gold').should('equal', 5);
+        cy.wrap(this.monogatari).invoke('state', 'step').should('equal', 2);
+      });
+    });
+  });
 });
 ```
 
@@ -623,11 +621,11 @@ Without the history, `revert()` has nothing to pop, so going back from "Last." t
 
 ### Find what nothing catches
 
-Some mistakes pass the build and every spec. Look for these in the code; each is real in v2.8.1:
+Some mistakes pass the build and every spec. Look for these in the code of the `v2.8.1` tag (`git switch --detach v2.8.1` in your scratch worktree); each was real there:
 
-1. `onLoad()` in `src/monogatari.ts` (line 682) sorts the `loadingOrder` values with `.sort()`, which compares them as text. Try it in Node: `[...new Set([0, -2, 1, 2, 10])].sort()` gives `[ -2, 0, 1, 10, 2 ]`. An action with `loadingOrder = 10` would load before one with `2`. Only a reviewer who knows it catches it.
+1. `onLoad()` in `src/monogatari.ts` (line 682) sorts the `loadingOrder` values with `.sort()`, which compares them as text. Try it in Node: `[...new Set([0, -2, 1, 2, 10])].sort()` gives `[ -2, 0, 1, 10, 2 ]`. An action with `loadingOrder = 10` would load before one with `2`. Only a reviewer who knew it caught it. 2.9.0 sorts them as numbers and added `cypress/e2e/actions/action.spec.js`, which checks the order.
 2. CI (`.github/workflows/test.yml`) builds the engine and runs Cypress against the fresh build. Nothing compares the committed `dist/engine/core/`, `dist/types/` and `lib/` with `src/`, so a branch that forgets to commit its rebuilt bundles passes CI and ships stale files. Run `bun run build` and `git status` on every branch you review.
-3. `src/components/credits-screen/index.css` is not imported by `src/index.css`. Nothing tells you a component's stylesheet is missing from the build.
+3. `src/components/credits-screen/index.css` is not imported by `src/index.css`. Nothing tells you a component's stylesheet is missing from the build. 2.9.0 imports it, and `cypress/e2e/components/credits-screen.spec.js` checks a rule from it reaches the page.
 
 ### Review a real commit
 
@@ -640,7 +638,7 @@ Review the 2.8.1 commit, `git show fea01a2e`, item by item against [Reviewing a 
 - **The record:** the version in `package.json` went from 2.8.0 to 2.8.1 and the rebuilt `dist/engine/`, `dist/types/` and `lib/` are in the same commit. There is no changelog file in v2 to update.
 - **Scope:** the commit mixes the character positioning fix, the type declarations fix, vendoring `random-js` into `src/vendor/` (which also changed `package.json`'s dependencies and `eslint.config.mjs`), new exports in `package.json`, and a README rewrite. Ask for them to be separate commits next time: each is easier to review, revert or bisect on its own.
 - **Compatibility:** the CSS now uses the `translate` property and adds two variables. A game that restyled `[data-sprite]` positions with `transform` in its own `style/main.css` may now combine both; worth a line in the release notes.
-- **Not caught here:** the two specs that fail because of the test asset host (stage 1) were already failing before this commit and still are after it.
+- **Not caught here:** the two specs that fail on the tag because of the test asset host (stage 1) were already failing before this commit and still were after it. 2.9.0 fixed them.
 
 </details>
 

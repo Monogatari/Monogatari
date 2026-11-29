@@ -22,34 +22,34 @@ This example gives the main menu a background picture and turns its four buttons
 
 <div class="docs-steps">
 
-1. Put your pictures in the game's `assets/ui/` folder (the starter game already has it). Here they're `assets/ui/title.svg`, the background, and `assets/ui/button.svg`, an empty frame for the buttons. `.png`, `.jpg`, `.webp` and `.svg` pictures all work.
+1. Put your pictures in the game's `assets/ui/` folder (the starter game already has it). Here they're `assets/ui/title.jpg`, the background (the Palacio de Bellas Artes at night, from the [tutorial's pictures](../start-here/README.md)), and `assets/ui/button.svg`, an empty frame for the buttons. `.png`, `.jpg`, `.webp` and `.svg` pictures all work.
 
 2. Add these rules at the end of `style/main.css`:
 
    ```css
    [data-screen="main"] {
-   	background-image: url('../assets/ui/title.svg');
+     background-image: url('../assets/ui/title.jpg');
    }
 
    [data-screen="main"] main-menu {
-   	left: 50%;
-   	bottom: 10%;
-   	transform: translateX(-50%);
-   	align-items: center;
+     left: 50%;
+     bottom: 10%;
+     transform: translateX(-50%);
+     align-items: center;
    }
 
    [data-screen="main"] button {
-   	width: 12rem;
-   	height: 3.5rem;
-   	background-color: transparent;
-   	background-image: url('../assets/ui/button.svg');
-   	color: #5c261c;
-   	font-weight: bold;
+     width: 12rem;
+     height: 3.5rem;
+     background-color: transparent;
+     background-image: url('../assets/ui/button.svg');
+     color: #5c261c;
+     font-weight: bold;
    }
 
    [data-screen="main"] button:hover,
    [data-screen="main"] button:focus {
-   	color: #a0462f;
+     color: #a0462f;
    }
    ```
 
@@ -61,7 +61,7 @@ This example gives the main menu a background picture and turns its four buttons
 
 <div class="docs-compare">
 
-![A rooftop at sunset behind four framed buttons, Start, Load, Settings and Help, centered near the bottom|After, on a wide window](../assets/style-and-design/image-menu-wide.webp)
+![The Palacio de Bellas Artes at night, its lamps lit, behind four framed buttons, Start, Load, Settings and Help, centered near the bottom|After, on a wide window](../assets/style-and-design/image-menu-wide.webp)
 
 ![The same menu on a narrow, tall window: the picture is cut at the sides, the buttons are still centered|After, on a narrow window](../assets/style-and-design/image-menu-narrow.webp)
 
@@ -82,11 +82,11 @@ Select a button by what it does:
 
 ```css
 [data-screen="main"] [data-action="start"] {
-	background-image: url('../assets/ui/button-start.svg');
+  background-image: url('../assets/ui/button-start.svg');
 }
 
 [data-screen="main"] [data-open="load"] {
-	background-image: url('../assets/ui/button-load.svg');
+  background-image: url('../assets/ui/button-load.svg');
 }
 ```
 
@@ -98,14 +98,14 @@ The same idea works for the text box. Here a frame picture is stretched to the b
 
 ```css
 [data-component="text-box"] {
-	background-color: transparent;
-	background-image: url('../assets/ui/text-frame.svg');
-	background-size: 100% 100%;
-	color: #3b2530;
+  background-color: transparent;
+  background-image: url('../assets/ui/text-frame.svg');
+  background-size: 100% 100%;
+  color: #3b2530;
 }
 
 :root {
-	--character-name-color: #a0462f;
+  --character-name-color: #a0462f;
 }
 ```
 

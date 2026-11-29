@@ -1,7 +1,7 @@
 ---
 title: Game Settings
 order: 1
-description: Every setting Monogatari 2.8.1 reads, with its type, the engine's default, what the starter game sets and what it changes.
+description: Every setting Monogatari 2.9.0 reads, with its type, the engine's default, what the starter game sets and what it changes.
 ---
 
 # Game Settings
@@ -19,15 +19,15 @@ The starter game's `js/options.js` begins with one call that holds every setting
 ```js
 monogatari.settings({
 
-	// The name of your game, this will be used to store all the data so once
-	// you've released a game using one name, it shouldn't change. Please use the
-	// Version Setting to indicate a new release of your game!
-	'Name': 'My Visual Novel',
+  // The name of your game, this will be used to store all the data so once
+  // you've released a game using one name, it shouldn't change. Please use the
+  // Version Setting to indicate a new release of your game!
+  'Name': 'My Visual Novel',
 
-	// The version of your game in semantic versioning (https://semver.org/).
-	'Version': '0.1.0',
+  // The version of your game in semantic versioning (https://semver.org/).
+  'Version': '0.1.0',
 
-	// …the rest of the settings
+  // …the rest of the settings
 });
 ```
 
@@ -38,7 +38,7 @@ The object you give is merged into the engine's defaults. A setting you leave ou
 `index.html` loads `js/options.js` right after the engine and before your script, so the settings are in place before the game starts.
 
 > [!IMPORTANT]
-> Keep `Name`, `Version` and `Storage` in the `monogatari.settings({ … })` call at the top of `js/options.js`. The game sets up its storage from them when it reaches the `monogatari.preferences({ … })` call at the end of the same file, and a change made after that (in `js/script.js`, for example) is ignored by the storage. Keep `Name` the same once your game is released: the player's saves and preferences are stored under it. [Storage Engines](storage-engines.md) explains why.
+> Keep `Name`, `Version` and `Storage` in the `monogatari.settings({ … })` call at the top of `js/options.js`. The game sets up its storage from them when it reaches the `monogatari.preferences({ … })` call at the end of the same file, and a change made after that (in `js/script.js`, for example) is ignored by the storage. `monogatari.upgrade()` calls can go in any of your game's files. Keep `Name` the same once your game is released: the player's saves and preferences are stored under it. [Storage Engines](storage-engines.md) explains why.
 
 ### Read or change a setting from code
 
@@ -54,7 +54,7 @@ Reading a setting that doesn't exist throws an error: `Tried to access non exist
 
 ### Misspelled names
 
-Monogatari 2.8.1 doesn't check the names you give `monogatari.settings()`. A misspelled name (`'Prelaod': false`) is stored like any other and does nothing, without a warning in the console. If a setting seems to have no effect, compare its name, letter by letter and with the same capitals, with the tables below.
+Monogatari 2.9.0 doesn't check the names you give `monogatari.settings()`. A misspelled name (`'Prelaod': false`) is stored like any other and does nothing, without a warning in the console. If a setting seems to have no effect, compare its name, letter by letter and with the same capitals, with the tables below.
 
 ## Settings read only when the game starts
 
@@ -88,7 +88,7 @@ The **Starter game** column says what the starter game's `js/options.js` does wi
 | `SplashScreenLabel` | text | `'_SplashScreen'` | same | When your script has a label with this name, it plays after loading and before the main menu. See [Skip the Main Menu](skip-main-menu.md#show-a-splash-screen-first). |
 | `MainScreenMusic` | text | `''` | same | The name of a music asset to play, looping, on the main menu. `''` plays nothing. |
 
-`MainScreenMusic` takes the name you gave the file in `monogatari.assets('music', { … })`, not the file name. A name that isn't a music asset shows an error, `The music "…" is not defined.`, listing the music the game has. Browsers don't play sound before the player has clicked the page, so the main menu usually shows **Click here to allow audio playback.** at the top, and the music starts when the player clicks it. It stops when the player starts or loads a game. The main menu's music plays through a plain audio element, so it also works when the game is opened from a file, unlike `play music` (see [what works opened from a file](../start-here/open-your-game.md#what-works-opened-from-a-file)).
+`MainScreenMusic` takes the name you gave the file in `monogatari.assets('music', { … })`, not the file name. A name that isn't a music asset shows an error, `The music "…" is not defined.`, listing the music the game has. Browsers don't play sound before the player has clicked the page, so the main menu usually shows **Click here to allow audio playback.** at the top, and the music starts when the player clicks it. It stops when the player starts or loads a game. The main menu's music plays through a plain audio element, served or opened from a file, so it takes no [audio effects](../script-actions/play-music.md#audio-effects).
 
 ![The main menu with a bar at the top reading "Click here to allow audio playback."|The main menu when the browser blocks the music until the player clicks.](../assets/configuration/main-menu-allow-playback.webp)
 
@@ -131,9 +131,11 @@ The **Back** button and the left arrow key are set up when the game starts. Turn
 | `CenteredTypeAnimation` | `true` or `false` | `true` | same | Type out the lines of the `centered` character. Only applies while `TypeAnimation` is on. |
 | `NVLTypeAnimation` | `true` or `false` | `true` | same | Type out lines shown in NVL mode (the full-screen text box). Only applies while `TypeAnimation` is on. |
 | `InstantText` | `true` or `false` | `false` | `true` | What a click does while a line is still typing: `true` shows the rest of the line at once, `false` types it out at top speed. |
+| `TypingCursor` | `true` or `false` | `false` | same | Show a blinking cursor after the last typed letter. See [Type Writer](../components/type-writer.md#show-a-typing-cursor). New in 2.9.0. |
+| `AllowHTMLInVariables` | `true` or `false` | `false` | same | Show HTML in the values of `{{variables}}` as HTML, in dialog, names, choices, messages, inputs and the credits. With `false`, values show as text, so nothing a player types can change the page. Turn it on only when no variable holds what a player typed. See [Variables in the text](../script-actions/dialogs.md#variables-in-the-text). New in 2.9.0. |
 | `Skip` | number | `0` | same | Milliseconds between lines while the game skips. `0` turns skipping off and removes the quick menu's **Skip** button. |
 
-[Text, Skip and Auto-play](text-and-auto-play.md) explains these with examples. In 2.8.1 the **Skip** button and the <kbd>S</kbd> key don't start skipping; that page has the fix.
+[Text, Skip and Auto-play](text-and-auto-play.md) explains these with examples.
 
 ### Screen shape
 
@@ -151,7 +153,7 @@ The **Back** button and the left arrow key are set up when the game starts. Turn
 | :--- | :--- | :--- | :--- | :--- |
 | `AssetsPath` | object | see [Assets path](#assets-path) | same | The folders your images, sounds and other files are in. |
 | `Preload` | `true` or `false` | `true` | same | Load the game's images and sounds behind a loading screen before the main menu. Only for a game served from a website or a local server: a game opened from a file, or running as a desktop or Cordova app, skips it. |
-| `ServiceWorkers` | `true` or `false` | `true` | same | Let the browser keep a copy of the game's files, so it loads faster and plays offline. Only for a game served over https or from `localhost`; anywhere else, the game plays without it and the console says so. |
+| `ServiceWorkers` | `true` or `false` | `true` | same | Let the browser keep a copy of the game's files, so it loads faster and plays offline. Only for a game served over https or from `localhost` or `127.0.0.1`; anywhere else, the game plays without it and the console says so. Works from a sub-folder of a site too. |
 
 [Asset Preloading](asset-preloading.md) explains both, and what a web host needs for them.
 
@@ -159,7 +161,7 @@ The **Back** button and the left arrow key are set up when the game starts. Turn
 
 | Setting | Type | Default | Starter game | What it does |
 | :--- | :--- | :--- | :--- | :--- |
-| `ExperimentalFeatures` | `true` or `false` | `false` | same | Turn on unfinished features: in 2.8.1, [layered character sprites](../script-actions/character-layers.md) (`show character y:mouth smile`). They may change in later versions in ways that break saves made with them. |
+| `ExperimentalFeatures` | `true` or `false` | `false` | same | Turn on unfinished features: in 2.9.0, [layered character sprites](../script-actions/character-layers.md) (`show character y:mouth smile`). They may change in later versions in ways that break saves made with them. |
 
 ## Assets path
 
@@ -167,19 +169,19 @@ The **Back** button and the left arrow key are set up when the game starts. Turn
 
 ```js
 monogatari.settings({
-	'AssetsPath': {
-		'root': 'assets',
-		'characters': 'characters',
-		'icons': 'icons',
-		'images': 'images',
-		'music': 'music',
-		'scenes': 'scenes',
-		'sounds': 'sounds',
-		'ui': 'ui',
-		'videos': 'videos',
-		'voices': 'voices',
-		'gallery': 'gallery'
-	}
+  'AssetsPath': {
+    'root': 'assets',
+    'characters': 'characters',
+    'icons': 'icons',
+    'images': 'images',
+    'music': 'music',
+    'scenes': 'scenes',
+    'sounds': 'sounds',
+    'ui': 'ui',
+    'videos': 'videos',
+    'voices': 'voices',
+    'gallery': 'gallery',
+  },
 });
 ```
 

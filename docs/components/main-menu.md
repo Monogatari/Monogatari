@@ -15,7 +15,7 @@ The main menu is the column of buttons on the title screen: **Start**, **Load**,
 | Tag | `<main-menu>` |
 | Where it lives | In `index.html`, inside `<main-screen>` (the starter game has it) |
 | Built on | `MenuComponent` |
-| Source | [`src/components/main-menu/`](https://github.com/Monogatari/Monogatari/tree/v2.8.1/src/components/main-menu) |
+| Source | [`src/components/main-menu/`](https://github.com/Monogatari/Monogatari/tree/v2.9.0/src/components/main-menu) |
 
 ## The buttons it shows
 
@@ -52,12 +52,12 @@ A button is an object with these keys:
 | `data` | `object` | The button's `data-*` attributes. `data.action` is the listener the button runs when clicked (see below). |
 | `element` | `string` | Optional. The tag to draw instead of `button`. |
 
-Call the methods inside the `init` part of `js/main.js`, and add a translation for each new label above `$_ready(…)`. This replaces **Help** with a **Continue** button after **Start** that opens the load screen:
+Call the methods in the `init` part of `js/main.js`, and add a translation for each new label above `$_ready(…)`. This replaces **Help** with a **Continue** button after **Start** that opens the load screen:
 
 ```js
 // js/main.js, above $_ready(…)
 monogatari.translation('English', {
-  'Continue': 'Continue'
+  'Continue': 'Continue',
 });
 ```
 
@@ -71,8 +71,8 @@ monogatari.init('#monogatari').then(() => {
     icon: 'fas fa-play',
     data: {
       action: 'open-screen',
-      open: 'load'
-    }
+      open: 'load',
+    },
   });
 
   mainMenu.removeButton('Help');
@@ -81,12 +81,25 @@ monogatari.init('#monogatari').then(() => {
 
 The menu now reads **Start**, **Continue**, **Load**, **Settings**, followed by **Credits** and **Gallery** if your game has them.
 
-> [!WARNING]
-> Two mistakes stop this from working. Called anywhere but inside the `.then(…)` of `monogatari.init()` (in `js/script.js`, at the top of `js/main.js`, or in `$_ready(…)` before `init` has finished), the methods throw a `TypeError`, because the engine connects the built-in menus to itself only while it starts, and the rest of the file doesn't run. A `string` with no translation shows "undefined" as the label, and the debug module shows "Translation for string "Continue" could not be found". A game in several languages needs the translation in each of them.
+The methods work earlier too, in `js/script.js` or above `$_ready(…)`: the menu shows the change when it first appears. Keep a change that names **Credits** or **Gallery** in the `init` part, because the engine adds those buttons when the game starts. Before 2.9.0, the methods threw a `TypeError` anywhere but inside the `.then(…)` of `monogatari.init()`.
 
-### Set the whole list before the game starts
+A button's `string` is either the name of an interface string, translated into the player's language, or text that shows as written. `'Continue'` above is a name, so the game needs its translation in each of its languages (a language that lacks it shows the English one). Text that isn't the name of any string, such as `'Visit our website'`, shows as written in every language. Before 2.9.0, such text showed "undefined".
 
-To change the menu before it's ever drawn, write the whole list to the configuration. This works anywhere, `js/script.js` included, because it doesn't use the menu itself. The list you give replaces the old one:
+### Set the whole list
+
+To replace every button at once, give the menu a new list with `configuration('buttons', [ … ])`. It works anywhere, `js/script.js` included, and redraws the menu when it's already on screen; `configuration('buttons')` returns the list. Writing the list to the engine's configuration, as below, does the same. Either way, the list you give replaces the old one:
+
+```js
+// js/script.js
+monogatari.component('main-menu').configuration('buttons', [
+  { string: 'Start', icon: 'fas fa-play', data: { action: 'start' } },
+  { string: 'Load', icon: 'fas fa-undo', data: { action: 'open-screen', open: 'load' } },
+  { string: 'Settings', icon: 'fas fa-cog', data: { action: 'open-screen', open: 'settings' } },
+  { string: 'Help', icon: 'fas fa-question-circle', data: { action: 'open-screen', open: 'help' } },
+]);
+```
+
+The same list through the engine's configuration:
 
 ```js
 // js/script.js
@@ -95,8 +108,8 @@ monogatari.configuration('main-menu', {
     { string: 'Start', icon: 'fas fa-play', data: { action: 'start' } },
     { string: 'Load', icon: 'fas fa-undo', data: { action: 'open-screen', open: 'load' } },
     { string: 'Settings', icon: 'fas fa-cog', data: { action: 'open-screen', open: 'settings' } },
-    { string: 'Help', icon: 'fas fa-question-circle', data: { action: 'open-screen', open: 'help' } }
-  ]
+    { string: 'Help', icon: 'fas fa-question-circle', data: { action: 'open-screen', open: 'help' } },
+  ],
 });
 ```
 
@@ -123,7 +136,7 @@ A new screen is a component of its own. This one adds an **About** screen with a
 ```js
 // js/main.js, above $_ready(…)
 class AboutScreen extends Monogatari.ScreenComponent {
-  render () {
+  render() {
     return `
       <button class="top left" data-action="back"><span class="fas fa-arrow-left"></span></button>
       <h2>About</h2>
@@ -153,8 +166,8 @@ mainMenu.addButtonAfter('Settings', {
   string: 'About',
   data: {
     action: 'open-screen',
-    open: 'about'
-  }
+    open: 'about',
+  },
 });
 ```
 
@@ -164,19 +177,17 @@ A screen's name is its tag without `-screen`, so `<about-screen>` is `about`. It
 
 ```html
 <main-menu data-component="main-menu" class="animated">
-  <button data-action="start" icon="undefined" string="Start" tabindex="0">
-    <span class="undefined"></span>
+  <button data-action="start" string="Start" tabindex="0">
     <span data-string="Start">Start</span>
   </button>
-  <button data-action="open-screen" data-open="load" icon="undefined" string="Load" tabindex="0">
-    <span class="undefined"></span>
+  <button data-action="open-screen" data-open="load" string="Load" tabindex="0">
     <span data-string="Load">Load</span>
   </button>
   …
 </main-menu>
 ```
 
-Each button gets its `data` as `data-*` attributes, the `icon` and `string` as attributes, and two `<span>` elements: the icon's and the label's. The built-in buttons have no `icon`, which is why the engine writes `undefined` there; it shows nothing. When a button has an icon, Font Awesome replaces its `<span>` with an inline `<svg>`. The menu redraws all its buttons whenever the list changes, so anything you write inside `<main-menu>` in `index.html` is replaced.
+Each button gets its `data` as `data-*` attributes, its `string` as an attribute, and a `<span>` with its label: the translated text, with `data-string` naming the string so a language change translates it again, or the `string` as written when it isn't the name of an interface string. A button with an `icon` also gets an `icon` attribute and a `<span>` with those classes before the label, which Font Awesome replaces with an inline `<svg>`; the built-in buttons have none. The menu redraws all its buttons whenever the list changes. Markup you write inside `<main-menu>` in `index.html` is kept after the buttons, and a [template](../extending/components/changing-built-ins.md#rewrite-its-markup) you give the menu is used for every redraw.
 
 | Hook | What it is |
 | --- | --- |

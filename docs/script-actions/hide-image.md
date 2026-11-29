@@ -31,7 +31,7 @@ monogatari.assets('images', {
 });
 
 monogatari.characters({
-  'y': { name: 'Yui', color: '#5bcaff' },
+  'y': { name: 'Yui', color: '#c28cf0' },
 });
 
 monogatari.script({
@@ -60,18 +60,25 @@ More forms:
 'hide image note.png with zoomOut'
 ```
 
+## Use the exit animation from show image
+
+A `show image` statement can name the animation the image leaves with, as a class that starts with `end-`, as characters do. A plain `hide image` then plays it:
+
+```js
+'show image note with fadeIn end-fadeOut',
+'y Someone left this note on my desk.',
+'hide image note',
+```
+
 > [!NOTE]
-> Unlike characters, images don't use `end-` classes: a plain `hide image` removes the image at once, even if its `show image` statement had a class such as `end-fadeOut`. Write the exit animation in the `hide image` statement.
+> Before 2.9.0, images ignored `end-` classes: a plain `hide image` removed the image at once.
 
 ## What happens to the element
 
-- **No animation:** the image is removed at once.
 - **With an animation:** the image gets the classes and a `data-visibility="invisible"` attribute, and is removed when its CSS animation ends.
+- **Without one:** the image is removed at once. That includes classes that don't animate anything, such as a position, a typo, or a class of your own without an animation.
 
 The image leaves the game state at once, even while its animation still plays.
-
-> [!WARNING]
-> The classes after `with` must include an animation. With a class that doesn't animate anything (a typo, or a class of your own without an animation), the image never leaves the screen, although the game no longer counts it as shown.
 
 ## How it advances
 
@@ -79,7 +86,7 @@ The game moves on to the next statement at once, without waiting for a click or 
 
 ## Going back
 
-`hide image` isn't a statement the player stops at. Going back over it shows the image again, as its last `show image` statement showed it, with that statement's animation.
+`hide image` isn't a statement the player stops at. Going back over it shows the image again, as the `show image` statements that put it on screen showed it, with their animations. When the image was on screen more than once, every copy comes back, each at its own position. Before 2.9.0 only the last copy came back, and a save made before 2.9.0 still brings back that one.
 
 Loading a save made after the `hide image` doesn't show it.
 

@@ -6,10 +6,10 @@ description: Play a sound effect, such as a bell, a door or the rain, once or lo
 
 # Play Sound
 
-`play sound` plays a sound effect: a school bell, a door slamming, footsteps, the rain outside. It takes the same words as [`play music`](play-music.md) (loop, fade, volume and effects), but sounds have their own folder, their own declarations and their own volume slider in the settings screen. Several sounds can play at once, each known by its name.
+`play sound` plays a sound effect: a bell ringing, a door slamming, footsteps, the rain outside. It takes the same words as [`play music`](play-music.md) (loop, fade, volume and effects), but sounds have their own folder, their own declarations and their own volume slider in the settings screen. Several sounds can play at once, each known by its name.
 
-> [!IMPORTANT]
-> Sounds only play in a game that is **served**: from a web host, or from a local server on your computer. Opened from its file, the statement fails without an error dialog, and the game can stop responding. See [Opened from a file](play-music.md#opened-from-a-file) and [What works opened from a file](../start-here/open-your-game.md#what-works-opened-from-a-file).
+> [!NOTE]
+> Opened from its file (`file://`), sounds play through a plain audio player, without the [audio effects](play-music.md#audio-effects). Everything else on this page works. See [Opened from a file](play-music.md#opened-from-a-file).
 
 ## Syntax
 
@@ -21,7 +21,7 @@ description: Play a sound effect, such as a bell, a door or the rain, once or lo
 | Part | Type | Default | What it does |
 | --- | --- | --- | --- |
 | `<name>` | text | (required to start a sound) | The name of a sound you declared with `monogatari.assets('sounds', { … })`. A name you didn't declare is used as a file name in `assets/sounds/`, with its extension. |
-| `with` | word | | Reads well before the other words, and is ignored. Don't write it without a name: `'play sound with fade 2'` resumes paused audio, but badly (see [Pause](pause.md#resume-with-a-plain-play)). |
+| `with` | word | | Reads well before the other words, and is ignored. Without a name, `'play sound with fade 2'` resumes the paused sounds with a fade (see [Pause](pause.md#resume-with-a-plain-play)). |
 | `loop` | word | off | Start the sound again each time it ends, until it's stopped. Use it for ambiences: rain, a crowd, a clock. |
 | `fade <seconds>` | number | no fade | Fade in from silence over this many seconds. |
 | `volume <percent>` | whole number | `100` | The sound's volume, as a percentage of the player's sound volume. |
@@ -48,19 +48,19 @@ monogatari.assets('sounds', {
 });
 
 monogatari.assets('scenes', {
-  'classroom': 'classroom.svg',
+  'afternoon': 'afternoon.jpg',
 });
 
 monogatari.characters({
   'y': {
     name: 'Yui',
-    color: '#5bcaff',
+    color: '#c28cf0',
   },
 });
 
 monogatari.script({
   'Start': [
-    'show scene classroom',
+    'show scene afternoon',
     'y Is it time yet?',
     'play sound bell',
     'y There it is. Let\'s go!',
@@ -69,7 +69,7 @@ monogatari.script({
 });
 ```
 
-Put `bell.mp3` in `assets/sounds/` and `classroom.svg` in `assets/scenes/`. When the player clicks past "Is it time yet?", the bell rings and Yui's next line shows at the same time. The game doesn't wait for the sound to end.
+Put `bell.mp3` in `assets/sounds/` and `afternoon.jpg` in `assets/scenes/`. When the player clicks past "Is it time yet?", the bell rings and Yui's next line shows at the same time. The game doesn't wait for the sound to end.
 
 ## A looping ambience
 
@@ -96,7 +96,7 @@ The rain plays under the first two lines, then fades out over two seconds. See [
 
 The game moves on to the next statement once the sound has loaded and started, without waiting for it to end.
 
-A sound that can't be loaded fails, without an error dialog, as music does: see [Play Music](play-music.md#how-it-advances) and [When a statement fails](README.md#when-a-statement-fails).
+A sound that can't be loaded (a missing file, a typo in its name, a format the browser can't play) doesn't stop the story: the game goes on without it, and while you develop an error dialog names the file, as for music: see [Play Music](play-music.md#how-it-advances).
 
 ## Going back
 
@@ -109,7 +109,7 @@ A save remembers the sounds still playing (a sound that ended on its own isn't i
 
 ## What the debug module reports
 
-`play sound` opens no error dialog: its failures are only reported in the browser's console.
+The same dialogs as [`play music`](play-music.md#what-the-debug-module-reports): *The sound "&lt;name&gt;" could not be loaded.* for a file that doesn't load, and *"&lt;kind&gt;" is not a kind of audio.* for a typo after `play`. The game goes on after both.
 
 ## Related pages
 

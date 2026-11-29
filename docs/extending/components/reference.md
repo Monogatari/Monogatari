@@ -15,26 +15,27 @@ Every component class extends `Monogatari.Component`, `Monogatari.ShadowComponen
 | Property | Type | Default | What it's for |
 | :--- | :--- | :--- | :--- |
 | `tag` | `string` | made from the class name | The element's name. Set it with `static tag = 'my-tag';` |
-| `engine` | engine | | The engine, set by `monogatari.registerComponent()`. Inside a static method it's `this.engine`. |
+| `engine` | engine | | The engine, set by `monogatari.registerComponent()` (the built-in components have it from the start). Inside a static method it's `this.engine`. |
 | `_configuration` | `object` | `{}` | Settings for the component, read and written with `configuration()`. Declare `static _configuration = {};` in your class so it doesn't share the base class's object. |
 | `_experimental` | `boolean` | `false` | When `true`, the engine leaves the component out of `monogatari.components()`, and so never defines it, unless the `ExperimentalFeatures` setting is `true`. |
-| `_priority` | `number` | `0` | Declared on the base class; Monogatari 2.8.1 doesn't use it. |
+| `_priority` | `number` | `0` | Declared on the base class and never read: components are set up in the order they were registered. Deprecated. |
 
 ## Static methods
 
 | Method | What it does |
 | :--- | :--- |
-| `configuration(object)` | Merges `object` into the component's settings. `configuration('key')` returns one setting, `configuration()` all of them. |
+| `configuration(object)` | Merges `object` into the component's settings. `configuration('key', value)` sets one, `configuration('key')` returns one, `configuration()` returns all of them. |
 | `template(template)` | Sets the component's [template](changing-built-ins.md#rewrite-its-markup): a string, or a function that receives the element and returns a string. Elements already on the page render again. |
 | `template()` | Returns the template's result, or `undefined` when there's none. |
 | `instances(callback)` | Calls `callback` with every element of the component on the page. Without a callback, returns them as an Artemis `DOM` object. |
 | `all()` | Every element of the component on the page, as an Artemis `DOM` object. |
+| `get('id')` | The elements of the component whose `data-instance` attribute is `id`, as an Artemis `DOM` object. |
 
 The game hooks (`setup()`, `shouldProceed()`, `onReset()` and the others) are on [Component Life Cycle](life-cycle.md#the-engines-class-methods).
 
 ### Menu buttons
 
-`<main-menu>` and `<quick-menu>` extend `MenuComponent`, which keeps their buttons in the engine's configuration and has these static methods. Call them inside `monogatari.init()`'s `.then(…)`, once the menus are set up:
+`<main-menu>` and `<quick-menu>` extend `MenuComponent`, which keeps their buttons in the engine's configuration, under the menu's tag, and has these static methods. They work anywhere in your game's files; the buttons the engine adds or removes when the game starts (**Credits**, **Gallery**, **Log**, and **Back** and **Skip** when they're turned off) are in the list only inside `monogatari.init()`'s `.then(…)`:
 
 | Method | What it does |
 | :--- | :--- |
@@ -44,13 +45,15 @@ The game hooks (`setup()`, `shouldProceed()`, `onReset()` and the others) are on
 | `removeButton('Settings')` | Removes that button. |
 | `buttons()` | Returns the list of buttons. |
 | `button('Settings')` | Returns that button. |
+| `configuration('buttons', list)` | Replaces the whole list. `configuration({ buttons: list })` does the same. |
+| `configuration('buttons')` | The list, like `buttons()`. `configuration()` returns the menu's settings with the list as `buttons`. |
 
-Each change renders every element of the menu again. A button is an object:
+Each change renders every element of the menu again, through its template when it has one. A button is an object:
 
 | Key | What it is |
 | :--- | :--- |
 | `string` | The key of the button's text in the [interface translations](../translations.md). It also identifies the button for the methods above. |
-| `icon` | Font Awesome classes for the button's icon, like `'fas fa-save'`. |
+| `icon` | Optional. Font Awesome classes for the button's icon, like `'fas fa-save'`. Without one, the button has only its label. |
 | `data` | The button's `data-` attributes: `{ action: 'open-screen', open: 'about' }` becomes `data-action="open-screen" data-open="about"`. |
 | `element` | The tag of the element, `'button'` when left out. |
 
@@ -75,6 +78,7 @@ Each change renders every element of the menu again. A button is an object:
 | :--- | :--- |
 | `element()` | Returns the element wrapped in an Artemis `DOM` object. |
 | `content('name')` | Returns the elements with `data-content="name"` inside it, as an Artemis `DOM` object. |
+| `instance('id')` | The same as the static `get('id')`: the elements of this component whose `data-instance` is `id`. |
 | `query(selector)`, `queryAll(selector)` | The element's `querySelector()` and `querySelectorAll()`. In a `ShadowComponent` they search the shadow root. |
 | `remove()` | Takes the element off the page. |
 

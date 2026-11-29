@@ -1,5 +1,5 @@
-import Action from './../lib/Action';
 import { getDesktopBridge } from '../lib/DesktopBridge';
+import Action from './../lib/Action';
 
 export class End extends Action {
   static override id = 'End';
@@ -14,16 +14,16 @@ export class End extends Action {
             actions: [
               {
                 label: 'Quit',
-                listener: 'quit'
+                listener: 'quit',
               },
               {
                 label: 'Cancel',
-                listener: 'dismiss-alert'
-              }
-            ]
+                listener: 'dismiss-alert',
+              },
+            ],
           });
         }
-      }
+      },
     });
 
     this.engine.registerListener('quit', {
@@ -40,7 +40,7 @@ export class End extends Action {
         if (bridge) {
           bridge.send('quit-request');
         }
-      }
+      },
     });
   }
 
@@ -59,7 +59,6 @@ export class End extends Action {
 
     engine.resetGame();
     engine.showMainScreen();
-
 
     const engineElement = engine.element();
 

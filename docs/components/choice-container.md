@@ -8,14 +8,14 @@ description: The buttons a Choice statement shows, which wait for the player to 
 
 When your script reaches a `Choice`, the engine shows its options as a column of buttons in the middle of the screen. The game waits: clicks elsewhere don't move it forward until the player picks one. The buttons are a `<choice-container>`, made for that choice and removed as soon as the player answers.
 
-![The rooftop with Yui and three buttons in the middle: The library, The station and Straight home; her question is in the text box below|A choice with three options; the last one isn't available](../assets/components/choice-container.webp)
+![The palace in the afternoon with Yui and three buttons in the middle: The library, The station and Straight home; her question is in the text box below|A choice with three options; the last one isn't available](../assets/components/choice-container.webp)
 
 | | |
 | --- | --- |
 | Tag | `<choice-container>` |
 | Where it lives | Created by the Choice action inside `<game-screen>` (inside the text box in NVL mode) |
 | Built on | `Component` |
-| Source | [`src/components/choice-container/`](https://github.com/Monogatari/Monogatari/tree/v2.8.1/src/components/choice-container) |
+| Source | [`src/components/choice-container/`](https://github.com/Monogatari/Monogatari/tree/v2.9.0/src/components/choice-container) |
 
 ## How to show one
 
@@ -33,7 +33,7 @@ Write a `Choice` statement in your script; [Choices](../script-actions/choices.m
       'Text': 'Straight home',
       'Do': 'jump Home',
       'Class': 'quiet',
-      'Clickable': function () {
+      'Clickable': function() {
         return this.storage('player').name !== '';
       }
     }
@@ -88,7 +88,7 @@ None of its own. While a choice is on screen, the component tells the engine not
 
 ## Style it
 
-The container sits in the middle of the game screen, above the text box (`z-index: 11`). It's 90% of the screen wide on phones, then `70%` from `768px`, `50%` from `992px`, `40%` from `1200px` and `30%` from `1920px`, and it scrolls when there are more buttons than fit. The buttons are the engine's plain buttons (`--main-color` background, white text) with rounded corners. A disabled button looks like the others except for the mouse pointer, so give it a style of your own. In NVL mode the buttons sit in a row inside the text box, after the last line.
+The container sits in the middle of the game screen, above the text box (`z-index: 11`). It's 90% of the screen wide on phones, then `70%` from `768px`, `50%` from `992px`, `40%` from `1200px` and `30%` from `1920px`, and it scrolls when there are more buttons than fit. The buttons are the engine's plain buttons (`--main-color` background, white text) with rounded corners. A disabled button shows at half opacity, with a "not allowed" mouse pointer. In NVL mode the buttons sit in a row inside the text box, after the last line.
 
 ```css
 /* style/main.css */

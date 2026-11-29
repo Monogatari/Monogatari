@@ -3,5 +3,3 @@ declare module 'deeply' {
   const deeply: DeepMerge;
   export = deeply;
 }
-
-

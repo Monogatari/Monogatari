@@ -8,7 +8,7 @@ description: Show a picture over the scene, such as a letter, a photo or an item
 
 `show image` puts a picture on the stage, over the scene: a letter, a photo, a map, an item the player finds. It stays there until [`hide image`](hide-image.md) removes it or a new [scene](show-scene.md) clears the stage. For characters, use [`show character`](characters.md), which knows their sprites and expressions.
 
-![The classroom with the image of a sealed letter on the left and Yui on the right, saying "Is that letter for me?"|show image letter at left with fadeIn, next to Yui](../assets/script-actions/show-image-letter.webp)
+![The palace in the afternoon with the image of a sealed letter on the left and Yui on the right, facing it, saying "Is that letter for me?"|show image letter at left with fadeIn, next to Yui](../assets/script-actions/show-image-letter.webp)
 
 ## Syntax
 
@@ -40,7 +40,7 @@ The image shows at its own size, made smaller if it's bigger than the game scree
 
 ```js
 monogatari.assets('scenes', {
-  'classroom': 'classroom.svg',
+  'afternoon': 'afternoon.jpg',
 });
 
 monogatari.assets('images', {
@@ -50,19 +50,19 @@ monogatari.assets('images', {
 monogatari.characters({
   'y': {
     name: 'Yui',
-    color: '#5bcaff',
+    color: '#c28cf0',
     directory: 'yui',
     sprites: {
-      normal: 'normal.png',
+      happy: 'happy.png',
     },
   },
 });
 
 monogatari.script({
   'Start': [
-    'show scene classroom',
+    'show scene afternoon',
     'show image letter at left with fadeIn',
-    'show character y normal at right',
+    'show character y happy at right',
     'y Is that letter for me?',
     'hide image letter with fadeOut',
     'y It\'s gone!',
@@ -71,7 +71,7 @@ monogatari.script({
 });
 ```
 
-Put `classroom.svg` in `assets/scenes/`, `letter.svg` in `assets/images/` and `normal.png` in `assets/characters/yui/`. The letter fades in on the left while Yui stands on the right; on the next click it fades out.
+Put `afternoon.jpg` in `assets/scenes/`, `letter.svg` in `assets/images/` and `happy.png` in `assets/characters/yui/`. The letter fades in on the left while Yui stands on the right; on the next click it fades out.
 
 ## Positions
 
@@ -106,8 +106,7 @@ A file that isn't there shows the browser's broken-image icon, or nothing: no er
 
 `show image` isn't a statement the player stops at. Going back past it removes the image.
 
-> [!NOTE]
-> Showing the same image twice puts two copies on the stage, and going back past either `show image` removes **both**. To move an image, hide it and show it again in its new position.
+Showing the same image twice puts two copies on the stage. Going back past the second `show image` removes the second copy and leaves the first. To move an image instead, hide it and show it again in its new position.
 
 A new scene removes every image, and going back past that scene brings them back. A save remembers the images on the stage, and loading it shows them again.
 

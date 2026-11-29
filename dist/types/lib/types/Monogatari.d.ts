@@ -7,13 +7,13 @@
  * @packageDocumentation
  */
 import type { DOM, EventCallback, Space } from '@aegis-framework/artemis';
+import type TypeWriterComponent from '../../components/type-writer';
+import type AudioPlayer from '../AudioPlayer';
 import type { ActionInstance, StaticAction } from './Action';
 import type { StaticComponent } from './Component';
 import type { GameSettings } from './GameSettings';
+import type { Character, GlobalsMap, HistoryMap, StateMap } from './index';
 import type { PlayerPreferences } from './PlayerPreferences';
-import type TypeWriterComponent from '../../components/type-writer';
-import type AudioPlayer from '../AudioPlayer';
-import type { StateMap, HistoryMap, GlobalsMap, Character } from './index';
 /**
  * Common interface satisfied by both Artemis Space and FileSystemStorage.
  */
@@ -167,8 +167,9 @@ export interface VisualNovelEngine {
     init: (selector?: string) => Promise<void>;
     /**
      * Get or set configuration values.
-     * @param key - Configuration key or object of key-value pairs
-     * @param object - Value to set (when key is a string)
+     * @param key - Configuration key, or an object of parts to merge (each part
+     * is merged as `configuration(part, value)` would)
+     * @param object - Value to merge into the part (when key is a string)
      * @returns Configuration value or object
      */
     configuration: (key?: string | Record<string, unknown>, object?: Record<string, unknown>) => unknown;
@@ -219,7 +220,7 @@ export interface VisualNovelEngine {
     /**
      * Get or set all player preferences.
      * @param object - Partial preferences object to merge
-     * @param save - Whether to persist the preferences (default: true)
+     * @param save - Whether to persist the preferences (default: false)
      * @returns Current preferences object
      */
     preferences: (object?: Partial<PlayerPreferences> | null, save?: boolean) => PlayerPreferences;
@@ -282,7 +283,9 @@ export interface VisualNovelEngine {
     /**
      * Register an action to the actions list.
      * @param action - Action class to register
-     * @param naturalPosition - If true, insert at natural priority position; if false, append
+     * @param naturalPosition - If false (the default), the action goes first in the
+     * list, so it is tried before every registered action; if true, it goes last,
+     * after `Dialog`, which takes every string statement no other action matched
      */
     registerAction: (action: StaticAction, naturalPosition?: boolean) => void;
     /**
@@ -506,11 +509,12 @@ export interface VisualNovelEngine {
      */
     $: (name?: string | Record<string, unknown>, value?: unknown) => unknown;
     /**
-     * Get or set custom functions.
-     * Custom functions can have apply and revert callbacks.
+     * Store a pair of functions under a name, or read the pair stored under it.
+     * The engine itself never calls them.
      * @param name - Function name
-     * @param callbacks - Optional apply and revert callbacks
-     * @returns Function object with apply and revert methods
+     * @param callbacks - The pair to store; a callback left out returns true.
+     * Leave it out to read the pair without changing it.
+     * @returns The stored pair, or a pair that returns true when nothing is stored
      */
     fn: (name: string, callbacks?: {
         apply?: () => boolean;
@@ -822,9 +826,14 @@ export interface VisualNovelEngine {
     /**
      * Replace {{variables}} in a string with storage values.
      * @param statement - String containing variable placeholders
+     * @param options - `escapeValues: true` inserts the values as text, escaped
+     * for HTML; `reportMissing: false` shows no dialog for a missing variable
      * @returns String with variables replaced
      */
-    replaceVariables: (statement: string) => string;
+    replaceVariables: (statement: string, options?: {
+        escapeValues?: boolean;
+        reportMissing?: boolean;
+    }) => string;
     /**
      * Translate _(key) patterns in a string.
      * @param statement - String containing translation patterns

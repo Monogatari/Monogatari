@@ -11,7 +11,7 @@ description: Stop a canvas object shown with show canvas and remove it, at once 
 ## Syntax
 
 ```js
-'hide canvas <name> [with <classes>]'
+'hide canvas <name> [with] [<classes>]'
 ```
 
 | Part | Type | Default | What it does |
@@ -19,7 +19,7 @@ description: Stop a canvas object shown with show canvas and remove it, at once 
 | `<name>` | text | (required) | The name of the canvas object, as in its `show canvas` statement. |
 | `with <classes>` | text | none | Exit animation and other CSS classes, for example `fadeOut`. Without one, the canvas is removed at once. |
 
-The word right after the name is skipped, whatever it is, and the words after it are the classes. Write `with` there: `'hide canvas stars fadeOut'` skips `fadeOut` and removes the canvas at once.
+`with` is optional: `'hide canvas stars fadeOut'` and `'hide canvas stars with fadeOut'` do the same. Before 2.9.0, the word right after the name was skipped whatever it was, so `'hide canvas stars fadeOut'` removed the canvas at once.
 
 ## Examples
 
@@ -59,12 +59,12 @@ That runs `hide canvas` and goes on to the next statement. Add `false` to hide i
 
 ## What happens to the container
 
-- **No classes:** every canvas with that name is removed at once, whatever its mode.
-- **With classes:** the first canvas with that name gets the classes and a `data-visibility="invisible"` attribute, and is removed when its CSS animation ends. A class that doesn't animate anything leaves it on screen.
+- **No classes:** the canvas is removed at once.
+- **With classes:** the canvas gets the classes and a `data-visibility="invisible"` attribute, and is removed when its CSS animation ends. With a class that doesn't animate anything, it's removed at once.
 
 The canvas leaves the game state at once, even while its animation still plays.
 
-Avoid showing the same object twice at the same time (in two modes): `hide canvas` without classes removes both, but only the first one's `stop` runs, and the second stays in the game state, so a save brings it back.
+When the same object is shown twice at the same time (in two modes), `hide canvas` hides the one shown first: its `stop` runs, it's removed, and it leaves the game state, while the other stays on screen. A second `hide canvas` hides the other one. Before 2.9.0, `hide canvas` without classes removed both, ran only the first one's `stop`, and left the second in the game state, so a save brought it back.
 
 ## How it advances
 
@@ -72,9 +72,9 @@ The game moves on to the next statement at once, without waiting for a click or 
 
 ## Going back
 
-`hide canvas` isn't a statement the player stops at. Going back over it shows the canvas again, as its last `show canvas` statement showed it: the object's `start` runs again, with a new copy of its `state`.
+`hide canvas` isn't a statement the player stops at. Going back over it shows again the canvas it hid, as that canvas's `show canvas` statement showed it, in the same mode: the object's `start` runs again, with a new copy of its `state`. Before 2.9.0, it showed the object's last `show canvas` again, which was the wrong one when the object was on screen in two modes.
 
-A canvas hidden from its own code isn't brought back this way, and the player can't go back past its `show canvas` (see [Canvas](canvas.md#going-back)).
+A canvas hidden from its own code isn't brought back this way, since no `hide canvas` in the script ran; going back past its `show canvas` works as usual (see [Canvas](canvas.md#going-back)).
 
 ## What the debug module reports
 

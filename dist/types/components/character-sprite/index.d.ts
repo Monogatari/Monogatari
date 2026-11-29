@@ -35,7 +35,19 @@ declare class CharacterSprite extends Component<CharacterSpriteProps, CharacterS
     static tag: string;
     private _resizeHandler;
     constructor();
-    onStateUpdate(property: string, _oldValue: unknown, _newValue: unknown): Promise<void>;
+    onStateUpdate(property: string, _oldValue: unknown, newValue: unknown): Promise<void>;
+    /**
+     * The file a layer's sprite name points to in the character's layer_assets,
+     * or the name itself when it's already a file.
+     */
+    layerAsset(layer: string, asset: string): string;
+    /**
+     * Bring the layer images in line with the state: add the new ones, change
+     * the ones whose sprite or classes changed and remove the ones that left.
+     * A layer marked `data-visibility="invisible"` is on its way out and removes
+     * itself when its animation ends, so it's left alone.
+     */
+    updateLayers(wrapper: HTMLElement, layers: Record<string, LayerState | null>): Promise<void>;
     onPropsUpdate(property: string, _oldValue: unknown, newValue: unknown, _oldObject: CharacterSpriteProps, newObject: CharacterSpriteProps): Promise<void>;
     willMount(): Promise<void>;
     didMount(): Promise<void>;

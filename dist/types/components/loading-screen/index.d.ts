@@ -1,5 +1,5 @@
-import ScreenComponent, { ScreenState } from '../../lib/ScreenComponent';
 import type { Properties } from '@aegis-framework/pandora';
+import ScreenComponent, { ScreenState } from '../../lib/ScreenComponent';
 interface LoadingScreenProps extends Properties {
     max: number;
 }

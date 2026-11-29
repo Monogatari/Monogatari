@@ -25,7 +25,7 @@ Call `monogatari.translation()` with the language's name and the strings to chan
 
 ```js
 monogatari.translation('English', {
-  'Start': 'Begin'
+  'Start': 'Begin',
 });
 ```
 
@@ -45,15 +45,15 @@ Then add the key to every language your game offers:
 
 ```js
 monogatari.translation('English', {
-  'Affection': 'Affection'
+  'Affection': 'Affection',
 });
 
 monogatari.translation('Español', {
-  'Affection': 'Afecto'
+  'Affection': 'Afecto',
 });
 ```
 
-A key missing from the player's language opens a "Translation for string "Affection" could not be found" dialog while the debug module is loaded, and `monogatari.string()` returns `undefined`, which the markup above shows as the word "undefined". An element with `data-string` and no string for its key keeps the text it had.
+A key missing from the player's language opens a "Translation for string "Affection" could not be found" dialog while the debug module is loaded, and `monogatari.string()` returns the English string instead. A key English doesn't have either gives `undefined`, which the markup above shows as the word "undefined". An element with `data-string` and no string for its key in any language keeps the text it had.
 
 [A screen of your own](components/README.md#a-screen-of-your-own) gives its title and its main menu button a key this way.
 
@@ -63,23 +63,23 @@ A statement can use an interface string too: `_(Key)` in it is replaced by the s
 
 ## Add a language Monogatari doesn't ship
 
-A new language needs a string for every key the interface uses. Start from a copy of the English strings, so the keys you haven't translated yet show in English instead of opening an error dialog, and translate over them:
+A new language needs a string for every key the interface uses. A key it lacks shows in English, with an error dialog while you develop. Start from a copy of the English strings, so the keys you haven't translated yet show in English without the dialog, and translate over them:
 
 ```js
 monogatari.translation('Italiano', Object.assign({}, monogatari.translation('English'), {
   'Start': 'Inizia',
   'Load': 'Carica',
   'Settings': 'Impostazioni',
-  'Help': 'Aiuto'
+  'Help': 'Aiuto',
 }));
 
 monogatari.languageMetadata('Italiano', {
   code: 'it',
-  icon: '🇮🇹'
+  icon: '🇮🇹',
 });
 ```
 
-- `languageMetadata()` gives the language its code (`it`, used for dates in the save slots) and the icon the language selection screen shows next to its name. Without it, that screen shows a "Metadata for language "Italiano" could not be found." dialog.
+- `languageMetadata()` gives the language its code (`it`, used for dates in the save slots, the page's `lang` attribute and the writing direction) and the icon the language selection screen shows next to its name. Without it, that screen shows a "Metadata for language "Italiano" could not be found." dialog.
 - The languages a player can choose from are the languages of your **script**: a game with `'MultiLanguage': true` in `js/options.js` and a script with an `'Italiano'` part offers Italiano, in the language selection screen and in the settings. [Translating Your Game](../guides/translating-your-game.md) shows how to set that up.
 
 With an English and an Italiano script, the language selection screen offers both, and choosing Italiano shows **Inizia**, **Carica**, **Impostazioni** and **Aiuto** in the main menu.

@@ -2,7 +2,7 @@
  * TypeWriter Text Effect Types
  * ============================================================================
  * This module exports type definitions for TypeWriter text effects.
- * Effects are used in dialogue via the syntax: {/effect}text{/effect}
+ * Effects are used in dialogue via the syntax: {effect}text{/effect}
  */
 /**
  * Shake effect variants for trembling/vibrating text
@@ -60,5 +60,5 @@ export declare const ALL_EFFECTS: readonly ["shake", "shake-hard", "shake-slow",
 /**
  * Type guard to check if a string is a valid effect
  */
-export declare function isValidEffect(effect: string): effect is TextEffect;
+export declare const isValidEffect: (effect: string) => effect is TextEffect;
 //# sourceMappingURL=TypeWriterEffects.d.ts.map

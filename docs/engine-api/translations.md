@@ -35,7 +35,7 @@ The languages the engine has strings for, by the names the `Language` preference
 
 ### `translations()`
 
-Reads every language's strings, or replaces whole languages.
+Reads every language's strings, or adds strings to several languages at once.
 
 ```ts
 translations(): object
@@ -43,7 +43,16 @@ translations(language: string): object | undefined
 translations(object: object): object
 ```
 
-`translations()` returns every language, `translations('English')` one of them. With an object, each language it names replaces that language's strings entirely; use `translation()` to add to a language instead.
+`translations()` returns every language, `translations('English')` one of them. With an object, the strings of each language it names are added to that language's strings, as [`translation()`](#translation) does for one language, and a language it doesn't have yet is added:
+
+```js
+monogatari.translations({
+  'English': { 'SkipChapter': 'Skip this chapter' },
+  'Español': { 'SkipChapter': 'Saltar este capítulo' },
+});
+```
+
+Before 2.9.0, each language in the object replaced that language's strings entirely.
 
 ### `string()`
 
@@ -57,7 +66,7 @@ string(key: string): string | undefined
 monogatari.string('Start'); // 'Start' in English, 'Comenzar' in Español
 ```
 
-It returns `undefined` when the key or the language has no string. With the debug module, a missing key also opens an error dialog titled `Translation for string "…" could not be found`, and a missing language one titled `Language could not be found`.
+When the player's language has no string for the key, or no strings at all, it returns the English string, and `undefined` when English doesn't have the key either. With the debug module, a missing key also opens an error dialog titled `Translation for string "…" could not be found`, and a missing language one titled `Language could not be found`, each once however many strings ask for it at a time.
 
 ### `translate()`
 
@@ -71,7 +80,7 @@ translate(text: string): string
 monogatari.translate('_(Start) or _(Load)'); // 'Start or Load'
 ```
 
-A key with dots reaches into an object of strings: `_(Chapters.One)` reads `{ Chapters: { One: '…' } }`. A key without a string stays as it was, and the key can't hold spaces.
+A key with dots reaches into an object of strings: `_(Chapters.One)` reads `{ Chapters: { One: '…' } }`. A key the player's language doesn't have is read from English, and a key no language has stays as it was. The key can't hold spaces or parentheses, so markers next to each other or inside parentheses work: `'(_(Start))'` gives `'(Start)'`.
 
 The engine runs every text statement through it (as part of [`replaceVariables()`](state-and-storage.md#replacevariables)), so `_(Key)` works in dialog and in any statement of the script:
 
@@ -94,7 +103,15 @@ Writes the interface strings of the player's language into the page.
 localize(): void
 ```
 
-It fires `willLocalize`, then sets every element inside `<visual-novel>` that has a `data-string` attribute to the string of that key, and fires `didLocalize`. An element whose key has no string (or an empty one) keeps its text; with the debug module, a key the language doesn't have also opens an error dialog. It also sets the language dates are written in, from the language's `code` (see below).
+It fires `willLocalize`, then sets every element inside `<visual-novel>` that has a `data-string` attribute to the string of that key, and fires `didLocalize`. A key the language doesn't have gets the English string; with the debug module it also opens an error dialog. An element whose key has no string in any language (or an empty one) keeps its text.
+
+Four attributes are translated the same way, from an attribute that names the key: `data-string-placeholder`, `data-string-title`, `data-string-aria-label` and `data-string-alt`. The save screen's name field uses the first:
+
+```html
+<input type="text" data-string-placeholder="SaveSlotName">
+```
+
+It also uses the language's `code` (see below) for the language dates are written in, and for the page: `<html lang="…">` gets the code, and `<html dir="…">` gets `rtl` for a language written from right to left (Arabic, Persian, Hebrew, Urdu…) and `ltr` for the others. A language without a code leaves both as they were.
 
 `init()` calls it, and so does the settings screen when the player picks another language. After you change the `Language` preference from code, call it yourself:
 
@@ -125,7 +142,7 @@ languageMetadata(language: string, metadata: { code?: string; icon?: string }): 
 
 | Key | What it is |
 | :--- | :--- |
-| `code` | The language's code, such as `'es'` or `'pt-br'`. The save screens write dates in this language. |
+| `code` | The language's code, such as `'es'` or `'pt-br'`. The save screens write dates in this language, the page's `lang` attribute takes it, and it decides the writing direction: a code like `'ar'`, `'fa'`, `'he'` or `'ur'` turns the page right to left. |
 | `icon` | What the language selection screen shows next to the language's name: the engine uses flag emoji. |
 
 ```js

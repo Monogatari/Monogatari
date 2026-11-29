@@ -15,7 +15,7 @@ The dialog log lets the player read back what was said. Every line the game show
 | Tag | `<dialog-log>` |
 | Where it lives | In `index.html`, inside `<game-screen>` (the starter game has it) |
 | Built on | `Component` |
-| Source | [`src/components/dialog-log/`](https://github.com/Monogatari/Monogatari/tree/v2.8.1/src/components/dialog-log) |
+| Source | [`src/components/dialog-log/`](https://github.com/Monogatari/Monogatari/tree/v2.9.0/src/components/dialog-log) |
 
 ## What it does
 
@@ -34,11 +34,11 @@ Before the first line it shows "No dialogs available. Dialogs will appear here a
   <div class="modal__content">
     <div data-content="log">
       <div data-spoke="y" class="named">
-        <span style="color:#5bcaff;">Yui </span>
+        <span style="color:#c28cf0;">Yui </span>
         <p>Hi! This is the text box.</p>
       </div>
       <div data-spoke="_narrator" class="unnamed">
-        <p>The bell rang, and the classroom emptied in a minute.</p>
+        <p>The bell rang, and the path emptied in a minute.</p>
       </div>
     </div>
     <button data-string="Close" data-action="dialog-log">Close</button>
@@ -83,7 +83,7 @@ dialog-log [data-spoke="_narrator"] p {
 }
 ```
 
-The engine's stylesheet also has a rule for `[data-spoke="narrator"]`, but the narrator's lines are `_narrator`, so it never applies in 2.8.1; use `_narrator` in your own rules.
+The engine's stylesheet dims the narrator's lines (`[data-spoke="_narrator"] p` takes `--main-color`), so a `color` in your own `_narrator` rule replaces that.
 
 ## Replace or extend it
 

@@ -14,7 +14,7 @@ Set `ShowMainScreen` to `false` in `js/options.js`:
 
 ```js
 monogatari.settings({
-	'ShowMainScreen': false
+  'ShowMainScreen': false,
 });
 ```
 
@@ -24,8 +24,8 @@ To start at another label, set `Label` too:
 
 ```js
 monogatari.settings({
-	'ShowMainScreen': false,
-	'Label': 'Demo'
+  'ShowMainScreen': false,
+  'Label': 'Demo',
 });
 ```
 
@@ -41,16 +41,16 @@ A splash screen is a label that plays once, right after the game loads and befor
 
 ```js
 monogatari.script({
-	'_SplashScreen': [
-		'show scene #000000',
-		'centered This story contains scenes some players may find distressing.',
-		'end'
-	],
-	'Start': [
-		'show scene #f7f6f6 with fadeIn',
-		'Your story begins here.',
-		'end'
-	]
+  '_SplashScreen': [
+    'show scene #000000',
+    'centered This story contains scenes some players may find distressing.',
+    'end',
+  ],
+  'Start': [
+    'show scene #f7f6f6 with fadeIn',
+    'Your story begins here.',
+    'end',
+  ],
 });
 ```
 
@@ -63,7 +63,7 @@ The `SplashScreenLabel` setting names the label to look for. Change it if your s
 
 ```js
 monogatari.settings({
-	'SplashScreenLabel': 'Intro'
+  'SplashScreenLabel': 'Intro',
 });
 ```
 

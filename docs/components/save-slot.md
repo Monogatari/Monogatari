@@ -8,19 +8,19 @@ description: One save on the save and load screens, with its picture, name, date
 
 Each save on the save and load screens is a save slot: a card with a picture of the game at that moment, the save's name in a corner, its date and time below, and a round delete button. The [Slot Container](slot-container.md) makes one per save.
 
-![A save slot: a picture of the classroom with Yui, the name "Before the classroom" in the top left corner, the date below, and a round × button on the top right corner|One save slot](../assets/components/save-slot.webp)
+![A save slot: a picture of the game with Yui in front of the palace, the name "The sketchbook" in the top left corner, the date below, and a round × button on the top right corner|One save slot](../assets/components/save-slot.webp)
 
 | | |
 | --- | --- |
 | Tag | `<save-slot>` |
 | Where it lives | Created by the [Slot Container](slot-container.md), one per save |
 | Built on | `Component` |
-| Source | [`src/components/save-slot/`](https://github.com/Monogatari/Monogatari/tree/v2.8.1/src/components/save-slot) |
+| Source | [`src/components/save-slot/`](https://github.com/Monogatari/Monogatari/tree/v2.9.0/src/components/save-slot) |
 
 ## What it shows
 
 - **The picture**: the screenshot taken when the save was made, when the `Screenshots` setting was on. Otherwise the scene that was showing (its background image, or its color for a scene like `show scene #f7f6f6`).
-- **The name**: what the player typed, or for autosaves the date and time in a machine format.
+- **The name**: what the player typed, or for autosaves the date and time they were made, written like the date below.
 - **The date and time** the save was made, written the way the player's language writes dates, like "Nov 28, 2026, 12:50:20 PM".
 - **The delete button**: asks "Are you sure you want to delete this slot?" with the save's name, then deletes the save and its picture.
 
@@ -31,9 +31,9 @@ Saves made with Monogatari 1 (an older save format) are converted for display: t
 ## Markup
 
 ```html
-<save-slot data-component="save-slot" class="animated" slot="Save_1795891820557" name="Before the classroom" date="2026-11-28T12:50:20.557-06:00" image="classroom" screenshot="data:image/jpeg;base64,…">
-  <button data-delete="Save_1795891820557" aria-label="Delete Slot Before the classroom"><span class="fas fa-times"></span></button>
-  <small class="badge">Before the classroom</small>
+<save-slot data-component="save-slot" class="animated" slot="Save_1795891820557" name="The sketchbook" date="2026-11-28T12:50:20.557-06:00" image="afternoon" screenshot="data:image/jpeg;base64,…">
+  <button data-delete="Save_1795891820557" aria-label="Delete Slot The sketchbook"><span class="fas fa-times"></span></button>
+  <small class="badge">The sketchbook</small>
   <div data-content="background" style="background-image: url(data:image/jpeg;base64,…)"></div>
   <figcaption>Nov 28, 2026, 12:50:20 PM</figcaption>
 </save-slot>
@@ -47,7 +47,7 @@ Saves made with Monogatari 1 (an older save format) are converted for display: t
 | `[data-content="background"]` | The picture, `10rem` tall, covering its box. |
 | `figcaption` | The date and time. |
 
-The starter game's `style/main.css` has empty rules for `[data-component="save-slot"] figure` and `img`, but a slot has neither in 2.8.1; use the hooks above.
+The starter game's `style/main.css` has empty rules for the slot and its picture. A game started from 2.8.1 or earlier has `[data-component="save-slot"] figure` and `img` there instead, which match nothing: use the hooks above.
 
 ## Properties and attributes
 

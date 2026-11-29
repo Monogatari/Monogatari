@@ -76,7 +76,7 @@ The terms you'll meet in v2's code and in these pages, in alphabetical order. Na
 
 **Listener.** A named handler registered with `monogatari.registerListener(name, { keys, callback })`, run when an element with `data-action="<name>"` is clicked or its keys are pressed.
 
-**`loadingOrder`.** An action's static number that orders the `onLoad()` calls after a game is loaded, lowest first (`Scene` is -2). Sorted as text: see [Reviewing a Change](reviewing-changes.md#actions).
+**`loadingOrder`.** An action's static number that orders the `onLoad()` calls after a game is loaded, lowest first (`Scene` is -2). Before 2.9.0 the numbers were sorted as text: see [Reviewing a Change](reviewing-changes.md#actions).
 
 **Localize.** Filling every element that has a `data-string` attribute with the interface string of that key in the player's language, done by `localize()` at boot and when the language changes.
 

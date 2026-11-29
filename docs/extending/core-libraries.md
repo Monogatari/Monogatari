@@ -6,7 +6,7 @@ description: Artemis 0.6 and Pandora 0.5, the libraries Monogatari 2 is built on
 
 # Core libraries
 
-Monogatari 2.8.1 is built on two libraries of the [Aegis Framework](https://aegisframework.com/), by the same author:
+Monogatari 2.9.0 is built on two libraries of the [Aegis Framework](https://aegisframework.com/), by the same author:
 
 - **Artemis 0.6** for the page and the browser: finding and changing elements, storage, requests, the device.
 - **Pandora 0.5** for components: the custom elements every piece of interface is made of.
@@ -85,18 +85,18 @@ if (Monogatari.Platform.mobile('iOS')) {
 | :--- | :--- |
 | `monogatari.debug.error()` | 1 and above |
 | `monogatari.debug.warn()` | 2 and above |
-| `monogatari.debug.info()` | 3 and above |
-| `monogatari.debug.log()`, `monogatari.debug.debug()` | 4 and above |
+| `monogatari.debug.info()` | 3 and above, with the debug module loaded |
+| `monogatari.debug.log()`, `monogatari.debug.debug()` | 4 and above, with the debug module loaded |
 
-Set the level to 0 in your released game and the console stays quiet. The engine's error dialogs need a level above 0 too, as well as `engine/debug/debug.js`.
+Without `engine/debug/debug.js`, as in a released game, only `error()` and `warn()` print: the rest of the methods (`info()`, `log()`, `debug()`, the groups, tables and timers) print nothing. Set the level to 0 as well and the console stays quiet. The engine's error dialogs need a level above 0 too, as well as `engine/debug/debug.js`, which starts the level at 1.
 
 ## Pandora: components
 
-Pandora gives every component its life cycle, its props and state, its rendering and its templates; Monogatari's `Component`, `ShadowComponent`, `ScreenComponent` and `MenuComponent` add the engine to it. [Component Life Cycle](components/life-cycle.md) and [Component Reference](components/reference.md) document what Pandora 0.5 provides, as Monogatari 2.8.1 uses it.
+Pandora gives every component its life cycle, its props and state, its rendering and its templates; Monogatari's `Component`, `ShadowComponent`, `ScreenComponent` and `MenuComponent` add the engine to it. [Component Life Cycle](components/life-cycle.md) and [Component Reference](components/reference.md) document what Pandora 0.5 provides, as Monogatari 2.9.0 uses it.
 
 The rest of Pandora isn't on the `Monogatari` global: its `Registry`, which the engine uses to define the components, and the `html` template function, so a component's `render()` returns a string.
 
-Pandora 0.5 includes lit-html's development build, so the console shows "Lit is in dev mode. Not recommended for production!" in every game, released ones included. It's a warning about speed, and you can't turn it off from your game.
+Since 2.9.0 the engine bundles Pandora 0.5.1, built with lit-html's production build. Earlier versions bundled the development build, so the console showed "Lit is in dev mode. Not recommended for production!" in every game.
 
 ## Kayros: the CSS
 

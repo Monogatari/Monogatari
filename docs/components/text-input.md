@@ -8,14 +8,14 @@ description: The window an Input statement shows to ask the player something, li
 
 When your script asks the player something ("What is your name?"), the engine shows a window over the game with the question, a field and an **OK** button. The game waits until the player answers. The window is a `<text-input>`, made for that question and removed when the answer is accepted. Despite its name, it can also show a number field, a date picker, a list, radio buttons or checkboxes.
 
-![A white window over the dimmed classroom with the question "What is your name?", an empty grey field and an OK button|The starter game's name question](../assets/components/text-input.webp)
+![A white window over the dimmed palace scene with the question "What is your name?", an empty grey field and an OK button|The starter game's name question](../assets/components/text-input.webp)
 
 | | |
 | --- | --- |
 | Tag | `<text-input>` |
 | Where it lives | Created by the Input action inside `<game-screen>` |
 | Built on | `Component` |
-| Source | [`src/components/text-input/`](https://github.com/Monogatari/Monogatari/tree/v2.8.1/src/components/text-input) |
+| Source | [`src/components/text-input/`](https://github.com/Monogatari/Monogatari/tree/v2.9.0/src/components/text-input) |
 
 ## How to show one
 
@@ -26,10 +26,10 @@ Write an `Input` statement in your script; the starter game's `js/script.js` beg
 | `Text` | The question. It can use variables like `{{player.name}}`. |
 | `Type` | The kind of field: `text` (the default), `password`, `email`, `url`, `number`, `color`, `file`, `date`, `datetime-local`, `month`, `time`, `week`, `tel`, `range`, `textarea`, `select`, `radio` or `checkbox`. |
 | `Options` | For `select`, `radio` and `checkbox`: a list of `{ value, label }`. |
-| `Default` | The starting value. For a list, radio buttons or checkboxes, the `value` of the option to start selected. |
+| `Default` | The starting value, for every type but `file`. For a list, radio buttons or checkboxes, the `value` of the option to start selected. |
 | `Attributes` | Extra HTML attributes for the field, like `{ maxlength: 12 }` or `{ min: 10, max: 99 }`. |
 | `Class` | Classes added to the `<text-input>`, separated by spaces. |
-| `actionString` | The button's label, as the name of a translation string (`'OK'` by default). |
+| `actionString` | The button's label: the key of a translation string (`'OK'` by default) or the text itself. |
 | `Warning` | The text shown under the field when `Validation` refuses the answer. |
 | `Timer` | Shows a [Timer Display](timer-display.md) at the top of the screen. |
 
@@ -43,14 +43,14 @@ Write an `Input` statement in your script; the starter game's `js/script.js` beg
       { value: 'music', label: 'Music' }
     ],
     'Default': 'music',
-    'Validation': function (input) {
+    'Validation': function(input) {
       return input !== '';
     },
-    'Save': function (input) {
+    'Save': function(input) {
       this.storage({ player: { club: input } });
       return true;
     },
-    'Revert': function () {
+    'Revert': function() {
       this.storage({ player: { club: '' } });
     },
     'Warning': 'Pick one.'
@@ -80,7 +80,7 @@ The field gets the keyboard focus when the window opens, with the cursor after a
     <input data-content="field" name="field" type="text" tabindex="0">
     <small data-content="warning" class="block"></small>
     <div>
-      <button type="submit" tabindex="0">OK</button>
+      <button type="submit" tabindex="0" data-string="OK">OK</button>
     </div>
   </form>
 </text-input>
@@ -108,7 +108,7 @@ The Input action sets them from the statement:
 | `options` | `object[]` | The options of a list, radio buttons or checkboxes. |
 | `default` | `string` or `number` | The starting value. |
 | `warning` | `string` | The text shown when validation fails. |
-| `actionString` | `string` | The translation string of the button's label. |
+| `actionString` | `string` | The button's label: the key of a translation string, or the text itself. |
 | `attributes` | `object` | The field's extra attributes. |
 | `classes` | `string` | The classes of the element. |
 | `validate`, `onSubmit`, `callback` | functions | `Validation`, `Save`, and what the action does when the window closes. |
@@ -119,7 +119,7 @@ None of its own. While the window is open, the component tells the engine not to
 
 ## Style it
 
-The window covers the game screen with a translucent black layer, and shows a white box in the middle, 90% of the screen wide. The question is `1rem` (`1.5rem` from `601px` up), the field has a light grey background and at least half the box's width, and the button is small (`3.5rem` by `2rem`, `5rem` by `3rem` from `601px` up). Use the `Class` key to style one question differently:
+The window covers the game screen with a translucent black layer, and shows a white box in the middle, 90% of the screen wide on a phone and narrower on wider screens (40% at 1280 pixels; [Responsiveness](../style-and-design/responsiveness.md#how-the-interface-adapts) lists each width). The question is `1rem` (`1.5rem` from `601px` up), the field has a light grey background and at least half the box's width, and the button is small (`3.5rem` by `2rem`, `5rem` by `3rem` from `601px` up). Use the `Class` key to style one question differently:
 
 ```css
 /* style/main.css */
@@ -139,7 +139,7 @@ text-input.club-picker .input-pair {
 ```
 
 > [!TIP]
-> The button's label is a translation string, not text: `actionString: 'Send'` needs `monogatari.translation('English', { 'Send': 'Send' })` in `js/main.js`, or the button reads "undefined".
+> The button's label can be a translation key or text. `actionString: 'Send it'` shows "Send it" in every language; a key, added with `monogatari.translation()` for each language, shows in the player's language and follows a language change. Before 2.9.0, only keys worked, and text showed "undefined".
 
 ## Replace or extend it
 

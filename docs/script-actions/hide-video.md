@@ -19,7 +19,9 @@ description: Stop a video shown with show video and remove it, at once or after 
 | `<name>` | text | (required) | The video's name, as in its `show video` statement. |
 | `with <classes>` | text | none | Exit animation and other CSS classes, for example `fadeOut`. Without one, the video stops and is removed at once. |
 
-The word right after the name is skipped, whatever it is, and the words after it are the classes. Write `with` there: `'hide video rain fadeOut'` skips `fadeOut` and removes the video at once.
+`with` reads well before the classes, and can be left out: `'hide video rain fadeOut'` fades the video out too.
+
+Before 2.9.0, the word right after the name was skipped whatever it was, so `'hide video rain fadeOut'` removed the video at once.
 
 ## Turn off a video with a fade
 
@@ -29,7 +31,7 @@ monogatari.assets('videos', {
 });
 
 monogatari.characters({
-  'y': { name: 'Yui', color: '#5bcaff' },
+  'y': { name: 'Yui', color: '#c28cf0' },
 });
 
 monogatari.script({
@@ -54,10 +56,7 @@ The video leaves the game state at once, even while its animation still plays.
 
 ## Videos that hold the game
 
-A video shown in the `modal`, `immersive` or `fullscreen` mode holds the game: the player can't click on while it plays. Those modes are meant to play to the end, with the `close` option letting the game go on when the video ends (see [Show Video](show-video.md)). `hide video` is for videos shown in the `background` and `displayable` modes, which let the game go on.
-
-> [!WARNING]
-> Don't use `hide video` on a video shown in the `modal`, `immersive` or `fullscreen` mode. It removes the video, but the game stays held: clicks do nothing until the page is reloaded.
+A video shown in the `modal`, `immersive` or `fullscreen` mode holds the game: the player can't click on while it plays (see [Show Video](show-video.md#modes)). A `modal` video lets the next statement run behind it, so that statement can be a `hide video` that cuts it short: once it's hidden, the player can move on again.
 
 ## Hide a video that isn't shown
 
@@ -69,10 +68,7 @@ The game moves on to the next statement at once, without waiting for a click or 
 
 ## Going back
 
-`hide video` isn't a statement the player stops at. Going back over it shows the video again, as its last `show video` statement showed it, from the start.
-
-> [!NOTE]
-> In 2.8.1 that happens even when the video wasn't showing when `hide video` ran, so going back over a `hide video` for a video that was already gone can leave a copy of it on screen.
+`hide video` isn't a statement the player stops at. Going back over it shows the video it hid again, as its `show video` statement showed it, from the start. When the video wasn't showing as `hide video` ran (it was never shown, or it had already ended with `close`), going back over it shows nothing.
 
 Loading a save made after the `hide video` doesn't show it.
 

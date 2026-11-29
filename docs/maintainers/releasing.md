@@ -1,7 +1,7 @@
 ---
 title: Releasing a 2.8.x Patch
 order: 15
-description: A v2 patch release end to end, from the version number and the build to the tag, the npm package, the starter game zip on storage.monogatari.io, the GitHub release and the docs, with what went wrong in past releases.
+description: A v2 release end to end, from the version number and the build to the tag, the npm package, the starter game zip on storage.monogatari.io, the GitHub release and the docs, with what went wrong in past releases.
 style: styles/docs.css
 ---
 
@@ -14,7 +14,7 @@ A release of v2 reaches people in four forms, all made from one tagged commit:
 - **the GitHub release** for the tag, with the same zip attached and short notes;
 - **the docs**, published as the `v2` feed of monogatari.io.
 
-This page goes through a patch release (2.8.1 to 2.8.2, say) in the order it's made. Each step was run up to the point where it publishes something; the commands that publish are marked.
+This page goes through a release (2.9.0 to 2.9.1, say) in the order it's made. Each step was run up to the point where it publishes something; the commands that publish are marked.
 
 > [!NOTE]
 > A release needs accounts this page can't give you: an npm account allowed to publish `@monogatari/core`, write access to the GitHub repository, the keys of the `storage.monogatari.io` bucket, and a `restless-dreams` token for the monogatari site. Everything before the publishing commands works without them.
@@ -44,12 +44,12 @@ flowchart TD
 
 ## The version
 
-The engine's version is the `version` field of the root `package.json`, and nothing else holds it: `src/monogatari.ts` imports it (`import { version } from '../package.json'`) into `Monogatari.version`, so the build writes it into `dist/engine/core/monogatari.js` and `lib/monogatari.module.js`. A patch release raises the last number: `2.8.1` becomes `2.8.2`.
+The engine's version is the `version` field of the root `package.json`, and nothing else holds it: `src/monogatari.ts` imports it (`import { version } from '../package.json'`) into `Monogatari.version`, so the build writes it into `dist/engine/core/monogatari.js` and `lib/monogatari.module.js`. A release that only fixes bugs without changing what a game sees raises the last number (`2.9.0` becomes `2.9.1`); one that changes behaviour games can notice, or adds to the API, raises the middle one and resets the last, as 2.9.0 did after 2.8.1.
 
 These versions are not the engine's, and a release leaves them alone:
 
 - `dist/package.json`'s `version` (`0.1.0`) and the `Version` setting in `dist/js/options.js` belong to the sample game; a game developer sets them for their own game.
-- `version` in `dist/service-worker.js` (`0.1.1`) names the sample game's offline cache.
+- `VERSION` in `dist/service-worker.js` (`0.1.1`) names the sample game's offline cache.
 - `version: '1.0.0'` in `debug/index.js` is the debug module's own.
 
 ## Build and check the release commit
@@ -87,13 +87,13 @@ Run every spec, in a browser close to what players use:
 bunx cypress run --browser chromium
 ```
 
-A patch release shouldn't add failures. On 2.8.1, two tests fail for reasons unrelated to the engine ([Testing the Engine](testing.md#known-failures)); fix them in a pull request of their own when you can.
+A release shouldn't add failures: the whole suite passes on `develop` since 2.9.0. A test that fails for a reason unrelated to your change, such as the test-asset host being slow to answer, passes when you run its spec again on its own ([Known failures](testing.md#known-failures)).
 
 Then commit the release on its own:
 
 ```bash
 git add package.json dist/engine/core lib
-git commit -m "Release 2.8.2"
+git commit -m "Release 2.9.1"
 ```
 
 ## Tag it
@@ -103,8 +103,8 @@ Merge the release into `master`, which holds the latest release, and tag the com
 ```bash
 git switch master
 git merge --ff-only develop
-git tag v2.8.2
-git push origin develop master v2.8.2
+git tag v2.9.1
+git push origin develop master v2.9.1
 ```
 
 Tag the commit you'll publish, and don't amend it afterwards. npm records the commit a package was packed from as `gitHead`: the 2.8.1 package names `b14ca639…`, a commit that isn't in the repository because the release commit was amended after publishing, and the 2.8.0 package names `f6bf8beb`, one commit before the `v2.8.0` tag (`89045f59`, which only rebuilt the source maps). `npm view @monogatari/core@2.8.1 gitHead` shows it.
@@ -117,23 +117,23 @@ The package has no `prepack` script: `npm pack` and `npm publish` pack the files
 npm pack --dry-run
 ```
 
-It lists every file, then the summary. At 2.8.1:
+It lists every file, then the summary. At 2.9.0:
 
 ```text
 npm notice Tarball Details
 npm notice name: @monogatari/core
-npm notice version: 2.8.1
-npm notice filename: monogatari-core-2.8.1.tgz
-npm notice package size: 5.2 MB
-npm notice unpacked size: 19.2 MB
+npm notice version: 2.9.0
+npm notice filename: monogatari-core-2.9.0.tgz
+npm notice package size: 5.4 MB
+npm notice unpacked size: 20.1 MB
 npm notice shasum: …
 npm notice integrity: …
-npm notice total files: 539
+npm notice total files: 552
 ```
 
-Read the list, not only the count. `files` takes everything in `dist/`, ignored files included ([Building and Packaging](building-and-packaging.md#the-npm-package)): a `dist/node_modules/` or `dist/build/` from desktop work, or a zip, would be published. The 2.8.1 package on npm has 540 files: the extra one is `dist/monogatari-v2.8.0.zip`, the previous release's zip, made inside `dist/` and left there. The 2.8.0 package had no `lib/` and no declarations, which the list would also have shown.
+Read the list, not only the count. `files` names each file and folder of the starter game ([Building and Packaging](building-and-packaging.md#the-npm-package)), so a `dist/node_modules/` or `dist/build/` from desktop work, or a zip, stays out; a new file in the starter game is left out too, until it's added to `files`. Until 2.9.0 `files` took everything in `dist/`: the 2.8.1 package on npm has 540 files, the extra one being `dist/monogatari-v2.8.0.zip`, the previous release's zip, made inside `dist/` and left there. The 2.8.0 package had no `lib/` and no declarations, which the list would also have shown.
 
-`npm publish --dry-run` shows where it would go: `Publishing to https://registry.npmjs.org/ with tag latest and default access (dry-run)`, then `+ @monogatari/core@2.8.2`. Then, logged in with an account that can publish the package:
+`npm publish --dry-run` shows where it would go: `Publishing to https://registry.npmjs.org/ with tag latest and default access (dry-run)`, then `+ @monogatari/core@2.9.1`. Then, logged in with an account that can publish the package:
 
 ```bash
 npm publish                  # publishes
@@ -150,10 +150,10 @@ The download is the `dist/` folder at the tag, with no top folder: unzipped, its
 
 ```bash
 mkdir -p /tmp/monogatari-release
-git archive --format=zip -o /tmp/monogatari-release/monogatari-v2.8.2.zip v2.8.2:dist
+git archive --format=zip -o /tmp/monogatari-release/monogatari-v2.9.1.zip v2.9.1:dist
 ```
 
-`v2.8.2:dist` names the `dist/` tree at the tag, so paths in the zip start at `index.html`, `js/`, `assets/`… Made from `v2.8.1`, this command gives a zip with the same 417 entries as the published `monogatari-v2.8.1.zip`, and unzipped, `diff -r` finds no difference between the two ([stage 7 of the learning path](learning-path.md#stage-7-build-release-and-publish-the-docs) does the comparison).
+`v2.9.1:dist` names the `dist/` tree at the tag, so paths in the zip start at `index.html`, `js/`, `assets/`… Made from `v2.8.1`, this command gives a zip with the same 417 entries as the published `monogatari-v2.8.1.zip` (2.9.0's has 427), and unzipped, `diff -r` finds no difference between the two ([stage 7 of the learning path](learning-path.md#stage-7-build-release-and-publish-the-docs) does the comparison).
 
 The zip holds the whole folder: `types/`, the desktop hosts, `serve.ts`, `build-web.ts`, `bun.lock`, the source map. That's what 2.8.0 and 2.8.1 shipped.
 
@@ -166,18 +166,18 @@ Unzip it into an empty folder, serve it (`python3 -m http.server 8080` in that f
 Upload the zip to the `releases/` folder of the `storage.monogatari.io` bucket, with the bucket's own tools and credentials (publishes). Then check it's served:
 
 ```bash
-curl -sSI https://storage.monogatari.io/releases/monogatari-v2.8.2.zip
+curl -sSI https://storage.monogatari.io/releases/monogatari-v2.9.1.zip
 ```
 
 It answers `HTTP/2 200` with `content-type: application/zip`. Keep the older zips, so links to them keep working.
 
 ## The GitHub release
 
-Create a release for the tag on GitHub (publishes), named `Monogatari v2.8.2`, with the zip attached. The 2.8.1 release's notes are two sentences, one per fix, and a link to a longer release post; write them from the pull requests the release includes, for game developers: what they'll notice, and anything they have to do.
+Create a release for the tag on GitHub (publishes), named `Monogatari v2.9.1`, with the zip attached. The 2.8.1 release's notes are two sentences, one per fix, and a link to a longer release post; write them from the pull requests the release includes, for game developers: what they'll notice, and anything they have to do.
 
 ## The docs
 
-The docs name the version in the download link (the Start Here pages link `https://storage.monogatari.io/releases/monogatari-v2.8.1.zip`) and in a few statements of fact. Find them, update them in a docs commit, and publish ([Writing and Publishing the Docs](writing-docs.md#check-and-publish)):
+The docs name the version in the download link (the Start Here pages link `https://storage.monogatari.io/releases/monogatari-v2.9.0.zip`) and in a few statements of fact. Find them, update them in a docs commit, and publish ([Writing and Publishing the Docs](writing-docs.md#check-and-publish)):
 
 ```bash
 grep -rln "2\.8\.1" docs

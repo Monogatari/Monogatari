@@ -48,7 +48,7 @@ Each section is a decision you'll meet in the v2 code: what was decided, the rea
 
 **Why.** The comments say what it's for: `AudioPlayer` "provides a high-level API for playing audio with effects using the Web Audio API", and the engine keeps an `AudioContext` "for audio playback with effects". The commit message gives no more.
 
-**Costs.** `fetch()` of a local file is refused by browsers for a page opened from the disk, so v2 has no audio when a game is opened from `index.html` without a server ([What works opened from a file](../start-here/open-your-game.md#what-works-opened-from-a-file)).
+**Costs.** `fetch()` of a local file is refused by browsers for a page opened from the disk, and the effects need the decoded data. Until 2.9.0, v2 had no audio at all when a game was opened from `index.html` without a server. Since 2.9.0, `Play` plays the track through an `<audio>` element there (`ElementAudioPlayer`, a subclass of `AudioPlayer`, in `src/lib/ElementAudioPlayer.ts`), and when a served game's `fetch()` is refused, without the effects ([What works opened from a file](../start-here/open-your-game.md#what-works-opened-from-a-file)).
 
 ## The interface is web components on Pandora, in the light DOM
 
@@ -56,7 +56,7 @@ Each section is a decision you'll meet in the v2 code: what was decided, the rea
 
 **Why.** The record gives no reason for the light DOM. The effect is that a game's `style/main.css` reaches every element, which is how the style docs tell game developers to restyle a game.
 
-**Costs.** Global CSS reaches the engine's elements too: the utility classes of Kayros (`.left`, `.right`, `.center`) apply to sprites that carry position classes with the same names, which is what the 2.8.1 positioning fix had to work around. Pandora 0.5 bundles Lit's development build, so every v2 game logs "Lit is in dev mode" at boot.
+**Costs.** Global CSS reaches the engine's elements too: the utility classes of Kayros (`.left`, `.right`, `.center`) apply to sprites that carry position classes with the same names, which is what the 2.8.1 positioning fix had to work around. Pandora 0.5.0 bundled Lit's development build, so every game before 2.9.0 logs "Lit is in dev mode" at boot; 2.9.0 uses Pandora 0.5.1, built for production.
 
 ## Kayros stays as a local copy
 
@@ -76,11 +76,11 @@ Each section is a decision you'll meet in the v2 code: what was decided, the rea
 
 ## Error dialogs only in development
 
-**Decided.** `FancyError.show()` displays a dialog only when the debug module is loaded (it sets `window.MonogatariDebug`) and the debug level is above 0. The dialogs' text lives in `debug/index.js`, not in the engine.
+**Decided.** `FancyError.show()` displays a dialog only when the debug module is loaded (it sets `window.MonogatariDebug`) and the debug level is above 0. The dialogs' text lives in `debug/index.js`, not in the engine. Since 2.9.0 the module also gates the console's step-by-step trace, and loading it starts the level at 1, so the dialogs work even when `js/main.js` never sets a level.
 
 **Why.** The comment in `debug/index.js`: the global "signals to FancyError that we're in debug mode and fancy errors should be displayed. Without this, FancyError.show() will not display any errors." `dist/index.html` labels the module's `<script>` "Remove this file for release builds", and `build-web.ts` removes it, so players never see a developer's error dialog.
 
-**Costs.** A released game that hits a mistake fails quietly; only the console says why. The dialogs' help section still links the community forums and Discord, which no longer exist.
+**Costs.** A released game that hits a mistake fails quietly; only the console says why, with the errors and warnings that still print there without the module.
 
 ## Each action declares when it blocks the game
 

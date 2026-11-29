@@ -16,7 +16,7 @@ A game written in several languages can greet a new player with this screen: one
 | Where it lives | In `index.html`, inside `<visual-novel>` (the starter game has it) |
 | Built on | `ScreenComponent` |
 | Screen name | `language-selection` |
-| Source | [`src/components/language-selection-screen/`](https://github.com/Monogatari/Monogatari/tree/v2.8.1/src/components/language-selection-screen) |
+| Source | [`src/components/language-selection-screen/`](https://github.com/Monogatari/Monogatari/tree/v2.9.0/src/components/language-selection-screen) |
 
 ## When it appears
 
@@ -36,15 +36,15 @@ monogatari.script({
   'English': {
     'Start': [
       'y Hi!',
-      'end'
-    ]
+      'end',
+    ],
   },
   'Español': {
     'Start': [
       'y ¡Hola!',
-      'end'
-    ]
-  }
+      'end',
+    ],
+  },
 });
 ```
 
@@ -102,7 +102,7 @@ Each button needs the language's metadata: a code (the engine uses it to write d
 // js/main.js, above $_ready(…)
 monogatari.languageMetadata('Esperanto', {
   code: 'eo',
-  icon: '🟩'
+  icon: '🟩',
 });
 ```
 

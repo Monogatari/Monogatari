@@ -27,13 +27,13 @@ Three more actions belong here: `clear` empties the text box, and `hide textbox`
 | `src/actions/Clear.ts` | `clear`: empties the text box through `Dialog.reset({ keepNVL: true, saveNVL: true })`, records the mode in the `clear` history | `actions/clear.spec.js` |
 | `src/actions/HideTextBox.ts` | `hide textbox`: sets the text box's `hidden` state and `state.textboxHidden`, restores it on load | `actions/hide_textbox.spec.js` |
 | `src/actions/ShowTextBox.ts` | `show textbox`: the opposite | `actions/show_textbox.spec.js` |
-| `src/components/text-box/index.ts`, `index.css` | `<text-box>`: the name, side image and text areas, the `mode` property (`adv` or `nvl`), the `hidden` state, `show()` and `checkUnread()` | `components/text-box-scroll.spec.js`, `actions/hide_textbox.spec.js`, `actions/show_textbox.spec.js` |
-| `src/components/type-writer/index.ts` | `<type-writer>`: the marker registry (`action()`, `actions()`, `stripActionMarkers()`), parsing a line into characters and markers, the timing loop, `setContent()`, `finish()`, `stop()`, `start()`, `destroy()` | `actions/dialog.spec.js` (the "Text Effects" block and the typing tests) |
-| `src/components/type-writer/index.css` | The CSS for every built-in effect, keyed on `type-character[data-effect-<name>]`, and the `--effect-*` custom properties | `actions/dialog.spec.js` |
+| `src/components/text-box/index.ts`, `index.css` | `<text-box>`: the name, side image and text areas, the `mode` property (`adv` or `nvl`), the `hidden` state, `show()` and `checkUnread()` | `components/text-box.spec.js`, `components/text-box-scroll.spec.js`, `actions/hide_textbox.spec.js`, `actions/show_textbox.spec.js` |
+| `src/components/type-writer/index.ts` | `<type-writer>`: the marker registry (`action()`, `actions()`, `stripActionMarkers()`), parsing a line into characters and markers, the timing loop, `setContent()`, `finish()`, `stop()`, `start()`, `destroy()` | `components/type-writer.spec.js`, `actions/dialog.spec.js` (the "Text Effects" block and the typing tests) |
+| `src/components/type-writer/index.css` | The CSS for every built-in effect, keyed on `type-character[data-effect-<name>]`, the `--effect-*` custom properties, and the rules that hide a `data-untyped` character | `components/type-writer.spec.js`, `actions/dialog.spec.js` |
 | `src/components/type-character/index.ts`, `index.css` | `<type-character>`: one character or one void element (`<br>`, `<hr>`, `<img>`); turns its `special` state into `data-effect-*` attributes and sets `--char-index`; the cursor | `actions/dialog.spec.js` |
-| `src/components/centered-dialog/index.ts`, `index.css` | `<centered-dialog>`: a floating box with its own type-writer, created for each `centered` line and removed on the next proceed or rollback | `actions/dialog.spec.js` |
-| `src/components/dialog-log/index.ts`, `index.css` | `<dialog-log>`: the log modal, its quick-menu button, `write()` and `pop()` | `components/dialog-log-scroll.spec.js`, `actions/dialog.spec.js` |
-| `src/lib/typing-utils.ts` | `getLeafNodes()`, `humanizeSpeed()`, `WHITESPACE_PATTERN` and the `TypingCallbacks` type. Its `parseBasicString()` helpers are not used by anything | none |
+| `src/components/centered-dialog/index.ts`, `index.css` | `<centered-dialog>`: a floating box with its own type-writer, created for each `centered` line and removed on the next proceed or rollback | `components/centered-dialog.spec.js`, `actions/dialog.spec.js` |
+| `src/components/dialog-log/index.ts`, `index.css` | `<dialog-log>`: the log modal, its quick-menu button, `write()` and `pop()` | `components/dialog-log.spec.js`, `components/dialog-log-scroll.spec.js`, `actions/dialog.spec.js` |
+| `src/lib/typing-utils.ts` | `humanizeSpeed()`, `mirrorTextSpeed()` (the Text Speed slider's direction), `WHITESPACE_PATTERN` and the `TypingCallbacks` type. Its `getLeafNodes()` and `parseBasicString()` helpers are not used by anything | `components/settings-screen.spec.js` |
 | `src/lib/types/TypeWriterEffects.ts` | Type names for the built-in effects (`TextEffect`, `EFFECT_CATEGORIES`, `isValidEffect()`). Exported, never used at runtime: the registry in `type-writer/index.ts` is what counts | none |
 | `src/engine/lifecycle.ts` | `stopTyping()`: reads `InstantText` and calls the type-writer's `finish()` | `actions/dialog.spec.js` |
 | `src/monogatari.ts` | The defaults: the `TypeAnimation`, `NVLTypeAnimation`, `NarratorTypeAnimation`, `CenteredTypeAnimation` and `InstantText` settings, the `TextSpeed` preference | none |
@@ -45,7 +45,7 @@ Three more actions belong here: `clear` empties the text box, and `hide textbox`
 
 ### From a string to a Dialog
 
-A string statement is interpolated and split before any action sees it: `prepareAction()` calls `engine.replaceVariables()` (`_(Key)` translations, then `{{name}}` from storage) and splits the result at every single space ([Statements and Actions](statements-and-actions.md), [Translations and Strings](translations-and-strings.md)). Every other action declines; `Dialog.matchString()` returns `true` for anything, and `src/index.ts` registers `Dialog` last for that reason.
+A string statement is interpolated and split before any action sees it: `prepareAction()` calls `engine.replaceVariables()` (`_(Key)` translations, then `{{name}}` from storage) and splits the result at every single space ([Statements and Actions](statements-and-actions.md), [Translations and Strings](translations-and-strings.md)). `Dialog` sets `static escapeInterpolatedValues = true`, so once it has matched, `prepareAction()` interpolates the statement again with the values escaped, and `Dialog`'s constructor gets those words: a value's `<` reaches the type-writer as `&lt;` and shows as text. Every other action declines; `Dialog.matchString()` returns `true` for anything, and `src/index.ts` registers `Dialog` last for that reason.
 
 The constructor receives the words. It takes the first one apart at its colons:
 
@@ -150,19 +150,21 @@ The name is written only when the speaker changes, and the previous speaker's la
 
 `setContent(text, animate)` is the entry point every display uses:
 
-- When `animate` is `false` or the `TypeAnimation` setting is off, it writes `stripActionMarkers(text)` as HTML into `.type-writer-container`, sets `finished_typing` to `true` and fires `didFinishTyping`. No `<type-character>` exists and no marker runs.
-- Otherwise it sets `finished_typing` to `false`, fires `didStartTyping`, and sets `strings: [text]`. `onStateUpdate('strings')` renders the empty container again, calls `destroy()` on the previous run and then `initiate()`.
+- When `animate` is `false` or the `TypeAnimation` setting is off, a line without markers is written as HTML into `.type-writer-container`. A line with markers is built into `<type-character>` elements the same way a typed line is (`_prepareDisplay()`), and all of them are revealed at once (`_revealAll()`), so its effects show; no marker in `this.actions` runs. Either way it sets `finished_typing` to `true` and fires `didFinishTyping`.
+- Otherwise it sets `finished_typing` to `false` and sets `strings: [text]`. `onStateUpdate('strings')` renders the empty container again, calls `destroy()` on the previous run and then `initiate()`, which fires `didStartTyping` through `preStringTyped`.
 
-`initiate()` merges its default configuration (the `TextSpeed` preference as `typeSpeed`, and the callbacks `preStringTyped`, `onStringTyped` and `onDestroy`, which keep `finished_typing` and the `didStartTyping`/`didFinishTyping` events right) under whatever `state.config` already holds, resets its counters, rebuilds the marker pattern when the registry changed (`patternCacheVersion`), and calls `setDisplay()`.
+`initiate()` builds its default configuration again for every line (the `TextSpeed` preference as `typeSpeed`, the `TypingCursor` setting as `showCursor`, and the callbacks `preStringTyped`, `onStringTyped` and `onDestroy`, which keep `finished_typing` and the `didStartTyping`/`didFinishTyping` events right) and puts the game's own configuration on top: whatever a game gave it with `setState({ config })`, which the type-writer tells apart from the configuration it built itself by comparing the object (`_gameConfig`, `_builtConfig`). A configuration set while a line types is merged the same way in `onStateUpdate('config')`, so the callbacks survive it. Then `initiate()` resets its counters and calls `_prepareDisplay()`, which rebuilds the marker pattern when the registry changed (`patternCacheVersion`) and calls `setDisplay()`.
 
-`setDisplay()` parses the line as HTML into a detached `<div>` and walks its leaf nodes (`getLeafNodes()`):
+`setDisplay()` parses the line as HTML into a detached `<div>` and walks the parts the line is typed in (`_getTypingUnits()`): its text nodes, the elements with nothing inside, and each `<svg>` as a whole:
 
 - a void element (`<br>`, `<hr>`, `<img>`) becomes one `<type-character>` that renders it, with its attributes copied into its state (`checkVoidTags()`);
-- a text node goes through `parseStringToFragment()`: the text is split with the cached marker pattern, every non-space character becomes a `<type-character letter="…">` with `opacity: 0` and a `charIndex`, white space stays a text node, and each marker is parsed by `_parseActionSection()` into `this.actions[position]`, where the position is the index of the character it comes before.
+- another element with nothing inside (an icon's `<i>`, an empty `<span>`) or an `<svg>` is moved inside a `<type-character>` that renders nothing of its own (`_wrapElement()`), with the effects open around it;
+- a comment is dropped;
+- a text node goes through `parseStringToFragment()`: the text is split with the cached marker pattern, every non-space character becomes a `<type-character letter="…">` hidden with `opacity: 0` and the `data-untyped` attribute, with a `charIndex`, white space stays a text node, and each marker is parsed by `_parseActionSection()` and added to the list for its position, the index of the character it comes before. Markers written side by side (`{pause:500}{speed:50}`) all come before the same character, so they share a list, in the order they were written. `setDisplay()` adds the number of type-characters before that text node, so `this.actions[position]` counts characters across the whole line. Before 2.9.0 each position held one marker and side-by-side markers took the slots after it, which belonged to the next characters, so the second one ran again one character later.
 
 An enclosed marker is queued in `actions` too, and its function runs (every built-in one is empty), but its effect comes from somewhere else: while one is open, its id (`<name>-<parseIndex>`) sits on `this.enclosedID`, and every character created meanwhile gets `special: { 'shake-12': true }`. `<type-character>` turns that state into a `data-effect-shake` attribute (`_applyEffectAttributes()`), and the CSS in `type-writer/index.css` animates `type-character[data-effect-shake]`. A closing marker must match the innermost open one; one that doesn't is reported with `engine.debug.error('Mismatched closing action:', …)` and ignored, so both effects stay open. `enclosedID` belongs to the instance and is not reset between leaf nodes, which is why an effect can span HTML tags.
 
-`typewrite()` runs every marker queued at the current position, then sets the wait for the next character: the pending `{pause}` value, or `humanizeSpeed(this.speed)`, a random value between the speed and one and a half times it. `_animationLoop()` counts elapsed time with `requestAnimationFrame` and calls `_revealNextCharacter()`, which clears the character's opacity and moves on. After the last character it calls `onStringTyped`: `finished_typing` becomes `true` and `didFinishTyping` fires. A negative wait reveals everything left in one loop.
+`typewrite()` runs the markers listed at the current position, once (`_runActionsAt()` remembers the last position it ran, so typing that stops and starts again doesn't repeat them), then sets the wait for the next character: the pending `{pause}` value, or `humanizeSpeed(this.speed)`, a random value between the speed and one and a half times it. `_animationLoop()` counts elapsed time with `requestAnimationFrame` and calls `_revealNextCharacter()`, which clears the character's opacity and its `data-untyped` attribute (`_revealTyped()`) and moves on. While a character has `data-untyped`, `type-writer/index.css` keeps it `visibility: hidden`, whatever its effect animates, and gives the effects that play as a letter appears (`fade`, `blur`, `impact`…) `animation-name: none`, so they start when the letter is typed. After the last character it calls `onStringTyped`: `finished_typing` becomes `true` and `didFinishTyping` fires. A negative wait reveals everything left in one loop.
 
 The built-in markers:
 
@@ -198,20 +200,20 @@ flowchart TD
 
 `stopTyping()` in `src/engine/lifecycle.ts` passes the `InstantText` setting to `finish()`:
 
-- **`InstantText: true`** (the starter game's `js/options.js` sets this): `finish(true)` destroys the animation, replaces every `<type-character>` with the plain line (markers stripped, HTML kept) and calls `onStringTyped`. The line is complete at once, and its effects are gone: they lived on the characters.
+- **`InstantText: true`** (the starter game's `js/options.js` sets this): `finish(true)` destroys the animation, reveals every `<type-character>` of the line in place (`_revealAll()`, which also leaves the cursor after the last one when it shows) and calls `onStringTyped`. The line is complete at once with its effects; the markers still queued in `this.actions` don't run. If the line wasn't built yet (a click right after `setContent()`), it's built and revealed whole.
 - **`InstantText: false`** (the engine's default): `finish(false)` sets the delay to `0` and ignores pauses, so the rest is revealed one character per animation frame (about 60 a second on a 60 Hz screen), with every marker still run and every effect kept. The `minTextSpeed` setting changes that: when it is below 0, the delay becomes negative and the rest appears in one go. `Dialog.init()` reads `minTextSpeed` and `maxTextSpeed` from the `min` and `max` attributes of the settings screen's `[data-action="set-text-speed"]` slider (`1` and `50` in the stock markup), so a game gets the semi-instant behavior by giving that slider a negative `min`.
 
 The same check runs for every proceed, including auto-play and skip: an auto-play tick that arrives while a line is typing finishes the line and is refused.
 
 ### Speed
 
-The delay starts from the `TextSpeed` preference (default `20` milliseconds, humanized up to 30). The type-writer reads it in `initiate()`, but the merge order there lets `state.config` from the previous line win, so the text box's type-writer keeps the speed of its first line. The settings slider works because `Dialog.bind()` also writes `config.typeSpeed` on that type-writer (`textbox.setState({ config: { typeSpeed: value } })`) after clamping the value between `minTextSpeed` and `maxTextSpeed`. NVL entries and centered dialogs create new type-writers, which read the preference afresh.
+The delay starts from the `TextSpeed` preference (default `20` milliseconds, humanized up to 30). Every type-writer reads it in `initiate()` for each line, so a change from the settings slider or from code applies from the next line. The slider reads as a speed: `Dialog.bind()` turns its position into a delay with `mirrorTextSpeed()` (`src/lib/typing-utils.ts`: `min + max - value`), clamps it between `minTextSpeed` and `maxTextSpeed` and stores it, and the settings screen places the slider with the same function when the game starts. The right end is the smallest delay.
 
 ### The dialog log
 
 `<dialog-log>` sits in the game screen of `dist/index.html`. Its static `setup()` adds a "Log" button after "Hide" in the quick menu (`addButtonAfter()`), and `bind()` registers the `dialog-log` listener that toggles its `active` state (the `modal--active` class). `write()` appends an entry (`data-spoke` with the id, the name in the character's color, the text in a `<p>`) and removes the placeholder; `pop()` removes the last entry; `onReset()` puts the placeholder back.
 
-Keeping it in step with the screen is the job of `_dialog_pending_revert`: `Dialog.didApply()` sets it, `Dialog.willProceed()` clears it, and `Dialog.willRollback()` (a static hook every rollback calls, whatever statement is reverted) pops the last entry when it is set, then clears it. A line re-applied in the revert cycle doesn't write to the log, and its `didApply()` sets the flag again for the next rollback.
+Keeping it in step with the screen is the job of `_dialog_pending_revert`: `Dialog.didApply()` sets it, `Dialog.willProceed()` clears it, and `Dialog.willRollback()` (a static hook every rollback calls, whatever statement is reverted) pops the last entry when it is set, then clears it. A line re-applied in the revert cycle doesn't write to the log, and `Dialog.didRevert()` sets the flag again for the next rollback, on the ADV and the NVL paths alike.
 
 ### Going back: NVL pages and `clear`
 
@@ -343,13 +345,14 @@ And the settings and preference, from `GameSettings` and `PlayerPreferences` wit
 | `NarratorTypeAnimation` | setting | `true` | `true` |
 | `CenteredTypeAnimation` | setting | `true` | `true` |
 | `InstantText` | setting | `false` | `true` |
+| `TypingCursor` | setting | `false` | `false` |
 | `TextSpeed` | preference (saved with the player's settings) | `20` | `20` |
 | `minTextSpeed`, `maxTextSpeed` | settings created by `Dialog.init()` | read from the slider | `1`, `50` |
 
 ## Rules and why
 
 - **`Dialog` stays last.** Its `matchString()` accepts every string. A new built-in action goes before it in the `_actions` list in `src/index.ts`.
-- **Markers live only in the animation.** Every path that doesn't animate (any of the settings above turned off, a character's `type_animation: false`, `finish(true)`) writes `stripActionMarkers(text)`: effects aren't shown and `number` and `instance` markers never run. A marker can decorate a line; it must never carry something the story depends on.
+- **Markers act only in the animation.** Every path that doesn't animate (any of the settings above turned off, a character's `type_animation: false`, `finish(true)`) shows the line's characters at once: effects show, but `number` and `instance` markers never run. A marker can decorate a line; it must never carry something the story depends on.
 - **`finished_typing` is the contract between the type-writer and `Dialog.shouldProceed()`.** Every way a line can end (typed to the end, `finish(true)`, `destroy()`, `setContent()` without animation) sets it to `true`. A new way to end a line has to set it too, or the game never advances.
 - **Lines are HTML.** The type-writer and the dialog log write the text with `innerHTML`, so `<b>`, `<br>` and `<img>` in a line work. Values interpolated with `{{name}}` are inserted the same way, unescaped: a value the player typed becomes markup.
 - **Dialog never renders the text box again.** NVL entries live inside the ADV type-writer, which survives only because `setProps({ mode })` doesn't re-render. Calling `forceRender()` on the text box in NVL mode would leave the entries nowhere to go.
@@ -398,14 +401,14 @@ Check the name against the existing ones: the enclosed pattern accepts anything 
 A game or a plugin registers markers at runtime through the component class, before the line is typed; the change reaches running type-writers through `patternCacheVersion`:
 
 ```js
-monogatari.component ('type-writer').action ({
+monogatari.component('type-writer').action({
   name: 'flash',
   type: 'number',
-  action: function (n) {
+  action: function(n) {
     // `this` is the type-writer. n is the number as a string.
-    this.engine.element ().find ('[data-screen="game"]').addClass ('flash');
-    setTimeout (() => this.engine.element ().find ('[data-screen="game"]').removeClass ('flash'), Number (n));
-  }
+    this.engine.element().find('[data-screen="game"]').addClass('flash');
+    setTimeout(() => this.engine.element().find('[data-screen="game"]').removeClass('flash'), Number(n));
+  },
 });
 ```
 
@@ -424,24 +427,25 @@ Speaker keywords (`centered`, `nvl`, `narrator`) are the branches of the constru
 `didStartTyping` and `didFinishTyping` are engine events ([Events](../../engine-api/events.md)):
 
 ```js
-monogatari.on ('didFinishTyping', () => {
-  monogatari.element ().find ('[data-ui="who"]').addClass ('done');
+monogatari.on('didFinishTyping', () => {
+  monogatari.element().find('[data-ui="who"]').addClass('done');
 });
 ```
 
-`didStartTyping` fires twice for each animated line (once from `setContent()`, once from `preStringTyped`), so count finishes, not starts.
+`didStartTyping` fires once for each typed line, from `preStringTyped` when the typing starts; a line shown at once fires only `didFinishTyping`.
 
 ## Pitfalls and history
 
 - **The typing code was replaced twice.** Until August 2024 the engine typed with typed.js; `fc176c43` replaced it with its own `MonoTyped` script "to fix word snapping", `a0955f36` (September 2024) turned that into the `mono-typist` and `no-letter` components (its message lists "addAction only accepts number types" as a known issue), and `3a832a34` (November 2024) renamed them `type-writer` and `type-character`. `670e0a96` added `stopTyping()` and the `ignore` state while fixing centered lines; `8e2e75ba` (December 2025) added the 43 enclosed effects and the `data-effect-*` attributes they work through.
-- **The opening marker changed and the comments didn't.** In `8e2e75ba` an effect opened and closed with the same `{/effect}` marker, a toggle. `d4e306f2` ("TypeScript Engine Update", the next day) made `{effect}` the opening one, and `ab8481fc` updated the tests. The header comments of `src/lib/types/TypeWriterEffects.ts` and `src/components/type-writer/index.css` still say `{/effect}text{/effect}`, and a line written that way shows no effect (the first marker is read as a closing one without an opening, reported only through `engine.debug.error()`).
-- **Characters are in the layout from the start.** `bb2ebe94` switched hidden characters from `visibility` to `opacity` to stop words jumping between lines as they typed. The full line is in the DOM, invisible, from the first frame, so `cy.get('text-box').contains(…)` passes before a single character shows. Test `finished_typing`, or a character's `style.opacity`.
+- **The opening marker changed.** In `8e2e75ba` an effect opened and closed with the same `{/effect}` marker, a toggle. `d4e306f2` ("TypeScript Engine Update", the next day) made `{effect}` the opening one, and `ab8481fc` updated the tests; the header comments followed in 2.9.0. A line written the old way shows no effect (the first marker is read as a closing one without an opening, reported only through `engine.debug.error()`).
+- **Characters are in the layout from the start.** `bb2ebe94` switched hidden characters from `visibility` to `opacity` to stop words jumping between lines as they typed. The full line is in the DOM, invisible, from the first frame, so `cy.get('text-box').contains(…)` passes before a single character shows. Test `finished_typing`, or a character's `data-untyped` attribute. 2.9.0 added that attribute because an effect's animation overrides the inline `opacity: 0`: before it, `fade`, `glitch-hard` and the others showed their letters before they were typed.
 - **`{speed:N}` is relative.** It divides the current delay, so `{speed:50}` followed by `{speed:200}` is back to normal, not twice as fast. The old type-writer and dialogs pages describe 100 as "normal".
-- **Changing `TextSpeed` from code reaches only new type-writers.** `initiate()` lets the previous `state.config` win over the preference, so the text box keeps the speed of its first line until the slider writes `config.typeSpeed`. `12d315a4` fixed the slider ("Text speed will now update text-box typeSpeed configuration") and `cb8a5272` added `minTextSpeed`; a preference set from code was not part of either fix.
+- **The configuration used to stick.** Until 2.9.0, `initiate()` merged its defaults under the previous line's `state.config`, so the text box kept the speed of its first line, and the slider wrote `config.typeSpeed` to get around it (`12d315a4`). That write replaced the whole configuration, callbacks included, which dropped a game's `showCursor` and could leave a line that was typing without its `onStringTyped`. `cb8a5272` added `minTextSpeed`.
 - **`InstantText` has two defaults.** The engine's is `false`; the starter game's `js/options.js` sets `true`. Tests load `dist/index.html`, so they run with `true` unless they set it.
 - **Auto-play cuts lines short.** The comment on `AutoPlaySpeed` in `src/monogatari.ts` says the count "starts after the text is completely displayed"; the code in `src/engine/ui.ts` proceeds on a fixed interval, and `Dialog.shouldProceed()` finishes a line that is still typing. Checked in Chromium: with `AutoPlaySpeed: 1` and a long line, the line completes at about 1 s and the game advances at about 2 s.
-- **The dialog log falls out of step on NVL rollbacks.** The NVL branches of `Dialog.revert()` return before anything sets `_dialog_pending_revert`, so after one rollback through NVL lines the log keeps entries the screen no longer shows, and a later ADV rollback pops the wrong one. `actions/dialog.spec.js` and `components/dialog-log-scroll.spec.js` only test ADV. Exercise 4 fixes it.
-- **A load keeps one NVL line.** The dialog log and the NVL page are not saved: after a load the log and the page hold only the line that ran again. Rolling back from there removes that entry and leaves the box empty, because the NVL revert assumes the earlier entries are on screen.
+- **The dialog log fell out of step on NVL rollbacks** until 2.9.0: the NVL branches of `Dialog.revert()` returned before anything set `_dialog_pending_revert`. Exercise 4 finds it on the `v2.8.1` tag.
+- **A load keeps one NVL line.** The dialog log and the NVL page are not saved: after a load the log and the page hold only the line that ran again. Rolling back from there removes that entry; since 2.9.0 the NVL revert then shows the line it returns to again, instead of leaving the box empty, so the page grows back one line at a time.
+- **Going back from a statement that waits after an NVL line removed that line** until 2.9.0. The NVL revert always removed the last entry, which belongs to the next line when the player goes back from an NVL line, but to the line itself when they go back from a choice, an input or another statement that waits. Each NVL entry now carries `data-position="<label>:<step>"`, the statement that wrote it, and the revert removes only the entries after the one of the line the game goes back to. A page put back from the NVL history, or a line shown from elsewhere, has no matching entry, and the revert removes the last one as before.
 - **Short character ids capture narrator lines.** See the note in "From a string to a Dialog".
 - **Every character is a component.** A 100-character line mounts 100 `<type-character>` elements, and with the debug module loaded Pandora's registry logs `[Pandora] Mounted: <type-character>` for each one, whatever the debug level.
 - **`_handleCustomClasses()` removes every class but `unread`** from the text box, including the `animated` class `Component.connectedCallback()` adds, before adding the line's own.
@@ -467,66 +471,66 @@ Each check is a Cypress spec you put in `cypress/e2e/exercises/` and run with `b
 `cypress/e2e/exercises/first-click.spec.js`:
 
 ```js
-context ('Exercise: the first click finishes the line', function () {
+context ('Exercise: the first click finishes the line', function() {
 
-	const LONG_LINE = 'This line is long enough that it is still being typed when the player clicks.';
+  const LONG_LINE = 'This line is long enough that it is still being typed when the player clicks.';
 
-	beforeEach (() => {
-		cy.open ();
-	});
+  beforeEach(() => {
+    cy.open();
+  });
 
-	it ('rushes through the rest of the line when InstantText is off', function () {
-		this.monogatari.setting ('InstantText', false);
-		this.monogatari.preference ('TextSpeed', 50);
-		this.monogatari.script ({
-			'Start': [
-				LONG_LINE,
-				'Second line.',
-				'end'
-			]
-		});
+  it ('rushes through the rest of the line when InstantText is off', function() {
+    this.monogatari.setting ('InstantText', false);
+    this.monogatari.preference ('TextSpeed', 50);
+    this.monogatari.script({
+      'Start': [
+        LONG_LINE,
+        'Second line.',
+        'end'
+      ]
+    });
 
-		cy.start ();
-		cy.wrap (this.monogatari).invoke ('global', 'finished_typing').should ('equal', false);
+    cy.start();
+    cy.wrap(this.monogatari).invoke ('global', 'finished_typing').should ('equal', false);
 
-		// The first click finishes the line instead of advancing
-		cy.proceed ();
-		cy.wrap (this.monogatari).invoke ('state', 'step').should ('equal', 0);
+    // The first click finishes the line instead of advancing
+    cy.proceed();
+    cy.wrap(this.monogatari).invoke ('state', 'step').should ('equal', 0);
 
-		// The rest of the line is revealed one character per frame, effects kept
-		cy.wrap (this.monogatari).invoke ('global', 'finished_typing').should ('equal', true);
-		cy.get ('text-box type-character').last ().should (($character) => {
-			expect ($character[0].style.opacity).to.equal ('');
-		});
+    // The rest of the line is revealed one character per frame, effects kept
+    cy.wrap(this.monogatari).invoke ('global', 'finished_typing').should ('equal', true);
+    cy.get ('text-box type-character').last().should(($character) => {
+      expect($character[0].style.opacity).to.equal ('');
+    });
 
-		// The second click advances
-		cy.proceed ();
-		cy.wrap (this.monogatari).invoke ('state', 'step').should ('equal', 1);
-		cy.get ('text-box').contains ('Second line.');
-	});
+    // The second click advances
+    cy.proceed();
+    cy.wrap(this.monogatari).invoke ('state', 'step').should ('equal', 1);
+    cy.get ('text-box').contains ('Second line.');
+  });
 
-	it ('replaces the characters with the plain line when InstantText is on', function () {
-		this.monogatari.setting ('InstantText', true);
-		this.monogatari.preference ('TextSpeed', 50);
-		this.monogatari.script ({
-			'Start': [
-				LONG_LINE,
-				'Second line.',
-				'end'
-			]
-		});
+  it ('replaces the characters with the plain line when InstantText is on', function() {
+    this.monogatari.setting ('InstantText', true);
+    this.monogatari.preference ('TextSpeed', 50);
+    this.monogatari.script({
+      'Start': [
+        LONG_LINE,
+        'Second line.',
+        'end'
+      ]
+    });
 
-		cy.start ();
-		cy.proceed ();
+    cy.start();
+    cy.proceed();
 
-		cy.wrap (this.monogatari).invoke ('state', 'step').should ('equal', 0);
-		cy.wrap (this.monogatari).invoke ('global', 'finished_typing').should ('equal', true);
-		cy.get ('text-box type-character').should ('not.exist');
-		cy.get ('text-box [data-ui="say"]').should ('have.text', LONG_LINE);
+    cy.wrap(this.monogatari).invoke ('state', 'step').should ('equal', 0);
+    cy.wrap(this.monogatari).invoke ('global', 'finished_typing').should ('equal', true);
+    cy.get ('text-box type-character').should ('not.exist');
+    cy.get ('text-box [data-ui="say"]').should ('have.text', LONG_LINE);
 
-		cy.proceed ();
-		cy.wrap (this.monogatari).invoke ('state', 'step').should ('equal', 1);
-	});
+    cy.proceed();
+    cy.wrap(this.monogatari).invoke ('state', 'step').should ('equal', 1);
+  });
 });
 ```
 
@@ -548,46 +552,46 @@ The rush takes about a second for the 70-odd characters left, well inside Cypres
 `cypress/e2e/exercises/highlight-effect.spec.js`:
 
 ```js
-context ('Exercise: a highlight effect', function () {
+context ('Exercise: a highlight effect', function() {
 
-	beforeEach (() => {
-		cy.open ();
-	});
+  beforeEach(() => {
+    cy.open();
+  });
 
-	it ('marks the enclosed characters and styles them', function () {
-		const TypeWriter = this.monogatari.component ('type-writer');
+  it ('marks the enclosed characters and styles them', function() {
+    const TypeWriter = this.monogatari.component ('type-writer');
 
-		TypeWriter.action ({
-			name: 'highlight',
-			type: 'enclosed',
-			action: () => {}
-		});
+    TypeWriter.action({
+      name: 'highlight',
+      type: 'enclosed',
+      action: () => {}
+    });
 
-		// What a game would put in style/main.css
-		cy.document ().then ((document) => {
-			const style = document.createElement ('style');
+    // What a game would put in style/main.css
+    cy.document().then((document) => {
+      const style = document.createElement ('style');
 
-			style.textContent = 'type-character[data-effect-highlight] { background-color: rgb(255, 230, 0); }';
-			document.head.append (style);
-		});
+      style.textContent = 'type-character[data-effect-highlight] { background-color: rgb(255, 230, 0); }';
+      document.head.append(style);
+    });
 
-		this.monogatari.preference ('TextSpeed', 1);
-		this.monogatari.script ({
-			'Start': [
-				'Look at {highlight}this{/highlight} word.',
-				'end'
-			]
-		});
+    this.monogatari.preference ('TextSpeed', 1);
+    this.monogatari.script({
+      'Start': [
+        'Look at {highlight}this{/highlight} word.',
+        'end'
+      ]
+    });
 
-		cy.start ();
-		cy.wrap (this.monogatari).invoke ('global', 'finished_typing').should ('equal', true);
+    cy.start();
+    cy.wrap(this.monogatari).invoke ('global', 'finished_typing').should ('equal', true);
 
-		cy.get ('text-box [data-effect-highlight]').should ('have.length', 4).then (($characters) => {
-			expect ($characters.text ()).to.equal ('this');
-		});
-		cy.get ('text-box [data-effect-highlight]').first ().should ('have.css', 'background-color', 'rgb(255, 230, 0)');
-		cy.get ('text-box [data-ui="say"]').should ('not.contain', '{highlight}');
-	});
+    cy.get ('text-box [data-effect-highlight]').should ('have.length', 4).then(($characters) => {
+      expect($characters.text()).to.equal ('this');
+    });
+    cy.get ('text-box [data-effect-highlight]').first().should ('have.css', 'background-color', 'rgb(255, 230, 0)');
+    cy.get ('text-box [data-ui="say"]').should ('not.contain', '{highlight}');
+  });
 });
 ```
 
@@ -609,77 +613,78 @@ The function of an enclosed action never runs for its effect; what matters is th
 `cypress/e2e/exercises/instance-marker.spec.js`:
 
 ```js
-context ('Exercise: an instance marker', function () {
+context('Exercise: an instance marker', () => {
+  const LINE = 'A line long enough for the player to click before the marker. {ding/}After.';
 
-	const LINE = 'A line long enough for the player to click before the marker. {ding/}After.';
+  const registerDing = (monogatari) => {
+    monogatari.global('dings', 0);
+    monogatari.component('type-writer').action({
+      name: 'ding',
+      type: 'instance',
+      action: function() {
+        this.engine.global('dings', this.engine.global('dings') + 1);
+      },
+    });
+  };
 
-	const registerDing = (monogatari) => {
-		monogatari.global ('dings', 0);
-		monogatari.component ('type-writer').action ({
-			name: 'ding',
-			type: 'instance',
-			action: function () {
-				this.engine.global ('dings', this.engine.global ('dings') + 1);
-			}
-		});
-	};
+  beforeEach(() => {
+    cy.open();
+  });
 
-	beforeEach (() => {
-		cy.open ();
-	});
+  it('runs once when the line is typed to the end', function() {
+    registerDing(this.monogatari);
+    this.monogatari.preference('TextSpeed', 1);
+    this.monogatari.script({ 'Start': [LINE, 'end'] });
 
-	it ('runs once when the line is typed to the end', function () {
-		registerDing (this.monogatari);
-		this.monogatari.preference ('TextSpeed', 1);
-		this.monogatari.script ({ 'Start': [LINE, 'end'] });
+    cy.start();
+    cy.wrap(this.monogatari).invoke('global', 'finished_typing').should('equal', true);
+    cy.wrap(this.monogatari).invoke('global', 'dings').should('equal', 1);
+    cy.get('text-box [data-ui="say"]').should('not.contain', '{ding/}');
+  });
 
-		cy.start ();
-		cy.wrap (this.monogatari).invoke ('global', 'finished_typing').should ('equal', true);
-		cy.wrap (this.monogatari).invoke ('global', 'dings').should ('equal', 1);
-		cy.get ('text-box [data-ui="say"]').should ('not.contain', '{ding/}');
-	});
+  it('runs during the rush when InstantText is off', function() {
+    registerDing(this.monogatari);
+    this.monogatari.setting('InstantText', false);
+    this.monogatari.preference('TextSpeed', 50);
+    this.monogatari.script({ 'Start': [LINE, 'end'] });
 
-	it ('runs during the rush when InstantText is off', function () {
-		registerDing (this.monogatari);
-		this.monogatari.setting ('InstantText', false);
-		this.monogatari.preference ('TextSpeed', 50);
-		this.monogatari.script ({ 'Start': [LINE, 'end'] });
+    cy.start();
+    cy.proceed();
+    cy.wrap(this.monogatari).invoke('global', 'finished_typing').should('equal', true);
+    cy.wrap(this.monogatari).invoke('global', 'dings').should('equal', 1);
+  });
 
-		cy.start ();
-		cy.proceed ();
-		cy.wrap (this.monogatari).invoke ('global', 'finished_typing').should ('equal', true);
-		cy.wrap (this.monogatari).invoke ('global', 'dings').should ('equal', 1);
-	});
+  it('never runs when InstantText is on and the player clicks first', function() {
+    registerDing(this.monogatari);
+    this.monogatari.setting('InstantText', true);
+    this.monogatari.preference('TextSpeed', 50);
+    this.monogatari.script({ 'Start': [LINE, 'end'] });
 
-	it ('never runs when InstantText is on and the player clicks first', function () {
-		registerDing (this.monogatari);
-		this.monogatari.setting ('InstantText', true);
-		this.monogatari.preference ('TextSpeed', 50);
-		this.monogatari.script ({ 'Start': [LINE, 'end'] });
+    cy.start();
+    cy.proceed();
+    cy.wrap(this.monogatari).invoke('global', 'finished_typing').should('equal', true);
+    cy.wrap(this.monogatari).invoke('global', 'dings').should('equal', 0);
+  });
 
-		cy.start ();
-		cy.proceed ();
-		cy.wrap (this.monogatari).invoke ('global', 'finished_typing').should ('equal', true);
-		cy.wrap (this.monogatari).invoke ('global', 'dings').should ('equal', 0);
-	});
+  it('never runs without the type animation', function() {
+    registerDing(this.monogatari);
+    this.monogatari.setting('TypeAnimation', false);
+    this.monogatari.script({ 'Start': [LINE, 'end'] });
 
-	it ('never runs without the type animation', function () {
-		registerDing (this.monogatari);
-		this.monogatari.setting ('TypeAnimation', false);
-		this.monogatari.script ({ 'Start': [LINE, 'end'] });
-
-		cy.start ();
-		cy.get ('text-box [data-ui="say"]').should ('have.text', 'A line long enough for the player to click before the marker. After.');
-		cy.wrap (this.monogatari).invoke ('global', 'dings').should ('equal', 0);
-	});
+    cy.start();
+    cy.get('text-box [data-ui="say"]').should('have.text', 'A line long enough for the player to click before the marker. After.');
+    cy.wrap(this.monogatari).invoke('global', 'dings').should('equal', 0);
+  });
 });
 ```
 
-`finish(false)` keeps the animation loop running with no delay, so `typewrite()` still meets the marker. `finish(true)` and `setContent(text, false)` write `stripActionMarkers(text)` instead: the marker is removed as text and its function is never called. This is the first rule of this page in a test.
+`finish(false)` keeps the animation loop running with no delay, so `typewrite()` still meets the marker. `finish(true)` and `setContent(text, false)` reveal the line's characters at once instead: the marker is parsed out of the text, but `typewrite()` never reaches its position, so its function is never called. This is the first rule of this page in a test.
 
 </details>
 
 ### Exercise 4: keep the dialog log in step on NVL rollbacks
+
+This exercise uses the `v2.8.1` tag, where the bug still is: do it in a scratch worktree (`git worktree add ../monogatari-2.8.1 v2.8.1`, then `bun install` there).
 
 **What to do.** Write a spec with three NVL lines: proceed to the third, roll back twice, and after each step check that the dialog log has as many entries as the text box. Run it, see it fail, and fix `src/actions/Dialog.ts` so it passes. Make sure the existing text specs still pass.
 
@@ -693,38 +698,37 @@ context ('Exercise: an instance marker', function () {
 `cypress/e2e/exercises/nvl-log-rollback.spec.js`:
 
 ```js
-context ('Exercise: the dialog log on NVL rollback', function () {
+context('Exercise: the dialog log on NVL rollback', () => {
+  beforeEach(() => {
+    cy.open();
+  });
 
-	beforeEach (() => {
-		cy.open ();
-	});
+  it('keeps one log entry for each line on screen', function() {
+    this.monogatari.setting('TypeAnimation', false);
+    this.monogatari.script({
+      'Start': [
+        'nvl One.',
+        'nvl Two.',
+        'nvl Three.',
+        'end',
+      ],
+    });
 
-	it ('keeps one log entry for each line on screen', function () {
-		this.monogatari.setting ('TypeAnimation', false);
-		this.monogatari.script ({
-			'Start': [
-				'nvl One.',
-				'nvl Two.',
-				'nvl Three.',
-				'end'
-			]
-		});
+    cy.start();
+    cy.proceed();
+    cy.proceed();
+    cy.get('text-box [data-spoke]').should('have.length', 3);
+    cy.get('dialog-log [data-spoke]').should('have.length', 3);
 
-		cy.start ();
-		cy.proceed ();
-		cy.proceed ();
-		cy.get ('text-box [data-spoke]').should ('have.length', 3);
-		cy.get ('dialog-log [data-spoke]').should ('have.length', 3);
+    cy.rollback();
+    cy.get('text-box [data-spoke]').should('have.length', 2);
+    cy.get('dialog-log [data-spoke]').should('have.length', 2);
 
-		cy.rollback ();
-		cy.get ('text-box [data-spoke]').should ('have.length', 2);
-		cy.get ('dialog-log [data-spoke]').should ('have.length', 2);
-
-		cy.rollback ();
-		cy.get ('text-box [data-spoke]').should ('have.length', 1);
-		cy.get ('dialog-log [data-spoke]').should ('have.length', 1);
-		cy.get ('dialog-log [data-spoke]').last ().should ('contain', 'One.');
-	});
+    cy.rollback();
+    cy.get('text-box [data-spoke]').should('have.length', 1);
+    cy.get('dialog-log [data-spoke]').should('have.length', 1);
+    cy.get('dialog-log [data-spoke]').last().should('contain', 'One.');
+  });
 });
 ```
 
@@ -742,6 +746,8 @@ The first rollback works: the flag was set by the third line's `didApply()`, so 
 ```
 
 Rebuild with `bun build.ts --browser` and run the spec with the four existing ones. The `clear` path is covered too: after `Clear.revert()`, the NVL line that puts the page back also ends in `didRevert()`.
+
+2.9.0 made the same change in `Dialog.didRevert()`; its test is "Keeps the dialog log in step on NVL rollbacks" in `cypress/e2e/actions/dialog.spec.js`.
 
 </details>
 

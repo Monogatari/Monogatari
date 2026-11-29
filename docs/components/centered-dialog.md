@@ -8,14 +8,14 @@ description: The text shown in the middle of the screen, without the text box, f
 
 A `centered` line shows its text in the middle of the game screen instead of in the text box: "The next morning…", a chapter title, a thought that stands alone. While it's shown the text box is hidden; the next line removes it and brings the text box back.
 
-![The rooftop at sunset with "The next morning..." in small dark gray letters in the middle of the screen, and no text box|A centered line with the engine's default style](../assets/components/centered-dialog.webp)
+![The Palacio de Bellas Artes at night with "The next morning..." in white letters on a dark translucent box in the middle of the screen, and no text box|A centered line with the engine's default style](../assets/components/centered-dialog.webp)
 
 | | |
 | --- | --- |
 | Tag | `<centered-dialog>` |
 | Where it lives | Created by the Dialog action inside `<game-screen>`, for each `centered` line |
 | Built on | `Component` |
-| Source | [`src/components/centered-dialog/`](https://github.com/Monogatari/Monogatari/tree/v2.8.1/src/components/centered-dialog) |
+| Source | [`src/components/centered-dialog/`](https://github.com/Monogatari/Monogatari/tree/v2.9.0/src/components/centered-dialog) |
 
 ## How to show one
 
@@ -53,10 +53,11 @@ None of its own.
 
 ## Style it
 
-The engine places the element in the middle of the game screen (`position: absolute`, centered with a transform) and centers its text, but gives it no color or size of its own: the text has the page's `--text-color` (a dark gray) and font size, which is hard to read on a dark scene. Give it its own look in your game's `style/main.css`:
+The engine places the element in the middle of the game screen (`position: absolute`, centered with a transform), centers its text, and gives it the text box's look: white text on a box of `--main-color`, a translucent black, so it reads over light and dark scenes. Before 2.9.0 it had no box, and its text was the page's dark gray. Give it your own look in your game's `style/main.css`; this one drops the box for large letters with a shadow:
 
 ```css
 centered-dialog {
+  background-color: transparent;
   color: #ffffff;
   font-size: 2rem;
   text-shadow: 0 2px 8px rgba(0, 0, 0, 0.6);
@@ -67,7 +68,7 @@ centered-dialog.dramatic {
 }
 ```
 
-![The same rooftop with "The next morning..." in large white spaced-out letters with a soft shadow|The rules above, on 'centered::dramatic The next morning...'](../assets/components/centered-dialog-styled.webp)
+![The same night scene with "The next morning..." in large white spaced-out letters with a soft shadow|The rules above, on 'centered::dramatic The next morning...'](../assets/components/centered-dialog-styled.webp)
 
 ## Replace or extend it
 

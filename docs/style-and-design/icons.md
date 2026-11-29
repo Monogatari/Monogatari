@@ -51,23 +51,23 @@ The Skip button only appears when the `Skip` setting is above 0. The main menu's
 Menu buttons are made from a list of button definitions, each with an `icon`. To add a button with an icon to the quick menu, add this to `js/main.js`, inside the `init` function:
 
 ```js
-monogatari.init ('#monogatari').then (() => {
-	// 3. Inside the init function:
-	monogatari.component ('quick-menu').addButtonAfter ('Settings', {
-		string: 'Help',
-		icon: 'fa-solid fa-circle-question',
-		data: {
-			action: 'open-screen',
-			open: 'help'
-		}
-	});
+monogatari.init('#monogatari').then(() => {
+  // 3. Inside the init function:
+  monogatari.component('quick-menu').addButtonAfter('Settings', {
+    string: 'Help',
+    icon: 'fa-solid fa-circle-question',
+    data: {
+      action: 'open-screen',
+      open: 'help',
+    },
+  });
 });
 ```
 
 The quick menu now has a **Help** button with a question mark icon after **Settings**. `main-menu` works the same way, and a main menu button with an `icon` shows it next to its text. The [Quick Menu](../components/quick-menu.md) and [Main Menu](../components/main-menu.md) pages explain the rest of the options.
 
-> [!WARNING]
-> Put these calls inside the `init` function, as above. Called earlier in `js/main.js`, they stop the game from loading: the menus aren't ready yet.
+> [!NOTE]
+> These calls also work outside the `init` function, anywhere in your game's `.js` files: the menu screenshots on this page were taken with them in `js/script.js`. Before 2.9.0, a call made before `init` had finished stopped the game from loading.
 
 ![A main menu with Start, Load, Settings, Help and a fifth button, Credits, with a star icon|A main menu button added with icon: 'fa-solid fa-star'](../assets/style-and-design/main-menu-icon-button.webp)
 
@@ -76,23 +76,23 @@ The quick menu now has a **Help** button with a question mark icon after **Setti
 Anywhere you write HTML that ends up on the page, an icon is drawn: in the body of a [message](../script-actions/message.md), in a component you write, or in a menu you build.
 
 ```js
-monogatari.action ('message').messages ({
-	'Mail': {
-		title: 'New mail',
-		body: '<p><i class="fa-solid fa-envelope"></i> One unread letter.</p>'
-	}
+monogatari.action('message').messages({
+  'Mail': {
+    title: 'New mail',
+    body: '<p><i class="fa-solid fa-envelope"></i> One unread letter.</p>',
+  },
 });
 ```
 
 ### Icons in dialog
 
-A line of dialog is typed one letter at a time, and the typewriter keeps only elements that have text inside. An icon is an empty element, so it's dropped while the line types:
+A line of dialog can hold an icon like any other HTML:
 
 ```js
 'y Press <i class="fa-solid fa-heart"></i> to continue.'
 ```
 
-shows "Press  to continue." when the line types to the end on its own. The icon does appear when the line is shown without typing: when the player clicks to show the rest of the line at once, or for a character declared with `type_animation: false` (see [Characters](../guides/characters.md)). To have the icon every time, use such a character for the line, or put the icon in a message instead.
+The line types one letter at a time, and the icon appears when the typing reaches it, after "Press". Inside an effect (`{wave}<i class="fa-solid fa-heart"></i>{/wave}`), the icon moves with the letters around it. Before 2.9.0, an icon in a typed line was dropped and showed only when the line appeared at once.
 
 ## Color and size
 
@@ -100,20 +100,20 @@ An icon is drawn in the color of its text and is as tall as its font size, so `c
 
 ```css
 [data-component="quick-menu"] svg {
-	font-size: 1.25rem;
-	color: #f6c879;
+  font-size: 1.25rem;
+  color: #f6c879;
 }
 ```
 
 <div class="docs-compare">
 
-![The quick menu with small white icons|Before](../assets/style-and-design/quick-menu-icons-before.webp)
+![The quick menu with white icons|Before](../assets/style-and-design/quick-menu-icons-before.webp)
 
-![The quick menu with larger gold icons and a Help button|After the rule, with the Help button from above](../assets/style-and-design/quick-menu-icons-after.webp)
+![The quick menu with smaller gold icons and a Help button|After the rule, with the Help button from above](../assets/style-and-design/quick-menu-icons-after.webp)
 
 </div>
 
-On screens under 601 pixels wide the quick menu shows only its icons, at the top of the screen, in the `--quick-menu-text-color` [variable](css-variables.md#the-engines-variables). The engine's stylesheet has a rule meant to make them `1.5rem` tall there, but it selects the icon by a class the drawing doesn't have, so they're as tall as the text (`1rem`) unless you add a rule like the one above.
+The quick menu's icons are `1.5rem` tall at every screen size, and a rule like the one above changes them. On screens under 601 pixels wide the quick menu shows only its icons, at the top of the screen, in the `--quick-menu-text-color` [variable](css-variables.md#the-engines-variables). Before 2.9.0, the engine's rule for their size didn't match the drawing, so they were as tall as the text (`1rem`).
 
 To style one icon, select it by its name: `svg.fa-floppy-disk` is the Save icon. Font Awesome replaces the name you wrote with the icon's current name, so select `fa-floppy-disk`, not `fa-save`. The developer tools show the name on the `svg` element.
 

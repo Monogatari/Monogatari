@@ -15,6 +15,10 @@
 
 import '@fortawesome/fontawesome-free/js/all';
 
+import Monogatari from './monogatari';
+import type { StaticAction } from './lib/types/Action';
+import type { StaticComponent } from './lib/types/Component';
+
 /**
  * =============================================================================
  * Exported Vendor Libraries
@@ -34,10 +38,6 @@ export * as RandomJS from './vendor/random-js';
 
 export * as Luxon from 'luxon';
 
-import Monogatari from './monogatari';
-import type { StaticComponent } from './lib/types/Component';
-import type { StaticAction } from './lib/types/Action';
-
 /**
  * =============================================================================
  * Translations
@@ -46,119 +46,119 @@ import type { StaticAction } from './lib/types/Action';
  * =============================================================================
  */
 
-import arabic from './translations/العربية';
-import belarusian from './translations/Беларуская';
-import brazilianPortuguese from './translations/Portugues_Brasil';
-import chineseTraditional from './translations/繁體中文';
-import chineseSimplified from './translations/简体中文';
-import dutch from './translations/Nederlands';
-import english from './translations/English';
-import french from './translations/Francais';
-import german from './translations/Deutsch';
-import hungarian from './translations/Hungarian';
 import indonesian from './translations/Bahasa_Indonesia';
-import japanese from './translations/日本語';
-import korean from './translations/한국어';
-import portuguese from './translations/Portugues';
-import russian from './translations/Russian';
-import spanish from './translations/Espanol';
-import tokipona from './translations/tokipona';
 import bulgarian from './translations/Bulgarian';
+import german from './translations/Deutsch';
+import english from './translations/English';
+import spanish from './translations/Espanol';
+import french from './translations/Francais';
+import hungarian from './translations/Hungarian';
+import dutch from './translations/Nederlands';
+import portuguese from './translations/Portugues';
+import brazilianPortuguese from './translations/Portugues_Brasil';
+import russian from './translations/Russian';
+import tokipona from './translations/tokipona';
+import belarusian from './translations/Беларуская';
+import arabic from './translations/العربية';
+import japanese from './translations/日本語';
+import chineseSimplified from './translations/简体中文';
+import chineseTraditional from './translations/繁體中文';
+import korean from './translations/한국어';
 
 Monogatari._translations = {
-	'Bahasa Indonesia': indonesian,
-	'Български': bulgarian,
-	'Беларуская': belarusian,
-	'Deutsch': german,
-	'English': english,
-	'Español': spanish,
-	'Français': french,
-	'Magyar': hungarian,
-	'Nederlands': dutch,
-	'Português': portuguese,
-	'Português do Brasil': brazilianPortuguese,
-	'Русский': russian,
-	'اللغه العربية': arabic,
-	'한국어': korean,
-	'日本語': japanese,
-	'繁體中文': chineseTraditional,
-	'简体中文': chineseSimplified,
-	'toki pona': tokipona,
+  'Bahasa Indonesia': indonesian,
+  'Български': bulgarian,
+  'Беларуская': belarusian,
+  'Deutsch': german,
+  'English': english,
+  'Español': spanish,
+  'Français': french,
+  'Magyar': hungarian,
+  'Nederlands': dutch,
+  'Português': portuguese,
+  'Português do Brasil': brazilianPortuguese,
+  'Русский': russian,
+  'اللغه العربية': arabic,
+  '한국어': korean,
+  '日本語': japanese,
+  '繁體中文': chineseTraditional,
+  '简体中文': chineseSimplified,
+  'toki pona': tokipona,
 };
 
 Monogatari._languageMetadata = {
-	'Bahasa Indonesia':{
-		code: 'id',
-		icon: '🇮🇩',
-	},
-	'Беларуская': {
-		code: 'be',
-		icon: '🇧🇾'
-	},
-	'Български': {
-		code: 'bg',
-		icon: '🇧🇬'
-	},
-	'Deutsch': {
-		code: 'de',
-		icon: '🇩🇪'
-	},
-	'English': {
-		code: 'en',
-		icon: '🇺🇸'
-	},
-	'Español': {
-		code: 'es',
-		icon: '🇲🇽'
-	},
-	'Français': {
-		code: 'fr',
-		icon: '🇫🇷'
-	},
-	'Magyar': {
-		code: 'hu',
-		icon: '🇭🇺'
-	},
-	'Nederlands': {
-		code: 'nl',
-		icon: '🇳🇱'
-	},
-	'Português': {
-		code: 'pt',
-		icon: '🇵🇹'
-	},
-	'Português do Brasil': {
-		code: 'pt-br',
-		icon: '🇧🇷'
-	},
-	'Русский': {
-		code: 'ru',
-		icon: '🇷🇺'
-	},
-	'اللغه العربية': {
-		code: 'ar',
-		icon: '🇦🇪'
-	},
-	'한국어': {
-		code: 'ko',
-		icon: '🇰🇷'
-	},
-	'日本語': {
-		code: 'ja',
-		icon: '🇯🇵'
-	},
-	'繁體中文': {
-		code: 'zh-hant',
-		icon: '🇹🇼'
-	},
-	'简体中文': {
-		code: 'zh-hans',
-		icon: '🇨🇳'
-	},
-	'toki pona': {
-		code: 'en',
-		icon: '🕮'
-	},
+  'Bahasa Indonesia': {
+    code: 'id',
+    icon: '🇮🇩',
+  },
+  'Беларуская': {
+    code: 'be',
+    icon: '🇧🇾',
+  },
+  'Български': {
+    code: 'bg',
+    icon: '🇧🇬',
+  },
+  'Deutsch': {
+    code: 'de',
+    icon: '🇩🇪',
+  },
+  'English': {
+    code: 'en',
+    icon: '🇺🇸',
+  },
+  'Español': {
+    code: 'es',
+    icon: '🇲🇽',
+  },
+  'Français': {
+    code: 'fr',
+    icon: '🇫🇷',
+  },
+  'Magyar': {
+    code: 'hu',
+    icon: '🇭🇺',
+  },
+  'Nederlands': {
+    code: 'nl',
+    icon: '🇳🇱',
+  },
+  'Português': {
+    code: 'pt',
+    icon: '🇵🇹',
+  },
+  'Português do Brasil': {
+    code: 'pt-br',
+    icon: '🇧🇷',
+  },
+  'Русский': {
+    code: 'ru',
+    icon: '🇷🇺',
+  },
+  'اللغه العربية': {
+    code: 'ar',
+    icon: '🇦🇪',
+  },
+  '한국어': {
+    code: 'ko',
+    icon: '🇰🇷',
+  },
+  '日本語': {
+    code: 'ja',
+    icon: '🇯🇵',
+  },
+  '繁體中文': {
+    code: 'zh-hant',
+    icon: '🇹🇼',
+  },
+  '简体中文': {
+    code: 'zh-hans',
+    icon: '🇨🇳',
+  },
+  'toki pona': {
+    code: 'en',
+    icon: '🕮',
+  },
 };
 
 /**
@@ -194,41 +194,40 @@ import SlotContainer from './components/slot-container/index';
 import TextBox from './components/text-box/index';
 import TextInput from './components/text-input/index';
 import TimerDisplay from './components/timer-display/index';
-import VisualNovel from './components/visual-novel/index';
-import TypeWriter from './components/type-writer/index';
 import TypeCharacter from './components/type-character/index';
+import TypeWriter from './components/type-writer/index';
+import VisualNovel from './components/visual-novel/index';
 
 // Type cast needed as components extend Component but TypeScript has trouble with the complex static interfaces
 Monogatari._components = [
-	AlertModal,
-	CanvasContainer,
-	CenteredDialog,
-	CharacterSprite,
-	ChoiceContainer,
-	CreditsScreen,
-	DialogLog,
-	GalleryScreen,
-	GameScreen,
-	HelpScreen,
-	LanguageSelectionScreen,
-	LoadScreen,
-	LoadingScreen,
-	MainMenu,
-	MainScreen,
-	MessageModal,
-	QuickMenu,
-	SaveScreen,
-	SaveSlot,
-	SettingsScreen,
-	SlotContainer,
-	TextBox,
-	TextInput,
-	TimerDisplay,
-	VisualNovel,
-	TypeWriter,
-	TypeCharacter
+  AlertModal,
+  CanvasContainer,
+  CenteredDialog,
+  CharacterSprite,
+  ChoiceContainer,
+  CreditsScreen,
+  DialogLog,
+  GalleryScreen,
+  GameScreen,
+  HelpScreen,
+  LanguageSelectionScreen,
+  LoadScreen,
+  LoadingScreen,
+  MainMenu,
+  MainScreen,
+  MessageModal,
+  QuickMenu,
+  SaveScreen,
+  SaveSlot,
+  SettingsScreen,
+  SlotContainer,
+  TextBox,
+  TextInput,
+  TimerDisplay,
+  VisualNovel,
+  TypeWriter,
+  TypeCharacter,
 ] as unknown as StaticComponent[];
-
 
 /**
  * =============================================================================
@@ -279,45 +278,56 @@ import Wait from './actions/Wait';
 // The order in which actions are registered is important.
 // Type cast needed as actions extend Action but TypeScript has trouble with the complex static interfaces
 Monogatari._actions = [
-	Canvas,
-	Choice,
-	Clear,
-	Conditional,
-	End,
-	Function,
-	Gallery,
-	HideCanvas,
-	HideCharacter,
-	HideCharacterLayer,
-	HideImage,
-	HideParticles,
-	HideTextBox,
-	HideVideo,
-	InputModal,
-	Jump,
-	Message,
-	Next,
-	Notify,
-	Particles,
-	Pause,
-	Play,
-	Placeholder,
-	Preload,
-	Scene,
-	ShowBackground,
-	ShowCharacter,
-	ShowCharacterLayer,
-	ShowImage,
-	ShowTextBox,
-	Stop,
-	Unload,
-	Vibrate,
-	Video,
-	Wait,
+  Canvas,
+  Choice,
+  Clear,
+  Conditional,
+  End,
+  Function,
+  Gallery,
+  HideCanvas,
+  HideCharacter,
+  HideCharacterLayer,
+  HideImage,
+  HideParticles,
+  HideTextBox,
+  HideVideo,
+  InputModal,
+  Jump,
+  Message,
+  Next,
+  Notify,
+  Particles,
+  Pause,
+  Play,
+  Placeholder,
+  Preload,
+  Scene,
+  ShowBackground,
+  ShowCharacter,
+  ShowCharacterLayer,
+  ShowImage,
+  ShowTextBox,
+  Stop,
+  Unload,
+  Vibrate,
+  Video,
+  Wait,
 
-	// Dialog must always go last
-	Dialog,
+  // Dialog must always go last
+  Dialog,
 ] as StaticAction[];
+
+// Give the built-in components and actions their engine now, so their static
+// helpers (a menu's addButton (), configuration ()) work in a game's js/ files,
+// before init () runs setup ().
+for (const component of Monogatari._components) {
+  component.engine = Monogatari as unknown as StaticComponent['engine'];
+}
+
+for (const action of Monogatari._actions) {
+  action.engine = Monogatari as unknown as StaticAction['engine'];
+}
 
 /**
  * Export Monogatari Core
@@ -328,6 +338,17 @@ export { default as ShadowComponent } from './lib/ShadowComponent';
 export * from './lib/ScreenComponent';
 export * from './lib/MenuComponent';
 export * from './lib/FancyError';
+
+/**
+ * The engine's types, for games and extensions written in TypeScript:
+ * StaticAction, StateMap, HistoryMap, GlobalsMap, GameSettings and the rest.
+ * Add your own keys to the maps with declaration merging:
+ *
+ *   declare module '@monogatari/core' {
+ *     interface StateMap { stamps: string[] }
+ *   }
+ */
+export type * from './lib/types';
 
 import AudioPlayer from './lib/AudioPlayer';
 export { AudioPlayer };

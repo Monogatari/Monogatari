@@ -24,7 +24,7 @@ A slot's key is a prefix, an underscore and a number: `Save_3`, `AutoSave_1`. Th
 The number depends on who saves:
 
 - The save screen's **Save** button uses the time of the save, in milliseconds: `Save_1795891181829`. Overwriting a slot from the save screen keeps its number.
-- The automatic save (the `AutoSave` setting, in minutes; `0` turns it off) counts from 1 to the `Slots` setting and starts again at 1, overwriting the oldest.
+- The automatic save (the `AutoSave` setting, in minutes; `0` turns it off) uses the slots from 1 to the `Slots` setting: the first empty one, or else the one written longest ago.
 - Your code picks the number.
 
 The load screen lists every key that starts with one of the two prefixes and an underscore. When `AutoSave` is `0`, it hides the automatic saves.
@@ -53,7 +53,7 @@ A function in the script can save at the start of a chapter, so the player can c
 monogatari.script({
   'Start': [
     'y The first chapter ends here.',
-    function () {
+    function() {
       return this.saveTo('SaveLabel', 1, 'Chapter 2');
     },
     'y Chapter 2 begins.',
@@ -72,7 +72,7 @@ A save is an object:
 
 | Key | What it is |
 | :--- | :--- |
-| `name` | The slot's name. |
+| `name` | The slot's name. A save made without one is named with its date and time as the player reads it (`Nov 28, 2026, 12:41:44 PM`). |
 | `date` | The date and time of the save, in ISO format: `2026-11-28T12:41:44.094-06:00`. |
 | `image` | The name of the scene (or background) on the screen, which the slot shows when it has no screenshot. |
 | `game` | What [`object()`](state-and-storage.md#object) returns: `{ history, state, storage }`. |
@@ -92,10 +92,10 @@ loadFromSlot(slot: string): Promise<void>
 
 `slot` is the whole key: `'Save_1'`, `'AutoSave_2'`. It does this, in order:
 
-1. Sets `playing` to `true` and fires `willLoadGame`.
-2. Resets the game, as [`resetGame()`](script-and-flow.md#resetgame) does, and hides every screen.
-3. Reads the save. Saves made by Monogatari v1.4.1 and earlier, and by older 2.x releases, are converted as they load.
-4. Restores the state, the history and the storage. If the save's step is past the end of its label (the label got shorter in an update), the game goes to the label's last statement.
+1. Reads the save, and checks that the label it was made at is in the script.
+2. Sets `playing` to `true` and fires `willLoadGame`.
+3. Resets the game, as [`resetGame()`](script-and-flow.md#resetgame) does, and hides every screen.
+4. Restores the state, the history and the storage. Saves made by Monogatari v1.4.1 and earlier, and by older 2.x releases, are converted as they load. If the save's step is past the end of its label (the label got shorter in an update), the game goes to the label's last statement.
 5. Runs every action's and component's `onLoad()`, which puts the scene, the characters, the music and the rest back on the screen.
 6. Shows the game screen and fires `didLoadGame`.
 
@@ -109,7 +109,7 @@ monogatari.loadFromSlot('Save_1').then(() => {
 
 The scene comes back, then the line the player saved on types again.
 
-If the slot doesn't exist, the promise rejects with the storage's error (`Key "Save_9" not found…`). By then the game has already been reset and its screens hidden, so check the slot first with `monogatari.Storage.get()` (see [`Storage`](#storage)) when you aren't sure it's there.
+If the slot doesn't exist, the promise rejects with the storage's error (`Key "Save_9" not found…`). If the save was made at a label the script no longer has, it rejects with an error that names the label. Either way the game stays as it was, nothing fires, and with the debug module an error dialog says which (`engine:storage:slot_not_found` or `engine:storage:slot_label_not_found`). Before 2.9.0, the game was already reset when the promise rejected.
 
 ## Keep saves working after an update
 
@@ -133,7 +133,7 @@ The function runs once, the first time a player who last played `oldVersion` ope
 This renames the `points` variable to `score` in every save, for players coming from version 0.1.0:
 
 ```js
-// js/options.js, above monogatari.settings(…)
+// js/options.js, js/script.js or js/main.js
 monogatari.upgrade('0.1.0', '0.2.0', {
   storage: (oldData) => {
     const newData = {};
@@ -151,12 +151,17 @@ monogatari.upgrade('0.1.0', '0.2.0', {
 });
 ```
 
-Then set `'Version': '0.2.0'` in the `settings()` call below it.
+Then set `'Version': '0.2.0'` in the `settings()` call of `js/options.js`.
 
-The call has to come before `monogatari.preferences(…)` in `js/options.js`: that call prepares the storage, and an upgrade registered after it is never run. If you register one later, call [`setupStorage()`](#setupstorage) after it.
+The upgrade runs when `init()` starts the game and opens the storage, so call `upgrade()` anywhere before that: in any of your game's files, outside the function you give to `init()`. One called after the storage opened never runs, and with the debug module the dialog `engine:storage:upgrade_too_late` says so.
 
-> [!WARNING]
-> In 2.8.1, `upgrade()` works with the `LocalStorage` storage engine. With `IndexedDB`, the one the starter game's `js/options.js` selects, the game never finishes loading when the upgrade runs: the page stays blank. To use `upgrade()`, set the `Storage` setting's `Adapter` to `'LocalStorage'`, keeping in mind that switching engines leaves the saves made with the other one behind.
+It works with the `IndexedDB` (the starter game's) and `LocalStorage` storage engines:
+
+- With `IndexedDB`, the upgrade runs while the database opens, so `storage` must return the new data itself, not a promise.
+- If `storage` throws an error, nothing is changed: the data and its version stay as they were, the game can't save until the upgrade works, and the dialog `engine:storage:upgrade_failed` shows the error.
+- `SessionStorage` and `FileSystem` never run it, and `RemoteStorage` can't: the console shows a warning.
+
+Before 2.9.0, `upgrade()` hung the game with `IndexedDB` (the page stayed blank), and one called after the first `preferences()` call never ran.
 
 Changing the `Version` setting without an upgrade keeps every save as it is.
 
@@ -167,7 +172,7 @@ Changing the `Version` setting without an upgrade keeps every save as it is.
 The object that reads and writes the game's data in the browser: the saves, the player's preferences, and anything your game stores itself.
 
 ```ts
-Storage: StorageInterface
+Storage: StorageInterface;
 ```
 
 `setupStorage()` creates it from the `Storage` setting. Its methods all return promises:
@@ -192,7 +197,7 @@ The engine uses the key `Settings` for the player's preferences, and the save pr
 monogatari.script({
   'GoodEnding': [
     'y And they lived happily.',
-    function () {
+    function() {
       return this.Storage.set('Endings', { good: true });
     },
     'end',
@@ -227,11 +232,13 @@ It reads the `Storage` setting:
 | `Store` | The name of the store inside the database: `'GameData'`. |
 | `Endpoint` | The server's address, for `RemoteStorage`. |
 
-The data's name comes from the `Name` setting, in lower case with dashes (`My Visual Novel` becomes `my-visual-novel`), and its version from `Version`. That's why changing the game's `Name` after release makes the old saves disappear from the load screen. `FileSystem` outside the desktop app opens an error dialog and uses `IndexedDB`.
+The data's name comes from the `Name` setting, in lower case with dashes (`My Visual Novel` becomes `my-visual-novel`; a name with no Latin letters or digits, like `物語`, keeps its own letters), and its version from `Version`. That's why changing the game's `Name` after release makes the old saves disappear from the load screen. `FileSystem` outside the desktop app uses `IndexedDB`.
 
 It also asks the browser to keep the data even when the device runs low on space; if the browser says no, the console shows `Persistent Storage permission has been denied…`. Then it registers the [upgrades](#upgrade).
 
 The first `preferences()` call runs it, and `init()` runs it if nothing did. Call it again after you change the `Storage`, `Name` or `Version` setting from code. [Configuration](../configuration-options/README.md) has more on each storage engine.
+
+`setupStorage()` doesn't open the storage: `init()` does, before it reads the player's preferences. That's when the upgrades run, and when an error dialog says what keeps the storage from opening: `FileSystem` outside the desktop app, a `Version` lower than the saved data's (the game goes on with the saved data's version), a `Store` the IndexedDB database doesn't have (the game goes on with the one it has), or a failed upgrade. The [error list](../help/diagnosing-errors.md) has each one.
 
 ## Save screenshots
 
@@ -251,7 +258,7 @@ To keep the pictures somewhere else, replace the three functions before the firs
 ### `onSaveScreenshot`
 
 ```ts
-onSaveScreenshot: (slotKey: string, picture: Blob) => Promise<string>
+onSaveScreenshot: (slotKey: string, picture: Blob) => Promise<string>;
 ```
 
 Gets the slot's key and the picture, stores it, and resolves with the key to keep in the save.
@@ -259,7 +266,7 @@ Gets the slot's key and the picture, stores it, and resolves with the key to kee
 ### `onLoadScreenshot`
 
 ```ts
-onLoadScreenshot: (key: string) => Promise<string>
+onLoadScreenshot: (key: string) => Promise<string>;
 ```
 
 Gets that key and resolves with something an image can show: a `data:` address, or a `blob:` address (the slot releases it when it's removed). Resolve with `''` when there is no picture.
@@ -267,7 +274,7 @@ Gets that key and resolves with something an image can show: a `data:` address, 
 ### `onDeleteScreenshot`
 
 ```ts
-onDeleteScreenshot: (key: string) => Promise<void>
+onDeleteScreenshot: (key: string) => Promise<void>;
 ```
 
 Gets the key of a deleted slot's picture and deletes the picture.

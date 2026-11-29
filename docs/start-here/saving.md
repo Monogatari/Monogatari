@@ -26,15 +26,15 @@ While the story plays, a row of buttons sits at the bottom right of the screen: 
 
 ## Save a game
 
-Click **Save**. The save screen opens, with a field for the save's name, already filled in with the date and time. Type a name if you like, such as *In the classroom*, and click the **Save** button next to it. A card for your save appears, with a picture on it.
+Click **Save**. The save screen opens, with a field for the save's name, already filled in with the date and time. Type a name if you like, such as *By the palace*, and click the **Save** button next to it. A card for your save appears, with a picture on it.
 
 The picture depends on how the game was opened. Opened from its file, it's black, with only the text box's line in small letters: the browser doesn't let the game copy the backgrounds and characters into a picture. Once the game is served (see [Open your game](open-your-game.md#what-works-opened-from-a-file)), the picture shows the moment you saved.
 
 <div class="docs-compare">
 
-![The save screen: a field with "In the classroom" and a Save button, and one save card below whose picture is black, with a small line of text at its bottom|Opened from the file: a black picture.](../assets/start-here/save-screen-from-file.webp)
+![The save screen: a field with "By the palace" and a Save button, and one save card below whose picture is black, with a small line of text at its bottom and the date under it|Opened from the file: a black picture.](../assets/start-here/save-screen-from-file.webp)
 
-![The same save screen, where the card's picture shows the classroom with the text box and its line at the bottom|Served: the card shows the moment you saved.](../assets/start-here/save-screen.webp)
+![The same save screen, where the card's picture shows the palace with the text box and its line at the bottom|Served: the card shows the moment you saved.](../assets/start-here/save-screen.webp)
 
 </div>
 
@@ -69,7 +69,7 @@ The game can also save by itself every few minutes. The starter game has it off.
   'AutoSave': 5,
 ```
 
-Autosaves get their own part of the load screen, *Auto Saved Games*. The game fills the autosave slots one after another, as many as the `'Slots'` setting says (10 in the starter game), then starts over at the first.
+Autosaves get their own part of the load screen, *Auto Saved Games*. The game fills the autosave slots one after another, as many as the `'Slots'` setting says (10 in the starter game), then writes over the oldest one.
 
 ## Where saves are kept
 

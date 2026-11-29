@@ -18,30 +18,33 @@ The end of `js/options.js` sets the preferences a new player starts with:
 
 ```js
 // Initial Settings
-monogatari.preferences ({
+monogatari.preferences({
 
-	// Initial Language for Multilanguage Games or for the Default GUI Language.
-	'Language': 'English',
+  // Initial Language for Multilanguage Games or for the Default GUI Language.
+  'Language': 'English',
 
-	// Initial Volumes from 0.0 to 1.
-	'Volume': {
-		'Music': 1,
-		'Voice': 1,
-		'Sound': 1,
-		'Video': 1
-	},
+  // Initial Volumes from 0.0 to 1.
+  'Volume': {
+    'Music': 1,
+    'Voice': 1,
+    'Sound': 1,
+    'Video': 1,
+  },
 
-	// Initial resolution used for Electron, it must match the settings inside
-	// the electron.js file. This has no effect on web deployed novels.
-	'Resolution': '800x600',
+  // The size of the desktop app's window when the ForceAspectRatio setting
+  // is 'Global'. It must have the shape of the AspectRatio setting: the
+  // settings screen offers sizes from 640x360 up to the screen's size, such
+  // as 1024x576, 1280x720 and 1920x1080 for 16:9. This has no effect on web
+  // deployed novels.
+  'Resolution': '1280x720',
 
-	// Speed at which dialog text will appear
-	'TextSpeed': 20,
+  // Speed at which dialog text will appear
+  'TextSpeed': 20,
 
-	// Speed at which the Auto Play feature will show the next statement
-	// It is measured in seconds and starts counting after the text is
-	// completely displayed.
-	'AutoPlaySpeed': 5
+  // Speed at which the Auto Play feature will show the next statement
+  // It is measured in seconds and starts counting after the text is
+  // completely displayed.
+  'AutoPlaySpeed': 5,
 });
 ```
 
@@ -58,9 +61,9 @@ This call does one more thing: it sets up the game's storage, from the `Name`, `
 | :--- | :--- | :--- | :--- | :--- | :--- |
 | `Language` | text | `'English'` | same | The language of the interface and, in a [multi-language game](internationalization.md), of the story. | The language selection screen and the settings screen, in a multi-language game only. |
 | `Volume` | object | `{ 'Music': 1, 'Voice': 1, 'Sound': 1, 'Video': 1 }` | same | The volume of each kind of audio, from `0` (silent) to `1` (full). | The four volume sliders. |
-| `TextSpeed` | number | `20` | same | The pause between two letters of the typing animation, in milliseconds. Lower is faster. | **Text Speed**, from `1` to `50`. |
+| `TextSpeed` | number | `20` | same | The pause between two letters of the typing animation, in milliseconds. Lower is faster. | **Text Speed**, from `50` at its left end to `1` at its right end. |
 | `AutoPlaySpeed` | number | `5` | same | Seconds auto-play waits before moving on. | **Autoplay Speed**, from `0` to `60`. |
-| `Resolution` | text | `'800x600'` | same | The window size of a desktop build, as `'1280x720'`, or `'fullscreen'`. Not used on the web. | **Resolution**, in some desktop builds only (see [Window size](#window-size-in-desktop-builds)). |
+| `Resolution` | text | `'1280x720'` | same | The window size of a desktop build, as `'1280x720'`, or `'fullscreen'`. Not used on the web. | **Resolution**, in some desktop builds only (see [Window size](#window-size-in-desktop-builds)). |
 
 ## Read and change preferences from code
 
@@ -83,10 +86,10 @@ monogatari.preferences({ 'AutoPlaySpeed': 3 }, true);
 
 ```js
 monogatari.preference('Volume', {
-	'Music': 0.3,
-	'Voice': 1,
-	'Sound': 0.3,
-	'Video': 1
+  'Music': 0.3,
+  'Voice': 1,
+  'Sound': 0.3,
+  'Video': 1,
 });
 ```
 
@@ -96,20 +99,20 @@ You can change preferences from your script, for example in a function statement
 
 ```js
 monogatari.script({
-	'Start': [
-		function () {
-			monogatari.preference('Volume', {
-				'Music': 0.3,
-				'Voice': 1,
-				'Sound': 0.3,
-				'Video': 1
-			});
+  'Start': [
+    () => {
+      monogatari.preference('Volume', {
+        'Music': 0.3,
+        'Voice': 1,
+        'Sound': 0.3,
+        'Video': 1,
+      });
 
-			return true;
-		},
-		'The music is quieter now.',
-		'end'
-	]
+      return true;
+    },
+    'The music is quieter now.',
+    'end',
+  ],
 });
 ```
 
@@ -132,7 +135,9 @@ On an iPhone, web pages can't set the volume of each sound, so the settings scre
 
 `TextSpeed` is the pause, in milliseconds, between two letters as a line types out. Each pause is a little longer at random, by up to half of it, so the typing looks less mechanical. Lower is faster: in a test, a line of 92 letters took about 1.2 seconds at `1`, 2.5 seconds at `20` (the default) and 5.5 seconds at `50`. At `1` the speed is limited by how often the screen redraws.
 
-The **Text Speed** slider sets this number directly, from `1` at its left end to `50` at its right end, so moving it to the right makes the text slower. A default above `50` works, but the slider shows it at its right end and sets it to `50` or less as soon as the player moves it.
+The **Text Speed** slider is faster to the right: its right end sets `1` and its left end `50`. Before 2.9.0 it ran the other way, with the slowest speed at the right. A default above `50` works, but the slider shows it at its left end and sets it to `50` or less as soon as the player moves it.
+
+A change from your code (`monogatari.preference('TextSpeed', 30)`) applies from the next line on.
 
 When the `TypeAnimation` setting is off, lines appear at once and the slider is hidden. [Text, Skip and Auto-play](text-and-auto-play.md) has the settings around it.
 
@@ -145,9 +150,10 @@ When the `TypeAnimation` setting is off, lines appear at once and the slider is 
 `Language` picks the interface's language and, in a multi-language game, the version of the script the player reads:
 
 ```js
-monogatari.preferences ({
-	'Language': 'Español',
-	// …the other preferences
+monogatari.preferences({
+  'Language': 'Español',
+
+  // …the other preferences
 });
 ```
 
@@ -155,12 +161,11 @@ The value is the language's name as Monogatari's interface translations call it 
 
 ## Window size in desktop builds
 
-This part only applies to games packaged as desktop apps with Electron or Electrobun, which needs a computer with tools installed (see [Desktop](../guides/releasing/desktop.md)). The behavior below was checked against the code of the hosts that ship with the starter game, with a stand-in for the desktop app, not in a packaged build.
+This part only applies to games packaged as desktop apps with Electron or Electrobun, which needs a computer with tools installed (see [Desktop](../guides/releasing/desktop.md)). The behavior below was checked in the starter game's Electron and Electrobun apps, on Linux.
 
-With the `ForceAspectRatio` setting at `'Global'`, the desktop window can't be resized by dragging. The settings screen then lists window sizes in your `AspectRatio` shape and **Full Screen**: for `16:9`, from 640 × 360 up to the size of the screen, in steps of 128 × 72. When the game starts, it sets the window to the `Resolution` preference, and it stores every size the player picks.
+With the `ForceAspectRatio` setting at `'Global'`, the desktop window can't be resized by dragging (in the Electron app; Electrobun can't lock a window's size). The settings screen then lists window sizes in your `AspectRatio` shape and **Full Screen**: for `16:9`, from 640 × 360 up to the size of the screen, in steps of 128 × 72. When the game starts, it sets the window to the `Resolution` preference, and it stores every size the player picks.
 
-> [!TIP]
-> The default `Resolution`, `'800x600'`, isn't a `16:9` size, so a `16:9` game with `ForceAspectRatio` at `'Global'` opens in an 800 × 600 window. Set the default to a size the list offers, such as `'1280x720'`.
+A `Resolution` the list doesn't offer opens the window at the largest listed size that fits inside it, so the window keeps your game's shape: `'800x600'` in a `16:9` game opens at 768 × 432, and that size is stored as the player's preference. Before 2.9.0, the default was `'800x600'` and the window opened at that size.
 
 With any other `ForceAspectRatio`, the window can be resized freely, the settings screen hides **Resolution** and the preference isn't used.
 

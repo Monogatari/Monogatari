@@ -5,8 +5,8 @@
  */
 
 slot-container {
-	width: 100%;
-	justify-content: center;
+  width: 100%;
+  justify-content: center;
 
   display: flex;
   gap: 2rem;

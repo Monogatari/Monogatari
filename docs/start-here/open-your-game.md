@@ -15,7 +15,7 @@ Your game is a web page, so you open it the way you'd open any file: from its fo
 
 <div class="docs-steps">
 
-1. **Open your game folder** (`monogatari-v2.8.1`, or the name you gave it).
+1. **Open your game folder** (`monogatari-v2.9.0`, or the name you gave it).
 
 2. **Double-click `index.html`.** Your browser opens it.
 
@@ -35,7 +35,7 @@ You should see the main menu: a light gray screen with four buttons at the botto
 
 Click **Start**. The starter game comes with a tiny story:
 
-1. Your browser may ask whether this page can show notifications, because the sample story sends one when it starts. Answer either way; the story goes on once you do.
+1. Your browser may ask whether this page can show notifications, because the sample story sends one when it starts. Answer either way: the story goes on without waiting for your answer.
 2. A box asks your name. Type it and press **OK**.
 3. A character called Yui greets you by your name, and asks whether you've read some documentation, with **Yes** and **No** buttons.
 4. Each answer leads to a few different lines, and then the game goes back to the main menu.
@@ -52,9 +52,9 @@ The starter game is made to be played sideways. Held upright, a phone shows the 
 
 <div class="docs-compare">
 
-![A phone held upright: the main menu is dimmed behind a white box that says "Please rotate your device to play"|Upright: the game asks you to turn the phone.](../assets/start-here/phone-portrait.webp)
+![A phone held upright: the main menu is dimmed behind a white box that says "Please rotate your device to play", with an OK button|Upright: the game asks you to turn the phone. **OK** closes the message.](../assets/start-here/phone-portrait.webp)
 
-![The same game on a phone held sideways: the classroom, Yui, two choice buttons and the text box fill the screen|Sideways: the game plays. This is the story you'll write in this tutorial.](../assets/start-here/phone-landscape.webp)
+![The same game on a phone held sideways: the palace, Yui, two choice buttons and the text box fill the screen|Sideways: the game plays. This is the story you'll write in this tutorial.](../assets/start-here/phone-landscape.webp)
 
 </div>
 
@@ -74,26 +74,24 @@ Monogatari v2 is made to be served. Opened from the file, the browser treats eve
 | The story: text, backgrounds, characters, images, choices, the player's name | Works. | Works. |
 | Videos, and fonts you add to your styles | Work. | Work. |
 | Saving and loading, and the player's settings | Work, and the browser keeps them after you close it. | Work. |
-| Your changes, after you save a file | Show on the next reload. | Over `https://` and on `localhost` or `127.0.0.1`, where the game keeps a copy of its files: a change to `js/` or `style/` shows on the **second** reload, and a picture or sound you replace with a file of the same name can keep showing the old one. See [Edit, save, reload](edit-save-reload.md#served-games-reload-twice). |
-| Music, sound effects and voices (`play music`, `play sound`, `play voice`) | Don't play. The browser refuses to let the game read the audio file, and the [console](when-something-goes-wrong.md#the-browser-console) says the request was blocked. No dialog appears. | Play. |
-| The statement after a `play` | Doesn't run until the player clicks again. When the `play` comes right after a line of dialog, or right after another `play`, **the game stops there** for good: no click moves it, and you have to reload the page. Anywhere else, such as right after a `show scene`, the game waits for one extra click before it goes on. | Runs as usual. |
+| Your changes, after you save a file | Show on the next reload. | Show on the next reload too. Over `https://` and on `localhost` or `127.0.0.1` the game keeps a copy of its files, so a picture or sound you replace with a file of the same name shows on the **second** reload. See [Edit, save, reload](edit-save-reload.md#served-games-keep-a-copy-of-your-files). |
+| Music, sound effects and voices (`play music`, `play sound`, `play voice`) | Play, through a plain audio player: looping, fades, pausing, the volume sliders, saves and going back work. The [audio effects](../script-actions/play-music.md#audio-effects) of a `play` statement don't apply, and the [console](when-something-goes-wrong.md#the-browser-console) says so once. | Play, with their effects. |
 | Music on the main menu (the `'MainScreenMusic'` setting) | Plays. | Plays. |
 | The picture on each save | Black, with the text box's line in small letters. The backgrounds and characters are missing. | A picture of the game at the moment you saved. |
 | Loading ahead of time ([preloading](../configuration-options/asset-preloading.md)) | Off: each picture is read from your disk when the game shows it. | On: the loading screen loads every file you declared in `js/script.js`, then shows the main menu. |
-| Playing offline (the service worker) | Not available. The console says *Service Workers are not available when opening the index.html file directly in your browser*. | Over `https://`, and on your own computer at `http://localhost` or `http://127.0.0.1`. Not over plain `http://` from any other address. |
-| A typo in `js/script.js` | A dialog titled *An Unknown Error Occurred*. Chrome only says *Script error.*, with an empty file and line 0. Firefox says *Script error.* and names the file, with line 0. | The same dialog, with the browser's own message, the file and the line. |
-| A typo in `js/main.js` | No dialog. The page stays blank, and only the console says what's wrong. | The same: no dialog. |
+| Playing offline (the service worker) | Not available. The console says *Offline play is off: browsers only run the service worker (service-worker.js) for a game served over https, or from localhost or 127.0.0.1 on your own computer, not for an index.html opened from a file.* | Over `https://`, and on your own computer at `http://localhost` or `http://127.0.0.1`. Not over plain `http://` from any other address. |
+| A typo in one of the game's `.js` files | A dialog titled *There is a mistake in* and the file, such as *js/script.js*. It can't give the line: the browser keeps it for the console. | The same dialog, with the line and the browser's own message. |
 
-We checked each row in Chromium and Firefox, on a computer. Safari, Edge and phone browsers weren't tested. [When something goes wrong](when-something-goes-wrong.md) shows the typo dialogs, and [Music and sound](music-and-sound.md) shows where the `play` statements can go.
+We checked each row in Chromium and Firefox, on a computer. Safari, Edge and phone browsers weren't tested. [When something goes wrong](when-something-goes-wrong.md) shows the typo dialogs.
 
-A game served from a folder of a website (an address like `https://example.com/after-the-bell/`) works the same as one at the top of a site, with one exception: offline play can fail there until you change one line of `service-worker.js`, as [Web](../guides/releasing/web.md#fix-the-service-worker-for-sub-folders) explains.
+A game served from a folder of a website (an address like `https://example.com/after-the-bell/`) works the same as one at the top of a site, offline play included.
 
 ## Serve your game
 
 To have everything in the right column, open the game from a web address. Ways that need no tools:
 
 - **Put your game online.** [Share your game](share-your-game.md) explains how, from a browser. You can upload an unfinished version to try it served, and upload it again each time you want to check.
-- **Use your editor's preview, if it serves the folder.** Look at the address the preview shows. When it starts with `http://` (often `http://localhost:` or `http://127.0.0.1:` followed by a number), the editor is serving your game folder, and the right column of the table applies there. When it starts with `file://`, it's the same as opening the file, and the left column applies. If the preview doesn't show its address, play the part of your game with music: silence means the left column.
+- **Use your editor's preview, if it serves the folder.** Look at the address the preview shows. When it starts with `http://` (often `http://localhost:` or `http://127.0.0.1:` followed by a number), the editor is serving your game folder, and the right column of the table applies there. When it starts with `file://`, it's the same as opening the file, and the left column applies. If the preview doesn't show its address, save the game once from the quick menu: a black picture on the save slot means the left column.
 
 The served game keeps its own saves and settings, apart from the ones of the game opened from its file: browsers keep each address's data separately. A save you made from the file doesn't show up in the served game, and the other way around.
 
@@ -136,7 +134,7 @@ You start it from a **terminal**: a window where you type commands instead of cl
    Dev server running at http://localhost:5100
    ```
 
-4. **Open [http://localhost:5100](http://localhost:5100) in your browser.** It's your game, served. After you change a file, reload the page yourself.
+4. **Open [http://localhost:5100](http://localhost:5100) in your browser.** It's your game, served. Each time you save a file in the game folder, the page reloads by itself and shows your change, a replaced picture or sound included.
 
 5. **To stop the server,** click the terminal and press <kbd>Ctrl</kbd>+<kbd>C</kbd>.
 
@@ -145,7 +143,7 @@ You start it from a **terminal**: a window where you type commands instead of cl
 You don't need to run `bun install` for this: the server uses nothing but Bun.
 
 > [!NOTE]
-> `serve.ts` tries to reload the page by itself each time you save a file, but in version 2.8.1 that doesn't work: the starter game's own security rules (the `Content-Security-Policy` line in `index.html`) block the script that would do it, and the browser's console shows an error about it. The error is harmless. Reload the page by hand.
+> The automatic reload came with Monogatari 2.9.0's `serve.ts`. In a game started from an older starter game, it doesn't work, and the console shows an error about the `Content-Security-Policy`: reload the page by hand, or copy `serve.ts` from a new download of the starter game over yours.
 
 ## Next
 

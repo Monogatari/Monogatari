@@ -54,6 +54,7 @@ declare const _default: {
     Save: string;
     SaveButton: string;
     SaveInSlot: string;
+    SaveSlotName: string;
     SelectYourLanguage: string;
     Settings: string;
     SettingsButton: string;
@@ -65,6 +66,8 @@ declare const _default: {
     Sound: string;
     Start: string;
     Stop: string;
+    StorageBlocked: string;
+    StorageUpdated: string;
     TextSpeed: string;
     Video: string;
     Voice: string;

@@ -8,9 +8,6 @@ description: Pause music, sounds or voices where they are, to resume them later 
 
 `pause` stops music, sounds or voices where they are, without forgetting them, so you can resume them later from the same moment with [`play`](play-music.md). Use it for a moment of silence: a dramatic line, a phone call, a scene where the music should hold its breath.
 
-> [!IMPORTANT]
-> Audio only plays in a game that is **served** (from a web host or a local server). Opened from its file, nothing plays, so there is nothing to pause. See [What works opened from a file](../start-here/open-your-game.md#what-works-opened-from-a-file).
-
 ## Syntax
 
 ```js
@@ -26,19 +23,19 @@ description: Pause music, sounds or voices where they are, to resume them later 
 
 ```js
 monogatari.assets('music', {
-  'afternoon': 'afternoon.mp3',
+  'theme': 'theme.mp3',
 });
 
 monogatari.characters({
   'y': {
     name: 'Yui',
-    color: '#5bcaff',
+    color: '#c28cf0',
   },
 });
 
 monogatari.script({
   'Start': [
-    'play music afternoon with loop',
+    'play music theme with loop',
     'y Listen...',
     'pause music',
     'y Did you hear that?',
@@ -49,7 +46,7 @@ monogatari.script({
 });
 ```
 
-Put `afternoon.mp3` in `assets/music/`. The music stops on "Did you hear that?" and picks up from the same moment on the next line, still looping.
+Put `theme.mp3` in `assets/music/`. The music stops on "Did you hear that?" and picks up from the same moment on the next line, still looping.
 
 `play music`, with nothing after it, resumes every paused music track where it stopped, with the `loop` and `volume` it was started with. `play sound` and `play voice` do the same for sounds and voices.
 
@@ -59,16 +56,16 @@ When several tracks of the same kind play at once, name the one to pause:
 
 ```js
 monogatari.assets('music', {
-  'afternoon': 'afternoon.mp3',
+  'theme': 'theme.mp3',
   'rain': 'rain.mp3',
 });
 
 monogatari.script({
   'Start': [
-    'play music afternoon with loop',
+    'play music theme with loop',
     'play music rain with loop volume 40',
     'y It\'s pouring outside.',
-    'pause music afternoon',
+    'pause music theme',
     'y Only the rain now.',
     'play music',
     'y And the radio is back.',
@@ -77,34 +74,39 @@ monogatari.script({
 });
 ```
 
-Put `afternoon.mp3` and a recording of rain, `rain.mp3`, in `assets/music/`. `play music` resumes `afternoon`, the only music track paused. `rain` keeps playing all along.
+Put `theme.mp3` and a recording of rain, `rain.mp3`, in `assets/music/`. `play music` resumes `theme`, the only music track paused. `rain` keeps playing all along.
 
 ## Resume with a plain `play`
 
-Resume paused audio with `play music`, `play sound` or `play voice` and nothing after it. The other ways of resuming do start the audio again, but leave the game confused about it:
+Resume paused audio with `play music`, `play sound` or `play voice` and nothing after it, or with `with fade` to fade it back in:
 
-- `play music afternoon` resumes `afternoon` from where it stopped, but without its `loop` (unless you write it again), and from then on the game remembers the track twice: a save made later brings it back paused, together with a second copy of it playing, and going back past the `pause` stops working.
-- `play music with fade 2` resumes every paused track with a fade, but a save made later brings them back paused, and going back past it doesn't pause them again.
+```js
+'play music',               // resumes every paused music track
+'play music with fade 2',   // the same, fading in over 2 seconds
+'play music theme',     // resumes only theme, as it was
+```
 
-There is no way to fade in resumed audio that stays correct in saves.
+A track resumed by its name keeps its `loop` and volume, unless the statement gives its own: see [Playing a track that's already there](play-music.md#playing-a-track-thats-already-there).
 
 ## How it advances
 
 The audio pauses, and the game moves on to the next statement at once.
 
-`pause music afternoon` when `afternoon` isn't playing (it was never played, it ended, or it was stopped) fails, as described in [When a statement fails](README.md#when-a-statement-fails). `pause music` without a name never fails, even with no music playing. A misspelled kind (`'pause musik'`) fails too. Neither opens an error dialog.
+`pause music theme` when `theme` isn't playing (it was never played, it ended, or it was stopped) has nothing to pause: it does nothing, and the game goes on. `pause music` without a name doesn't fail either, even with no music playing. Before 2.9.0, a named track that wasn't playing failed the statement.
+
+A misspelled kind (`'pause musik'`) fails, as described in [When a statement fails](README.md#when-a-statement-fails).
 
 ## Going back
 
 `pause` isn't a statement the player stops at. Going back past it resumes the audio it paused.
 
-Going back past a plain `play music` that resumed audio pauses every music track that's playing, not only the ones it resumed: in the example above, going back from "And the radio is back." pauses the rain too.
+Going back past a `play music` that resumed audio pauses again only the tracks it resumed: in the example above, going back from "And the radio is back." pauses `theme`, and the rain plays on. In the same way, going back past `pause music` resumes only the tracks it paused, not the ones that were paused already.
 
 A save remembers which tracks are paused. Loading it brings them back paused, ready for the next `play music`; tracks that were playing start again from the beginning.
 
 ## What the debug module reports
 
-No error dialog: a `pause` that fails is only reported in the browser's console. For a track that isn't playing, the console says *Media player was not defined.*
+A misspelled kind opens **A statement failed**, whose **Error Message** says *"musik" is not a kind of audio: pause takes music, sound or voice.* A track that isn't playing opens nothing; at debug level `4` or `5` the console's trace notes that there was nothing to pause.
 
 ## Related pages
 

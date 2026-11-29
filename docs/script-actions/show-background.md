@@ -8,7 +8,7 @@ description: Change the background, to an image, a color or a gradient, and keep
 
 `show background` changes the background and leaves everything else where it is: the characters, the images, the line in the text box. Use it for a change in the same place: the lights go out, the sky turns red, a flashback starts. To move to another place and clear the stage, use [`show scene`](show-scene.md).
 
-![Yui standing in front of a plain dark blue background, with her line in the text box|show background #1b1b2f with fadeIn, after the classroom scene: Yui stays](../assets/script-actions/show-background-color.webp)
+![Yui standing in front of a plain dark blue background, with her line in the text box|show background #1b1b2f with fadeIn, after the afternoon scene: Yui stays](../assets/script-actions/show-background-color.webp)
 
 ## Syntax
 
@@ -29,35 +29,35 @@ Backgrounds use the scenes you declare for `show scene`: declare them with `mono
 
 ```js
 monogatari.assets('scenes', {
-  'classroom': 'classroom.svg',
+  'afternoon': 'afternoon.jpg',
 });
 
 monogatari.characters({
   'y': {
     name: 'Yui',
-    color: '#5bcaff',
+    color: '#c28cf0',
     directory: 'yui',
     sprites: {
-      normal: 'normal.png',
+      happy: 'happy.png',
     },
   },
 });
 
 monogatari.script({
   'Start': [
-    'show scene classroom',
-    'show character y normal',
+    'show scene afternoon',
+    'show character y happy',
     'y The lights went out...',
     'show background #1b1b2f with fadeIn',
     'y I can still see you, though.',
-    'show background classroom with fadeIn',
+    'show background afternoon with fadeIn',
     'y And they\'re back.',
     'end',
   ],
 });
 ```
 
-Put `classroom.svg` in `assets/scenes/` and `normal.png` in `assets/characters/yui/`. The background fades to a dark blue and back, and Yui stays on the stage the whole time.
+Put `afternoon.jpg` in `assets/scenes/` and `happy.png` in `assets/characters/yui/`. The background fades to a dark blue and back, and Yui stays on the stage the whole time.
 
 ## Colors and gradients
 
@@ -66,17 +66,18 @@ A name that isn't a declared scene is used as a CSS value for the background:
 | You write | The background becomes | Examples |
 | --- | --- | --- |
 | A value starting with `#`, `rgb` or `hsl` | a color | `#1b1b2f`, `rgb(20, 20, 40)`, `hsl(240, 40%, 15%)` |
-| A single word, alone in the statement | a color | `black`, `white`, `teal` |
-| Anything else | an image value | `linear-gradient(to bottom, #3a3a6e, #f8cf8f)`, `url(assets/scenes/rooftop.svg)` |
+| A single word | a color | `black`, `white`, `teal` |
+| Anything else | an image value | `linear-gradient(to bottom, #3a3a6e, #f8cf8f)`, `url(assets/scenes/night-light.jpg)` |
 
 Values with spaces work: everything before `with` is the value.
 
 ```js
-'show background linear-gradient(to bottom, #3a3a6e, #f8cf8f) with fadeIn'
+'show background linear-gradient(to bottom, #3a3a6e, #f8cf8f) with fadeIn',
+'show background black with fadeIn'
 ```
 
-> [!WARNING]
-> A color **name** only works alone: `'show background black'` shows black, but `'show background black with fadeIn'` shows no background at all (the screen behind is black, but `white` or `red` won't show). With an animation or any other word, write the color as `#000000`, `rgb()` or `hsl()`.
+> [!NOTE]
+> Before 2.9.0, a color **name** followed by `with` (`'show background black with fadeIn'`) showed no background. Games written for those versions use a code such as `#000000` instead, which works the same in every version.
 
 The starter game opens with `'show scene #f7f6f6 with fadeIn'`, a light gray.
 
@@ -85,15 +86,15 @@ The starter game opens with `'show scene #f7f6f6 with fadeIn'`, a light gray.
 Monogatari includes the [animate.css](https://animate.style/) 4 animations. Write the animation's name after `with`, without the `animate__` prefix that site shows: `fadeIn`, `fadeInUp`, `zoomIn`, `slideInLeft`, `flash`, `pulse`…
 
 ```js
-'show background rooftop with fadeIn duration 3s'
+'show background nightLight with fadeIn duration 3s'
 ```
 
 The animation plays once, when the background changes. It lasts one second, or what `duration` says. Players whose device asks for reduced motion see the change without the animation.
 
-Any other word after the background is added as a class to the background element (`<div data-ui="background">` in the game screen), so you can style it in `style/main.css`:
+Every word after `with` is added as a class to the background element (`<div data-ui="background">` in the game screen), so you can style it in `style/main.css`:
 
 ```js
-'show background classroom with blurred'
+'show background afternoon with blurred'
 ```
 
 ```css
@@ -114,7 +115,7 @@ A name that isn't declared and isn't a valid CSS value leaves the background bla
 
 `show background` isn't a statement the player stops at. Going back past it brings back the background before it, with its animation.
 
-Going back past the first background of the game (the first `show background` or `show scene`) doesn't remove it: it stays on screen.
+Going back past the first background of the game (the first `show background` or `show scene`) removes it: the screen looks as it did before that background was shown. A `duration` goes back with the background too, so the background before it keeps its own.
 
 A save remembers the background, and loading it shows it again.
 

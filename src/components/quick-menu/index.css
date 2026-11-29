@@ -5,96 +5,101 @@
  */
 
 quick-menu {
-	top: 0;
-	background-color: transparent;
-	width: 100%;
-	z-index: 11;
-	position: absolute;
-	height: var(--quick-menu-height);
-	max-height: var(--quick-menu-height);
-	justify-content: flex-end;
+  top: 0;
+  background-color: transparent;
+  width: 100%;
+  z-index: 11;
+  position: absolute;
+  height: var(--quick-menu-height);
+  max-height: var(--quick-menu-height);
+  justify-content: flex-end;
 
-	&.splash-screen {
-		display: none;
-	}
+  &.splash-screen {
+    display: none;
+  }
 
-	&.transparent {
-		background-color: transparent;
+  &.transparent {
+    background-color: transparent;
 
-		button {
+    button {
 
-			&:hover,
-			&:focus {
-				color: var(--main-color);
-				cursor: pointer;
-			}
-		}
-	}
+      &:hover,
+      &:focus {
+        color: var(--main-color);
+        cursor: pointer;
+      }
+    }
+  }
 
-	button {
-		display: inline-block;
-		width: auto;
-		font-size: 1rem;
-		margin: 0 0.5rem;
-		background: transparent;
-		color: var(--quick-menu-text-color);
+  button {
+    display: inline-block;
+    width: auto;
+    font-size: 1rem;
+    margin: 0 0.5rem;
+    background: transparent;
+    color: var(--quick-menu-text-color);
 
-		&:hover,
-		&:focus {
-			color: var(--quick-menu-text-color);
-			background: transparent;
-			cursor: pointer;
-			border: none;
-			border-bottom: 4px solid var(--quick-menu-text-color);
-		}
+    &:hover,
+    &:focus {
+      color: var(--quick-menu-text-color);
+      background: transparent;
+      cursor: pointer;
+      border: none;
+      border-bottom: 4px solid var(--quick-menu-text-color);
+    }
 
-		& > [data-string] {
-			display: none;
-		}
+    & > [data-string] {
+      display: none;
+    }
 
-		& > .fas {
-			display: inline-block;
-			font-size: 1.5rem;
-		}
-	}
+    /*
+     * The icon: Font Awesome replaces the span that names it with an svg
+     * that has the svg-inline--fa class instead of fas. :where() keeps this
+     * rule weaker than a game's own [data-component="quick-menu"] svg rule.
+     */
+    & > :where(.fas, .svg-inline--fa) {
+      display: inline-block;
+      font-size: 1.5rem;
+    }
+  }
 }
 
 /** Medium Screens, Tablets (601px) **/
 @media screen and (min-width: 37.56255em) {
 
-	quick-menu {
-		bottom: 0;
-		top: auto;
-		background-color: var(--main-color);
+  quick-menu {
+    bottom: 0;
+    top: auto;
+    background-color: var(--main-color);
 
-		&.transparent {
-			color: var(--main-color);
-		}
+    &.transparent {
+      color: var(--main-color);
+    }
 
-		& button {
-			color: #f7f7f7;
-			margin: 0 0.25rem;
+    & button {
+      color: var(--quick-menu-bar-text-color);
+      margin: 0 0.25rem;
 
-			&:hover,
-			&:focus {
-				color: rgba(255, 255, 255, 0.8);
-				background: transparent;
-			}
-		}
+      &:hover,
+      &:focus {
+        color: var(--quick-menu-bar-hover-text-color);
+        background: transparent;
+      }
+    }
 
-		& > button {
+    & > button {
 
-			& > [data-string] {
-				display: inline-block;
-			}
-		}
-	}
+      & > [data-string] {
+        display: inline-block;
+      }
+    }
+  }
 }
 
 /** Medium Devices, Desktops (768px)**/
 @media screen and (min-width: 48em) {
-	quick-menu > button {
-		width: auto;
-		height: auto;
-	}
+  quick-menu > button {
+    width: auto;
+    height: auto;
+  }
 }

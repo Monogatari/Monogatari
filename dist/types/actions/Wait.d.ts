@@ -1,5 +1,5 @@
-import Action from './../lib/Action';
 import { ActionApplyResult, ActionRevertResult } from '../lib/types';
+import Action from './../lib/Action';
 export declare class Wait extends Action {
     static id: string;
     static blocking: boolean;
@@ -11,7 +11,9 @@ export declare class Wait extends Action {
     }): Promise<void>;
     static willRollback(): Promise<void>;
     time: number | null;
-    constructor([action, time]: string[]);
+    invalidTime: string | null;
+    constructor([action, ...parts]: string[]);
+    willApply(): Promise<void>;
     apply(): Promise<void>;
     didApply(): Promise<ActionApplyResult>;
     didRevert(): Promise<ActionRevertResult>;

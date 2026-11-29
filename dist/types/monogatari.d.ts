@@ -1,8 +1,9 @@
-import { Space, Debug } from '@aegis-framework/artemis';
+import { Debug, Space } from '@aegis-framework/artemis';
 import type { DOM, EventCallback } from '@aegis-framework/artemis';
-import AudioPlayer from './lib/AudioPlayer';
-import type { StaticComponent, StaticAction, Character, GameSettings, PlayerPreferences, StateMap, HistoryMap, GlobalsMap, ActionInstance, StorageInterface } from './lib/types';
 import type TypeWriterComponent from './components/type-writer';
+import type { ReplaceVariablesOptions } from './engine/i18n';
+import AudioPlayer from './lib/AudioPlayer';
+import type { ActionInstance, Character, GameSettings, GlobalsMap, HistoryMap, PlayerPreferences, StateMap, StaticAction, StaticComponent, StorageInterface } from './lib/types';
 import type { VisualNovelEngine } from './lib/types/Monogatari';
 declare global {
     interface Window {
@@ -20,10 +21,10 @@ declare global {
  *        label and step as well as the things being shown or played by every action.
  *
  * History: Every action and even components may keep a history on what statements
- *			have been applied. The history is
+ *      have been applied. The history is
  *
  * Assets: The list of different assets declared by the developer to use in throughout
- * 		   the game.
+ *        the game.
  *
  * Script: All the labels and statements that make up the story and game play.
  *
@@ -32,8 +33,8 @@ declare global {
  * Monogatari follows a 3-step life cycle:
  *
  * 1. Setup - All needed elements are added to the DOM and all variables get
- * 			  initialized. This first step is all about preparing all the needed
- * 			  elements.
+ *         initialized. This first step is all about preparing all the needed
+ *         elements.
  *
  * 2. Bind - Once the game has been setup, its time to bind all the necessary
  *           event listeners or perform more operations on the DOM.
@@ -41,7 +42,7 @@ declare global {
  * 3. Init - Finally, once the game was setup and it performed all the needed
  *           bindings, it may declare or modify variables that needed the HTML to
  *           be setup first or perform any other needed final operations. In this
- * 			 step, all needed elements will now be shown and the game will begin.
+ *        step, all needed elements will now be shown and the game will begin.
  *
  */
 declare class Monogatari {
@@ -57,6 +58,9 @@ declare class Monogatari {
         code: string;
         icon: string;
     }>;
+    /**
+     * @deprecated Never read. Listen to engine events with `on()`.
+     */
     static _events: Record<string, unknown>;
     static _selector: string;
     static _actions: StaticAction[];
@@ -145,9 +149,9 @@ declare class Monogatari {
      */
     static height(): number;
     /**
-     * @static debug - If the Monogatari debug file is present, this function
-     * will give access to the debug tools that are a replacement for the console
-     * log functions.
+     * @static debug - The debug tools that replace the console's log functions,
+     * each printing at or above the level set with debug.level (). Without the
+     * Monogatari debug file, only errors and warnings print.
      *
      * @returns {Debug} - Proxy to the Artemis Debug Class
      */
@@ -208,6 +212,10 @@ declare class Monogatari {
      *
      * @param  {Action} action - Action to register. Remember each action must
      * have an unique ID.
+     * @param  {boolean} [naturalPosition = false] - Where the action goes in the
+     * list the engine searches for a statement's action. False puts it first, so
+     * it is tried before every other action. True puts it last, after Dialog,
+     * which takes every string statement no other action matched.
      */
     static registerAction(action: StaticAction, naturalPosition?: boolean): void;
     /**
@@ -428,6 +436,16 @@ declare class Monogatari {
      * Set a preference value by key
      */
     static preference<K extends keyof PlayerPreferences>(key: K, value: PlayerPreferences[K]): PlayerPreferences[K];
+    /**
+     * @static preferences - Get the player's preferences, or merge new values into
+     * them.
+     *
+     * @param {Object} [object] - The preferences to merge
+     * @param {boolean} [save = false] - Whether to write the preferences to the
+     * game's storage. Without it, they're lost on the next page load.
+     *
+     * @returns {Object} - The player's preferences
+     */
     static preferences(object?: Partial<PlayerPreferences> | null, save?: boolean): PlayerPreferences;
     /**
      * Get or set the configuration.
@@ -442,7 +460,20 @@ declare class Monogatari {
     static label(key: string): unknown;
     static label(key: string, language: Record<string, unknown[]>): void;
     static label(key: string, language: string, value: unknown[]): void;
-    static fn(name: string, { apply, revert }?: {
+    /**
+     * @static fn - Store a pair of functions under a name, or read the pair
+     * stored under it. The engine itself never calls them: for code the script
+     * runs and can undo, use a Function statement.
+     *
+     * @param {string} name - The name of the pair
+     * @param {Object} [functions] - The pair to store. A function left out
+     * becomes one that returns true. Leave the whole object out to read the pair
+     * without changing it.
+     *
+     * @returns {Object} - The pair stored under the name, or, when nothing is
+     * stored under it, a pair of functions that return true (not stored)
+     */
+    static fn(name: string, functions?: {
         apply?: () => boolean;
         revert?: () => boolean;
     }): {
@@ -489,7 +520,16 @@ declare class Monogatari {
      */
     static localize(): void;
     /**
-     * Preload game assets
+     * @static preload - Download the game's assets before the main menu shows.
+     *
+     * It fires willPreloadAssets, then assetQueued once for each file it starts,
+     * then assetLoaded or assetFailed once for each of those files as it
+     * finishes, and didPreloadAssets when every file has finished, loaded or not.
+     * A file that fails is logged in the console and, with the debug module,
+     * listed in an error dialog; the game goes on, and the file is requested
+     * again when the script uses it.
+     *
+     * @returns {Promise<void>} - Resolves when every file has finished
      */
     static preload(): Promise<void>;
     /**
@@ -506,13 +546,15 @@ declare class Monogatari {
     /**
      * @static replaceVariables - Recursively replace all occurrences of
      * {{variable_name}} with the actual value for that variable name on the
-     * storage object.
+     * storage object, and every _(Key) with its translation.
      *
      * @param {string} statement - The text where to interpolate the variables
+     * @param {object} [options] - `escapeValues: true` inserts the values as
+     * text, with their &, <, > and quotes escaped, for text shown as HTML.
      *
      * @returns {string} - The text with the interpolated variables
      */
-    static replaceVariables(statement: string): string;
+    static replaceVariables(statement: string, options?: ReplaceVariablesOptions): string;
     /**
      * @static saveTo - Save the current game state into a given Slot
      *

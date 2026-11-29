@@ -16,9 +16,9 @@ The words after `with` in a `show` or `hide` statement are CSS classes, and the 
 Add `with` and the animation's name at the end of the statement:
 
 ```js
-'show scene classroom with fadeIn',
+'show scene afternoon with fadeIn',
 'show character y happy at right with fadeIn',
-'show character y surprised with shake',
+'show character y worried with shake',
 'hide character y with fadeOutRight'
 ```
 
@@ -84,9 +84,9 @@ Add these words after the animation's name, in the same statement:
 | `duration <time>` | Sets the length to any CSS time, such as `duration 3s` or `duration 500ms`. Works with `show character`, `hide character`, `show image`, `hide image`, `show scene`, `show background` and the character layer statements. |
 
 ```js
-'show character y normal with fadeIn slow',
-'show character m normal with bounceIn duration 3s',
-'show character y happy with shake-little infinite'
+'show character y happy with fadeIn slow',
+'show character m smiling with bounceIn duration 3s',
+'show character y angry with shake-little infinite'
 ```
 
 The engine writes `duration` on the element itself, so it wins over `slow`, `fast` and the rest. The others are animate.css classes: they work on every statement that takes an animation, and they also change the length of a shake (`with shake slow` takes 2s).
@@ -97,7 +97,7 @@ The engine writes `duration` on the element itself, so it wins over `slow`, `fas
 
 ```css
 :root {
-	--animate-duration: 0.5s;
+  --animate-duration: 0.5s;
 }
 ```
 
@@ -111,10 +111,7 @@ A `hide` statement with an animation plays it, then removes the element when it 
 'hide character y with fadeOut'
 ```
 
-While the exit plays, the element has `data-visibility="invisible"` and the game moves on to the next statement.
-
-> [!WARNING]
-> The word after `with` in a `hide` statement must be an animation. The engine waits for the animation to end before removing the element, so with a word that plays no animation (a misspelled name, or a class of your own with no animation in it) the character stays on screen.
+While the exit plays, the element has `data-visibility="invisible"` and the game moves on to the next statement. When the words after `with` start no animation (a misspelled name, or a class of your own with no animation in it), the element is removed at once.
 
 ### Plan the exit when the character enters
 
@@ -126,22 +123,22 @@ A class that starts with `end-` names the animation that takes the sprite away l
 'hide character y'
 ```
 
-The plain `hide character y` plays `fadeOut`, because the sprite was shown with `end-fadeOut`. The same happens when the next `show character y` statement shows another sprite of Yui: the old sprite plays its `end-` animation while the new one appears in its place. Write the animation's name right after `end-`, as in `end-fadeOutLeft`. Names with a hyphen in them, such as `shake-hard`, don't work there. This works for `show character` and the character layer statements.
+The plain `hide character y` plays `fadeOut`, because the sprite was shown with `end-fadeOut`. The same happens when the next `show character y` statement shows another sprite of Yui: the old sprite plays its `end-` animation while the new one appears in its place. Write the animation's name right after `end-`, as in `end-fadeOutLeft` or `end-shake-hard`. This works for characters and their layers. An image shown with an `end-` class plays it when a plain `hide image` removes it.
 
 ## Slide a character to a new place
 
 When a character is already on screen, show it again with a new position and `with move`, and the sprite slides there instead of jumping:
 
 ```js
-'show character m normal at right',
-'m I’ll sit by the window.',
-'show character m normal at left with move'
+'show character m happy at center',
+'m I’ll wait by the lamp.',
+'show character m happy at left with move'
 ```
 
 The slide takes `--character-move-speed` (0.2s) with the `--character-move-easing` curve (`ease`); set those [variables](css-variables.md#the-engines-variables) to change it for the whole game. For a single statement, add `transition` and a time:
 
 ```js
-'show character m normal at left with move transition 2s'
+'show character m happy at left with move transition 2s'
 ```
 
 Without `move`, the sprite jumps to its new place. `move` only slides a character that is already on screen: a sprite shown for the first time appears at its position.
@@ -152,24 +149,24 @@ Any class works after `with`, so an animation of your own is a `@keyframes` bloc
 
 ```css
 @keyframes float-in {
-	from {
-		opacity: 0;
-		transform: translateY(3rem);
-	}
+  from {
+    opacity: 0;
+    transform: translateY(3rem);
+  }
 
-	to {
-		opacity: 1;
-		transform: translateY(0);
-	}
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
 }
 
 .float-in {
-	animation-name: float-in;
+  animation-name: float-in;
 }
 ```
 
 ```js
-'show character y normal with float-in'
+'show character y happy with float-in'
 ```
 
 Only `animation-name` is needed: sprites, images and backgrounds always have the `animated` class, which gives every animation its length (`--animate-duration`, 1s) and keeps the last frame when it ends. `slow`, `infinite`, `duration` and the rest work with your animation too. An exit animation of your own works with `hide` and with `end-`.

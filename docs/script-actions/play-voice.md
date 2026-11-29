@@ -8,8 +8,8 @@ description: Play a recorded voice for a line of dialog; it stops when the playe
 
 `play voice` plays a recorded voice, for the line of dialog that follows it. Voices work like [sounds](play-sound.md), with their own folder and volume slider, and one difference: **a voice stops as soon as the player moves on**, so a line the player clicks past doesn't keep talking over the next one.
 
-> [!IMPORTANT]
-> Voices only play in a game that is **served**: from a web host, or from a local server on your computer. Opened from its file, the statement fails without an error dialog, and the game can stop responding. See [Opened from a file](play-music.md#opened-from-a-file) and [What works opened from a file](../start-here/open-your-game.md#what-works-opened-from-a-file).
+> [!NOTE]
+> Opened from its file (`file://`), voices play through a plain audio player, without the [audio effects](play-music.md#audio-effects). Everything else on this page works. See [Opened from a file](play-music.md#opened-from-a-file).
 
 ## Syntax
 
@@ -21,7 +21,7 @@ description: Play a recorded voice for a line of dialog; it stops when the playe
 | Part | Type | Default | What it does |
 | --- | --- | --- | --- |
 | `<name>` | text | (required to start a voice) | The name of a voice you declared with `monogatari.assets('voices', { … })`. A name you didn't declare is used as a file name in `assets/voices/`, with its extension. |
-| `with` | word | | Reads well before the other words, and is ignored. Don't write it without a name: `'play voice with fade 2'` resumes paused audio, but badly (see [Pause](pause.md#resume-with-a-plain-play)). |
+| `with` | word | | Reads well before the other words, and is ignored. Without a name, `'play voice with fade 2'` resumes the paused voices with a fade (see [Pause](pause.md#resume-with-a-plain-play)). |
 | `loop` | word | off | Start the voice again each time it ends, until the player moves on. |
 | `fade <seconds>` | number | no fade | Fade in from silence over this many seconds. |
 | `volume <percent>` | whole number | `100` | The voice's volume, as a percentage of the player's voice volume. |
@@ -53,7 +53,7 @@ monogatari.assets('voices', {
 monogatari.characters({
   'y': {
     name: 'Yui',
-    color: '#5bcaff',
+    color: '#c28cf0',
   },
 });
 
@@ -62,7 +62,7 @@ monogatari.script({
     'play voice yui_001',
     'y Hi! I\'m Yui.',
     'play voice yui_002',
-    'y Welcome to our school.',
+    'y Welcome to the Palacio de Bellas Artes.',
     'y This line has no voice.',
     'end',
   ],
@@ -88,7 +88,7 @@ With auto-play on, the game waits for the voice to end before it moves on, even 
 
 The game moves on to the next statement once the voice has loaded and started. That's the line it voices, which then waits for the player.
 
-A voice that can't be loaded fails, without an error dialog, as music does: see [Play Music](play-music.md#how-it-advances) and [When a statement fails](README.md#when-a-statement-fails).
+A voice that can't be loaded (a missing file, a typo in its name, a format the browser can't play) doesn't stop the story: the game goes on without it, and while you develop an error dialog names the file, as for music: see [Play Music](play-music.md#how-it-advances).
 
 ## Going back
 
@@ -98,7 +98,7 @@ A save made while a voice is still playing plays it again from the beginning whe
 
 ## What the debug module reports
 
-`play voice` opens no error dialog: its failures are only reported in the browser's console.
+The same dialogs as [`play music`](play-music.md#what-the-debug-module-reports): *The voice "&lt;name&gt;" could not be loaded.* for a file that doesn't load, and *"&lt;kind&gt;" is not a kind of audio.* for a typo after `play`. The game goes on after both.
 
 ## Related pages
 

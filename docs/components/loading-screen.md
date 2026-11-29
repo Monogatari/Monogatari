@@ -9,7 +9,7 @@ style: styles/docs.css
 
 Before the main menu appears, the engine can download every image, sound and piece of music your game declares, so nothing pops in late during the story. While it does, the player sees this screen: a "Loading" title, a progress bar and a short message.
 
-![The loading screen: the word Loading, an empty progress bar and the message Wait while the assets are loaded|The loading screen as Monogatari 2.8.1 shows it: the bar stays empty](../assets/components/loading-screen.webp)
+![The loading screen: the word Loading, a progress bar filled a little under half way and the message Wait while the assets are loaded|The loading screen after nine of the game's twenty files have arrived](../assets/components/loading-screen.webp)
 
 | | |
 | --- | --- |
@@ -17,7 +17,7 @@ Before the main menu appears, the engine can download every image, sound and pie
 | Where it lives | In `index.html`, inside `<visual-novel>` (the starter game has it) |
 | Built on | `ScreenComponent` |
 | Screen name | `loading` |
-| Source | [`src/components/loading-screen/`](https://github.com/Monogatari/Monogatari/tree/v2.8.1/src/components/loading-screen) |
+| Source | [`src/components/loading-screen/`](https://github.com/Monogatari/Monogatari/tree/v2.9.0/src/components/loading-screen) |
 
 ## When it appears
 
@@ -26,9 +26,11 @@ The engine preloads, and shows this screen, when the game starts if:
 - the `Preload` setting is `true` in `js/options.js` (the starter game has `true`);
 - the game is served from a web host or a local server. A game opened from a file (an address starting with `file://`) skips preloading, and so does a desktop build. [What works opened from a file](../start-here/open-your-game.md#what-works-opened-from-a-file) has the full list.
 
-The screen opens when preloading starts and closes when every file has arrived; then the main menu (or the splash screen) appears. With your files on the same computer, that takes a moment too short to see. On a real web host, with a slow connection, players watch it for longer.
+The screen opens when preloading starts, fills its bar as each file arrives, and closes when every file has finished; then the main menu (or the splash screen) appears. With your files on the same computer, that takes a moment too short to see. On a real web host, with a slow connection, players watch it for longer.
 
-What gets preloaded: every asset your game declares with `monogatari.assets()` (music, sounds, voices, videos, images, scenes, gallery images) and every image of every character (sprites, expressions, side images and layers). A `default` block for the [Preload](../script-actions/preload.md) action narrows it to that block's assets.
+What gets preloaded: every asset your game declares with `monogatari.assets()` (music, sounds, voices, videos, images, scenes, gallery images) and every image of every character (sprites, expressions, side images and layers). A picture declared twice, like a sprite that is also an expression, is downloaded and counted once. A `default` block for the [Preload](../script-actions/preload.md) action narrows it to that block's assets.
+
+A file that can't be loaded (a typo in its name, a file missing from the folder) still counts as finished, so the bar reaches its end and the game goes on. With the debug file loaded, an error dialog then lists the files that failed: see [Diagnosing Errors](../help/diagnosing-errors.md#files-music-and-saving).
 
 ## Markup
 
@@ -52,31 +54,18 @@ What gets preloaded: every asset your game declares with `monogatari.assets()` (
 
 | Name | Type | Default | What it does |
 | --- | --- | --- | --- |
-| `max` | `number` | `0` | How many files the engine queued. It goes up by one for each asset and by one for each character, and the component copies it to the bar's `max`. |
+| `max` | `number` | `0` | How many files the engine queued, one for each file. The component copies it to the bar's `max`. |
 | `open` (state) | `boolean` | `false` | Whether the screen is shown. |
-| `progress` (state) | `number` | `0` | How many files have arrived, one for each asset and one for each character image. |
+| `progress` (state) | `number` | `0` | How many of those files have finished, loaded or failed. The component copies it to the bar's `value`. |
+
+Both go back to `0` each time preloading starts.
 
 ## Events
 
-The screen listens to four engine events: `willPreloadAssets` opens it, `assetQueued` raises `max`, `assetLoaded` raises `progress`, and `didPreloadAssets` closes it. Your own code can listen to the same events with `monogatari.on()`; [Events](../engine-api/events.md) describes them.
+The screen listens to five engine events: `willPreloadAssets` opens it, `assetQueued` raises `max`, `assetLoaded` and `assetFailed` raise `progress`, and `didPreloadAssets` closes it. Your own code can listen to the same events with `monogatari.on()`; [Events](../engine-api/events.md#preloading-assets) describes them.
 
-## Known problem: the bar doesn't fill
-
-In Monogatari 2.8.1 the progress bar stays empty the whole time. The screen counts the files, but it moves the bar with a helper that only sets the value of form fields (inputs, lists, text areas), and a `<progress>` bar isn't one. You can fill it yourself by listening to the same event. In `js/main.js`, inside `$_ready(…)` and before `monogatari.init(…)`:
-
-```js
-// js/main.js, inside $_ready (() => { … }), before monogatari.init
-let loaded = 0;
-
-monogatari.on('assetLoaded', () => {
-  loaded += 1;
-  document.querySelector('loading-screen progress').value = loaded;
-});
-```
-
-![The loading screen with the progress bar three quarters full|The same screen with the listener above, while the last images download](../assets/components/loading-screen-filled.webp)
-
-The bar can reach its end before the last files arrive: a character counts once in `max`, but each of its images counts in `loaded`.
+> [!NOTE]
+> Before 2.9.0, the bar stayed empty, `max` counted one file per character instead of one per picture, and one file that failed kept `didPreloadAssets` from firing.
 
 ## Style it
 

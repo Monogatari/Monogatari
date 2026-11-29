@@ -17,7 +17,7 @@ These pages are for you once you're comfortable with JavaScript classes. If you 
 
 - **[Actions](actions/README.md)**
 
-  New words for your script, like `'flash 200'` or `'location The old library'`: what they do, whether the game moves on or waits for the player, and how they undo themselves when the player goes back.
+  New words for your script, like `'flash 200'` or `'location Palacio de Bellas Artes'`: what they do, whether the game moves on or waits for the player, and how they undo themselves when the player goes back.
 
 - **[Components](components/README.md)**
 
@@ -46,6 +46,8 @@ These pages are for you once you're comfortable with JavaScript classes. If you 
 The same as for the rest of your game: a browser and a way to edit the text files in your game's folder. Everything in this section is plain JavaScript in files that `index.html` already loads, so there's nothing to install and no build step.
 
 An editor on a phone or a tablet works too, as long as it can open your game's folder, create and edit `.js` and `.css` files, and open `index.html` in a browser.
+
+The examples use the scenes and characters of the [tutorial](../start-here/README.md): the Palacio de Bellas Artes in the `afternoon` and at night with its lamps lit (`nightLight`), and Yui and Mio. Any scene or character of your own works the same way.
 
 Every example in this section works with the game opened from a file as well as served from a web host. Other features of Monogatari don't; [What works opened from a file](../start-here/open-your-game.md#what-works-opened-from-a-file) lists them.
 
@@ -76,6 +78,7 @@ Once `engine/core/monogatari.js` has loaded, every later script can use two name
 
 ```js
 'use strict';
+
 /* global Monogatari, monogatari */
 
 const { $_ready, $_ } = Monogatari;
@@ -114,7 +117,7 @@ The scripts `index.html` loads share their top-level names. `js/main.js` already
 
 ```mermaid
 flowchart LR
-    script["js/script.js<br/>'location The old library'"] --> engine{"monogatari asks<br/>each action in turn"}
+    script["js/script.js<br/>'location Palacio de Bellas Artes'"] --> engine{"monogatari asks<br/>each action in turn"}
     engine --> action["Your action<br/>class ShowLocation extends Monogatari.Action"]
     action -->|"puts on screen"| element["An element in<br/>the game screen"]
     hostHtml["index.html<br/>&lt;affection-meter&gt;"] --> component["Your component<br/>on screen all game"]
@@ -126,6 +129,6 @@ flowchart LR
 
 ## Learn from the engine's own code
 
-Every built-in statement and every piece of the interface is written the way yours are. The engine's source for this version is on GitHub, at [Monogatari 2.8.1](https://github.com/Monogatari/Monogatari/tree/v2.8.1/src): one file per action in `src/actions/` and one folder per component in `src/components/`. They're written in TypeScript, so they carry type annotations and the word `override`; leave those out and the rest reads as the JavaScript these pages use.
+Every built-in statement and every piece of the interface is written the way yours are. The engine's source for this version is on GitHub, at [Monogatari 2.9.0](https://github.com/Monogatari/Monogatari/tree/v2.9.0/src): one file per action in `src/actions/` and one folder per component in `src/components/`. They're written in TypeScript, so they carry type annotations and the word `override`; leave those out and the rest reads as the JavaScript these pages use.
 
 With the debug module loaded and `monogatari.debug.level(5)` in `js/main.js`, as the starter game has them, the browser's console shows a collapsed group for every statement the engine runs, named after the action that ran it (`Run Cycle [Location]`), and one for every statement it undoes (`Revert Cycle [Location]`). [When Something Goes Wrong](../start-here/when-something-goes-wrong.md) shows how to open the console.

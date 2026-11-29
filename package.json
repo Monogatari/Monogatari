@@ -1,83 +1,100 @@
 {
-	"name": "@monogatari/core",
-	"version": "2.8.1",
-	"type": "module",
-	"main": "./lib/monogatari.module.js",
-	"module": "./lib/monogatari.module.js",
-	"types": "./dist/types/index.d.ts",
-	"exports": {
-		".": {
-			"types": "./dist/types/index.d.ts",
-			"import": "./lib/monogatari.module.js",
-			"default": "./lib/monogatari.module.js"
-		},
-		"./browser": {
-			"types": "./dist/types/browser.d.ts",
-			"import": "./dist/engine/core/monogatari.js",
-			"default": "./dist/engine/core/monogatari.js"
-		},
-		"./monogatari.css": "./dist/engine/core/monogatari.css",
-		"./dist/engine/core/monogatari.css": "./dist/engine/core/monogatari.css",
-		"./package.json": "./package.json"
-	},
-	"css": "dist/engine/core/monogatari.css",
-	"description": "Monogatari is a simple web visual novel engine created to bring Visual Novels to the web.",
-	"repository": {
-		"type": "git",
-		"url": "https://github.com/Monogatari/Monogatari.git"
-	},
-	"author": "Diana Islas Ocampo",
-	"license": "MIT",
-	"bugs": {
-		"url": "https://github.com/Monogatari/Monogatari/issues"
-	},
-	"homepage": "https://monogatari.io",
-	"scripts": {
-		"build": "bun run clean && bun run lint && bun run check && bun build.ts",
-		"watch": "bun run watch:js && bun run watch:css",
-		"watch:js": "bun build.ts --watch",
-		"watch:css": "bun build.ts --css --watch",
-		"check": "bunx tsc --noEmit",
-		"clean": "bun run rm -rf dist/engine/core dist/types && rm -rf lib",
-		"lint": "bunx eslint ./src",
-		"test": "bunx cypress"
-	},
-	"devDependencies": {
-		"@eslint/js": "^9.39.1",
-		"@types/mousetrap": "^1.6.15",
-		"@typescript-eslint/eslint-plugin": "^8.48.1",
-		"@typescript-eslint/parser": "^8.48.1",
-		"bun": "^1.4.4",
-		"cypress": "^15.7.1",
-		"dotenv": "^16.4.5",
-		"eslint": "^9.39.1",
-		"eslint-plugin-cypress": "^5.2.0",
-		"globals": "^16.5.0",
-		"jsdoc": "^4.0.4",
-		"tsx": "^4.21.0",
-		"typescript": "^5.9.3",
-		"typescript-eslint": "^8.48.1"
-	},
-	"dependencies": {
-		"@aegis-framework/artemis": "^0.6.0",
-		"@aegis-framework/kayros.css": "^0.5.1",
-		"@aegis-framework/pandora": "^0.5.0",
-		"@fortawesome/fontawesome-free": "^7.1.0",
-		"@tsparticles/engine": "^3.9.1",
-		"@tsparticles/slim": "^3.9.1",
-		"@types/luxon": "^3.7.1",
-		"animate.css": "^4.1.1",
-		"deeply": "^3.1.0",
-		"luxon": "^3.7.2",
-		"modern-screenshot": "^4.6.8",
-		"mousetrap": "^1.6.5"
-	},
-	"files": [
-		"README.md",
-		"LICENSE",
-		"package.json",
-		"src/*",
-		"dist/*",
-		"lib/*"
-	]
+  "name": "@monogatari/core",
+  "version": "2.9.0",
+  "type": "module",
+  "main": "./lib/monogatari.module.js",
+  "module": "./lib/monogatari.module.js",
+  "types": "./dist/types/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/types/index.d.ts",
+      "import": "./lib/monogatari.module.js",
+      "default": "./lib/monogatari.module.js"
+    },
+    "./browser": {
+      "types": "./dist/types/browser.d.ts",
+      "import": "./dist/engine/core/monogatari.js",
+      "default": "./dist/engine/core/monogatari.js"
+    },
+    "./monogatari.css": "./dist/engine/core/monogatari.css",
+    "./dist/engine/core/monogatari.css": "./dist/engine/core/monogatari.css",
+    "./package.json": "./package.json"
+  },
+  "css": "dist/engine/core/monogatari.css",
+  "description": "Monogatari is a simple web visual novel engine created to bring Visual Novels to the web.",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/Monogatari/Monogatari.git"
+  },
+  "author": "Diana Islas Ocampo",
+  "license": "MIT",
+  "bugs": {
+    "url": "https://github.com/Monogatari/Monogatari/issues"
+  },
+  "homepage": "https://monogatari.io",
+  "scripts": {
+    "build": "bun run clean && bun run lint && bun run check && bun build.ts",
+    "watch": "bun build.ts --watch",
+    "watch:js": "bun build.ts --watch --browser",
+    "watch:css": "bun build.ts --watch --css",
+    "check": "bunx tsc --noEmit",
+    "clean": "bun run rm -rf dist/engine/core dist/types && rm -rf lib",
+    "lint": "bunx eslint .",
+    "test": "bun scripts/cypress.ts run",
+    "test:open": "bun scripts/cypress.ts open"
+  },
+  "devDependencies": {
+    "@aegis-framework/eslint-config": "^0.1.0",
+    "@eslint/js": "^9.39.1",
+    "@types/mousetrap": "^1.6.15",
+    "@typescript-eslint/eslint-plugin": "^8.48.1",
+    "@typescript-eslint/parser": "^8.48.1",
+    "bun": "^1.4.4",
+    "cypress": "^15.7.1",
+    "dotenv": "^16.4.5",
+    "eslint": "^9.39.1",
+    "eslint-plugin-cypress": "^5.2.0",
+    "globals": "^16.5.0",
+    "jsdoc": "^4.0.4",
+    "tsx": "^4.21.0",
+    "typescript": "^5.9.3",
+    "typescript-eslint": "^8.48.1"
+  },
+  "dependencies": {
+    "@aegis-framework/artemis": "^0.6.0",
+    "@aegis-framework/kayros.css": "^0.5.1",
+    "@aegis-framework/pandora": "^0.5.1",
+    "@fortawesome/fontawesome-free": "^7.1.0",
+    "@tsparticles/engine": "^3.9.1",
+    "@tsparticles/slim": "^3.9.1",
+    "@types/luxon": "^3.7.1",
+    "animate.css": "^4.1.1",
+    "deeply": "^3.1.0",
+    "luxon": "^3.7.2",
+    "modern-screenshot": "^4.6.8",
+    "mousetrap": "^1.6.5"
+  },
+  "files": [
+    "README.md",
+    "LICENSE",
+    "package.json",
+    "src/",
+    "lib/",
+    "dist/types/",
+    "dist/engine/",
+    "dist/assets/",
+    "dist/js/",
+    "dist/style/",
+    "dist/index.html",
+    "dist/favicon.ico",
+    "dist/manifest.json",
+    "dist/service-worker.js",
+    "dist/package.json",
+    "dist/bun.lock",
+    "dist/serve.ts",
+    "dist/build-web.ts",
+    "dist/electrobun.config.ts",
+    "dist/jsconfig.json",
+    "dist/jsconfig.node.json"
+  ]
 }

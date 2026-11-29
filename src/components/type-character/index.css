@@ -5,35 +5,36 @@
  */
 
 @-webkit-keyframes cursorBlink {
-	to {
-		opacity: 0
-	}
+  to {
+    opacity: 0
+  }
 }
 
 @keyframes cursorBlink {
-	to {
-		opacity: 0
-	}
+  to {
+    opacity: 0
+  }
 }
 
 type-character[data-component] {
-	display: inline;
+  display: inline;
 
-	animation-duration: 1s;
-	animation-fill-mode: both;
+  animation-duration: 1s;
+  animation-fill-mode: both;
 
-	&.cursor::after {
-		content: var(--cursor-blinker);
+  &.cursor::after {
+    content: var(--cursor-blinker);
 
-		animation-name: cursorBlink;
-		animation-direction: alternate;
-		animation-duration: var(--cursor-speed);
-		animation-iteration-count: infinite;
-		animation-timing-function: var(--cursor-easing);
+    animation-name: cursorBlink;
+    animation-direction: alternate;
+    animation-duration: var(--cursor-speed);
+    animation-iteration-count: infinite;
+    animation-timing-function: var(--cursor-easing);
 
-		position: absolute;
-		margin-top: -0.2%;
+    position: absolute;
+    margin-top: -0.2%;
 
-		color: var(--cursor-color)
-	}
+    /* The text's own color, unless a game sets --cursor-color. */
+    color: var(--cursor-color, currentColor);
+  }
 }

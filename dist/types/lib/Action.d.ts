@@ -1,4 +1,4 @@
-import type { Configuration, ActionApplyResult, ActionRevertResult, ActionRunContext, ActionRevertContext, SaveSlot } from './types';
+import type { ActionApplyResult, ActionRevertContext, ActionRevertResult, ActionRunContext, Configuration, SaveSlot } from './types';
 import type { VisualNovelEngine } from './types/Monogatari';
 /**
  * An action describes the functionality for a Monogatari statement, when Monogatari
@@ -109,6 +109,16 @@ declare class Action {
      */
     static blocking: boolean;
     /**
+     * Whether the {{variables}} in a text statement this action matches are
+     * inserted as text (their &, <, > and quotes escaped) instead of markup.
+     * The engine matches the statement with the values as they are, then gives
+     * an action that sets this the statement with the values escaped. Dialog
+     * sets it, so a name the player typed shows as written in a line; a game
+     * that stores markup in its variables can turn it off with
+     * `monogatari.action('Dialog').escapeInterpolatedValues = false`.
+     */
+    static escapeInterpolatedValues: boolean;
+    /**
      * The original statement this action was instantiated with
      */
     _statement: string | string[] | Record<string, unknown> | ((...args: unknown[]) => unknown) | undefined;
@@ -205,7 +215,8 @@ declare class Action {
      * @static onSave - This function acts as an event listener for when a game
      * is saved. If the action needs to perform any particular actions when that
      * happens, this function must be implemented and it will be automatically
-     * called when a game is saved.
+     * called when a game is saved, manually or by an autosave, once the slot has
+     * been written. An error it throws is logged and doesn't undo the save.
      *
      * @param {Object} slot - The slot object that has just been saved.
      * @param {string} slot.key - The key used to save the slot in the local storage
@@ -253,11 +264,15 @@ declare class Action {
      */
     static init(_selector?: string): Promise<void>;
     /**
-     * @static match - Currently this function is saved up for future uses.
+     * @static match - Currently this function is saved up for future uses. The
+     * engine never calls it: statements are matched with matchString () and
+     * matchObject ().
      *
      * @param {any} statement - Statement to match
      *
      * @returns {boolean} - Whether the action matches the statement or not
+     *
+     * @deprecated Never called. Implement matchString () or matchObject ().
      */
     static match(_statement: unknown): boolean;
     /**
@@ -282,10 +297,22 @@ declare class Action {
     static afterRun(_context: ActionRunContext): Promise<void>;
     static afterRevert(_context: ActionRevertContext): Promise<void>;
     /**
+     * The statement and cycle prepareAction () is building an instance for, set
+     * only while the constructor runs.
+     */
+    static _preparing: {
+        statement: unknown;
+        cycle: 'Application' | 'Revert';
+    } | undefined;
+    /**
      * constuctor - Once the action has been matched through one of the match
      * functions, an instance of the action is created with the statement  it
      * matched as argument. As in the match functions, the string statements will
      * actually be received as arrays of words splitted by spaces.
+     *
+     * The original statement and the cycle are already set when a subclass's
+     * constructor body runs, so it can name the statement in an error, or skip
+     * work while the statement is being reverted.
      *
      * @param  {string[]|Object} statement - The statement it matched
      */
@@ -370,7 +397,9 @@ declare class Action {
      * would be used to interrupt a function when its still doing something, like
      * when the typing animation of dialogs is interrupted if you click again.
      *
-     * @return {Promsie} - Result of the interruption
+     * @return {Promise} - Result of the interruption
+     *
+     * @deprecated Never called by the engine.
      */
     interrupt(): Promise<void>;
     /**

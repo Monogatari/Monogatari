@@ -30,7 +30,7 @@ In practice:
 - **The baseline reader has a browser and a way to edit text files, maybe only on a phone or tablet.** No terminal, no Node, no Bun, no npm, no build step, no admin rights, maybe no desktop computer.
 - **Every task a game developer does gets a path that needs none of those, written first.** Where something truly needs tools (the starter game's `serve.ts` and `build-web.ts`, the npm package, desktop builds with Electron or Electrobun), it goes in its own clearly labelled, optional part after the no-tools path, and says what it needs and why. Never write "run `bun …`" as a step a beginner must take.
 - **Phones and tablets are real development environments.** Say what an editor there must be able to do (open a folder, edit `.js` and `.css` files); don't name an app or service you haven't checked does what the page says.
-- **A served game is the supported way to run v2.** Opened from the disk, v2 has no fallbacks: audio, among others, needs a served page. Every page that touches such a feature says what it needs and links the table in [What works opened from a file](../start-here/open-your-game.md#what-works-opened-from-a-file).
+- **A served game is the supported way to run v2.** Opened from the disk, v2 falls back where it can (audio plays through an `<audio>` element, without its effects) and some features stop (save pictures, preloading, offline play). Every page that touches such a feature says what it needs and links the table in [What works opened from a file](../start-here/open-your-game.md#what-works-opened-from-a-file).
 - **Working on Monogatari is the exception**: it assumes a computer with the repository's toolchain, and says so at its top.
 
 ## How the docs are organized
@@ -160,7 +160,7 @@ Don't use `<rd-tabs>` or `<rd-accordion>` (the site loads no script for them), s
 
 ## Moving a page
 
-Published pages have addresses other sites link to (`monogatari.io/v2/building-blocks/characters`). When you move, rename, merge or delete a page, record the old and the new path so the old address can redirect, and search for links to the old one: in `docs/`, in `README.md`, in `dist/js/script.js`, and in `debug/index.js`, whose error dialogs link the docs. At 2.8.1 those dialogs still link the old documentation site, `developers.monogatari.io` (lines 476, 506, 530 and 623), and the starter game's Help message in `dist/js/script.js` does too.
+Published pages have addresses other sites link to (`monogatari.io/v2/building-blocks/characters`). When you move, rename, merge or delete a page, record the old and the new path so the old address can redirect, and search for links to the old one: in `docs/`, in `README.md`, in `dist/js/script.js`, and in `debug/index.js`, whose error dialogs link the docs. Until 2.9.0 those dialogs, and the starter game's Help message in `dist/js/script.js`, linked the old documentation site, `developers.monogatari.io`; they link pages under `https://monogatari.io/v2/` now, so a moved page needs its link changed there too.
 
 ## Check and publish
 

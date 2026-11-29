@@ -1,12 +1,11 @@
 import type {
-  Configuration,
   ActionApplyResult,
+  ActionRevertContext,
   ActionRevertResult,
   ActionRunContext,
-  ActionRevertContext,
+  Configuration,
   SaveSlot,
 } from './types';
-
 import type { VisualNovelEngine } from './types/Monogatari';
 
 /**
@@ -124,6 +123,17 @@ class Action {
   static blocking: boolean = false;
 
   /**
+   * Whether the {{variables}} in a text statement this action matches are
+   * inserted as text (their &, <, > and quotes escaped) instead of markup.
+   * The engine matches the statement with the values as they are, then gives
+   * an action that sets this the statement with the values escaped. Dialog
+   * sets it, so a name the player typed shows as written in a line; a game
+   * that stores markup in its variables can turn it off with
+   * `monogatari.action('Dialog').escapeInterpolatedValues = false`.
+   */
+  static escapeInterpolatedValues: boolean = false;
+
+  /**
    * The original statement this action was instantiated with
    */
   _statement: string | string[] | Record<string, unknown> | ((...args: unknown[]) => unknown) | undefined;
@@ -158,7 +168,7 @@ class Action {
    * parameter was sent, then the function will return the whole configuration
    * object.
    */
-  static configuration (object: string | Configuration | null = null): Configuration | unknown {
+  static configuration(object: string | Configuration | null = null): Configuration | unknown {
     if (object === null) {
       return this._configuration;
     }
@@ -182,7 +192,7 @@ class Action {
    * @param {boolean} options.autoPlay - Whether auto-play mode is active
    * @return {Promise} - Resolved if proceeding is alright or rejected if its not
    */
-  static async shouldProceed (_options?: { userInitiated?: boolean; skip?: boolean; autoPlay?: boolean }): Promise<void> {}
+  static async shouldProceed(_options?: { userInitiated?: boolean; skip?: boolean; autoPlay?: boolean }): Promise<void> {}
 
   /**
    * @static willProceed - Once the shouldProceed check is passed, each action
@@ -191,7 +201,7 @@ class Action {
    *
    * @return {Promise}
    */
-  static async willProceed (): Promise<void> {}
+  static async willProceed(): Promise<void> {}
 
   /**
    * @static shouldRollback - Similarly to the shouldProceed () function, this one takes
@@ -201,7 +211,7 @@ class Action {
    *
    * @return {Promise} - Resolved if going back is alright or rejected if its not
    */
-  static async shouldRollback (): Promise<void> {}
+  static async shouldRollback(): Promise<void> {}
 
   /**
    * @static willRollback - Once the shouldRollback check is passed, each action
@@ -210,7 +220,7 @@ class Action {
    *
    * @return {Promise}
    */
-  static async willRollback (): Promise<void> {}
+  static async willRollback(): Promise<void> {}
 
   /**
    * @static onStart - This function acts as an event listener for when the game
@@ -220,7 +230,7 @@ class Action {
    *
    * @return {Promise}
    */
-  static async onStart (): Promise<void> {}
+  static async onStart(): Promise<void> {}
 
   /**
    * @static onLoad - This function acts as an event listener for when a game
@@ -231,13 +241,14 @@ class Action {
    *
    * @return {Promise}  description
    */
-  static async onLoad (): Promise<void> {}
+  static async onLoad(): Promise<void> {}
 
   /**
    * @static onSave - This function acts as an event listener for when a game
    * is saved. If the action needs to perform any particular actions when that
    * happens, this function must be implemented and it will be automatically
-   * called when a game is saved.
+   * called when a game is saved, manually or by an autosave, once the slot has
+   * been written. An error it throws is logged and doesn't undo the save.
    *
    * @param {Object} slot - The slot object that has just been saved.
    * @param {string} slot.key - The key used to save the slot in the local storage
@@ -245,7 +256,7 @@ class Action {
    *
    * @return {Promise}  description
    */
-  static async onSave (_slot?: SaveSlot): Promise<void> {}
+  static async onSave(_slot?: SaveSlot): Promise<void> {}
 
   /**
    * @static reset - When a game ends using the 'end' statement or before a game
@@ -256,7 +267,7 @@ class Action {
    *
    * @return {Promise} - Result of the reset operation
    */
-  static async reset (): Promise<void> {}
+  static async reset(): Promise<void> {}
 
   /**
    * @static setup - The setup is the first step of the Mounting cycle, all
@@ -266,7 +277,7 @@ class Action {
    *                             initialized
    * @return {Promise} - Result of the setup operation
    */
-  static async setup (_selector?: string): Promise<void> {}
+  static async setup(_selector?: string): Promise<void> {}
 
   /**
    * @static bind - The binding is the second step of the Mounting cycle, all
@@ -277,7 +288,7 @@ class Action {
    *                             initialized
    * @return {Promise} - Result of the binding operation
    */
-  static async bind (_selector?: string): Promise<void> {}
+  static async bind(_selector?: string): Promise<void> {}
 
   /**
    * @static init - The initialization is the last step of the Mounting cycle,
@@ -287,16 +298,20 @@ class Action {
    *                             initialized
    * @return {Promise} - Result of the initialization operation
    */
-  static async init (_selector?: string): Promise<void> {}
+  static async init(_selector?: string): Promise<void> {}
 
   /**
-   * @static match - Currently this function is saved up for future uses.
+   * @static match - Currently this function is saved up for future uses. The
+   * engine never calls it: statements are matched with matchString () and
+   * matchObject ().
    *
    * @param {any} statement - Statement to match
    *
    * @returns {boolean} - Whether the action matches the statement or not
+   *
+   * @deprecated Never called. Implement matchString () or matchObject ().
    */
-  static match (_statement: unknown): boolean {
+  static match(_statement: unknown): boolean {
     return false;
   }
 
@@ -307,7 +322,7 @@ class Action {
    * @param  {string[]} statement - The statement to match, splitted into an array by spaces
    * @return {boolean} - Whether the action matches the statement or not
    */
-  static matchString (_statement: string[]): boolean {
+  static matchString(_statement: string[]): boolean {
     return false;
   }
 
@@ -319,16 +334,22 @@ class Action {
    * @param  {Object} statement - The statement to match,
    * @return {boolean} - Whether the action matches the statement or not
    */
-  static matchObject (_statement: Record<string, unknown>): boolean {
+  static matchObject(_statement: Record<string, unknown>): boolean {
     return false;
   }
 
-  static async beforeRun (_context: ActionRunContext): Promise<void> {}
-  static async beforeRevert (_context: ActionRevertContext): Promise<void> {}
+  static async beforeRun(_context: ActionRunContext): Promise<void> {}
+  static async beforeRevert(_context: ActionRevertContext): Promise<void> {}
 
-  static async afterRun (_context: ActionRunContext): Promise<void> {}
+  static async afterRun(_context: ActionRunContext): Promise<void> {}
 
-  static async afterRevert (_context: ActionRevertContext): Promise<void> {}
+  static async afterRevert(_context: ActionRevertContext): Promise<void> {}
+
+  /**
+   * The statement and cycle prepareAction () is building an instance for, set
+   * only while the constructor runs.
+   */
+  static _preparing: { statement: unknown; cycle: 'Application' | 'Revert' } | undefined;
 
   /**
    * constuctor - Once the action has been matched through one of the match
@@ -336,20 +357,31 @@ class Action {
    * matched as argument. As in the match functions, the string statements will
    * actually be received as arrays of words splitted by spaces.
    *
+   * The original statement and the cycle are already set when a subclass's
+   * constructor body runs, so it can name the statement in an error, or skip
+   * work while the statement is being reverted.
+   *
    * @param  {string[]|Object} statement - The statement it matched
    */
-  constructor (_statement?: string[] | Record<string, unknown>) {}
+  constructor(_statement?: string[] | Record<string, unknown>) {
+    const preparing = (this.constructor as typeof Action)._preparing;
+
+    if (typeof preparing !== 'undefined') {
+      this._statement = preparing.statement as Action['_statement'];
+      this._cycle = preparing.cycle;
+    }
+  }
 
   /**
    * The engine to which this action registered to.
    *
    * @type {Monogatari}
    */
-  get engine (): VisualNovelEngine {
+  get engine(): VisualNovelEngine {
     return (this.constructor as typeof Action).engine;
   }
 
-  set engine (_value: VisualNovelEngine) {
+  set engine(_value: VisualNovelEngine) {
     throw new Error('Component engine reference is hold at static level and cannot be modified.');
   }
 
@@ -363,7 +395,7 @@ class Action {
    *
    * @param  {Monogatari} context - The Monogatari Class
    */
-  setContext (context: VisualNovelEngine): void {
+  setContext(context: VisualNovelEngine): void {
     this.context = context;
   }
 
@@ -377,7 +409,7 @@ class Action {
    *
    * @param  {string|Object|function} statement - The statement with which the action was run
    */
-  _setStatement (statement: string | Record<string, unknown> | ((...args: unknown[]) => unknown)): void {
+  _setStatement(statement: string | Record<string, unknown> | ((...args: unknown[]) => unknown)): void {
     this._statement = statement;
   }
 
@@ -390,7 +422,7 @@ class Action {
    * @param  {string} cycle - 'Application' if the action is running the application
    * cycle or 'Revert' if it's running the revert cycle.
    */
-  _setCycle (cycle: 'Application' | 'Revert'): void {
+  _setCycle(cycle: 'Application' | 'Revert'): void {
     this._cycle = cycle;
   }
 
@@ -401,7 +433,7 @@ class Action {
    *
    * @param {Object} extras
    */
-  setExtras (extras: Record<string, unknown>): Record<string, unknown> {
+  setExtras(extras: Record<string, unknown>): Record<string, unknown> {
     this._extras = extras;
 
     return this._extras;
@@ -414,7 +446,7 @@ class Action {
    * returns a rejected promise, the cycle will be interrupted and the action
    * will not be applied.
    */
-  async willApply (): Promise<void> {}
+  async willApply(): Promise<void> {}
 
   /**
    * apply - Method for the actual application of an action, this is where
@@ -422,7 +454,7 @@ class Action {
    *
    * @return {Promise} - Result of the application operation
    */
-  async apply (): Promise<void> {}
+  async apply(): Promise<void> {}
 
   /**
    * didApply - If the cycle has reached this far, it means the action has
@@ -433,9 +465,9 @@ class Action {
    * it should resolve to a boolean value, true if the game should go to the
    * next statement right away, false if it should wait for user's interaction.
    */
-  async didApply (options?: { updateHistory?: boolean; updateState?: boolean }): Promise<ActionApplyResult> {
+  async didApply(options?: { updateHistory?: boolean; updateState?: boolean }): Promise<ActionApplyResult> {
     return {
-      advance: false
+      advance: false,
     };
   }
 
@@ -444,9 +476,11 @@ class Action {
    * would be used to interrupt a function when its still doing something, like
    * when the typing animation of dialogs is interrupted if you click again.
    *
-   * @return {Promsie} - Result of the interruption
+   * @return {Promise} - Result of the interruption
+   *
+   * @deprecated Never called by the engine.
    */
-  async interrupt (): Promise<void> {}
+  async interrupt(): Promise<void> {}
 
   /**
    * willRevert - Method called before an action is reverted
@@ -455,7 +489,7 @@ class Action {
    * returns a rejected promise, the cycle will be interrupted and the action
    * will not be reverted.
    */
-  async willRevert (): Promise<void> {}
+  async willRevert(): Promise<void> {}
 
   /**
    * revert - Method called for the actual reversion of an action, this is where
@@ -463,7 +497,7 @@ class Action {
    *
    * @return {Promise} - Result of the reversion operation
    */
-  async revert (): Promise<void> {}
+  async revert(): Promise<void> {}
 
   /**
    * didApply - If the cycle has reached this far, it means the action has
@@ -474,10 +508,10 @@ class Action {
    * it should resolve to a boolean value, true if the game should go to the
    * previous statement right away, false if it should wait for user's interaction.
    */
-  async didRevert (): Promise<ActionRevertResult> {
+  async didRevert(): Promise<ActionRevertResult> {
     return {
       advance: false,
-      step: true
+      step: true,
     };
   }
 }

@@ -49,4 +49,4 @@ Desktop apps and store apps for phones need a computer: the tools that make them
 - **Take the debug module out of what players get.** It shows error dialogs meant for you. Each release page says how.
 
 > [!NOTE]
-> Older versions of these docs had a page about releasing as a Chrome App. Chrome is removing Chrome Apps on every platform, and Monogatari 2.8.1 has nothing for them. A [web release](web.md) plays in Chrome and every other modern browser.
+> Older versions of these docs had a page about releasing as a Chrome App. Chrome is removing Chrome Apps on every platform, and Monogatari 2.9.0 has nothing for them. A [web release](web.md) plays in Chrome and every other modern browser.

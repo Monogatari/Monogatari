@@ -6,6 +6,7 @@
   "devDependencies": {
     "@electron/notarize": "^3.1.1",
     "dotenv": "^16.4.5",
+    "electrobun": "^1.18.1",
     "electron": "^42.4.0",
     "electron-builder": "^26.15.3"
   },
@@ -37,6 +38,8 @@
       "target": [
         "AppImage"
       ],
+      "icon": "assets/icons/512x512.png",
+      "syncDesktopName": true,
       "synopsis": "A small synopsis of your game",
       "description": "A more detailed description of your game"
     },
@@ -47,18 +50,16 @@
   "homepage": "https://example.com",
   "license": "MIT",
   "productName": "My Game",
+  "desktopName": "my-game.desktop",
   "scripts": {
     "serve": "bun --hot serve.ts",
-    "start": "yarn electron . --enable-logging",
-    "start:electrobun": "bunx electrobun build && bunx electrobun dev",
-    "build": "yarn electron-builder -mwl",
-    "build:windows": "yarn electron-builder -w",
-    "build:mac": "yarn electron-builder -m",
-    "build:linux": "yarn electron-builder -l",
+    "start": "electron . --enable-logging",
+    "start:electrobun": "electrobun build && electrobun dev",
+    "build": "electron-builder -mwl",
+    "build:windows": "electron-builder -w",
+    "build:mac": "electron-builder -m",
+    "build:linux": "electron-builder -l",
     "build:web": "bun build-web.ts",
-    "build:electrobun": "bunx electrobun build"
-  },
-  "dependencies": {
-    "electrobun": "^1.18.1"
+    "build:electrobun": "electrobun build --env=stable"
   }
 }

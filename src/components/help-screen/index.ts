@@ -1,18 +1,25 @@
 import type { Properties } from '@aegis-framework/pandora';
+
 import ScreenComponent, { ScreenState } from '../../lib/ScreenComponent';
 
 class HelpScreen extends ScreenComponent<Properties, ScreenState> {
-	static override tag = 'help-screen';
+  static override tag = 'help-screen';
 
-	override render(): string {
-		return `
-			<button class="top left" data-action="back"><span class="fas fa-arrow-left"></span></button>
-			<h2 data-string="Help">Help</h2>
-			<div data-content="help">
-				<p data-string="AdvanceHelp">To advance through the game, left-click or tap anywhere on the game screen or press the space key</p>
+  override render(): string {
+    // The quick menu drops Back and Skip when the game turns them off, and so
+    // does the help.
+    const back = this.engine.setting('AllowRollback') !== false;
+    const skip = (this.engine.setting('Skip') as number) > 0;
+
+    return `
+      <button class="top left" data-action="back"><span class="fas fa-arrow-left"></span><span class="visually-hidden" data-string="Back">Back</span></button>
+      <h2 data-string="Help">Help</h2>
+      <div data-content="help">
+        <p data-string="AdvanceHelp">To advance through the game, left-click or tap anywhere on the game screen or press the space key</p>
         <div class="help__sections">
           <div class="help__section">
             <h3 data-string="QuickMenu">Quick Menu</h3>
+            ${back ? `
             <div class="help__section__item">
               <div data-content="symbols">
                 <span class="fas fa-arrow-left" data-content="icon"></span>
@@ -21,6 +28,7 @@ class HelpScreen extends ScreenComponent<Properties, ScreenState> {
                 <span data-string="BackButton">Go back</span>
               </div>
             </div>
+            ` : ''}
             <div class="help__section__item">
               <div data-content="symbols">
                 <span class="fas fa-eye"></span>
@@ -45,6 +53,7 @@ class HelpScreen extends ScreenComponent<Properties, ScreenState> {
                 <span data-string="AutoPlayButton">Enable auto play</span>
               </div>
             </div>
+            ${skip ? `
             <div class="help__section__item">
               <div data-content="symbols">
                 <span class="fas fa-fast-forward"></span>
@@ -53,6 +62,7 @@ class HelpScreen extends ScreenComponent<Properties, ScreenState> {
                 <span data-string="SkipButton">Enter skip mode</span>
               </div>
             </div>
+            ` : ''}
             <div class="help__section__item">
               <div data-content="symbols">
                 <span class="fas fa-save"></span>
@@ -90,6 +100,7 @@ class HelpScreen extends ScreenComponent<Properties, ScreenState> {
             <div class="row__column--12">
               <h3 data-string="KeyboardShortcuts">Keyboard Shortcuts</h3>
             </div>
+            ${back ? `
             <div class="help__section__item">
               <div data-content="symbols">
                 <span data-content="shortcut"><span class="fas fa-arrow-left" data-content="icon"></span></span>
@@ -98,6 +109,7 @@ class HelpScreen extends ScreenComponent<Properties, ScreenState> {
                 <span data-string="BackButton">Go Back</span>
               </div>
             </div>
+            ` : ''}
             <div class="help__section__item">
               <div data-content="symbols">
                 <span data-content="shortcut">H</span>
@@ -106,14 +118,7 @@ class HelpScreen extends ScreenComponent<Properties, ScreenState> {
                 <span data-string="HideButton">Hide the text box</span>
               </div>
             </div>
-            <div class="help__section__item">
-              <div data-content="symbols">
-                <span data-content="shortcut">A</span>
-              </div>
-              <div data-content="instruction">
-                <span data-string="AutoPlayButton">Enable auto play</span>
-              </div>
-            </div>
+            ${skip ? `
             <div class="help__section__item">
               <div data-content="symbols">
                 <span data-content="shortcut">S</span>
@@ -122,6 +127,7 @@ class HelpScreen extends ScreenComponent<Properties, ScreenState> {
                 <span data-string="SkipButton">Enter skip mode</span>
               </div>
             </div>
+            ` : ''}
             <div class="help__section__item">
               <div data-content="symbols">
                 <span data-content="shortcut">⇧ S</span>
@@ -156,10 +162,9 @@ class HelpScreen extends ScreenComponent<Properties, ScreenState> {
             </div>
           </div>
         </div>
-			</div>
-		`;
-	}
+      </div>
+    `;
+  }
 }
 
 export default HelpScreen;
-

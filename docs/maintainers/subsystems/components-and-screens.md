@@ -21,7 +21,7 @@ This subsystem is that layer: the component base classes in `src/lib/`, the regi
 
 | File | What it does | Cypress specs |
 | --- | --- | --- |
-| `node_modules/@aegis-framework/pandora/` | Pandora 0.5.0: `Component` (props, state, the mount cycle, rendering), `ShadowComponent`, `Registry` (defines tags, reports mounts and errors). The package ships a bundle; its TypeScript sources are inside `dist/pandora.js.map`. | all of them, indirectly |
+| `node_modules/@aegis-framework/pandora/` | Pandora 0.5.1: `Component` (props, state, the mount cycle, rendering), `ShadowComponent`, `Registry` (defines tags, reports mounts and errors). The package ships a bundle; its TypeScript sources are inside `dist/pandora.js.map`. | all of them, indirectly |
 | `src/lib/Component.ts` | Monogatari's `Component`: Pandora's `Component` plus the static `engine`, the mounting hooks, the game events, the static fan-out of `shouldProceed`/`willProceed`/`shouldRollback`/`willRollback`/`onReset` to every instance, `content()`, `element()`, and the `animated` class | all of them, indirectly |
 | `src/lib/ShadowComponent.ts` | The same additions on Pandora's `ShadowComponent` (shadow DOM). No built-in component uses it. | none |
 | `src/lib/ScreenComponent.ts` | Base for screens: the `open` state, `data-screen` from the tag, the `active` class | `main_menu_after_load.spec.js`, `actions/play.spec.js` |
@@ -95,29 +95,31 @@ flowchart TD
 | `MenuComponent` | Buttons stored in the engine's configuration under the menu's tag, the static helpers to change them, `onConfigurationUpdate()` to redraw, and a `render()` that turns each button into an element | `main-menu`, `quick-menu` |
 | `ShadowComponent` | The `Component` additions on a shadow-DOM element; its `content()` searches the shadow root | none |
 
-`_priority`, `parent()`, `instance()` and the static `get()` exist on `Component` but the engine never uses them ([Pitfalls and history](#pitfalls-and-history)).
+`_priority` (deprecated in 2.9.0) and `parent()` exist on `Component` but the engine never uses them ([Pitfalls and history](#pitfalls-and-history)). The static `get(id)` and the instance's `instance(id)` find the component's elements whose `data-instance` is `id`; the engine doesn't use them either.
 
 ### The registry and when every tag is defined
 
-`src/index.ts` assigns the built-ins to `Monogatari._components`, in this order: `alert-modal`, `canvas-container`, `centered-dialog`, `character-sprite`, `choice-container`, `credits-screen`, `dialog-log`, `gallery-screen`, `game-screen`, `help-screen`, `language-selection-screen`, `load-screen`, `loading-screen`, `main-menu`, `main-screen`, `message-modal`, `quick-menu`, `save-screen`, `save-slot`, `settings-screen`, `slot-container`, `text-box`, `text-input`, `timer-display`, `visual-novel`, `type-writer`, `type-character`. Assigning the array doesn't define anything, and doesn't set the classes' `engine` either: that happens in `setup()`.
+`src/index.ts` assigns the built-ins to `Monogatari._components`, in this order: `alert-modal`, `canvas-container`, `centered-dialog`, `character-sprite`, `choice-container`, `credits-screen`, `dialog-log`, `gallery-screen`, `game-screen`, `help-screen`, `language-selection-screen`, `load-screen`, `loading-screen`, `main-menu`, `main-screen`, `message-modal`, `quick-menu`, `save-screen`, `save-slot`, `settings-screen`, `slot-container`, `text-box`, `text-input`, `timer-display`, `visual-novel`, `type-writer`, `type-character`. Assigning the array doesn't define anything. Right after the lists of components and actions, `src/index.ts` sets every built-in class's `engine`, so their static helpers (a menu's `addButton()`, `configuration()`) work in a game's `js/` files before `init()`.
 
 `monogatari.registerComponent(Class)` behaves differently before and after setup:
 
 | When | The tag is new | The tag is already in the list |
 | --- | --- | --- |
 | Before `setup()` finished (a game's `main.js`, outside `$_ready`) | Added to the list; defined in `setup()` with the others | The old class is removed (`unregisterComponent()`) and the new one added at the end: the replacement wins |
-| After `setup()` (`_didSetup` is true) | Added and defined at once with `Registry.register()`. Elements already in the page upgrade and mount. Its static `setup`, `bind` and `init` never run: those loops are over. | `engine:component:already_registered` is shown, and the class is still pushed: the list holds both, `component(tag)` returns the old one, and the page keeps the old class |
+| After `setup()` (`_didSetup` is true) | Added and defined at once with `Registry.register()`. Elements already in the page upgrade and mount. Its static `setup`, `bind` and `init` never run: those loops are over. | `engine:component:already_registered` is shown and the class isn't added: the page and the list keep the old class |
 
-`unregisterComponent(tag)` works only before setup; afterwards it shows `engine:component:unregister_after_setup` and changes nothing. `components()` returns the list without experimental components (unless `ExperimentalFeatures` is on), and `component(tag)` finds one by its lowercase tag.
+At any time, a tag the browser has already defined (by the engine, or by the game's own `customElements.define()`) can't take another class: `registerComponent()` shows `engine:component:already_registered` and returns without adding it. Before 2.9.0 it added the class anyway, so the list held two classes for the tag and every fan-out called both.
+
+`unregisterComponent(tag)` works only before setup, and leaves the other components, experimental ones included, in the list; afterwards it shows `engine:component:unregister_after_setup` and changes nothing. `components()` returns the list without experimental components (unless `ExperimentalFeatures` is on), and `component(tag)` finds one by its lowercase tag.
 
 `setup()` in `src/monogatari.ts` is where the tags come alive:
 
 1. It reads the player's preferences (`Storage.get('Settings')`), and waits for that to finish.
 2. For every component in the list it sets `component.engine` and calls `Registry.register(tag, component)`. A tag that is already defined throws, and the catch shows `engine:component:already_registered`. Each `define()` upgrades the matching elements already in the page, so their `connectedCallback()` starts right there, before any static hook.
 3. It registers the service worker, stores the storage structure, and registers the engine's own listeners (`open-screen`, `start`, `dismiss-alert`, `distraction-free`, `skip`, `auto-play`).
-4. It runs every component's static `setup()`, then every action's, all at once, and sets `_didSetup` when they all resolve.
+4. It runs every component's static `setup(selector)`, then every action's, all at once, and sets `_didSetup` when they all resolve.
 
-Until step 2, the tags in the page are undefined elements with no markup. Until `setup()` sets it, a built-in class has no `engine`, so a static helper that needs it fails: `monogatari.component('main-menu').addButton(…)` in `main.js` throws `Cannot read properties of undefined (reading 'configuration')`. Before init, change the configuration instead ([recipes](#add-remove-or-reorder-menu-buttons)).
+Until step 2, the tags in the page are undefined elements with no markup. A menu helper called then changes the configuration and redraws nothing (`onConfigurationUpdate()` skips elements the browser hasn't upgraded); the menu's first render reads the new list ([recipes](#add-remove-or-reorder-menu-buttons)).
 
 ```mermaid
 sequenceDiagram
@@ -156,7 +158,7 @@ sequenceDiagram
 | `onReset()` | `resetGame()` in `src/engine/persistence.ts` | A game ends (`End`) or before a load; the static version calls every instance's `onReset()` |
 | `shouldProceed()`, `willProceed()` | `shouldProceed()`/`willProceed()` in `src/engine/lifecycle.ts` | Every attempt to advance; a rejection anywhere refuses it |
 | `shouldRollback()`, `willRollback()` | `shouldRollback()`/`willRollback()` | Every attempt to go back |
-| `onSave()` | nothing | Declared, never called |
+| `onSave(slot)` | `saveTo()` in `src/engine/persistence.ts`, through `runSaveHooks()` | A game was saved and the slot written (never called before 2.9.0) |
 
 The engine calls these on every class in `components()`, never on elements it doesn't know: a custom element defined with `customElements.define()` instead of `registerComponent()` never gets a vote.
 
@@ -211,7 +213,7 @@ The rest of the screen flow:
 - **Back buttons.** `bind()` registers a click handler for `[data-screen]:not([data-screen="game"]) [data-action="back"]` *before* the generic `[data-action]` handler. `goBack()` stops the event with `stopImmediatePropagation()`, so the `back` listener (rollback) never sees it, hides every screen, and opens the game if the player is playing (or on the splash screen) and the main screen otherwise.
 - **Keys.** <kbd>Esc</kbd> switches between the game and settings while playing; <kbd>Shift</kbd>+<kbd>S</kbd> and <kbd>Shift</kbd>+<kbd>L</kbd> open save and load.
 - **The main screen** plays the `MainScreenMusic` when it opens and stops it when it closes during a game (`MainScreen.onStateUpdate()`).
-- **The loading screen** opens and closes itself from the `willPreloadAssets`, `assetQueued`, `assetLoaded` and `didPreloadAssets` events.
+- **The loading screen** opens and closes itself from the `willPreloadAssets`, `assetQueued`, `assetLoaded`, `assetFailed` and `didPreloadAssets` events.
 - **The game screen** refuses every proceed while it isn't visible (its static `shouldProceed()`). Its static `bind()` registers the click that advances the game and, when `AllowRollback` is on, the `back` listener (<kbd>←</kbd>).
 
 ### Menus
@@ -222,15 +224,15 @@ A menu's buttons are not in the component: they're in the engine's configuration
 - `quick-menu`'s static `init()` removes Skip when the `Skip` setting is 0 or less (the default) and Back when `AllowRollback` is off;
 - `credits-screen`'s and `gallery-screen`'s static `init()` add Credits and Gallery to the main menu when the game has credits or gallery images.
 
-`render()` builds one element per button (a `button` unless the button names another `element`), copies `data` into `data-*` attributes, sets `icon`, `string` and `tabindex="0"`, and fills it with `<span class="<icon>">` and `<span data-string="<string>">` holding `engine.string(string)`, the translated label. Font Awesome, imported by the engine, then replaces the icon spans with `<svg>` elements, which is why `runListener()` walks up from a clicked `<path>` to the element with the `data-action`.
+`render()` builds one element per button (a `button` unless the button names another `element`), copies `data` into `data-*` attributes, sets `string`, `tabindex="0"` and, when the button has one, `icon`, and fills it with `<span class="<icon>">` (only with an icon) and a `<span>` for the label from `translateLabel()` (`src/engine/i18n.ts`): `<span data-string="<string>">` with the translated text when `string` is the name of an interface string, or the `string` as written, without `data-string`, when it isn't. Before 2.9.0 it always used `engine.string(string)`, so a label that wasn't a key showed "undefined". Font Awesome, imported by the engine, then replaces the icon spans with `<svg>` elements, which is why `runListener()` walks up from a clicked `<path>` to the element with the `data-action`.
 
-The helpers `addButton()`, `addButtonAfter()`, `addButtonBefore()` and `removeButton()` write a new `buttons` array with `engine.configuration(tag, { buttons })` and call `onConfigurationUpdate()`, which sets every menu element's `innerHTML` to `render()`. `engine.configuration()` merges with deeply, which replaces arrays rather than merging them, and fires `configurationElementUpdate::<tag>`, but nothing listens to that event: a direct `configuration('main-menu', …)` after init changes the data and leaves the menu as it was until something redraws it.
+The helpers `addButton()`, `addButtonAfter()`, `addButtonBefore()` and `removeButton()` write a new `buttons` array with `engine.configuration(tag, { buttons })`. `engine.configuration(key, object)` then calls the static `onConfigurationUpdate()` of the component registered under `key`, when it has one, and only menus do: it calls `forceRender()` on every menu element on the page. That goes through Pandora's `_render()`, so a template set for the menu is used and the markup written inside the tag is kept; until 2.9.0 it set `innerHTML` to `render()` directly and dropped both. The menu's own static `configuration()` reaches the same list: `configuration('buttons')` returns it, and `configuration('buttons', list)` or `configuration({ buttons: list })` replaces it and redraws, through `setButtons()`; other keys work as on any component. `engine.configuration()` merges with deeply, which replaces arrays rather than merging them, and fires `configurationElementUpdate::<tag>`. Until 2.9.0 nothing redrew the menu after a direct `monogatari.configuration('main-menu', …)`: the helpers called `onConfigurationUpdate()` themselves, and the engine didn't. A subclass a game uses under a tag another class is registered for still redraws itself from the helpers.
 
 ### Modals
 
 Two components are dialogs, and both carry the classes `modal modal--active`:
 
-- `engine.alert(id, options)` (`showAlert()`) creates an `alert-modal`, sets `data-alert-id`, passes `options` as props and prepends it to `<visual-novel>`. It shows the translated `message`, an optional `context` (an input when `editable` is true) and one button per action, each a `data-action` that runs the named listener. `engine.dismissAlert(id)` removes the one with that id, or every alert without an id. The slot overwrite and delete confirmations and the quit confirmation use it.
+- `engine.alert(id, options)` (`showAlert()`) creates an `alert-modal`, sets `data-alert-id`, passes `options` as props and prepends it to `<visual-novel>`. It shows the translated `message`, an optional `context` (an input when `editable` is true) and one button per action, each a `data-action` that runs the named listener. `engine.dismissAlert(id)` removes the one with that id, or every alert without an id; the `dismiss-alert` listener removes the alert its button is in (`closest('alert-modal')`). Before the components are defined (an `alert()` from `js/options.js`), `showAlert()` waits for `customElements.whenDefined('alert-modal')`. The slot overwrite and delete confirmations and the quit confirmation use it.
 - `message-modal` is created by the Message action. Its instance `shouldProceed()` always rejects, its `willProceed()` and `willRollback()` remove it, and its Close button is handled by a click handler the Message action's `bind()` adds, which removes the dialog and proceeds.
 
 `shouldProceed()` in `src/engine/lifecycle.ts` refuses to advance while any `.modal` is visible, before it asks a single action or component. So any visible modal holds the game: an alert, a message, the dialog log (always a `.modal`, visible while it's open) and the debug module's error dialogs.
@@ -268,7 +270,7 @@ export interface StaticComponent extends PandoraComponentClass {
 
   onStart: () => Promise<void>;
   onLoad: () => Promise<void>;
-  onSave: () => Promise<void>;
+  onSave: (slot?: SaveSlot) => Promise<void>;
   onReset: () => Promise<void[]>;
 
   shouldProceed: (options?: { userInitiated?: boolean; skip?: boolean; autoPlay?: boolean }) => Promise<void[] | void>;
@@ -299,7 +301,7 @@ export interface MenuButton {
 }
 ```
 
-`string` is a translation key: it is the label (through `engine.string()`) and the name `addButtonAfter()`, `addButtonBefore()`, `removeButton()` and `button()` look buttons up by. The default main menu buttons have no `icon`, so they render `icon="undefined"` and `<span class="undefined">`.
+`string` is a translation key: it is the label (through `engine.string()`) and the name `addButtonAfter()`, `addButtonBefore()`, `removeButton()` and `button()` look buttons up by. `icon` is optional: the default main menu buttons have none and render no icon `<span>` (before 2.9.0 they rendered `icon="undefined"` and `<span class="undefined">`).
 
 The default configuration, from `_configuration` in `src/monogatari.ts` (abridged):
 
@@ -334,17 +336,17 @@ The props of `alert-modal` (the `options` of `engine.alert()`), from its constru
 ```ts
 this.props = {
   active: true,
-  message: '',      // a translation key
-  context: null,    // text under the message
-  editable: false,  // show context in an input with data-content="context"
-  actions: []       // [{ label: 'Cancel', listener: 'dismiss-alert' }]
+  message: '', // a translation key
+  context: null, // text under the message
+  editable: false, // show context in an input with data-content="context"
+  actions: [], // [{ label: 'Cancel', listener: 'dismiss-alert' }]
 };
 ```
 
 ## Rules and why
 
-- **Register and replace components before `init()`.** A tag can be defined once per page (`customElements.define()`), and `setup()` defines them all. After it, a replacement shows `engine:component:already_registered` and changes nothing on screen, and a new component misses its static `setup`, `bind` and `init`. Never register a component from another component's `setup()` hook: it is added to the list after the definition loop and before `_didSetup`, so it's never defined.
-- **Before `init()`, use data, not helpers.** The built-ins get their `engine` in `setup()`. Before that, `configuration()`, `template()` and `registerComponent()` work; `MenuComponent` helpers and anything else that reads `this.engine` throw.
+- **Register and replace components before `init()`.** A tag can be defined once per page (`customElements.define()`), and `setup()` defines them all. After it, a replacement shows `engine:component:already_registered` and isn't added, and a new component misses its static `setup`, `bind` and `init`. Never register a component from another component's `setup()` hook: it is added to the list after the definition loop and before `_didSetup`, so it's never defined.
+- **Before `init()`, the elements aren't there yet.** The built-in classes have their `engine` from the start (`src/index.ts`), so `configuration()`, `template()`, `registerComponent()` and the `MenuComponent` helpers work in a game's `js/` files. Code that needs the elements, or the buttons the engine adds during the mounting cycle, belongs after `init()`. A new built-in component is listed in `_components`, which is what gives it its `engine` early: keep it there rather than registering it from code.
 - **A constructor sets props and state, nothing else.** An element whose constructor adds a class or an attribute can't be created by `document.createElement()`: the browser reports "The result must not have attributes" and returns an unknown element instead. Classes and attributes go in `willMount()`, as `ScreenComponent` and `alert-modal` do.
 - **Changing state doesn't redraw.** Pandora 0.5 calls `onStateUpdate()`/`onPropsUpdate()` and stops. Update the DOM there, or call `forceRender()`.
 - **A screen is found by `data-screen` and shown by `open`.** Build screens on `ScreenComponent`, name the tag `<name>-screen`, and open it with `showScreen()` or a `data-action="open-screen" data-open="<name>"` button. A screen outside `<visual-novel>` is invisible to `hideScreens()` and `showScreen()`.
@@ -372,7 +374,7 @@ Three ways, from the lightest:
 2. **`template()`**, from `main.js`, before or after `init()`. Afterwards it redraws the elements that are already mounted:
 
    ```js
-   monogatari.component ('game-screen').template (() => `
+   monogatari.component('game-screen').template(() => `
      <h1>My Title</h1>
      <div data-content="visuals">
        <div id="tsparticles" data-ui="particles"></div>
@@ -386,15 +388,15 @@ Three ways, from the lightest:
 3. **A subclass**, registered before `init()`, when the behavior changes too:
 
    ```js
-   const HelpScreen = monogatari.component ('help-screen');
+   const HelpScreen = monogatari.component('help-screen');
 
    class MyHelpScreen extends HelpScreen {
-     render () {
-       return `${super.render ()}<p data-content="extra">Saved games stay in this browser.</p>`;
+     render() {
+       return `${super.render()}<p data-content="extra">Saved games stay in this browser.</p>`;
      }
    }
 
-   monogatari.registerComponent (MyHelpScreen);
+   monogatari.registerComponent(MyHelpScreen);
    ```
 
    The subclass inherits the tag, so `registerComponent()` replaces the built-in. The replacement goes to the end of the list, which only changes the order the static hooks start in.
@@ -403,7 +405,7 @@ Three ways, from the lightest:
 
 ```js
 class AboutScreen extends Monogatari.ScreenComponent {
-  render () {
+  render() {
     return `
       <button class="top left" data-action="back"><span class="fas fa-arrow-left"></span></button>
       <h2 data-string="About">About</h2>
@@ -414,7 +416,7 @@ class AboutScreen extends Monogatari.ScreenComponent {
 
 AboutScreen.tag = 'about-screen';
 
-monogatari.registerComponent (AboutScreen);
+monogatari.registerComponent(AboutScreen);
 monogatari.translation ('English', { About: 'About' });
 ```
 
@@ -422,27 +424,25 @@ Put `<about-screen></about-screen>` inside `<visual-novel>` in `index.html`, and
 
 ### Add, remove or reorder menu buttons
 
-Before `init()` (in `main.js`, outside `$_ready`), replace the list in the configuration:
+Use the helpers, before or after `init()`; they redraw the menu when it's on the page:
 
 ```js
-monogatari.configuration ('main-menu', {
-  buttons: [
-    ...monogatari.configuration ('main-menu').buttons,
-    { string: 'About', icon: 'fas fa-info-circle', data: { action: 'open-screen', open: 'about' } }
-  ]
-});
+const quickMenu = monogatari.component('quick-menu');
+
+quickMenu.addButtonAfter('Save', { string: 'Bookmark', icon: 'fas fa-bookmark', data: { action: 'bookmark' } });
+quickMenu.removeButton('Quit');
 ```
 
-After `init()` (inside `monogatari.init ('#monogatari').then (…)`), use the helpers, which redraw the menu:
+To replace the whole list, give it to the menu:
 
 ```js
-const quickMenu = monogatari.component ('quick-menu');
-
-quickMenu.addButtonAfter ('Save', { string: 'Bookmark', icon: 'fas fa-bookmark', data: { action: 'bookmark' } });
-quickMenu.removeButton ('Quit');
+monogatari.component('main-menu').configuration('buttons', [
+  ...monogatari.component('main-menu').buttons(),
+  { string: 'About', icon: 'fas fa-info-circle', data: { action: 'open-screen', open: 'about' } },
+]);
 ```
 
-A change through `configuration()` after init needs `monogatari.component ('main-menu').onConfigurationUpdate ()` to show.
+Buttons the engine adds or removes during the mounting cycle (Log, Credits, Gallery; Skip and Back when they're off) are in the list only after `init()`, so a change that names one of them goes inside `monogatari.init ('#monogatari').then (…)`. A change through `monogatari.configuration ('main-menu', …)` after init needs `monogatari.component ('main-menu').onConfigurationUpdate ()` to show.
 
 ### Add a built-in component to the engine
 
@@ -459,8 +459,8 @@ Reject from the instance's `shouldProceed()`. The base class's static `shouldPro
 
 ```js
 class HoldBanner extends Monogatari.Component {
-  async shouldProceed () {
-    throw new Error ('The hold banner is still open.');
+  async shouldProceed() {
+    throw new Error('The hold banner is still open.');
   }
 }
 ```
@@ -470,19 +470,19 @@ Release it by removing the element (or by resolving once a condition is met). `w
 ### Ask the player to confirm
 
 ```js
-monogatari.registerListener ('skip-chapter', {
-  callback () {
-    this.dismissAlert ('skip-chapter');
-    this.run ('jump Chapter2');
-  }
+monogatari.registerListener('skip-chapter', {
+  callback() {
+    this.dismissAlert('skip-chapter');
+    this.run('jump Chapter2');
+  },
 });
 
-monogatari.alert ('skip-chapter', {
+monogatari.alert('skip-chapter', {
   message: 'SkipChapter',
   actions: [
     { label: 'OK', listener: 'skip-chapter' },
-    { label: 'Cancel', listener: 'dismiss-alert' }
-  ]
+    { label: 'Cancel', listener: 'dismiss-alert' },
+  ],
 });
 ```
 
@@ -490,17 +490,17 @@ monogatari.alert ('skip-chapter', {
 
 ## Pitfalls and history
 
-- **"Lit is in dev mode" in the console.** Pandora 0.5's bundle (`dist/pandora.js`) includes lit-html's development build, which prints that warning on every page load. It comes from the dependency, not from Monogatari, and the engine's components render strings, not lit templates.
-- **`addButton()` in `main.js` throws.** The old component docs show `monogatari.component ('main-menu').addButton (…)` with no word on when to call it; outside `$_ready` it fails with `Cannot read properties of undefined (reading 'configuration')`, because the built-ins get their `engine` in `setup()`. Exercise 4 fixes it.
-- **A menu's template doesn't survive `addButton()`.** `MenuComponent.onConfigurationUpdate()` (`src/lib/MenuComponent.ts:99`) writes `render()` into `innerHTML` directly. A game with a main menu template and credits loses the template at init.
+- **"Lit is in dev mode" in the console.** Pandora 0.5.0's bundle (`dist/pandora.js`) included lit-html's development build, which printed that warning on every page load. Pandora 0.5.1 is the same code built with `--production`, and `package.json` asks for `^0.5.1`, so the warning is gone from 2.9.0. If it comes back, check the installed Pandora (`bun.lock`), not the engine's build flags.
+- **`addButton()` in `main.js` threw until 2.9.0.** The old component docs show `monogatari.component ('main-menu').addButton (…)` with no word on when to call it; outside `$_ready` it failed with `Cannot read properties of undefined (reading 'configuration')`, because the built-ins got their `engine` only in `setup()`. 2.9.0 sets it in `src/index.ts`; Exercise 4 has you find that fix on the `v2.8.1` tag.
+- **A menu's template didn't survive `addButton()` until 2.9.0.** `MenuComponent.onConfigurationUpdate()` wrote `render()` into `innerHTML` directly, so a game with a main menu template and credits lost the template at init. It calls `forceRender()` now.
 - **The game screen rebuilds its children.** Code that grabs `<text-box>` or `<quick-menu>` before init, or that sets `innerHTML` on the game screen, works with elements that are gone or about to be duplicated. Pandora once duplicated those children when a component rendered again (`365b2123`, "Update pandora to fix children duplication", 2020-05-29); today's `_render()` appends `_children` only when the new markup doesn't already contain it.
-- **Clicks inside the game screen.** The handler in `GameScreen.bind()` matches the closest element inside the game screen that has no `data-action`, `data-choice` or `data-delete`, and returns early when that element sits inside a `data-action` one. A click on a quick-menu button's own box (its padding, or <kbd>Enter</kbd> on it) is matched at `<quick-menu>` instead. What stops it from advancing the game is `runListener()`: a listener that returns nothing makes it call `stopImmediatePropagation()`, which takes effect before the next handler because the browser runs microtasks between listeners for real input. A listener that returns `true`, or a script calling `button.click()` (no microtask checkpoint between handlers), advances the game as well. The `event.stopPropagation()` in the `[data-action]` handler (`src/monogatari.ts:2162`) can't help: both handlers listen on `<visual-novel>`. This was reworked in `88425293` ("Add show and hide textbox actions", 2026-03-21); [Statements and Actions](statements-and-actions.md) covers the listener side.
+- **Clicks inside the game screen.** The handler in `GameScreen.bind()` listens to clicks on elements of the game screen that have no `data-action`, `data-choice` or `data-delete`, then checks the element that was really clicked (`event.target`): when it is, or sits inside, a `[data-action]`, `[data-delete]` or `[data-choice]` element of the game screen, the game doesn't move on. That holds whatever the button's own listener returns, and for a script's `button.click()` too. Until 2.9.0 the handler only checked the element it matched, which for a click on a quick-menu button's own box (its padding, or <kbd>Enter</kbd> on it) is `<quick-menu>`, so what stopped the game was `runListener()` calling `stopImmediatePropagation()` when a listener returned nothing; a listener that returned `true`, or `button.click()`, advanced the game as well. The `event.stopPropagation()` in the `[data-action]` handler (in `setup()` in `src/monogatari.ts`) never helped: both handlers listen on `<visual-novel>`. This was reworked in `88425293` ("Add show and hide textbox actions", 2026-03-21); [Statements and Actions](statements-and-actions.md) covers the listener side.
 - **History.** v1 kept the whole interface as plain markup in `index.html`. v2 moved it into components (2018–2019: "Quick Menu as a Component allowing the addition of more buttons" `4b3e63af`, "Move core component functionality to external library" `9bc0d6a8`), moved menu buttons from each component into the engine's configuration (`8c8a9d10`, 2019-07-20), added shadow components (`1a7bb83a`, 2019-11-30) and late registration with the `_didSetup` guard (`a562c5ec`, 2020-02-11). The TypeScript migration (`bbc0c637`, 2025-12-08) moved to Pandora 0.4, and "Keep up with bun migration" (`0d2e4b12`, 2026-03-18) to Pandora 0.5 and the Registry callbacks. "Split the engine" (`eb1ea6bf`) moved the screen functions into `src/engine/ui.ts`, and the save screenshots (`78cfbcda`, `4b5fff30`) made `showScreen('save')` wait for a capture.
-- **Helpers that don't do what their names say.** `Component.get(id)` (`src/lib/Component.ts:98`) looks for `[data-instance]` *inside* the component, not on it. `instance(id)` (`src/lib/Component.ts:309`) builds a selector from the class name, which the minified bundle renames (`MainMenu` becomes something like `Ey`), and leaves the attribute selector unclosed. `_priority` is read by nothing, and `onSave()` is never called. The engine uses none of them.
-- **The Help screen promises a key that doesn't exist.** It lists <kbd>A</kbd> for auto-play (`src/components/help-screen/index.ts:111`), but the `auto-play` listener (`src/monogatari.ts:2068`) has no `keys`.
-- **Duplicates in the list.** A replacement registered after setup is pushed anyway (`src/monogatari.ts:926`), so `components()` holds two classes for the tag and the fan-outs call both.
-- **`unregisterComponent()` before setup filters through `components()`** (`src/monogatari.ts:939`), which leaves out experimental components: unregistering anything drops every experimental component from the list. No built-in component is experimental today.
-- **The `[data-action]` handler returns `action === 'set-volume'`** (`src/monogatari.ts:2167`), which does nothing: Artemis ignores what a delegated handler returns.
+- **Helpers that didn't do what their names said.** Until 2.9.0, `Component.get(id)` looked for `[data-instance]` *inside* the component, not on it, and `instance(id)` built a selector from the class name, which the minified bundle renames (`MainMenu` becomes something like `Ey`). Both find the component's own elements by `data-instance` now. `_priority` is read by nothing (2.9.0 marks it deprecated). `onSave()`, in the same list before 2.9.0, now runs after every save.
+- **The Help screen promised a key that doesn't exist.** Until 2.9.0 it listed <kbd>A</kbd> for auto-play, but the `auto-play` listener has no `keys`. It also listed Skip and Back when the game turned them off; it leaves them out now, as the quick menu does.
+- **Duplicates in the list.** Until 2.9.0, a class registered for a tag already defined was pushed anyway, so `components()` held two classes for the tag and the fan-outs called both.
+- **`unregisterComponent()` before setup filtered through `components()`** until 2.9.0, which leaves out experimental components: unregistering anything dropped every experimental component from the list. No built-in component is experimental.
+- **The `[data-action]` handler returns `action === 'set-volume'`** (in `setup()` in `src/monogatari.ts`), which does nothing: Artemis ignores what a delegated handler returns.
 
 ## Exercises
 
@@ -517,12 +517,12 @@ Delete the folder when you're done. Two things specific to components:
 
   ```js
   const beforeInit = (callback) => ({
-  	onBeforeLoad (win) {
-  		win.document.addEventListener ('DOMContentLoaded', () => callback (win));
-  	}
+    onBeforeLoad(win) {
+      win.document.addEventListener('DOMContentLoaded', () => callback(win));
+    },
   });
 
-  cy.visit ('./dist/index.html', beforeInit ((win) => { /* register here */ }));
+  cy.visit('./dist/index.html', beforeInit((win) => { /* register here */ }));
   ```
 
   Classes you define in the spec extend the page's classes (`win.Monogatari.ScreenComponent`), and elements you create must come from the page's document (`win.document.createElement`).
@@ -540,60 +540,60 @@ Delete the folder when you're done. Two things specific to components:
 
 ```js
 const beforeInit = (callback) => ({
-	onBeforeLoad (win) {
-		win.document.addEventListener ('DOMContentLoaded', () => callback (win));
-	}
+  onBeforeLoad(win) {
+    win.document.addEventListener ('DOMContentLoaded', () => callback(win));
+  }
 });
 
-context ('About screen', function () {
+context ('About screen', function() {
 
-	beforeEach (() => {
-		cy.visit ('./dist/index.html', beforeInit ((win) => {
-			const { ScreenComponent } = win.Monogatari;
-			const monogatari = win.Monogatari.default;
+  beforeEach(() => {
+    cy.visit ('./dist/index.html', beforeInit((win) => {
+      const { ScreenComponent } = win.Monogatari;
+      const monogatari = win.Monogatari.default;
 
-			class AboutScreen extends ScreenComponent {
-				render () {
-					return `
-						<button class="top left" data-action="back"><span class="fas fa-arrow-left"></span></button>
-						<h2 data-string="About">About</h2>
-						<p data-content="credits">Made with Monogatari.</p>
-					`;
-				}
-			}
+      class AboutScreen extends ScreenComponent {
+        render() {
+          return `
+            <button class="top left" data-action="back"><span class="fas fa-arrow-left"></span></button>
+            <h2 data-string="About">About</h2>
+            <p data-content="credits">Made with Monogatari.</p>
+          `;
+        }
+      }
 
-			AboutScreen.tag = 'about-screen';
+      AboutScreen.tag = 'about-screen';
 
-			monogatari.registerComponent (AboutScreen);
-			monogatari.translation ('English', { About: 'About' });
+      monogatari.registerComponent(AboutScreen);
+      monogatari.translation ('English', { About: 'About' });
 
-			monogatari.configuration ('main-menu', {
-				buttons: [
-					...monogatari.configuration ('main-menu').buttons,
-					{ string: 'About', icon: 'fas fa-info-circle', data: { action: 'open-screen', open: 'about' } }
-				]
-			});
+      monogatari.configuration ('main-menu', {
+        buttons: [
+          ...monogatari.configuration ('main-menu').buttons,
+          { string: 'About', icon: 'fas fa-info-circle', data: { action: 'open-screen', open: 'about' } }
+        ]
+      });
 
-			win.document.querySelector ('visual-novel').append (win.document.createElement ('about-screen'));
-		}));
+      win.document.querySelector ('visual-novel').append(win.document.createElement ('about-screen'));
+    }));
 
-		cy.window ().its ('Monogatari.default').as ('monogatari');
-	});
+    cy.window().its ('Monogatari.default').as ('monogatari');
+  });
 
-	it ('Opens from the main menu and goes back', function () {
-		cy.get ('main-menu [data-open="about"]').click ();
-		cy.get ('[data-screen="about"]').should ('have.class', 'active').and ('be.visible');
-		cy.get ('[data-screen="main"]').should ('not.have.class', 'active');
-		cy.get ('[data-screen].active').should ('have.length', 1);
+  it ('Opens from the main menu and goes back', function() {
+    cy.get ('main-menu [data-open="about"]').click();
+    cy.get ('[data-screen="about"]').should ('have.class', 'active').and ('be.visible');
+    cy.get ('[data-screen="main"]').should ('not.have.class', 'active');
+    cy.get ('[data-screen].active').should ('have.length', 1);
 
-		cy.get ('[data-screen="about"] [data-action="back"]').click ();
-		cy.get ('[data-screen="main"]').should ('be.visible');
-		cy.get ('[data-screen="about"]').should ('not.be.visible');
-	});
+    cy.get ('[data-screen="about"] [data-action="back"]').click();
+    cy.get ('[data-screen="main"]').should ('be.visible');
+    cy.get ('[data-screen="about"]').should ('not.be.visible');
+  });
 });
 ```
 
-`ScreenComponent.willMount()` turns `about-screen` into `data-screen="about"`, which is what the `open-screen` listener passes to `showScreen()`. The button goes through the configuration because the menu's `addButton()` can't run before `init()`.
+`ScreenComponent.willMount()` turns `about-screen` into `data-screen="about"`, which is what the `open-screen` listener passes to `showScreen()`. The button goes through the configuration; since 2.9.0, `monogatari.component ('main-menu').addButton (…)` works there too.
 
 </details>
 
@@ -609,51 +609,50 @@ context ('About screen', function () {
 <summary>Solution</summary>
 
 ```js
-context ('Bookmark button', function () {
+context('Bookmark button', () => {
+  beforeEach(() => {
+    cy.open();
 
-	beforeEach (() => {
-		cy.open ();
+    // cy.open () doesn't wait for monogatari.init (): menus need the engine set up
+    cy.get('@monogatari').invoke('global', '_didInit').should('equal', true);
+  });
 
-		// cy.open () doesn't wait for monogatari.init (): menus need the engine set up
-		cy.get ('@monogatari').invoke ('global', '_didInit').should ('equal', true);
-	});
+  it('Records the line without advancing the game', function() {
+    const monogatari = this.monogatari;
 
-	it ('Records the line without advancing the game', function () {
-		const monogatari = this.monogatari;
+    monogatari.setting('TypeAnimation', false);
+    monogatari.script({
+      'Start': [
+        'One',
+        'Two',
+        'end',
+      ],
+    });
 
-		monogatari.setting ('TypeAnimation', false);
-		monogatari.script ({
-			'Start': [
-				'One',
-				'Two',
-				'end'
-			]
-		});
+    monogatari.translation('English', { Bookmark: 'Bookmark' });
 
-		monogatari.translation ('English', { Bookmark: 'Bookmark' });
+    monogatari.registerListener('bookmark', {
+      callback() {
+        this.storage({ bookmark: { label: this.state('label'), step: this.state('step') } });
+      },
+    });
 
-		monogatari.registerListener ('bookmark', {
-			callback () {
-				this.storage ({ bookmark: { label: this.state ('label'), step: this.state ('step') } });
-			}
-		});
+    monogatari.component('quick-menu').addButtonAfter('Save', {
+      string: 'Bookmark',
+      icon: 'fas fa-bookmark',
+      data: { action: 'bookmark' },
+    });
 
-		monogatari.component ('quick-menu').addButtonAfter ('Save', {
-			string: 'Bookmark',
-			icon: 'fas fa-bookmark',
-			data: { action: 'bookmark' }
-		});
+    cy.start();
+    cy.get('text-box').contains('One');
 
-		cy.start ();
-		cy.get ('text-box').contains ('One');
+    cy.get('quick-menu [data-action="bookmark"] [data-string]').click();
+    cy.wrap(monogatari).invoke('storage', 'bookmark').should('deep.equal', { label: 'Start', step: 0 });
+    cy.get('text-box').contains('One');
 
-		cy.get ('quick-menu [data-action="bookmark"] [data-string]').click ();
-		cy.wrap (monogatari).invoke ('storage', 'bookmark').should ('deep.equal', { label: 'Start', step: 0 });
-		cy.get ('text-box').contains ('One');
-
-		cy.proceed ();
-		cy.get ('text-box').contains ('Two');
-	});
+    cy.proceed();
+    cy.get('text-box').contains('Two');
+  });
 });
 ```
 
@@ -673,68 +672,68 @@ The game screen ignores any click inside an element with `data-action`. The call
 <summary>Solution</summary>
 
 ```js
-context ('Hold banner', function () {
+context ('Hold banner', function() {
 
-	beforeEach (() => {
-		cy.open ();
-		cy.get ('@monogatari').invoke ('global', '_didInit').should ('equal', true);
-	});
+  beforeEach(() => {
+    cy.open();
+    cy.get ('@monogatari').invoke ('global', '_didInit').should ('equal', true);
+  });
 
-	it ('Holds the game until the player closes it', function () {
-		const monogatari = this.monogatari;
+  it ('Holds the game until the player closes it', function() {
+    const monogatari = this.monogatari;
 
-		cy.window ().then ((win) => {
-			class HoldBanner extends win.Monogatari.Component {
-				async shouldProceed () {
-					throw new Error ('The hold banner is still open.');
-				}
+    cy.window().then((win) => {
+      class HoldBanner extends win.Monogatari.Component {
+        async shouldProceed() {
+          throw new Error ('The hold banner is still open.');
+        }
 
-				async willMount () {
-					this.style.cssText = 'position: absolute; top: 1rem; left: 1rem; z-index: 10; background: white; padding: 1rem;';
-				}
+        async willMount() {
+          this.style.cssText = 'position: absolute; top: 1rem; left: 1rem; z-index: 10; background: white; padding: 1rem;';
+        }
 
-				render () {
-					return '<p>Take a breath.</p><button data-action="release-hold">Continue</button>';
-				}
-			}
+        render() {
+          return '<p>Take a breath.</p><button data-action="release-hold">Continue</button>';
+        }
+      }
 
-			HoldBanner.tag = 'hold-banner';
+      HoldBanner.tag = 'hold-banner';
 
-			monogatari.registerComponent (HoldBanner);
+      monogatari.registerComponent(HoldBanner);
 
-			monogatari.registerListener ('release-hold', {
-				callback () {
-					this.element ().find ('hold-banner').remove ();
-				}
-			});
-		});
+      monogatari.registerListener ('release-hold', {
+        callback() {
+          this.element().find ('hold-banner').remove();
+        }
+      });
+    });
 
-		monogatari.setting ('TypeAnimation', false);
-		monogatari.script ({
-			'Start': [
-				'One',
-				'Two',
-				'end'
-			]
-		});
+    monogatari.setting ('TypeAnimation', false);
+    monogatari.script({
+      'Start': [
+        'One',
+        'Two',
+        'end'
+      ]
+    });
 
-		cy.start ();
-		cy.get ('text-box').contains ('One');
+    cy.start();
+    cy.get ('text-box').contains ('One');
 
-		cy.get ('game-screen').then (($screen) => {
-			$screen.get (0).append ($screen.get (0).ownerDocument.createElement ('hold-banner'));
-		});
+    cy.get ('game-screen').then(($screen) => {
+      $screen.get(0).append($screen.get(0).ownerDocument.createElement ('hold-banner'));
+    });
 
-		cy.get ('hold-banner button').should ('be.visible');
-		cy.get ('text-box').click ();
-		cy.wait (150);
-		cy.get ('text-box').contains ('One');
+    cy.get ('hold-banner button').should ('be.visible');
+    cy.get ('text-box').click();
+    cy.wait(150);
+    cy.get ('text-box').contains ('One');
 
-		cy.get ('hold-banner button').click ();
-		cy.get ('hold-banner').should ('not.exist');
-		cy.get ('text-box').click ();
-		cy.get ('text-box').contains ('Two');
-	});
+    cy.get ('hold-banner button').click();
+    cy.get ('hold-banner').should ('not.exist');
+    cy.get ('text-box').click();
+    cy.get ('text-box').contains ('Two');
+  });
 });
 ```
 
@@ -744,7 +743,7 @@ Registered after `init()`, the component is defined at once and joins `component
 
 ### Exercise 4: make the menu helpers work before init
 
-**What to do.** Change the engine so that `monogatari.component ('main-menu').addButton (…)` works in `main.js` before `init()`, the way the old docs show it.
+**What to do.** This one is a real bug of 2.8.1, so do it on the tag: in your scratch worktree, `git switch --detach v2.8.1` and rebuild. Change the engine so that `monogatari.component ('main-menu').addButton (…)` works in `main.js` before `init()`, the way the old docs show it.
 
 **Hint.** The error is `Cannot read properties of undefined (reading 'configuration')`. Which `this` is undefined, and where does `src/monogatari.ts` set it? Built-ins are listed in `src/index.ts` long before `setup()` runs. Rebuild the browser bundle (`bun build.ts --browser`) before you run the spec, and restore it afterwards (`git checkout -- src dist/engine/core`).
 
@@ -757,29 +756,28 @@ The spec:
 
 ```js
 const beforeInit = (callback) => ({
-	onBeforeLoad (win) {
-		win.document.addEventListener ('DOMContentLoaded', () => callback (win));
-	}
+  onBeforeLoad(win) {
+    win.document.addEventListener('DOMContentLoaded', () => callback(win));
+  },
 });
 
-context ('Menu buttons added before init', function () {
+context('Menu buttons added before init', () => {
+  it('Adds a main menu button from main.js', () => {
+    cy.visit('./dist/index.html', beforeInit((win) => {
+      const monogatari = win.Monogatari.default;
 
-	it ('Adds a main menu button from main.js', function () {
-		cy.visit ('./dist/index.html', beforeInit ((win) => {
-			const monogatari = win.Monogatari.default;
+      monogatari.translation('English', { Website: 'Website' });
 
-			monogatari.translation ('English', { Website: 'Website' });
+      monogatari.component('main-menu').addButton({
+        string: 'Website',
+        icon: 'fas fa-globe',
+        data: { action: 'open-website' },
+      });
+    }));
 
-			monogatari.component ('main-menu').addButton ({
-				string: 'Website',
-				icon: 'fas fa-globe',
-				data: { action: 'open-website' }
-			});
-		}));
-
-		cy.get ('main-menu [data-action="open-website"]').should ('contain', 'Website');
-		cy.get ('main-menu button').should ('have.length', 5);
-	});
+    cy.get('main-menu [data-action="open-website"]').should('contain', 'Website');
+    cy.get('main-menu button').should('have.length', 5);
+  });
 });
 ```
 
@@ -791,11 +789,13 @@ The change, in `src/index.ts`, right after the `_components` list:
 // Give the built-in components their engine now, so their static helpers
 // (a menu's addButton (), configuration ()) work before init () runs setup ().
 for (const component of Monogatari._components) {
-	component.engine = Monogatari as unknown as StaticComponent['engine'];
+  component.engine = Monogatari as unknown as StaticComponent['engine'];
 }
 ```
 
-`registerComponent()` already sets `engine` on the classes a game registers; the built-ins only got it in `setup()`. Before init, `onConfigurationUpdate()` finds the `<main-menu>` element not upgraded yet (`instanceof Component` is false) and skips it, and the first render reads the new configuration. On this engine, `load-screen.spec.js` has one test ("Gives priority to the last known background") that fails with or without the change: compare against a run before you edit anything.
+`registerComponent()` already sets `engine` on the classes a game registers; the built-ins only got it in `setup()`. Before init, `onConfigurationUpdate()` finds the `<main-menu>` element not upgraded yet (`instanceof Component` is false) and skips it, and the first render reads the new configuration. On the tag, `load-screen.spec.js` has one test ("Gives priority to the last known background") that fails with or without the change: compare against a run before you edit anything.
+
+2.9.0 fixed it the same way, in `src/index.ts`, for the built-in actions as well, and its `cypress/e2e/components/main-menu.spec.js` has this check.
 
 </details>
 

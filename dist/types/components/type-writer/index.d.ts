@@ -1,7 +1,7 @@
 import type { Properties } from '@aegis-framework/pandora';
 import Component from '../../lib/Component';
-import type TypeCharacter from '../type-character/index';
 import { type TypingCallbacks } from '../../lib/typing-utils';
+import type TypeCharacter from '../type-character/index';
 export type ActionType = 'number' | 'enclosed' | 'instance';
 export interface TypeWriterAction {
     name: string;
@@ -71,8 +71,22 @@ declare class TypeWriter extends Component<TypeWriterProps, TypeWriterState> {
     nodeCounter: number;
     enclosedID: string[];
     parseIndex: number;
+    /**
+     * Unused since 2.9.0, when the markers written before a character started
+     * running together from one list. Kept at 0 for code that reads it.
+     */
     actionsPlayed: number;
-    actions: (ParsedAction | undefined)[];
+    /**
+     * The markers of the line, by the position of the character they come
+     * before: `actions[3]` lists, in the order they were written, the markers
+     * that run before the fourth character appears.
+     */
+    actions: (ParsedAction[] | undefined)[];
+    /**
+     * The last position whose markers ran, so typing that stops and starts
+     * again at the same character doesn't run them twice.
+     */
+    private _actionsRanAt;
     elements: NodeListOf<TypeCharacter> | null;
     ignorePause?: boolean;
     private _animationFrameId;
@@ -85,6 +99,9 @@ declare class TypeWriter extends Component<TypeWriterProps, TypeWriterState> {
     private _enclosedActionsCache;
     private _instanceActionsCache;
     private _patternCacheVersion;
+    private _gameConfig;
+    private _builtConfig;
+    private _defaultConfig;
     constructor();
     static configuration(object?: string | TypeWriterConfiguration | null): TypeWriterConfiguration | unknown;
     static actions(): TypeWriterActions;
@@ -127,10 +144,50 @@ declare class TypeWriter extends Component<TypeWriterProps, TypeWriterState> {
      */
     checkVoidTags(element: Node): VoidElementResult | false;
     /**
+     * Hide a character until the typing reaches it.
+     */
+    private _hideUntyped;
+    /**
+     * Show a character the typing has reached. Its effect's entrance animation,
+     * if it has one, starts now.
+     */
+    private _revealTyped;
+    /**
+     * The parts of a line the type writer shows one after another: its text
+     * nodes, and the elements with nothing to type inside, such as a <br>, an
+     * image or an icon. An <svg> is one part, whatever it holds.
+     */
+    private _getTypingUnits;
+    /**
+     * Wrap an element with nothing to type inside (an icon, an empty <span>, an
+     * <svg>) in a type-character, so it appears when the typing reaches it and
+     * carries the effects around it, instead of being dropped from the line.
+     */
+    private _wrapElement;
+    /**
      * Setup the current string with the proper elements to run the typing animation.
      * Uses DocumentFragment for batched DOM operations.
      */
     setDisplay(curString: string): void;
+    /**
+     * Build the characters of a line in the container, hidden, ready to be
+     * typed or revealed.
+     */
+    private _prepareDisplay;
+    /**
+     * Whether this type writer shows the typing cursor: its showCursor property
+     * when it has one, or its configuration (the TypingCursor setting by default).
+     */
+    private _showsCursor;
+    /**
+     * Whether the cursor goes away once the line is typed.
+     */
+    private _hidesCursorOnEnd;
+    /**
+     * Reveal every character of the line at once, keeping their effects, and
+     * leave the cursor after the last one when it shows and the line was typed.
+     */
+    private _revealAll;
     /**
      * Stop the typing animation.
      */
@@ -159,7 +216,7 @@ declare class TypeWriter extends Component<TypeWriterProps, TypeWriterState> {
      * Parse through the current string and return a DocumentFragment with type-character elements.
      * Uses DocumentFragment for better performance with batch DOM operations.
      */
-    parseStringToFragment(curString: string, voidCount: number): [DocumentFragment, (ParsedAction | undefined)[]];
+    parseStringToFragment(curString: string, voidCount: number): [DocumentFragment, (ParsedAction[] | undefined)[]];
     /**
      * Parse text without any actions directly into a DocumentFragment (fast path).
      */
@@ -193,6 +250,11 @@ declare class TypeWriter extends Component<TypeWriterProps, TypeWriterState> {
      * Unset all cursors at once.
      */
     unsetAllCursors(ignore?: boolean): void;
+    /**
+     * Run, once and in the order they were written, the markers that come
+     * before the character at a position.
+     */
+    private _runActionsAt;
     typewrite(): void;
     /**
      * Animation frame loop for smooth typing.
@@ -203,14 +265,15 @@ declare class TypeWriter extends Component<TypeWriterProps, TypeWriterState> {
      */
     private _revealNextCharacter;
     /**
-     * Get the leaf nodes of a provided node.
-     * Uses shared utility from typing-utils.
-     */
-    private _getLeafNodes;
-    /**
      * Stop and destroy the current typing animation.
      */
     destroy(loop?: boolean): void;
+    /**
+     * Put the game's configuration on top of the engine's defaults (the
+     * callbacks that keep finished_typing right among them) and make it the
+     * type writer's configuration.
+     */
+    private _buildConfig;
     onStateUpdate(property: string, _oldValue: unknown, _newValue: unknown): Promise<void>;
     didMount(): Promise<void>;
     render(): string;

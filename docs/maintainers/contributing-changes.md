@@ -29,7 +29,7 @@ A report that turns out to be a game's mistake (a typo in `js/script.js`, a miss
 | `develop` | the work in progress. Every change starts from it and goes back into it by pull request. It's the GitHub repository's default branch. |
 | `master` | the latest release: `CONTRIBUTING.md` says it "usually hosts the code of the latest stable release". |
 
-At 2.8.1 both point at the same commit, `fea01a2e`, which is also the tag `v2.8.1`. Releases are tagged `v<version>` (`v2.8.0`, `v2.8.1`) with lightweight tags.
+After a release both point at the same commit, the one tagged with its version (`v2.8.1` is `fea01a2e`). Releases are tagged `v<version>` (`v2.8.0`, `v2.8.1`, `v2.9.0`) with lightweight tags.
 
 Make a branch from `develop` for your change, on your fork:
 
@@ -43,7 +43,7 @@ git switch -c fix-move-transition
 
 <div class="docs-steps">
 
-1. **The specs your change touches pass**, and the full suite has no new failures: `bunx cypress run --browser chromium`. Two tests fail on 2.8.1 already ([Known failures](testing.md#known-failures)).
+1. **The specs your change touches pass**, and the full suite has no new failures: `bunx cypress run --browser chromium`. The whole suite passes on `develop` ([Known failures](testing.md#known-failures) covers a test that fails once and passes when run again).
 2. **`bun run build` passes.** It lints, type-checks and rebuilds.
 3. **The rebuilt files are committed with the source.** `git status` after the build lists the changed bundles in `dist/engine/core/`, `dist/engine/debug/`, `dist/types/` and `lib/`; commit them in the same branch. CI rebuilds on its own and won't notice if you forget, but the starter game and the npm package would ship the old engine.
 4. **The docs say what changed.** A new statement gets a page in `docs/script-actions/`, a new component one in `docs/components/`, a changed behavior a corrected page ([Writing and Publishing the Docs](writing-docs.md)).

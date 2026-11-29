@@ -1,4 +1,5 @@
 import type { Properties } from '@aegis-framework/pandora';
+
 import ScreenComponent, { ScreenState } from '../../lib/ScreenComponent';
 
 /**
@@ -15,86 +16,93 @@ export type CreditsConfiguration = Record<string, CreditsContent>;
  * Props for CreditsScreen component
  */
 export interface CreditsScreenProps extends Properties {
-	credits: CreditsConfiguration;
+  credits: CreditsConfiguration;
 }
 
 class CreditsScreen extends ScreenComponent<CreditsScreenProps, ScreenState> {
-	static override tag = 'credits-screen';
+  static override tag = 'credits-screen';
 
-	static override init(): Promise<void> {
-		if (Object.keys(this.engine.configuration('credits') as object).length > 0) {
-			const mainMenu = this.engine.component('main-menu') as { addButton?: (btn: { string: string; icon: string; data: { action: string; open: string } }) => void } | undefined;
-			if (mainMenu?.addButton) {
-				mainMenu.addButton({
-					string: 'Credits',
-					icon: '',
-					data: {
-						action: 'open-screen',
-						open: 'credits'
-					}
-				});
-			}
-		}
-		return Promise.resolve();
-	}
+  static override init(): Promise<void> {
+    if (Object.keys(this.engine.configuration('credits') as object).length > 0) {
+      const mainMenu = this.engine.component('main-menu') as { addButton?: (btn: { string: string; icon: string; data: { action: string; open: string } }) => void } | undefined;
 
-	constructor() {
-		super();
+      if (mainMenu?.addButton) {
+        mainMenu.addButton({
+          string: 'Credits',
+          icon: '',
+          data: {
+            action: 'open-screen',
+            open: 'credits',
+          },
+        });
+      }
+    }
 
-		this.props = {
-			credits: {}
-		};
-	}
+    return Promise.resolve();
+  }
 
-	override willMount(): Promise<void> {
-		super.willMount();
-		this.setProps({
-			credits: this.engine.configuration('credits') as CreditsConfiguration
-		});
-		return Promise.resolve();
-	}
+  constructor() {
+    super();
 
-	override render(): string {
-		const items = Object.keys(this.props.credits).map((section) => {
-			let html = `<h3>${this.engine.replaceVariables(section)}</h3><div>`;
-			const content = this.props.credits[section];
+    this.props = {
+      credits: {},
+    };
+  }
 
-			if (typeof content === 'string') {
-				return `<p><span>${content}</span></p>`;
-			}
+  override willMount(): Promise<void> {
+    super.willMount();
+    this.setProps({
+      credits: this.engine.configuration('credits') as CreditsConfiguration,
+    });
+    return Promise.resolve();
+  }
 
-			for (const key of Object.keys(content)) {
-				const title = this.engine.replaceVariables(key);
-				let value: string | string[] = content[key];
+  override render(): string {
+    // The credits' own markup (a link to an artist's page) stays, and the
+    // values of the variables in them show as text, like in dialog.
+    const replace = (text: string): string => this.engine.replaceVariables(text, { escapeValues: true });
 
-				if (value instanceof Array) {
-					value = value.join(', ');
-				}
+    const items = Object.keys(this.props.credits).map((section) => {
+      let html = `<h3>${replace(section)}</h3><div>`;
+      const content = this.props.credits[section];
 
-				if (typeof value === 'string') {
-					value = this.engine.replaceVariables(value);
-				}
+      // A section written as text is a single line under its heading
+      if (typeof content === 'string') {
+        return `${html}<p><span>${replace(content)}</span></p></div>`;
+      }
 
-				if (title.indexOf('_') === 0) {
-					html += `<p><span>${value}</span></p>`;
-				} else {
-					html += `<p><b>${title}</b><span>${value}</span></p>`;
-				}
-			}
-			html += '</div>';
+      for (const key of Object.keys(content)) {
+        const title = replace(key);
+        let value: string | string[] = content[key];
 
-			return html;
-		}).join('');
+        if (value instanceof Array) {
+          value = value.join(', ');
+        }
 
-		return `
-			<button class="top left" data-action="back"><span class="fas fa-arrow-left"></span></button>
-			<h2 data-string="Credits" data-content="title">Credits</h2>
-			<div data-content="credits" data-ui="credits">
-				${items}
-			</div>
-		`;
-	}
+        if (typeof value === 'string') {
+          value = replace(value);
+        }
+
+        if (title.indexOf('_') === 0) {
+          html += `<p><span>${value}</span></p>`;
+        } else {
+          html += `<p><b>${title}</b><span>${value}</span></p>`;
+        }
+      }
+
+      html += '</div>';
+
+      return html;
+    }).join('');
+
+    return `
+      <button class="top left" data-action="back"><span class="fas fa-arrow-left"></span><span class="visually-hidden" data-string="Back">Back</span></button>
+      <h2 data-string="Credits" data-content="title">Credits</h2>
+      <div data-content="credits" data-ui="credits">
+        ${items}
+      </div>
+    `;
+  }
 }
 
 export default CreditsScreen;
-

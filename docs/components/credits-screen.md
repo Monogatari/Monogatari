@@ -8,7 +8,7 @@ description: The screen that lists who made the game, built from the credits in 
 
 The credits screen lists the people who made your game and the ones you want to thank, in sections with headings. You write the credits in `js/script.js`; the screen draws them, and the main menu gets a **Credits** button as soon as there's something to show.
 
-![The credits screen: the title Credits, a Story section with Writing Yui and Art Mio, Yui, and a Thanks section with Testers Alex, Sam, Robin and a line of thanks; each role runs into its names with no space|The credits screen as Monogatari 2.8.1 draws it](../assets/components/credits-screen.webp)
+![The credits screen: the title Credits, a Story section with Writing Yui and Art Mio, Yui, and a Thanks section with Testers Alex, Sam, Robin and a line of thanks; each role is on the left of a centered column and its names on the right|The credits screen](../assets/components/credits-screen.webp)
 
 | | |
 | --- | --- |
@@ -16,7 +16,7 @@ The credits screen lists the people who made your game and the ones you want to 
 | Where it lives | In `index.html`, inside `<visual-novel>` (the starter game has it) |
 | Built on | `ScreenComponent` |
 | Screen name | `credits` |
-| Source | [`src/components/credits-screen/`](https://github.com/Monogatari/Monogatari/tree/v2.8.1/src/components/credits-screen) |
+| Source | [`src/components/credits-screen/`](https://github.com/Monogatari/Monogatari/tree/v2.9.0/src/components/credits-screen) |
 
 ## Write your credits
 
@@ -27,12 +27,12 @@ The starter game's `js/script.js` has an empty credits block. Fill it with secti
 monogatari.configuration('credits', {
   'Story': {
     'Writing': 'Yui',
-    'Art': ['Mio', 'Yui']
+    'Art': ['Mio', 'Yui'],
   },
   'Thanks': {
     'Testers': ['Alex', 'Sam', 'Robin'],
-    '_note': 'And everyone who played the first draft.'
-  }
+    '_note': 'And everyone who played the first draft.',
+  },
 });
 ```
 
@@ -40,13 +40,13 @@ That's the screenshot above:
 
 - Each section's name becomes a heading.
 - A role with one name shows the name; a role with a list shows the names separated by commas.
-- A role whose name starts with `_` shows its text alone, without the role. Use it for a line of thanks or a note.
-- Names, roles and headings can use variables like `{{player.name}}`, and HTML: `'Music': '<a href="https://example.com">Mio</a>'` makes a link.
+- A role whose name starts with `_` shows its text alone, centered, without the role. Use it for a line of thanks or a note.
+- A section can also be a single line of text instead of roles: `'Music': 'All music by Mio'` shows the heading **Music** with that line under it.
+- Names, roles, headings and lines can use variables like `{{player.name}}`, and HTML: `'Music': '<a href="https://example.com">Mio</a>'` makes a link. A variable's value shows as text, as in dialog: a name the player typed with tags in it shows the tags. Before 2.9.0, values were inserted as HTML.
 
 When the credits aren't empty, the engine adds **Credits** to the [Main Menu](main-menu.md) as the game starts. With empty credits there's no button, but the screen stays in the page.
 
-> [!WARNING]
-> A section whose value is text instead of roles (`'Music': 'All music by Mio'`) shows only that text: its heading is dropped, and variables in it aren't replaced. Write it as a role starting with `_` instead: `'Music': { '_all': 'All music by Mio' }`.
+Before 2.9.0, a section written as a single line lost its heading and its variables; a role starting with `_` (`'Music': { '_all': 'All music by Mio' }`) gives the same result in every version.
 
 Calling `monogatari.configuration('credits', { … })` again adds to the credits: sections and roles with new names are added, and the ones with the same names are replaced.
 
@@ -54,7 +54,7 @@ Calling `monogatari.configuration('credits', { … })` again adds to the credits
 
 ```html
 <credits-screen data-screen="credits" class="animated active">
-  <button class="top left" data-action="back"><span class="fas fa-arrow-left"></span></button>
+  <button class="top left" data-action="back"><span class="fas fa-arrow-left"></span><span class="visually-hidden" data-string="Back">Back</span></button>
   <h2 data-string="Credits" data-content="title">Credits</h2>
   <div data-content="credits" data-ui="credits">
     <h3>Story</h3>
@@ -91,10 +91,9 @@ None of its own.
 
 ## Style it
 
-> [!NOTE]
-> The credits screen's own stylesheet isn't included in Monogatari 2.8.1's `monogatari.css`, which is why each role runs into its names ("WritingYui") in the screenshot. The rule below puts the space back.
+The credits are a centered column at most `40rem` wide, each role on the left and its names on the right, and a line without a role centered. Before 2.9.0 the screen's stylesheet wasn't part of the engine's, so each role ran into its names ("WritingYui").
 
-In your game's `style/main.css`:
+To center each role next to its names instead, with lighter roles, add this to your game's `style/main.css`:
 
 ```css
 credits-screen [data-content="credits"] p {

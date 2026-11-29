@@ -1,7 +1,7 @@
 ---
 title: Internationalization
 order: 9
-description: The settings, the preference and the calls that put a Monogatari 2.8.1 game's script and interface in several languages, and the eighteen interface languages it ships.
+description: The settings, the preference and the calls that put a Monogatari 2.9.0 game's script and interface in several languages, and the eighteen interface languages it ships.
 ---
 
 # Internationalization
@@ -27,8 +27,8 @@ A game with one script can still show its interface in another language: set the
 In `js/options.js`, set `MultiLanguage` to `true`:
 
 ```js
-	// Change to true for a MultiLanguage GameScreen.
-	'MultiLanguage': true,
+  // Change to true for a MultiLanguage GameScreen.
+  'MultiLanguage': true,
 ```
 
 Reload now and the game reports an error, because the script isn't in several languages yet. With the language selection screen on, it says **Metadata for language "Start" could not be found.**: the game took your labels for languages. With it off, it says **Script Language "English" Was Not Found**.
@@ -38,42 +38,42 @@ Reload now and the game reports an error, because the script isn't in several la
 A single-language script has its labels at the top:
 
 ```js
-monogatari.script ({
-	'Start': [
-		'Hi, welcome to your first Visual Novel with Monogatari.',
-		'jump Other'
-	],
-	'Other': [
-		'Another label!',
-		'end'
-	]
+monogatari.script({
+  'Start': [
+    'Hi, welcome to your first Visual Novel with Monogatari.',
+    'jump Other',
+  ],
+  'Other': [
+    'Another label!',
+    'end',
+  ],
 });
 ```
 
 A multi-language script has languages at the top, and each holds the same labels, translated:
 
 ```js
-monogatari.script ({
-	'English': {
-		'Start': [
-			'Hi, welcome to your first Visual Novel with Monogatari.',
-			'jump Other'
-		],
-		'Other': [
-			'Another label!',
-			'end'
-		]
-	},
-	'Español': {
-		'Start': [
-			'Hola, bienvenido a tu primera novela visual con Monogatari.',
-			'jump Other'
-		],
-		'Other': [
-			'¡Otro label!',
-			'end'
-		]
-	}
+monogatari.script({
+  'English': {
+    'Start': [
+      'Hi, welcome to your first Visual Novel with Monogatari.',
+      'jump Other',
+    ],
+    'Other': [
+      'Another label!',
+      'end',
+    ],
+  },
+  'Español': {
+    'Start': [
+      'Hola, bienvenido a tu primera novela visual con Monogatari.',
+      'jump Other',
+    ],
+    'Other': [
+      '¡Otro label!',
+      'end',
+    ],
+  },
 });
 ```
 
@@ -84,8 +84,8 @@ Reload: the language selection screen appears.
 The `Language` preference at the end of `js/options.js` is the language a player starts in when they don't pick one, and the one a game without the selection screen uses:
 
 ```js
-	// Initial Language for Multilanguage Games or for the Default GUI Language.
-	'Language': 'Español',
+  // Initial Language for Multilanguage Games or for the Default GUI Language.
+  'Language': 'Español',
 ```
 
 ### Language names
@@ -116,41 +116,38 @@ With `LanguageSelectionScreen` off, the game starts in the `Language` preference
 
 ![The settings screen in Spanish, titled Configuración, with a Lenguaje section holding a drop-down list|The settings screen of a multi-language game, with the language selector.](../assets/configuration/settings-screen-language.webp)
 
-In a multi-language game, the settings screen has a **Language** selector listing your script's languages. A new choice changes the interface at once and is stored. The line on screen stays as it is; the next line comes from the new language's script, at the same label and step.
-
-> [!NOTE]
-> In 2.8.1, after a player picks a language on the selection screen, the settings screen's selector keeps showing the language it showed before, until the page is reloaded. The game itself uses the language the player picked.
+In a multi-language game, the settings screen has a **Language** selector listing your script's languages. A new choice changes the interface at once and is stored. The line on screen stays as it is; the next line comes from the new language's script, at the same label and step. The selector also follows a language picked on the selection screen or set by your own code.
 
 ## Removing a language later
 
-A player's language stays stored after an update. If a new version of your game drops a language that a player picked, that player gets a blank page (while you develop, the error **Script Language "…" Was Not Found**). Keep every language you've released in the script, even as a copy of another one.
+A player's language stays stored after an update. If a new version of your game drops a language that a player picked, the game starts in your `Language` setting (from `js/options.js`) for that player, and stores it as their language; the browser's console says so. Players who picked a language you kept see no change. Before 2.9.0, those players got a blank page.
 
 ## The languages Monogatari ships
 
-The interface comes translated in these eighteen languages. The name is what you write in `Language` and in your script; the code formats the dates on save slots; the icon is the flag on the selection screen.
+The interface comes translated in these eighteen languages. The name is what you write in `Language` and in your script; the code formats the dates on save slots and becomes the page's language (and its writing direction: `ar` is right to left); the icon is the flag on the selection screen.
 
 | Name | Code | Icon | Strings identical to English |
 | :--- | :--- | :--- | :--- |
 | `Bahasa Indonesia` | `id` | 🇮🇩 | 4 |
 | `Български` | `bg` | 🇧🇬 | 0 |
-| `Беларуская` | `be` | 🇧🇾 | 1 |
-| `Deutsch` | `de` | 🇩🇪 | 19 |
-| `English` | `en` | 🇺🇸 | (all 61) |
-| `Español` | `es` | 🇲🇽 | 3 |
-| `Français` | `fr` | 🇫🇷 | 4 |
+| `Беларуская` | `be` | 🇧🇾 | 0 |
+| `Deutsch` | `de` | 🇩🇪 | 5 |
+| `English` | `en` | 🇺🇸 | (all 62) |
+| `Español` | `es` | 🇲🇽 | 2 |
+| `Français` | `fr` | 🇫🇷 | 3 |
 | `Magyar` | `hu` | 🇭🇺 | 2 |
-| `Nederlands` | `nl` | 🇳🇱 | 22 |
-| `Português` | `pt` | 🇵🇹 | 4 |
-| `Português do Brasil` | `pt-br` | 🇧🇷 | 3 |
-| `Русский` | `ru` | 🇷🇺 | 1 |
-| `اللغه العربية` | `ar` | 🇦🇪 | 1 |
+| `Nederlands` | `nl` | 🇳🇱 | 8 |
+| `Português` | `pt` | 🇵🇹 | 2 |
+| `Português do Brasil` | `pt-br` | 🇧🇷 | 2 |
+| `Русский` | `ru` | 🇷🇺 | 0 |
+| `اللغه العربية` | `ar` | 🇦🇪 | 0 |
 | `한국어` | `ko` | 🇰🇷 | 0 |
-| `日本語` | `ja` | 🇯🇵 | 17 |
-| `繁體中文` | `zh-hant` | 🇹🇼 | 1 |
-| `简体中文` | `zh-hans` | 🇨🇳 | 12 |
-| `toki pona` | `en` | 🕮 | 1 |
+| `日本語` | `ja` | 🇯🇵 | 1 |
+| `繁體中文` | `zh-hant` | 🇹🇼 | 0 |
+| `简体中文` | `zh-hans` | 🇨🇳 | 0 |
+| `toki pona` | `en` | 🕮 | 2 |
 
-Each language has the same 61 strings. The last column counts the strings whose text is the same as in English. Some are the same word in that language (**OK**, **Audio**, **Start** in German), but in Deutsch, Nederlands, 日本語 and 简体中文 most of them are untranslated English, such as **Gallery**, **Credits** and **Skip**, and several languages keep **Select your language** in English. You can fix any of them in your own game, as described next.
+Each language has the same 62 strings. The last column counts the strings whose text is the same as in English. They are the same word in that language (**OK**, **Audio**, **Auto**, **Start** in German, **Credits** in Dutch), except in toki pona, whose **Select your language** and save name placeholder are still in English. You can change any of them in your own game, as described next.
 
 ## Interface strings
 
@@ -165,8 +162,8 @@ To change some strings of a language, give `monogatari.translation()` the ones t
 
 ```js
 monogatari.translation('Deutsch', {
-	'Gallery': 'Galerie',
-	'Credits': 'Mitwirkende'
+  'Start': 'Spiel starten',
+  'Credits': 'Mitwirkende',
 });
 ```
 
@@ -174,18 +171,18 @@ Put these calls in `js/script.js`, before the game starts. The English strings, 
 
 ### Adding an interface language
 
-For a language Monogatari doesn't ship, give it all 61 strings and its metadata. Starting from a copy of the English strings keeps the game from showing an error for a string you haven't translated yet:
+For a language Monogatari doesn't ship, give it all 62 strings and its metadata. A string you leave out shows in English, with an error dialog while you develop; starting from a copy of the English strings avoids the dialogs for the strings you haven't translated yet:
 
 ```js
 monogatari.translation('tlhIngan Hol', {
-	...monogatari.translation('English'),
-	'Start': 'tagh',
-	'SelectYourLanguage': 'Hol yIwIv'
+  ...monogatari.translation('English'),
+  'Start': 'tagh',
+  'SelectYourLanguage': 'Hol yIwIv',
 });
 
 monogatari.languageMetadata('tlhIngan Hol', {
-	code: 'en',
-	icon: '🖖'
+  code: 'en',
+  icon: '🖖',
 });
 ```
 
@@ -195,7 +192,7 @@ The language then appears on the selection screen and in the settings screen's s
 
 | Field | What it is |
 | :--- | :--- |
-| `code` | A language code ([ISO 639-1](https://en.wikipedia.org/wiki/List_of_ISO_639-1_codes), such as `es`), used to write the dates on save slots in that language: `28 nov 2026, 13:19:50` in Spanish. |
+| `code` | A language code ([ISO 639-1](https://en.wikipedia.org/wiki/List_of_ISO_639-1_codes), such as `es`), used to write the dates on save slots in that language (`28 nov 2026, 13:19:50` in Spanish) and set as the page's `lang`. A right-to-left language's code (`ar`, `fa`, `he`, `ur`…) also turns the page right to left: the menus, the quick menu and the text box are mirrored. |
 | `icon` | The text shown above the language's name on the selection screen, usually a flag emoji. |
 
 `monogatari.languageMetadata(language, { … })` sets them, keeping the fields you leave out. `monogatari.languageMetadata(language)` reads them.

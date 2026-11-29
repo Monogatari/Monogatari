@@ -10,7 +10,7 @@ Dialog is the text your players read. Any text statement that no other action un
 
 [TOC]
 
-![The classroom scene with Yui standing in the middle, and her name and line at the bottom left|A character's line](../assets/script-actions/dialogs-character.webp)
+![The Palacio de Bellas Artes in the afternoon with Yui standing in the middle, and her name and line at the bottom left|A character's line](../assets/script-actions/dialogs-character.webp)
 
 ## Syntax
 
@@ -56,35 +56,35 @@ Start the line with the character's id. Their `name` shows above the text in the
 
 ```js
 monogatari.assets('scenes', {
-  'classroom': 'classroom.svg',
+  'afternoon': 'afternoon.jpg',
 });
 
 monogatari.characters({
   'y': {
     name: 'Yui',
-    color: '#5bcaff',
+    color: '#c28cf0',
     directory: 'yui',
     sprites: {
-      'normal': 'normal.png',
+      'happy': 'happy.png',
     },
     expressions: {
-      'happy': 'happy.png',
+      'smiling': 'smiling.png',
     },
   },
 });
 
 monogatari.script({
   'Start': [
-    'show scene classroom',
-    'show character y normal',
+    'show scene afternoon',
+    'show character y happy',
     'y Hi! My name is Yui.',
-    'y:happy It\'s nice to meet you!',
+    'y:smiling It\'s nice to meet you!',
     'end',
   ],
 });
 ```
 
-Put `classroom.svg` in `assets/scenes/` and Yui's `normal.png` and `happy.png` in `assets/characters/yui/`. The first line shows *Yui* in light blue above the text. The second also shows `happy.png` as a side image next to the text box.
+Put `afternoon.jpg` in `assets/scenes/` and Yui's `happy.png` and `smiling.png` in `assets/characters/yui/`. The first line shows *Yui* in purple above the text. The second also shows `smiling.png` as a side image next to the text box.
 
 What a character's declaration does for their lines:
 
@@ -127,15 +127,15 @@ For a centered line, the classes go on the `centered-dialog` element instead.
 
 ```js
 monogatari.characters({
-  'y': { name: 'Yui', color: '#5bcaff', nvl: true },
-  'm': { name: 'Mio', color: '#f2a1c3', nvl: true },
+  'y': { name: 'Yui', color: '#c28cf0', nvl: true },
+  'm': { name: 'Mio', color: '#ff8aa8', nvl: true },
 });
 
 monogatari.script({
   'Start': [
-    'show scene classroom',
+    'show scene afternoon',
     'nvl The rain had not stopped for three days.',
-    'nvl Every afternoon the same grey light came through the windows.',
+    'nvl Every afternoon the same grey light fell on the palace.',
     'y I keep thinking it has to stop at some point.',
     'm Maybe it never will.',
     'end',
@@ -143,7 +143,7 @@ monogatari.script({
 });
 ```
 
-![The classroom scene behind a dark page with two lines of narration, then "Yui:" and her line, then "Mio:" and hers|NVL lines piling up on one page](../assets/script-actions/dialogs-nvl.webp)
+![The palace in the afternoon behind a dark page with two lines of narration, then "Yui:" and her line, then "Mio:" and hers|NVL lines piling up on one page](../assets/script-actions/dialogs-nvl.webp)
 
 The page keeps filling until something empties it: [Clear](clear.md) starts a new page and stays in NVL, while a line that isn't NVL, or [Show Scene](show-scene.md), goes back to the normal text box. Side images aren't shown on an NVL page.
 
@@ -157,7 +157,7 @@ The page keeps filling until something empties it: [Clear](clear.md) starts a ne
 
 The text box hides while the line shows. The next click takes the line away, and the next line brings the text box back.
 
-The `centered-dialog` element has no background, and its text takes the page's dark text color, which is hard to read over most scenes. Give it a style in `style/main.css`:
+The `centered-dialog` element has the text box's colors, white text on a box of the main color, so the line reads over light and dark scenes. To change its look, give it a style of your own in `style/main.css`:
 
 ```css
 centered-dialog {
@@ -167,7 +167,7 @@ centered-dialog {
 }
 ```
 
-![A rooftop at sunset with the words "Three hours later." in white on a dark box in the middle of the screen, and no text box|A centered line, styled with the CSS above](../assets/script-actions/dialogs-centered.webp)
+![The palace at night with its lamps lit, and the words "Three hours later." in white on a dark translucent box in the middle of the screen, and no text box|A centered line, styled with the CSS above](../assets/script-actions/dialogs-centered.webp)
 
 ## Variables in the text
 
@@ -177,7 +177,15 @@ centered-dialog {
 'y Hi, {{player.name}}!',
 ```
 
-The value is put in the text as it is, so HTML in a variable shows as HTML. A variable that doesn't exist opens an error dialog while you develop and leaves the line empty. See [Variables in statements](README.md#variables-in-statements).
+The value is shown as text: HTML in a variable shows as written, so a name the player typed can't change the page, while HTML you write around it works (`'y Hi, <b>{{player.name}}</b>!'`). A variable that doesn't exist opens an error dialog while you develop, and the line shows it as written, `{{nobody}}`. See [Variables in statements](README.md#variables-in-statements).
+
+A game that keeps HTML in its own variables on purpose (an icon, a colored word) can show it as HTML again, with this setting in `js/options.js`:
+
+```js
+'AllowHTMLInVariables': true,
+```
+
+It covers every place a variable shows: dialog, names, choices, messages, inputs and the credits. Don't turn it on if any variable holds what a player typed, like their name. A `_(Key)` [translation string](../guides/translating-your-game.md) is another place for a piece of HTML you reuse: translation strings keep their HTML.
 
 ## Text effects
 
@@ -216,8 +224,7 @@ Wrap text in an effect with `{effect}text{/effect}`:
 
 Each letter inside an effect gets a `data-effect-<name>` attribute that the engine's CSS animates. A marker that isn't in these tables, like `{color:red}`, shows as written.
 
-> [!IMPORTANT]
-> Effects only show while the text is typed. When a line shows at once (the type animation is off for it, or the player clicks while it's typing and `InstantText` is `true`, as in the starter game), the markers are removed and the text shows without effects. With `InstantText: false`, a click types the rest of the line very fast instead, and keeps the effects.
+Effects show on a typed line and on a line that shows at once (the type animation is off for it, or the player clicks while it's typing and `InstantText` is `true`, as in the starter game). `{pause}`, `{speed}` and other markers that act while the line types only run when the typing reaches them: a line shown at once skips them, and with `InstantText: false` a click types the rest of the line very fast and runs them.
 
 ### HTML
 
@@ -238,6 +245,7 @@ These settings go in `js/options.js`:
 | `CenteredTypeAnimation` | `true` | `true` | Type centered lines. |
 | `NVLTypeAnimation` | `true` | `true` | Type NVL lines. |
 | `InstantText` | `false` | `true` | What a click during typing does: `true` shows the whole line at once, `false` types the rest very fast. |
+| `TypingCursor` | `false` | `false` | Show a blinking cursor after the last typed letter (see [Type Writer](../components/type-writer.md#show-a-typing-cursor)). |
 
 A character's `type_animation: false` turns typing off for their lines. The typing speed is the player's `TextSpeed` preference: about that many milliseconds per letter, `20` by default, changed with the Text Speed slider (1 to 50) on the settings screen. See [Configuration](../configuration-options/README.md).
 

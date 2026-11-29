@@ -1,7 +1,7 @@
 ---
 title: Saving
 order: 6
-description: The manual saves and autosaves a Monogatari 2.8.1 game makes, the settings that control them, save slot pictures, and saving and loading from your own code.
+description: The manual saves and autosaves a Monogatari 2.9.0 game makes, the settings that control them, save slot pictures, and saving and loading from your own code.
 ---
 
 # Saving
@@ -10,7 +10,7 @@ description: The manual saves and autosaves a Monogatari 2.8.1 game makes, the s
 
 A Monogatari game can save in two ways: the player saves from the save screen, and the game can save by itself on a timer. Both kinds show on the load screen, where the player picks one to go back to that moment of the story.
 
-![The load screen: three saved games named After school, Mio arrives and On the rooftop, each with a picture of the game at that moment, and below them two autosaves named with their date|The load screen with three saves and two autosaves, with Screenshots on.](../assets/configuration/load-screen-saves-and-autosaves.webp)
+![The load screen: three saved games named After class, Mio arrives and The lamps, each with a picture of the game at that moment, and below them two autosaves named with their date|The load screen with three saves and two autosaves, with Screenshots on.](../assets/configuration/load-screen-saves-and-autosaves.webp)
 
 ## Kinds of saves
 
@@ -21,7 +21,7 @@ A Monogatari game can save in two ways: the player saves from the save screen, a
 
 On the save screen, the player types a name for the save (the date and time is filled in) and presses **Save**, which makes a new slot. Clicking an existing slot asks to overwrite it, with its name ready to change; the slot keeps its storage name. The **×** on a slot deletes it after asking.
 
-The load screen lists manual saves oldest first, and autosaves by slot number. An autosave's name is the date and time it was made, written as `2026-11-28T13:09:17.233-06:00`.
+The load screen lists manual saves oldest first, and autosaves by slot number. An autosave's name is the date and time it was made, written the way the player's browser writes dates (`Nov 28, 2026, 1:09:17 PM` in American English), like the name the save screen fills in.
 
 ## Save settings
 
@@ -47,7 +47,7 @@ A save holds:
 
 It doesn't hold the player's preferences: volume and text speed belong to the player and stay as they are when a save is loaded.
 
-Because a save remembers a label and a step, a save made before you change your script loads at the same step of the same label in the new script. Keep the labels' names, and add new lines at the end of a label rather than in the middle, so old saves land where they should. If the label is now shorter than the saved step, the game resumes at the label's last statement.
+Because a save remembers a label and a step, a save made before you change your script loads at the same step of the same label in the new script. Keep the labels' names, and add new lines at the end of a label rather than in the middle, so old saves land where they should. If the label is now shorter than the saved step, the game resumes at the label's last statement. A save made at a label your script no longer has doesn't load at all: the game stays as it was, and while you develop an error dialog names the missing label.
 
 ## Autosave
 
@@ -55,12 +55,12 @@ Set `AutoSave` to the number of minutes between autosaves:
 
 ```js
 monogatari.settings({
-	'AutoSave': 5,
-	'Slots': 10
+  'AutoSave': 5,
+  'Slots': 10,
 });
 ```
 
-The timer starts when the game loads and ticks every `AutoSave` minutes. At each tick, the game saves only if the player is in a game (on the game screen or in a menu opened from it); on the main menu, nothing is saved. The autosaves go round the slots, `AutoSave_1`, `AutoSave_2` and so on up to `Slots`, then `AutoSave_1` again. The slot number moves on at every tick, saved or not, so the first autosave doesn't always land in `AutoSave_1`.
+The timer starts when the game loads and ticks every `AutoSave` minutes. At each tick, the game saves only if the player is in a game (on the game screen or in a menu opened from it); on the main menu, nothing is saved. Each autosave goes to the first empty slot, `AutoSave_1` up to `AutoSave_` and the `Slots` number, or, once every slot is used, to the one written longest ago. The slots go round in turn this way across visits too, and a slot the player deleted is the next one used.
 
 With `AutoSave` at `0`, there are no autosaves and the load screen has no **Auto Saved Games** section.
 
@@ -70,11 +70,11 @@ With `Screenshots` on, each save keeps a small picture of the game screen, 400 p
 
 ```js
 monogatari.settings({
-	'Screenshots': true
+  'Screenshots': true,
 });
 ```
 
-A manual save takes its picture when the save screen opens, so the picture shows the game as the player left it. An autosave takes it when it happens; one made while a menu covers the game has no picture.
+The save screen takes the picture when it opens, so it shows the game as the player left it, and every save made before the player leaves the save screen uses it, an autosave included. An autosave made during play takes its picture when it happens; one made while another menu covers the game has no picture.
 
 The pictures are kept apart from the saves, in a browser database named after your game (`my-visual-novel_Screenshots` for the default `Name`), whatever `Storage` adapter you use. Deleting a slot deletes its picture. If the browser can't keep the pictures, slots show the scene instead.
 
@@ -82,9 +82,6 @@ The picture is made by copying the images on screen, which the browser only allo
 
 - Opened from a file (`file://`), the picture comes out without the scene and the characters: the slot shows a black picture with the text box, in Chrome and in Firefox. Served, it works in both. See [what works opened from a file](../start-here/open-your-game.md#what-works-opened-from-a-file).
 - Images from another website, when `AssetsPath` points at one, appear in the picture only if that site allows it with an `Access-Control-Allow-Origin` header. Otherwise the picture is black where they should be, even though they show during play.
-
-> [!NOTE]
-> In 2.8.1, an autosave that happens while the save screen is open takes the picture that was waiting for the player's save, and that save then has no picture. With `AutoSave` measured in minutes this is rare.
 
 Your own code can keep the pictures somewhere else by replacing three functions on the engine: `monogatari.onSaveScreenshot = async (slotKey, blob) => key`, `monogatari.onLoadScreenshot = async (key) => imageAddress` and `monogatari.onDeleteScreenshot = async (key) => {}`. See the [Engine API](../engine-api/saving-and-loading.md).
 
@@ -115,11 +112,11 @@ monogatari.saveTo('AutoSaveLabel', 3);
 
 ```js
 monogatari.loadFromSlot('Save_1795891887668').then(() => {
-	monogatari.run(monogatari.label()[monogatari.state('step')]);
+  monogatari.run(monogatari.label()[monogatari.state('step')]);
 });
 ```
 
-`monogatari.loadFromSlot(storageName)` restores the save and shows the game screen; running the statement at the saved step, as the load screen does, continues the story from there.
+`monogatari.loadFromSlot(storageName)` restores the save and shows the game screen; running the statement at the saved step, as the load screen does, continues the story from there. When there's no save under that name, or the save is at a label the script no longer has, the promise is rejected and the game stays as it was; while you develop, an error dialog says which.
 
 ### Listing saves
 
@@ -127,8 +124,8 @@ The saves are entries of the game's storage, `monogatari.Storage`. Their names s
 
 ```js
 monogatari.Storage.keys().then((keys) => {
-	const saves = keys.filter((key) => key.startsWith('Save_'));
-	console.log(saves);
+  const saves = keys.filter((key) => key.startsWith('Save_'));
+  console.log(saves);
 });
 ```
 

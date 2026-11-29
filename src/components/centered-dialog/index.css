@@ -5,15 +5,21 @@
  */
 
 centered-dialog {
-	margin: 0;
-	justify-content: center;
-	top: 50%;
-	left: 50%;
-	transform: translate(-50%, -50%);
-	position: absolute;
+  margin: 0;
+  justify-content: center;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  position: absolute;
+  max-width: 90%;
+  padding: 1rem 2rem;
 
-	[data-content="wrapper"] {
-		display: block;
-		text-align: center;
-	}
+  /* The text box's colors, so the line reads over light and dark scenes. */
+  background-color: var(--main-color);
+  color: rgb(255, 255, 255);
+
+  [data-content="wrapper"] {
+    display: block;
+    text-align: center;
+  }
 }

@@ -22,34 +22,35 @@ The starter game's `index.html` loads `engine/debug/debug.js` before the engine:
 With it, the engine shows its errors as dialogs. The module:
 
 - holds the text of every error dialog;
-- opens a dialog titled `An Unknown Error Occurred`, with the file and the line, when one of your files has an error the browser can't run past (a missing comma in `js/script.js`, say);
+- opens a dialog titled `There is a mistake in` and the file, with the line, when one of your files has an error the browser can't run past while the page loads (a missing comma in `js/script.js`, say), and one titled `An Unknown Error Occurred` for an error your code throws later;
 - highlights the code shown in the dialogs;
-- makes the console list each component as the engine registers and mounts it (the lines that start with `[Pandora]`).
+- makes the console list each component as the engine registers and mounts it (the lines that start with `[Pandora]`);
+- turns on the engine's step-by-step trace in the console, at levels 4 and 5.
 
-A dialog shows when the module is loaded **and** the debug level is above `0`. The starter game's `js/main.js` sets the level to 5 on its first lines:
+A dialog shows when the module is loaded **and** the debug level is above `0`. With the module loaded, the level starts at 1; the starter game's `js/main.js` sets it to 5 on its first lines:
 
 ```js
 monogatari.debug.level(5);
 ```
 
-Before you release the game, remove the `<script>` line of `debug.js` from `index.html`. Players then never see an error dialog. Most of the errors the dialogs report aren't printed on the console either, so keep the module while you test.
+Before you release the game, remove the `<script>` line of `debug.js` from `index.html`. Players then never see an error dialog, and the console only gets errors and warnings. Most of the errors the dialogs report aren't printed on the console either, so keep the module while you test.
 
 ## `debug`
 
 The engine's console. It has the methods of the browser's `console`, but each one prints only when the debug level is high enough.
 
 ```ts
-debug: Debug
+debug: Debug;
 ```
 
 | Level | Name | What the console shows |
 | :--- | :--- | :--- |
-| `0` | `NONE` | Nothing from `debug`. The default, when no code sets a level. |
-| `1` | `ERROR` | `debug.error()`. |
+| `0` | `NONE` | Nothing from `debug`. The default, when no code sets a level and the debug module isn't loaded. |
+| `1` | `ERROR` | `debug.error()`. The default with the debug module loaded. |
 | `2` | `WARNING` | Also `debug.warn()` and `debug.warning()`. |
 | `3` | `INFO` | Also `debug.info()`. |
 | `4` | `DEBUG` | Also `debug.log()`, `debug.debug()`, `debug.table()`, `debug.trace()`, `debug.time()` and the rest. |
-| `5` | `ALL` | Everything. |
+| `5` | `ALL` | The same as `4`. |
 
 The names are in `Monogatari.DebugLevel`: `Monogatari.DebugLevel.WARNING` is `2`.
 
@@ -62,7 +63,7 @@ The names are in `Monogatari.DebugLevel`: `Monogatari.DebugLevel.WARNING` is `2`
 | `debug.group(…)`, `debug.groupCollapsed(…)`, `debug.groupEnd()` | Group the lines printed between them. |
 | `debug.table(data)`, `debug.dir(data)`, `debug.trace()`, `debug.assert(condition, …)`, `debug.time(label)`, `debug.timeEnd(label)`, `debug.count(label)` | As the console's methods of the same name. |
 
-`debug` works with or without the debug module: only the level decides. At level 4 or 5 the engine itself prints a lot: a collapsed group for each statement it runs (`Run Cycle [Dialog]`), the checks before each move (`shouldProceed Check`, with the action that refused), and the keyboard shortcuts it binds. Lower the level to see only your own messages and the warnings:
+Errors and warnings print with or without the debug module: only the level decides. The rest (`log()`, `debug()`, `info()`, the groups, tables, timers and traces) only print with the debug module loaded, so a released game's console stays quiet whatever its level. At level 4 or 5, with the module, the engine itself prints a lot: a collapsed group for each statement it runs (`Run Cycle [Dialog]`), the checks before each move (`shouldProceed Check`, with the action that refused), and the keyboard shortcuts it binds. Lower the level to see only your own messages and the warnings:
 
 ```js
 monogatari.debug.level(2);
@@ -97,7 +98,9 @@ FancyError.show('The chapter has no ending', 'Chapter 2 doesn\'t end with a jump
 
 With the identifier of a registered error, it opens that error's dialog and fills the `{{…}}` in its text with the values of `context`.
 
-While one dialog is open, the next ones wait their turn, and closing a dialog with its **Ok** button shows the next. That last part works only while the game runs from a file, `localhost` or `127.0.0.1`; elsewhere, only the first dialog shows.
+While one dialog is open, the next ones wait their turn, and closing a dialog with its **Ok** button shows the next.
+
+A value in `details` or `context` shows as text, except for a few kinds: an element of the page shows as its markup, an array as its items separated by commas, a function or a class by its name, and `undefined` or `null` as `(none)`. A `{{…}}` whose key isn't in `context` stays as written.
 
 ### `FancyError.register()`
 

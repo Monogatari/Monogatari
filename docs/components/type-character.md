@@ -15,7 +15,7 @@ The [Type Writer](type-writer.md) splits every line into letters and wraps each 
 | Tag | `<type-character>` |
 | Where it lives | Created by the [Type Writer](type-writer.md), one per letter (spaces stay plain text) |
 | Built on | `Component` |
-| Source | [`src/components/type-character/`](https://github.com/Monogatari/Monogatari/tree/v2.8.1/src/components/type-character) |
+| Source | [`src/components/type-character/`](https://github.com/Monogatari/Monogatari/tree/v2.9.0/src/components/type-character) |
 
 ## Markup
 
@@ -52,18 +52,17 @@ The effects read these variables, set on `type-character` itself:
 
 | Variable | Default | What it styles |
 | --- | --- | --- |
-| `--effect-wave-amplitude` | `0.3em` | How far the `wave` effects and `happy` move each letter. With the default the letters dip down; a negative value makes them rise. |
+| `--effect-wave-amplitude` | `0.3em` | How far the `wave` effects and `happy` lift each letter. A negative value makes them dip instead. |
 | `--effect-wave-speed` | `0.8s` | How long one wave of `wave` takes (not `wave-slow` or `wave-fast`). |
 | `--effect-glitch-color-1`, `--effect-glitch-color-2` | `#ff0040`, `#00ffff` | The colored fringes of the `glitch` effects and `static`. |
+| `--effect-reveal-duration` | `0.4s` | How long the effects that play as a letter appears take (`fade`, `blur`, `impact`, `redacted` and the others), as a scale: each keeps its own proportion of it, so `fade` takes three quarters of it and `fade-slow` twice as long. |
 | `--cursor-blinker`, `--cursor-speed`, `--cursor-easing`, `--cursor-color` | see [Type Writer](type-writer.md#show-a-typing-cursor) | The typing cursor. |
-
-The stylesheet also sets `--effect-shake-intensity` and `--effect-reveal-duration`, but no rule uses them in 2.8.1.
 
 Change an effect, or every letter, in your game's `style/main.css`:
 
 ```css
 type-character[data-component] {
-  --effect-wave-amplitude: -0.4em;
+  --effect-wave-amplitude: 0.4em;
   --effect-glitch-color-1: #ffd23f;
 }
 

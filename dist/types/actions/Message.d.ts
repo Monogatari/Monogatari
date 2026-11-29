@@ -1,5 +1,5 @@
-import Action from './../lib/Action';
 import { ActionRevertResult } from '../lib/types';
+import Action from './../lib/Action';
 export declare class Message extends Action {
     static id: string;
     static blocking: boolean;

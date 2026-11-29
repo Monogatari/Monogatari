@@ -5,21 +5,21 @@
  */
 
 settings-screen {
-	input,
-	select {
-		margin: 2rem;
-		background-color: transparent;
-	}
+  input,
+  select {
+    margin: 2rem;
+    background-color: transparent;
+  }
 
-	.horizontal {
-		justify-content: center;
-	}
+  .horizontal {
+    justify-content: center;
+  }
 
-	[data-content="audio-settings"] {
-		& > h3 {
-			margin-bottom: 1rem;
-		}
-	}
+  [data-content="audio-settings"] {
+    & > h3 {
+      margin-bottom: 1rem;
+    }
+  }
 
   .settings {
     display: flex;

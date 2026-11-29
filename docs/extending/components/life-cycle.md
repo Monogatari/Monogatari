@@ -164,7 +164,7 @@ The engine calls these static methods on every registered component, the same wa
 
 | Method | When |
 | :--- | :--- |
-| `static async setup()` | First phase of `monogatari.init()`, right after the engine defines the components. |
+| `static async setup(selector)` | First phase of `monogatari.init()`, right after the engine defines the components. `selector` is what `monogatari.init()` was given. |
 | `static async bind(selector)` | Second phase. Attach listeners on the game's element here. |
 | `static async init(selector)` | Third phase, once every component and action is set up and bound. |
 
@@ -181,8 +181,7 @@ These are static methods too. The base class's versions of most of them call a m
 | `onReset()` | A game ends, and before a save loads. | `onReset()` |
 | `onStart()` | The player presses **Start**. | nothing |
 | `onLoad()` | A save has been loaded, before the saved statement runs again. | nothing |
-
-`onSave()` is on the base class too, but Monogatari 2.8.1 never calls it.
+| `onSave(slot)` | A game was saved, by the player or an autosave, once the slot is written: `slot.key` is its name in the storage, `slot.value` what was saved. An error it throws is logged and the save stays. Before 2.9.0 it was never called. | nothing |
 
 The arguments and the rules are the ones actions follow: [Action Life Cycle](../actions/life-cycle.md#moving-the-game-forward).
 

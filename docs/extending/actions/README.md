@@ -80,18 +80,18 @@ Then use it in `js/script.js`:
 ```js
 monogatari.script({
   'Start': [
-    'show scene #4a4e69',
+    'show scene nightLight',
     'The lights flicker.',
     'flash 200',
     'What was that?',
-    'end'
-  ]
+    'end',
+  ],
 });
 ```
 
 Start the game and click past "The lights flicker.": the game screen flashes white for a fifth of a second, then "What was that?" appears. Press **Back** in the quick menu and "The lights flicker." shows again, without a second flash.
 
-![The game screen washed out to a pale blue, with the text box brightened behind the line "The lights flicker."|The game screen in the middle of a 'flash 1500'](../../assets/extending/flash.webp)
+![The Palacio de Bellas Artes at night, washed out almost to white, with the text box brightened behind the line "The lights flicker."|The game screen in the middle of a 'flash 1500'](../../assets/extending/flash.webp)
 
 Two methods decide how the game moves through the statement:
 
@@ -151,9 +151,8 @@ static matchString([keyword, duration, ...rest]) {
 
 When an action matches, the engine creates an instance with the statement as its argument: a string statement's words, or the object statement. Read what you need into fields.
 
-- `this.engine` already works in the constructor.
-- `this._statement`, `this._cycle` and `this._extras` don't: the engine sets them right after the constructor returns.
-- The engine creates an instance both to run a statement and to undo it when the player goes back, so the constructor runs in both cases. Keep it to reading the statement, and leave changes to the page for `apply()`.
+- `this.engine`, `this._statement` and `this._cycle` already work in the constructor. `this._extras` doesn't: the engine sets it right after the constructor returns.
+- The engine creates an instance both to run a statement and to undo it when the player goes back, so the constructor runs in both cases. Keep it to reading the statement: leave changes to the page for `apply()`, and report problems with the statement in `willApply()`, which only runs when the statement is played. A dialog opened from the constructor would open again every time the player goes back over the statement.
 
 ## Registering an action
 
@@ -205,9 +204,9 @@ Give the variable its starting value in `js/storage.js`, next to the ones alread
 ```js
 monogatari.storage({
   player: {
-    name: ''
+    name: '',
   },
-  visited: []
+  visited: [],
 });
 ```
 
@@ -225,7 +224,7 @@ After `'jump Library'` runs, `monogatari.storage('visited')` is `['Library']`, a
 | :--- | :--- | :--- | :--- |
 | `id` | `string` | `'Action'` | The action's unique id, for `monogatari.action()` and `monogatari.unregisterAction()`. |
 | `blocking` | `boolean` | `false` | A flag for your own `shouldProceed()` to read while the action waits for the player. The engine itself never reads it. See [Waiting for the player](life-cycle.md#waiting-for-the-player). |
-| `loadingOrder` | `number` | `0` | When the action's `onLoad()` runs after a save is loaded: in groups of equal `loadingOrder`, each group once the one before it finished, lower numbers first. The engine sorts the numbers as text, so `10` comes before `2`; stay with one digit. |
+| `loadingOrder` | `number` | `0` | When the action's `onLoad()` runs after a save is loaded: in groups of equal `loadingOrder`, each group once the one before it finished, lower numbers first. Before 2.9.0 the engine sorted them as text, so `10` came before `2`. |
 | `_experimental` | `boolean` | `false` | When `true`, the engine leaves the action out of `monogatari.actions()`, and so never runs it, unless the `ExperimentalFeatures` setting is `true`. |
 | `_configuration` | `object` | `{}` | Settings for the action, read and written with `configuration()`. Declare `static _configuration = {};` in your class so it doesn't share the base class's object. |
 | `engine` | engine | | The engine, set by `registerAction()`. Inside a static method it's `this.engine`. |
@@ -245,7 +244,7 @@ The game-event methods (`setup()`, `shouldProceed()`, `onLoad()` and the others)
 | Property | What it holds |
 | :--- | :--- |
 | `this.engine` | The engine, the same as the class's `engine`. |
-| `this._statement` | The statement exactly as written in the script, before its `{{variables}}` were replaced: `'flash {{time}}'`. Set after the constructor. |
+| `this._statement` | The statement exactly as written in the script, before its `{{variables}}` were replaced: `'flash {{time}}'`. Already set in the constructor. |
 | `this._cycle` | `'Application'` while the statement runs, `'Revert'` while it's undone. |
 | `this._extras` | Extra information the code that created the instance passed along; an empty object for statements the engine runs. |
 | `this.context` | The engine. Deprecated: use `this.engine`. |

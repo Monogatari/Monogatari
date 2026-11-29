@@ -17,7 +17,7 @@ The help screen tells players how to play: click, tap or press space to read on,
 | Where it lives | In `index.html`, inside `<visual-novel>` (the starter game has it) |
 | Built on | `ScreenComponent` |
 | Screen name | `help` |
-| Source | [`src/components/help-screen/`](https://github.com/Monogatari/Monogatari/tree/v2.8.1/src/components/help-screen) |
+| Source | [`src/components/help-screen/`](https://github.com/Monogatari/Monogatari/tree/v2.9.0/src/components/help-screen) |
 
 ## What it says
 
@@ -25,20 +25,17 @@ The main menu's **Help** button opens it, and so does `monogatari.showScreen('he
 
 - one sentence on moving forward ("To advance through the game, left-click or tap anywhere on the game screen or press the space key");
 - **Quick Menu**: the icon and purpose of each button (back, hide, log, auto, skip, save, load, settings, quit);
-- **Keyboard Shortcuts**: <kbd>←</kbd> go back, <kbd>H</kbd> hide the text box, <kbd>A</kbd> auto play, <kbd>S</kbd> skip, <kbd>Shift</kbd> + <kbd>S</kbd> save screen, <kbd>Shift</kbd> + <kbd>L</kbd> load screen, <kbd>Esc</kbd> settings, <kbd>Shift</kbd> + <kbd>Q</kbd> quit.
+- **Keyboard Shortcuts**: <kbd>←</kbd> go back, <kbd>H</kbd> hide the text box, <kbd>S</kbd> skip, <kbd>Shift</kbd> + <kbd>S</kbd> save screen, <kbd>Shift</kbd> + <kbd>L</kbd> load screen, <kbd>Esc</kbd> settings, <kbd>Shift</kbd> + <kbd>Q</kbd> quit.
 
-The list is the same in every game: it doesn't follow your quick menu. Two rows don't match the engine in 2.8.1:
+The rows for **Skip** (the button and <kbd>S</kbd>) are there only when the `Skip` setting is above `0`, and the rows for going back only when `AllowRollback` is `true`, the same as the quick menu's buttons. The starter game has `Skip` at `0`, so its help screen has no Skip rows. Auto-play has a quick menu button and no key. The rest is the same in every game: buttons you add to the quick menu don't appear here.
 
-- **<kbd>A</kbd> doesn't turn auto-play on**: the engine has no shortcut for it.
-- **Skip** (its button and <kbd>S</kbd>) only works when the `Skip` setting is above `0`; the starter game has `0`, and has no **Skip** button.
-
-The CSS below hides those rows.
+Before 2.9.0, the screen listed every row in every game, and an <kbd>A</kbd> key for auto-play that the engine doesn't have.
 
 ## Markup
 
 ```html
 <help-screen data-screen="help" class="animated active">
-  <button class="top left" data-action="back"><span class="fas fa-arrow-left"></span></button>
+  <button class="top left" data-action="back"><span class="fas fa-arrow-left"></span><span class="visually-hidden" data-string="Back">Back</span></button>
   <h2 data-string="Help">Help</h2>
   <div data-content="help">
     <p data-string="AdvanceHelp">To advance through the game, …</p>
@@ -84,19 +81,13 @@ None.
 
 ## Style it
 
-The two columns sit one above the other, and side by side from `768px` up. The keys are boxes in `--text-color` with white letters, `1.5rem` square (`2rem` from `768px` up). In your game's `style/main.css`, these rules hide the rows that don't apply to the starter game:
+The two columns sit one above the other, and side by side from `768px` up. The keys are boxes in `--text-color` with white letters, `1.5rem` square (`2rem` from `768px` up). A row is a `.help__section__item`, so a rule in your game's `style/main.css` can hide one by the string it holds. This hides the row about the dialog log, for a game that removed the **Log** button:
 
 ```css
-help-screen .help__section:last-child .help__section__item:has([data-string="AutoPlayButton"]) {
-  display: none;
-}
-
-help-screen .help__section__item:has([data-string="SkipButton"]) {
+help-screen .help__section__item:has([data-string="DialogLogButton"]) {
   display: none;
 }
 ```
-
-The first hides the <kbd>A</kbd> shortcut, the second both **Skip** rows. Leave the second out if your game turns skip on.
 
 ## Replace or extend it
 

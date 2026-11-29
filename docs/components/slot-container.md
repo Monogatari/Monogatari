@@ -8,14 +8,14 @@ description: The list of saves on the save and load screens, which finds the sav
 
 The slot container is the list of saves on the [Save Screen](save-screen.md) and the [Load Screen](load-screen.md). It finds the saves in the game's storage, shows each as a [Save Slot](save-slot.md), adds and removes slots as saves are written and deleted, and decides what a click on a slot does: overwrite it on the save screen, load it on the load screen.
 
-![Two save slots side by side, each with a picture of the classroom, a name in the corner and a date|A slot container with two saves](../assets/components/slot-container.webp)
+![Two save slots side by side, each with a picture of the game in front of the palace, a name in the corner and a date|A slot container with two saves](../assets/components/slot-container.webp)
 
 | | |
 | --- | --- |
 | Tag | `<slot-container>` |
 | Where it lives | Created by the save screen and the load screen (one for saves, and one for autosaves when autosave is on) |
 | Built on | `Component` |
-| Source | [`src/components/slot-container/`](https://github.com/Monogatari/Monogatari/tree/v2.8.1/src/components/slot-container) |
+| Source | [`src/components/slot-container/`](https://github.com/Monogatari/Monogatari/tree/v2.9.0/src/components/slot-container) |
 
 ## What it does
 
@@ -24,7 +24,7 @@ The slot container is the list of saves on the [Save Screen](save-screen.md) and
 - **Handles clicks**, according to its `type`:
   - `load`: loads the save and continues the game from it;
   - `save`: asks to overwrite it, with its name in an editable field. **Overwrite** saves the current game into that slot under the name in the field; an empty name does nothing.
-- **Shows "No saved games"** when the list is empty.
+- **Shows "No saved games"** when the list is empty, also when the storage can't be read (the engine's own dialog says why the storage didn't open; the console says *The save and load screens could not read the saved games*).
 
 It draws itself again when the player changes the language, so the dates follow the new language.
 

@@ -15,7 +15,7 @@ A `Conditional` runs your own function, the `Condition`, and then runs one state
 ```js
 {
   'Conditional': {
-    'Condition': function () {
+    'Condition': function() {
       return <true, false, a branch name or a whole number>;
     },
     'True': '<statement>',
@@ -34,8 +34,7 @@ A `Conditional` runs your own function, the `Condition`, and then runs one state
 
 A branch is one statement of any kind: a text statement (a line of dialog, a `jump`, `'next'`), an object statement (a [Choice](choices.md), another Conditional) or a function.
 
-> [!WARNING]
-> Always give a Conditional a `False` branch. When the branch the `Condition` picks isn't there (a `false` result without a `False` key, for example), the game gets stuck on the Conditional: clicks do nothing until the page is reloaded.
+When the branch the `Condition` picks isn't there (a `false` result without a `False` key, for example), the Conditional goes on to the next statement, as if that branch were `'next'`. So a Conditional with only a `True` branch runs it when the `Condition` returns `true`, and does nothing otherwise.
 
 ## How the result picks a branch
 
@@ -43,7 +42,7 @@ A branch is one statement of any kind: a text statement (a line of dialog, a `ju
 | --- | --- |
 | `true` | `True` |
 | `false` | `False` |
-| a text, such as `'Rival'` | the branch with that name. If there's none, an error dialog opens and `False` runs. |
+| a text, such as `'Rival'` | the branch with that name. If there's none, an error dialog opens and `False` runs (or the next statement, without a `False`). |
 | a whole number of 0 or more, such as `2` | the branch whose name is that number, `'2'`. |
 | a negative number or a number with decimals | an error dialog opens and `False` runs. |
 | anything else (`undefined`, `null`, an object) | `False` |
@@ -51,18 +50,20 @@ A branch is one statement of any kind: a text statement (a line of dialog, a `ju
 
 If the `Condition` throws an error, `False` runs, and the error isn't shown.
 
+Only the `Condition` decides. When the branch it picked fails (a `jump` to a label that doesn't exist, for example), that statement's own error dialog opens, and no other branch runs.
+
 ## Show a different line
 
 ```js
 monogatari.characters({
-  'y': { name: 'Yui', color: '#5bcaff' },
+  'y': { name: 'Yui', color: '#c28cf0' },
 });
 
 monogatari.script({
   'Start': [
     {
       'Conditional': {
-        'Condition': function () {
+        'Condition': function() {
           return this.storage('player').name === 'Mio';
         },
         'True': 'y Mio! I didn\'t know you were coming.',
@@ -84,7 +85,7 @@ monogatari.script({
     'y Thank you for today.',
     {
       'Conditional': {
-        'Condition': function () {
+        'Condition': function() {
           return this.storage('affection') >= 50;
         },
         'True': 'jump GoodRoute',
@@ -120,7 +121,7 @@ Return the name of a branch:
 ```js
 {
   'Conditional': {
-    'Condition': function () {
+    'Condition': function() {
       return this.storage('route');
     },
     'Friend': 'jump FriendRoute',
@@ -137,7 +138,7 @@ A whole number works the same way, with numbers as branch names:
 ```js
 {
   'Conditional': {
-    'Condition': function () {
+    'Condition': function() {
       return this.storage('day');
     },
     '1': 'jump DayOne',
@@ -154,7 +155,7 @@ The `Condition` is plain JavaScript, so it can check as much as you need:
 ```js
 {
   'Conditional': {
-    'Condition': function () {
+    'Condition': function() {
       const affection = this.storage('affection');
       const metMio = this.storage('metMio');
 
@@ -182,12 +183,12 @@ A branch can be another Conditional:
 ```js
 {
   'Conditional': {
-    'Condition': function () {
+    'Condition': function() {
       return this.storage('affection') >= 50;
     },
     'True': {
       'Conditional': {
-        'Condition': function () {
+        'Condition': function() {
           return this.storage('metMio');
         },
         'True': 'jump EndingTogether',
@@ -206,7 +207,7 @@ The `Condition` can return a Promise, for example one that waits for data from y
 ```js
 {
   'Conditional': {
-    'Condition': function () {
+    'Condition': function() {
       return new Promise((resolve) => {
         setTimeout(() => resolve(true), 1000);
       });

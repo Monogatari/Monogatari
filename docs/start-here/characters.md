@@ -7,7 +7,7 @@ style: styles/docs.css
 
 # Characters and Expressions
 
-The classroom isn't empty after all: Yui, a classmate, is still there. On this page you define two characters, make Yui talk, and change her expression.
+The path isn't empty after all: Yui, who was in the drawing class too, is still there. On this page you define two characters, make Yui talk, and change her expression.
 
 ## Define the characters
 
@@ -17,11 +17,11 @@ The starter game already has one character, Yui, with the id `y`. Find this part
 
 ```js
 // Define the Characters
-monogatari.characters ({
+monogatari.characters({
   'y': {
     name: 'Yui',
-    color: '#5bcaff'
-  }
+    color: '#5bcaff',
+  },
 });
 ```
 
@@ -29,16 +29,16 @@ Replace it with this, which gives Yui her pictures and adds a second character, 
 
 ```js
 // Define the Characters
-monogatari.characters ({
+monogatari.characters({
   'y': {
     name: 'Yui',
     color: '#c28cf0',
     directory: 'yui',
     sprites: {
-      normal: 'normal.png',
       happy: 'happy.png',
-      surprised: 'surprised.png',
-      sad: 'sad.png',
+      smiling: 'smiling.png',
+      worried: 'worried.png',
+      angry: 'angry.png',
     },
   },
   'm': {
@@ -46,10 +46,10 @@ monogatari.characters ({
     color: '#ff8aa8',
     directory: 'mio',
     sprites: {
-      normal: 'normal.png',
       happy: 'happy.png',
-      surprised: 'surprised.png',
-      sad: 'sad.png',
+      smiling: 'smiling.png',
+      worried: 'worried.png',
+      angry: 'angry.png',
     },
   },
 });
@@ -63,40 +63,40 @@ What each part means, for Yui:
 | `name: 'Yui'` | The name the player sees above her lines. |
 | `color: '#c28cf0'` | The color of that name, as a color code like the one for the background. |
 | `directory: 'yui'` | The folder her pictures are in, inside `assets/characters/`. |
-| `sprites` | Her pictures, each with a name. `normal: 'normal.png'` means: the sprite called `normal` is the file `assets/characters/yui/normal.png`. |
+| `sprites` | Her pictures, each with a name. `happy: 'happy.png'` means: the sprite called `happy` is the file `assets/characters/yui/happy.png`. |
 
-A **sprite** is a picture of a character that stands in front of the background. A visual novel usually has several of the same character, one per expression: here, `normal`, `happy`, `surprised` and `sad`. Mio's are the same, in her own folder, `assets/characters/mio/`.
+A **sprite** is a picture of a character that stands in front of the background. A visual novel usually has several of the same character, one per expression: here, `happy`, `smiling`, `worried` and `angry`. Mio's are the same, in her own folder, `assets/characters/mio/`.
 
 ## Make Yui talk
 
-Change the script, between `'Someone left a notebook…'` and `'end'`:
+Change the script, between `'Someone left a sketchbook…'` and `'end'`:
 
 ```js
-monogatari.script ({
+monogatari.script({
   'Start': [
     'show scene #2b2340',
-    'The last bell of the day rings.',
-    'show scene classroom with fadeIn',
-    'Everyone hurries out, and soon the classroom is empty.',
-    'Someone left a notebook on the desk by the window.',
-    'show character y normal with fadeIn',
+    'The bell rings at the end of the drawing class.',
+    'show scene afternoon with fadeIn',
+    'Everyone hurries off, and soon the path to the Palacio de Bellas Artes is quiet.',
+    'Someone left a sketchbook on the low wall by the path.',
+    'show character y happy with fadeIn',
     "y Oh, you're still here too?",
-    'show character y surprised',
-    'y Hey, look. Someone forgot their notebook.',
+    'show character y worried',
+    'y Hey, look. Someone forgot their sketchbook.',
     'end',
   ],
 });
 ```
 
-Save, reload and click through. After the narration, Yui fades in, in the middle of the screen. Her name shows above her lines in purple, and when she notices the notebook, her expression changes.
+Save, reload and click through. After the narration, Yui fades in, in the middle of the screen. Her name shows above her lines in purple, and when she notices the sketchbook, her expression changes.
 
-![The classroom with Yui standing in the middle, looking surprised. The text box shows her name, Yui, in purple, and the line "Hey, look. Someone forgot their notebook."|Yui, with her surprised sprite.](../assets/start-here/characters.webp)
+![The palace with Yui, a girl with long purple hair, standing in the middle of the path, looking worried. The text box shows her name, Yui, in purple, and the line "Hey, look. Someone forgot their sketchbook."|Yui, with her worried sprite.](../assets/start-here/characters.webp)
 
 The new statements:
 
-- **`'show character y normal with fadeIn'`** puts the sprite `normal` of the character `y` on screen, with the same fade as the background.
+- **`'show character y happy with fadeIn'`** puts the sprite `happy` of the character `y` on screen, with the same fade as the background.
 - **`"y Oh, you're still here too?"`** is a line of **dialog**: a character's id, a space, then what they say. Without an id in front, the line would be narration.
-- **`'show character y surprised'`** changes her sprite. She's already on screen, so the new picture replaces the old one.
+- **`'show character y worried'`** changes her sprite. She's already on screen, so the new picture replaces the old one.
 
 > [!WARNING]
 > `"y Oh, you're still here too?"` is between double quotes because the line has an apostrophe in it. Between single quotes, the apostrophe in *you're* would end the statement early, and the game wouldn't start. When a line has an apostrophe, put it between double quotes, or use a curly apostrophe, `’`, which doesn't count as a quote.
@@ -106,10 +106,10 @@ The new statements:
 A character without a position stands in the middle. To place one, add `at left` or `at right`:
 
 ```js
-'show character m normal at right with fadeIn',
+'show character m worried at left with fadeIn',
 ```
 
-You'll use this on the next page, when Mio arrives. To take a character off the screen, use `'hide character y'`. A new background (`show scene`) clears every character from the screen too.
+You'll use this on the next page, when Mio arrives. Yui and Mio are drawn turned a little to one side, Yui toward the left of the screen and Mio toward the right, so the tutorial puts Mio on the left and Yui on the right: that way they face each other, and look into the scene rather than out of it. To take a character off the screen, use `'hide character y'`. A new background (`show scene`) clears every character from the screen too.
 
 <details class="docs-more">
 <summary>Side images: a small picture next to the text</summary>
@@ -120,4 +120,4 @@ Besides sprites, a character can have **side images**: small pictures, usually o
 
 ## Next
 
-[Choices and endings](choices-and-endings.md): let the player decide what to do with the notebook.
+[Choices and endings](choices-and-endings.md): let the player decide what to do with the sketchbook.

@@ -39,22 +39,22 @@ Ask the reporter for the browser, whether the game was served or opened from the
 | `monogatari.actions().map((action) => action.id)` | the actions in matching order |
 | `monogatari.prepareAction('show scen beach', { cycle: 'Application' }).constructor.id` | which action takes a statement (`"Dialog"` here) |
 | `monogatari.settings()`, `monogatari.preferences()` | the game's settings and the player's preferences |
-| `monogatari.version` | the engine's version, `"2.8.1"` |
+| `monogatari.version` | the engine's version, `"2.9.0"` |
 
 Every part of the engine calls its methods on this same object (`engine.run()`, `engine.next()`…), so you can wrap one from the console to watch it:
 
 ```js
 const original = monogatari.run;
 
-monogatari.run = function (statement, ...rest) {
-	console.log('run:', statement);
-	return original.call(this, statement, ...rest);
+monogatari.run = function(statement, ...rest) {
+  console.log('run:', statement);
+  return original.call(this, statement, ...rest);
 };
 ```
 
 From then on, every statement the engine runs is logged, including the ones `next()` runs after a click. Reload the page to undo it.
 
-The starter game prints a few warnings at every boot that aren't bugs: "Lit is in dev mode" (the Pandora 0.5 build the engine bundles), "Persistent Storage permission has been denied" when the browser doesn't grant it, and, on a first run, "There was no settings saved…" with a `KeyNotFoundError` for `Settings`.
+The starter game prints a few warnings at every boot that aren't bugs: "Persistent Storage permission has been denied" when the browser doesn't grant it, and, on a first run, "There was no settings saved…" with a `KeyNotFoundError` for `Settings`.
 
 ## Debug levels
 
@@ -67,7 +67,9 @@ The starter game prints a few warnings at every boot that aren't bugs: "Lit is i
 | 2 | `WARNING` | and `debug.warn()`, such as "Screenshot capture failed" |
 | 3 | `INFO` | and `debug.info()` |
 | 4 | `DEBUG` | and `debug.debug()`, `debug.log()` and the collapsed groups: "Run Cycle [Dialog]", "shouldProceed Check" with `OK` or `FAIL` and the reason for each action and component, "Proceed Prevented" |
-| 5 | `ALL` | everything |
+| 5 | `ALL` | the same as 4 |
+
+Errors and warnings print with or without the debug module. Everything from `INFO` up (the trace, groups, tables, timers) prints only while the debug module is loaded: the `DEBUG` proxy in `src/monogatari.ts` turns those methods into no-ops without it, so a released game's console stays quiet at any level. With the module loaded and no level set by the game, the level starts at 1.
 
 At level 4 and above, a click that doesn't move the game tells you why in the console: the `shouldProceed Check` group lists each action and component with `OK` or `FAIL`, and a `FAIL Dialog` line followed by `Reason: Error: TypeWriter effect has not finished.` names the one that refused.
 
@@ -82,12 +84,11 @@ grep -n 'does not exist' debug/index.js     # finds register('action:jump:label_
 grep -rn "action:jump:label_not_found" src  # finds src/actions/Jump.ts
 ```
 
-The debug module also shows "An Unknown Error Occurred" for an error thrown while the page loads, such as a missing comma in `js/script.js`; the dialog gives the file and the line.
+The debug module also listens for the browser's `error` events. An error in one of the game's files while the page loads, such as a missing comma in `js/script.js`, opens "There is a mistake in js/script.js" with the file, the line and the browser's message, once the page has loaded. An error thrown later, from a timer or a listener, opens "An Unknown Error Occurred" at once. A rejected promise fires `unhandledrejection` instead, which the module doesn't hear: look in the console for those.
 
-![An error dialog titled An Unknown Error Occurred, with the message Uncaught SyntaxError: Unexpected string, the file js/script.js and line 87|The dialog a missing comma in a scratch game's js/script.js produced.](../assets/maintainers/unknown-error-dialog.webp)
- It listens for `error` events and shows the dialog on `DOMContentLoaded`, so an error thrown after the page has loaded gets no dialog: look in the console.
+![An error dialog titled "There is a mistake in js/script.js", with File js/script.js, Line 118, the browser's message Uncaught SyntaxError: Unexpected string, and what happens now|The dialog a missing comma in a scratch game's js/script.js produced.](../assets/maintainers/file-mistake-dialog.webp)
 
-While one dialog is open, `shouldProceed()` refuses to move the game (a dialog is a `.modal`), and further errors wait in a queue. The dialog's help section links the community forums and Discord, which no longer exist (`src/lib/FancyError.ts`, lines 49 and 50).
+While one dialog is open, `shouldProceed()` refuses to move the game (a dialog is a `.modal`), and further errors wait in a queue: closing one shows the next. The dialog's help section links the v2 Help page, Discord and GitHub's issues (`HELP_LINKS` in `src/lib/FancyError.ts`).
 
 [Diagnosing Errors](../help/diagnosing-errors.md) lists every dialog for game developers; [Errors and the Debug Module](subsystems/errors-and-the-debug-module.md) explains how they work in code.
 
@@ -95,14 +96,14 @@ While one dialog is open, `shouldProceed()` refuses to move the game (a dialog i
 
 `dist/engine/core/monogatari.js` is minified, but its linked source map, `monogatari.js.map`, lists the 395 files it was built from (`src/` and the libraries) with their contents. In the developer tools, **Sources**, <kbd>Ctrl</kbd>+<kbd>P</kbd> opens `lifecycle.ts`, `monogatari.ts` or any action by name, and breakpoints set there stop the game.
 
-Good first breakpoints, at the `v2.8.1` tag:
+Good first breakpoints, at the first line inside each of these functions (line numbers on `develop` at 2.9.0; search for the function's name when they've moved):
 
 | File and line | Stops when |
 | --- | --- |
-| `src/engine/lifecycle.ts:345`, the first line of `run()` | any statement runs |
-| `src/engine/lifecycle.ts:495`, the first line of `proceed()` | the player clicks, presses the right arrow or space, or auto-play or skip moves the game |
-| `src/engine/lifecycle.ts:504`, the first line of `rollback()` | the player goes back |
-| `src/engine/persistence.ts:292`, the first line of `loadFromSlot()` | a game is loaded |
+| `src/engine/lifecycle.ts:617`, the first line of `run()` | any statement runs |
+| `src/engine/lifecycle.ts:1100`, the first line of `proceed()` | the player clicks, presses the right arrow or space, or auto-play or skip moves the game |
+| `src/engine/lifecycle.ts:1131`, the first line of `rollback()` | the player goes back |
+| `src/engine/persistence.ts:975`, the first line of `loadFromSlot()` | a game is loaded |
 
 [Stage 2 of the learning path](learning-path.md#stop-the-engine-at-a-breakpoint) reads the call stack of a click from such a breakpoint.
 

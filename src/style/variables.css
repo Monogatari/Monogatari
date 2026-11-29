@@ -1,19 +1,37 @@
 :root {
-	--main-color: rgba(0, 0, 0, 0.5);
-	--text-color: rgba(66, 66, 66, 0.9);
+  --main-color: rgba(0, 0, 0, 0.5);
+  --text-color: rgba(66, 66, 66, 0.9);
 
-	--screen-background-color: #f7f7f7;
+  --screen-background-color: #f7f7f7;
 
-	--character-name-color: #ffffff;
+  --character-name-color: #ffffff;
 
 
-	--quick-menu-text-color: rgba(125, 125, 125, 0.5);
-	--quick-menu-height: 2.5rem;
+  --quick-menu-text-color: rgba(125, 125, 125, 0.5);
+  --quick-menu-height: 2.5rem;
 
-	--cursor-blinker: '|';
-	--cursor-speed: 0.53s;
-	--cursor-easing: cubic-bezier(1, 0, 0, 1);
+  --cursor-blinker: '|';
+  --cursor-speed: 0.53s;
+  --cursor-easing: cubic-bezier(1, 0, 0, 1);
 
-	--character-move-speed: 0.2s;
-	--character-move-easing: ease;
+  --character-move-speed: 0.2s;
+  --character-move-easing: ease;
+
+  --text-box-text-color: rgb(255, 255, 255);
+  --button-text-color: #f7f7f7;
+  --choice-text-color: rgb(255, 255, 255);
+  --focus-border-color: #222;
+  --link-color: #00bcd4;
+
+  --modal-background-color: #fff;
+  --modal-backdrop-color: rgba(0, 0, 0, 0.5);
+
+  --game-screen-background-color: #000000;
+  --quick-menu-bar-text-color: #f7f7f7;
+  --quick-menu-bar-hover-text-color: rgba(255, 255, 255, 0.8);
+  --save-slot-text-color: #fff;
+  --slider-track-color: rgba(0, 0, 0, 0.5);
+  --loading-bar-color: #f16272;
+  --broadcast-background-color: #fff;
+  --broadcast-text-color: #424242;
 }

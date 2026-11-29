@@ -55,6 +55,7 @@ declare const _default: {
     Save: string;
     SaveButton: string;
     SaveInSlot: string;
+    SaveSlotName: string;
     SelectYourLanguage: string;
     Settings: string;
     SettingsButton: string;

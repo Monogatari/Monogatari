@@ -29,8 +29,8 @@ From the least work to the most:
 
    ```css
    :root {
-   	--main-color: rgba(92, 38, 28, 0.85);
-   	--screen-background-color: #f3e7d3;
+     --main-color: rgba(92, 38, 28, 0.85);
+     --screen-background-color: #f3e7d3;
    }
    ```
 

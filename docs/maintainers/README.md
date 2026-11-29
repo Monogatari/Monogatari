@@ -60,7 +60,7 @@ The map below is the v2 engine as it sits in the repository. Select a part to se
 title: The Monogatari v2 engine
 ---
 # Monogatari v2
-The engine core, published as @monogatari/core 2.8.1. Its source is in src/, its starter game in dist/. Start with the learning path: Becoming a Maintainer.
+The engine core, published as @monogatari/core 2.9.0. Its source is in src/, its starter game in dist/. Start with the learning path: Becoming a Maintainer.
 
 ## Engine object
 src/monogatari.ts: one class with static members only, which games call monogatari. It holds the registries, the stores and the public API, and hands most work to the modules in src/engine/.

@@ -19,6 +19,8 @@ export interface GameSettings {
   NarratorTypeAnimation: boolean;
   CenteredTypeAnimation: boolean;
   InstantText: boolean;
+  TypingCursor: boolean;
+  AllowHTMLInVariables: boolean;
   Orientation: string;
   Skip: number;
   AssetsPath: {

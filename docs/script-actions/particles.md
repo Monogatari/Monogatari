@@ -8,9 +8,9 @@ description: Fill the screen with moving particles, such as snow, rain or stars,
 
 `show particles` starts a particle system: many small shapes that move over the scene, such as falling snow, rain, fireflies or stars. You describe each system once, under a name, and start it from the script by that name. [`hide particles`](hide-particles.md) stops it.
 
-Monogatari 2.8.1 draws the particles with [tsParticles](https://particles.js.org/) 3.9, in its *slim* edition. A particle system is a tsParticles options object.
+Monogatari 2.9.0 draws the particles with [tsParticles](https://particles.js.org/) 3.9, in its *slim* edition. A particle system is a tsParticles options object.
 
-![Snowflakes falling over a rooftop at sunset, with Yui's line in the text box|show particles snow, with the snow options below](../assets/script-actions/particles-snow.webp)
+![Snowflakes falling over the palace at night, its lamps lit, with Yui's line in the text box|show particles snow, with the snow options below](../assets/script-actions/particles-snow.webp)
 
 ## Syntax
 
@@ -72,23 +72,23 @@ The options are the ones the [tsParticles documentation](https://particles.js.or
 
 Options written for the older particles.js library, with keys such as `line_linked`, `out_mode` or `value_area` (older Monogatari docs used them), still draw particles, but some keys are ignored: with `size: { value: 10, random: true }`, every particle has the same size. Write new systems with the tsParticles 3 names, as above.
 
-## Make it snow on the rooftop
+## Make it snow at night
 
 ```js
 monogatari.assets('scenes', {
-  'rooftop': 'rooftop.svg',
+  'nightLight': 'night-light.jpg',
 });
 
 monogatari.characters({
   'y': {
     name: 'Yui',
-    color: '#5bcaff',
+    color: '#c28cf0',
   },
 });
 
 monogatari.script({
   'Start': [
-    'show scene rooftop',
+    'show scene nightLight',
     'y Look up.',
     'show particles snow',
     'y It\'s snowing.',
@@ -99,7 +99,7 @@ monogatari.script({
 });
 ```
 
-Add the `snow` options above, and put `rooftop.svg` in `assets/scenes/`. After "Look up.", the next click starts the snow and shows Yui's next line together. The click after that stops it.
+Add the `snow` options above, and put `night-light.jpg` in `assets/scenes/`. After "Look up.", the next click starts the snow and shows Yui's next line together. The click after that stops it.
 
 ## Where the particles are drawn
 
@@ -113,10 +113,9 @@ A name that isn't registered fails: the browser's console says *The Particles &l
 
 ## Going back
 
-`show particles` isn't a statement the player stops at. Going back past it stops the particles.
+`show particles` isn't a statement the player stops at. Going back past it stops its particles and brings back what was showing before it: with `'show particles snow'` and later `'show particles rain'`, going back past the rain shows the snow again. If no particles were showing, none are.
 
-> [!NOTE]
-> Going back past a `show particles` stops every particle system, including one that was showing before it. With `'show particles snow'` and later `'show particles rain'`, going back past the rain leaves no particles at all, not the snow.
+Before 2.9.0, going back past a `show particles` stopped every particle system, including one that was showing before it.
 
 A save remembers the particle system on screen, and loading it starts the system again.
 

@@ -1,5 +1,5 @@
-import Action from './../lib/Action';
 import { ActionApplyResult, ActionRevertResult, VisualNovelEngine } from '../lib/types';
+import Action from './../lib/Action';
 /**
  * Asset loader function type
  * @param url - The URL of the asset to load
@@ -105,6 +105,8 @@ export declare class Preload extends Action {
     private isBlocking;
     private characterId;
     private preloadPromise;
+    /** The names this statement asked for that the game never declared. */
+    private notDeclared;
     constructor([_action, typeOrBlock, ...rest]: string[]);
     /**
      * Preload a single asset using the registered loader for its category
@@ -120,6 +122,11 @@ export declare class Preload extends Action {
      * Preload all assets in a block
      */
     private preloadBlock;
+    /**
+     * Tell the developer about the names the statement asked for that the game
+     * never declared: there is no file to load for them.
+     */
+    private reportNotDeclared;
     apply(): Promise<void>;
     didApply(): Promise<ActionApplyResult>;
     revert(): Promise<void>;

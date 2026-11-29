@@ -20,6 +20,6 @@ import './commands';
 // require('./commands')
 
 Cypress.on('uncaught:exception', (error, runnable) => {
-	// Returning false here prevents Cypress from failing the test
-	return false;
+  // Returning false here prevents Cypress from failing the test
+  return false;
 });

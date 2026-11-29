@@ -16,10 +16,10 @@ A long story makes a long `js/script.js`. You can split it into as many files as
 
    ```js
    monogatari.script({
-   	'Chapter2': [
-   		'y The second chapter starts in a file of its own.',
-   		'end'
-   	]
+     'Chapter2': [
+       'y The second chapter starts in a file of its own.',
+       'end',
+     ],
    });
    ```
 
@@ -27,10 +27,10 @@ A long story makes a long `js/script.js`. You can split it into as many files as
 
    ```js
    monogatari.script({
-   	'Start': [
-   		'y Hello there.',
-   		'jump Chapter2'
-   	]
+     'Start': [
+       'y Hello there.',
+       'jump Chapter2',
+     ],
    });
    ```
 
@@ -64,7 +64,7 @@ The files load from top to bottom. Every `monogatari.script()` call adds its lab
 If the name in `index.html` doesn't match the file's name, the browser skips the file and the game shows **The label "Chapter2" does not exist** when the story jumps there. Check the spelling, the folder and the `.js` ending.
 
 > [!TIP]
-> If your game is on the web and should play offline, also add the file to the `files` list near the top of `service-worker.js` (`'js/chapter-2.js',` next to `'js/script.js',`), so the service worker stores it on a player's first visit. See [Asset Preloading](asset-preloading.md#the-service-worker).
+> If your game is on the web and should play offline, also add the file to the `FILES` list near the top of `service-worker.js` (`'js/chapter-2.js',` next to `'js/script.js',`), so the service worker stores it on a player's first visit. See [Asset Preloading](asset-preloading.md#the-service-worker).
 
 ## Split a game in several languages
 
@@ -73,24 +73,24 @@ In a game with `MultiLanguage` on (see [Internationalization](internationalizati
 ```js
 // js/script.js
 monogatari.script({
-	'English': {
-		'Start': [
-			'Hi, welcome to the story.',
-			'end'
-		]
-	}
+  'English': {
+    'Start': [
+      'Hi, welcome to the story.',
+      'end',
+    ],
+  },
 });
 ```
 
 ```js
 // js/script-es.js
 monogatari.script({
-	'Español': {
-		'Start': [
-			'Hola, bienvenido a la historia.',
-			'end'
-		]
-	}
+  'Español': {
+    'Start': [
+      'Hola, bienvenido a la historia.',
+      'end',
+    ],
+  },
 });
 ```
 
@@ -99,13 +99,13 @@ Splitting one language over several files needs another call. A second `monogata
 ```js
 // js/chapter-2.js
 monogatari.label('Chapter2', 'English', [
-	'Chapter two begins.',
-	'end'
+  'Chapter two begins.',
+  'end',
 ]);
 
 monogatari.label('Chapter2', 'Español', [
-	'Empieza el capítulo dos.',
-	'end'
+  'Empieza el capítulo dos.',
+  'end',
 ]);
 ```
 
@@ -115,7 +115,7 @@ monogatari.label('Chapter2', 'Español', [
 
 This part is optional and only for games built with tools.
 
-- The starter game's web build (`build-web.ts`, run with Bun; see [Web](../guides/releasing/web.md)) copies the whole `js` folder, so files you add there are included. A file you keep in another folder has to be added to the `include` list in `build-web.ts`.
+- The starter game's web build (`build-web.ts`, run with Bun; see [Web](../guides/releasing/web.md)) copies the whole `js` folder, so files you add there are included. A file you keep in another folder has to be added to the `INCLUDE` list in `build-web.ts`.
 - A game that uses Monogatari as an npm package, with a bundler, can split its script into modules that it imports instead of `<script>` tags. See the [Engine API](../engine-api/README.md) for the package's entry points.
 
 ## Related pages

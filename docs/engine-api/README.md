@@ -11,7 +11,7 @@ The engine is one JavaScript object, `monogatari`. Your game talks to it from it
 
 You don't need any tools for this. Every example in this section is plain JavaScript that goes in one of your game's `js/*.js` files, the same files the starter game already has, and runs when the browser opens `index.html`. If you haven't made a game yet, start with [Start Here](../start-here/README.md): it shows where those files are and how to edit them.
 
-This section documents Monogatari 2.8.1.
+This section documents Monogatari 2.9.0.
 
 [TOC]
 
@@ -132,7 +132,7 @@ The engine object also carries members that hold its own bookkeeping. They are n
 | `_upgrade` | The storage upgrades. | [`upgrade()`](saving-and-loading.md#upgrade) |
 | `_pendingScreenshot`, `_hasCustomSaveScreenshot` | The screenshot taken when the save screen opened, and whether the game replaced `onSaveScreenshot`. | [Save screenshots](saving-and-loading.md#save-screenshots) |
 | `_selector`, `_id` | The selector `init()` received, and the name `'visual-novel'`. | [`parentElement()`](screens-and-interface.md#parentelement), [`element()`](screens-and-interface.md#element) |
-| `_events` | An empty object the engine never reads. | [`on()`](events.md#on) |
+| `_events` | An empty object the engine never reads. Deprecated. | [`on()`](events.md#on) |
 | `_setupRegistry()` | Connects the component registry's error and mount reports to the engine. `init()` calls it. | Nothing: `init()` does it. |
 | `asEngine()`, `_blobToDataURL()`, `_onSaveScreenshot` | Private to the engine's own code. | Nothing. |
 

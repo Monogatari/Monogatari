@@ -1,169 +1,213 @@
-context ('Functions', function () {
+context('Functions', () => {
+  beforeEach(() => {
+    cy.open();
+  });
 
-	beforeEach (() => {
-		cy.open ();
-	});
+  it('Continues if the function returns anything but false', function() {
+    this.monogatari.setting('TypeAnimation', false);
+    this.monogatari.script({
+      'Start': [
+        'Before',
+        () => {
+          return undefined;
+        },
+        'After',
+      ],
+    });
 
-	it ('Continues if the function returns anything but false', function () {
-		this.monogatari.setting ('TypeAnimation', false);
-		this.monogatari.script ({
-			'Start': [
-				'Before',
-				function () {
-					return undefined;
-				},
-				'After'
-			]
-		});
+    cy.start();
+    cy.get('text-box').contains('Before');
+    cy.proceed();
+    cy.get('text-box').contains('After');
+  });
 
-		cy.start ();
-		cy.get ('text-box').contains ('Before');
-		cy.proceed ();
-		cy.get ('text-box').contains ('After');
-	});
+  it('Continues if the function returns a promise that resolves to anything but false', function() {
+    this.monogatari.setting('TypeAnimation', false);
+    this.monogatari.script({
+      'Start': [
+        'Before',
+        () => {
+          return new Promise((resolve, reject) => {
+            setTimeout(() => {
+              resolve(true);
+            }, 500);
+          });
+        },
+        'After',
+      ],
+    });
 
-	it ('Continues if the function returns a promise that resolves to anything but false', function () {
-		this.monogatari.setting ('TypeAnimation', false);
-		this.monogatari.script ({
-			'Start': [
-				'Before',
-				function () {
-					return new Promise((resolve, reject) => {
-						setTimeout(function () {
-							resolve (true);
-						}, 500);
-					});
-				},
-				'After'
-			]
-		});
+    cy.start();
+    cy.get('text-box').contains('Before');
+    cy.proceed();
+    cy.get('text-box').contains('After');
+  });
 
-		cy.start ();
-		cy.get ('text-box').contains ('Before');
-		cy.proceed ();
-		cy.get ('text-box').contains ('After');
-	});
+  it('Stops if the function returns false', function() {
+    this.monogatari.setting('TypeAnimation', false);
+    this.monogatari.script({
+      'Start': [
+        'Before',
+        () => {
+          return false;
+        },
+        'After',
+      ],
+    });
 
-	it ('Stops if the function returns false', function () {
-		this.monogatari.setting ('TypeAnimation', false);
-		this.monogatari.script ({
-			'Start': [
-				'Before',
-				function () {
-					return false;
-				},
-				'After'
-			]
-		});
+    cy.start();
+    cy.get('text-box').contains('Before');
 
-		cy.start ();
-		cy.get ('text-box').contains ('Before');
+    cy.proceed();
 
-		cy.proceed ();
+    cy.wait(100);
+    cy.get('text-box').contains('Before');
 
-		cy.wait(100);
-		cy.get ('text-box').contains ('Before');
+    cy.proceed();
+    cy.get('text-box').contains('After');
+  });
 
-		cy.proceed ();
-		cy.get ('text-box').contains ('After');
-	});
+  it('Stops if the function returns a promise that resolves to false', function() {
+    this.monogatari.setting('TypeAnimation', false);
+    this.monogatari.script({
+      'Start': [
+        'Before',
+        () => {
+          return new Promise((resolve, reject) => {
+            setTimeout(() => {
+              resolve(false);
+            }, 500);
+          });
+        },
+        'After',
+      ],
+    });
 
-	it ('Stops if the function returns a promise that resolves to false', function () {
-		this.monogatari.setting ('TypeAnimation', false);
-		this.monogatari.script ({
-			'Start': [
-				'Before',
-				function () {
-					return new Promise((resolve, reject) => {
-						setTimeout(function () {
-							resolve (false);
-						}, 500);
-					});
-				},
-				'After'
-			]
-		});
+    cy.start();
+    cy.get('text-box').contains('Before');
 
-		cy.start ();
-		cy.get ('text-box').contains ('Before');
+    cy.proceed();
 
-		cy.proceed ();
+    cy.wait(600);
+    cy.get('text-box').contains('Before');
 
-		cy.wait (600);
-		cy.get ('text-box').contains ('Before');
+    cy.proceed();
+    cy.get('text-box').contains('After');
+  });
 
-		cy.proceed ();
-		cy.get ('text-box').contains ('After');
-	});
+  it('Does not rollback', function() {
+    this.monogatari.setting('TypeAnimation', false);
+    this.monogatari.script({
+      'Start': [
+        'Before',
+        () => {
+          return undefined;
+        },
+        'After',
+      ],
+    });
 
-	it ('Does not rollback', function () {
-		this.monogatari.setting ('TypeAnimation', false);
-		this.monogatari.script ({
-			'Start': [
-				'Before',
-				function () {
-					return undefined;
-				},
-				'After'
-			]
-		});
+    cy.start();
+    cy.get('text-box').contains('Before');
+    cy.proceed();
+    cy.get('text-box').contains('After');
+    cy.rollback();
+    cy.wait(100);
+    cy.get('text-box').contains('After');
+  });
 
-		cy.start ();
-		cy.get ('text-box').contains ('Before');
-		cy.proceed ();
-		cy.get ('text-box').contains ('After');
-		cy.rollback ();
-		cy.wait (100);
-		cy.get ('text-box').contains ('After');
-	});
+  it('Stays on the first line of a label it jumped to when going back, without running again', function() {
+    let runs = 0;
 
-	it ('Shows an error if anything goes wrong while executing the function', function () {
-		this.monogatari.setting ('TypeAnimation', false);
-		this.monogatari.script ({
-			'Start': [
-				'Before',
-				function () {
-					const x = a + b;
-					return new Promise((resolve, reject) => {
-						setTimeout(function () {
-							resolve (true);
-						}, 500);
-					});
-				},
-				'After'
-			]
-		});
+    this.monogatari.setting('TypeAnimation', false);
+    this.monogatari.script({
+      'Start': [
+        'Before',
+        () => {
+          runs++;
+          this.monogatari.run('jump Second');
 
-		cy.start ();
-		cy.get ('text-box').contains ('Before');
+          return false;
+        },
+        'Never',
+      ],
+      'Second': [
+        'First of Second',
+        'Second of Second',
+      ],
+    });
 
-		cy.proceed ();
+    cy.start();
+    cy.get('text-box').contains('Before');
+    cy.proceed();
+    cy.get('text-box').contains('First of Second');
 
-		cy.get ('.fancy-error').should ('be.visible');
-	});
+    cy.wrap(null).should(() => {
+      expect(runs).to.equal(1);
+    });
 
-	it ('Shows an error if it returns a rejected promise', function () {
-		this.monogatari.setting ('TypeAnimation', false);
-		this.monogatari.script ({
-			'Start': [
-				'Before',
-				function () {
-					return new Promise((resolve, reject) => {
-						setTimeout(function () {
-							reject ();
-						}, 500);
-					});
-				},
-				'After'
-			]
-		});
+    cy.rollback();
+    cy.wait(200);
+    cy.get('text-box').contains('First of Second');
+    cy.wrap(this.monogatari).invoke('state', 'label').should('equal', 'Second');
+    cy.wrap(this.monogatari).invoke('state', 'step').should('equal', 0);
 
-		cy.start ();
-		cy.get ('text-box').contains ('Before');
+    cy.wrap(null).should(() => {
+      expect(runs).to.equal(1);
+    });
 
-		cy.proceed ();
-		cy.wait (500);
+    cy.proceed();
+    cy.get('text-box').contains('Second of Second');
+  });
 
-		cy.get ('.fancy-error').should ('be.visible');
-	});
+  it('Shows an error if anything goes wrong while executing the function', function() {
+    this.monogatari.setting('TypeAnimation', false);
+    this.monogatari.script({
+      'Start': [
+        'Before',
+        () => {
+          const x = a + b;
+
+          return new Promise((resolve, reject) => {
+            setTimeout(() => {
+              resolve(true);
+            }, 500);
+          });
+        },
+        'After',
+      ],
+    });
+
+    cy.start();
+    cy.get('text-box').contains('Before');
+
+    cy.proceed();
+
+    cy.get('.fancy-error').should('be.visible');
+  });
+
+  it('Shows an error if it returns a rejected promise', function() {
+    this.monogatari.setting('TypeAnimation', false);
+    this.monogatari.script({
+      'Start': [
+        'Before',
+        () => {
+          return new Promise((resolve, reject) => {
+            setTimeout(() => {
+              reject();
+            }, 500);
+          });
+        },
+        'After',
+      ],
+    });
+
+    cy.start();
+    cy.get('text-box').contains('Before');
+
+    cy.proceed();
+    cy.wait(500);
+
+    cy.get('.fancy-error').should('be.visible');
+  });
 });

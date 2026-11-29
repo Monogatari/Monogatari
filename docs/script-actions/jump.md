@@ -35,30 +35,30 @@ The scene, characters, images, music and sounds stay as they are.
 
 ```js
 monogatari.assets('scenes', {
-  'classroom': 'classroom.svg',
-  'rooftop': 'rooftop.svg',
+  'afternoon': 'afternoon.jpg',
+  'nightLight': 'night-light.jpg',
 });
 
 monogatari.characters({
-  'y': { name: 'Yui', color: '#5bcaff' },
+  'y': { name: 'Yui', color: '#c28cf0' },
 });
 
 monogatari.script({
   'Start': [
-    'show scene classroom',
+    'show scene afternoon',
     'y It all started after class...',
     'jump ChapterOne',
   ],
 
   'ChapterOne': [
-    'show scene rooftop',
+    'show scene nightLight',
     'y Chapter 1: A new beginning.',
     'end',
   ],
 });
 ```
 
-Put `classroom.svg` and `rooftop.svg` in `assets/scenes/`. After Yui's first line, the next click jumps to `ChapterOne`: the rooftop shows and Yui says her second line.
+Put `afternoon.jpg` and `night-light.jpg` in `assets/scenes/`. After Yui's first line, the next click jumps to `ChapterOne`: the palace at night shows and Yui says her second line.
 
 ## Let the player choose where to go
 
@@ -109,7 +109,7 @@ monogatari.script({
     'y Thank you for today.',
     {
       'Conditional': {
-        'Condition': function () {
+        'Condition': function() {
           return this.storage('affection') >= 50;
         },
         'True': 'jump GoodRoute',
@@ -154,12 +154,12 @@ Clicking it goes to the first statement of `SecretEnding`.
 
 The jump runs the target label's first statement right away. What happens next depends on that statement: a line of dialog waits for a click, a scene change moves on.
 
-A jump to a label that doesn't exist fails. While you develop, an error dialog opens (see [below](#what-the-debug-module-reports)), and the game stops as described in [When a statement fails](README.md#when-a-statement-fails).
+A jump to a label that doesn't exist fails. While you develop, an error dialog opens (see [below](#what-the-debug-module-reports)); the game stays where it was, and the next click goes on with the statement after the jump, as described in [When a statement fails](README.md#when-a-statement-fails).
 
-A jump to an empty label (`'Chapter2': []`) moves the game there, empties the text box and leaves the player with nothing to go on to. No error dialog opens; the console shows *The action did not match any of the ones registered*.
+A jump to an empty label (`'Chapter2': []`) moves the game there and empties the text box, but there is nothing to go on to: the dialog *The label "Chapter2" ran out of statements* opens. **Back** returns to the label the jump came from.
 
 > [!WARNING]
-> Don't make a label jump to itself, or two labels jump to each other, without a statement that waits for the player in between. `'Loop': ['jump Loop']` runs forever and freezes the page.
+> Don't make a label jump to itself, or two labels jump to each other, without a statement that waits for the player in between. `'Loop': ['jump Loop']` would run forever: after a thousand jumps in a row without the player doing anything, Monogatari stops and opens *The game jumped 1000 times without stopping*.
 
 ## Going back
 
@@ -172,6 +172,8 @@ A save remembers the label and the statement the game is on, so loading it conti
 | Dialog title | When | What to do |
 | --- | --- | --- |
 | `The label "<label>" does not exist` | The label isn't in your script. The dialog lists the labels you have under *You may have meant one of these*. | Fix the name (labels are case-sensitive), or add the label. |
+| `The label "<label>" ran out of statements` | The label you jumped to is empty, or the game reached its end without an `end` or a `jump`. | Add statements to the label, and an `end` or a `jump` as its last one. |
+| `The game jumped 1000 times without stopping` | Labels jumped to each other a thousand times in a row, with nothing that waits for the player in between. | Put a line of dialog, a choice or a `wait` in the loop. |
 
 ## Related pages
 

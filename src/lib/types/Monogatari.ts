@@ -8,18 +8,19 @@
  */
 
 import type { DOM, EventCallback, Space } from '@aegis-framework/artemis';
+
+import type TypeWriterComponent from '../../components/type-writer';
+import type AudioPlayer from '../AudioPlayer';
 import type { ActionInstance, StaticAction } from './Action';
 import type { StaticComponent } from './Component';
 import type { GameSettings } from './GameSettings';
-import type { PlayerPreferences } from './PlayerPreferences';
-import type TypeWriterComponent from '../../components/type-writer';
-import type AudioPlayer from '../AudioPlayer';
 import type {
-  StateMap,
-  HistoryMap,
-  GlobalsMap,
   Character,
+  GlobalsMap,
+  HistoryMap,
+  StateMap,
 } from './index';
+import type { PlayerPreferences } from './PlayerPreferences';
 
 // ============================================================================
 // Storage Interface
@@ -194,8 +195,9 @@ export interface VisualNovelEngine {
 
   /**
    * Get or set configuration values.
-   * @param key - Configuration key or object of key-value pairs
-   * @param object - Value to set (when key is a string)
+   * @param key - Configuration key, or an object of parts to merge (each part
+   * is merged as `configuration(part, value)` would)
+   * @param object - Value to merge into the part (when key is a string)
    * @returns Configuration value or object
    */
   configuration: (key?: string | Record<string, unknown>, object?: Record<string, unknown>) => unknown;
@@ -211,6 +213,7 @@ export interface VisualNovelEngine {
      * @returns The setting value
      */
     <K extends keyof GameSettings>(key: K): GameSettings[K];
+
     /**
      * Set a setting value.
      * @param key - Setting key
@@ -238,6 +241,7 @@ export interface VisualNovelEngine {
      * @returns The preference value
      */
     <K extends keyof PlayerPreferences>(key: K): PlayerPreferences[K];
+
     /**
      * Set a preference value.
      * @param key - Preference key
@@ -250,7 +254,7 @@ export interface VisualNovelEngine {
   /**
    * Get or set all player preferences.
    * @param object - Partial preferences object to merge
-   * @param save - Whether to persist the preferences (default: true)
+   * @param save - Whether to persist the preferences (default: false)
    * @returns Current preferences object
    */
   preferences: (object?: Partial<PlayerPreferences> | null, save?: boolean) => PlayerPreferences;
@@ -267,6 +271,7 @@ export interface VisualNovelEngine {
      * @returns DOM wrapper for the visual-novel element
      */
     (): DOM;
+
     /**
      * Get the element as a raw HTMLElement.
      * @param pure - If true, return raw HTMLElement
@@ -274,6 +279,7 @@ export interface VisualNovelEngine {
      * @returns Raw HTMLElement or null
      */
     (pure: true, handled?: boolean): HTMLElement | null;
+
     /**
      * Get the element as a DOM wrapper.
      * @param pure - If false, return DOM wrapper
@@ -281,6 +287,7 @@ export interface VisualNovelEngine {
      * @returns DOM wrapper
      */
     (pure: false, handled?: boolean): DOM;
+
     /**
      * Get the element with optional purity.
      * @param pure - Whether to return raw HTMLElement
@@ -323,7 +330,9 @@ export interface VisualNovelEngine {
   /**
    * Register an action to the actions list.
    * @param action - Action class to register
-   * @param naturalPosition - If true, insert at natural priority position; if false, append
+   * @param naturalPosition - If false (the default), the action goes first in the
+   * list, so it is tried before every registered action; if true, it goes last,
+   * after `Dialog`, which takes every string statement no other action matched
    */
   registerAction: (action: StaticAction, naturalPosition?: boolean) => void;
 
@@ -414,12 +423,14 @@ export interface VisualNovelEngine {
      * @returns Complete state object
      */
     (): StateMap;
+
     /**
      * Get a specific state value.
      * @param key - State key
      * @returns State value for the key
      */
     <K extends keyof StateMap>(key: K): StateMap[K];
+
     /**
      * Set state values.
      * @param object - Partial state object to merge
@@ -438,12 +449,14 @@ export interface VisualNovelEngine {
      * @returns Complete history object
      */
     (): HistoryMap;
+
     /**
      * Get a specific history array.
      * @param key - History key
      * @returns History array for the key
      */
     <K extends keyof HistoryMap>(key: K): HistoryMap[K];
+
     /**
      * Set history values.
      * @param object - Partial history object to merge
@@ -462,6 +475,7 @@ export interface VisualNovelEngine {
      * @returns Global value
      */
     <K extends keyof GlobalsMap>(key: K): GlobalsMap[K];
+
     /**
      * Set a typed global value.
      * @param key - Global key from GlobalsMap
@@ -469,6 +483,7 @@ export interface VisualNovelEngine {
      * @returns The updated value
      */
     <K extends keyof GlobalsMap>(key: K, value: GlobalsMap[K]): GlobalsMap[K];
+
     /**
      * Get or set an untyped global value.
      * @param key - Global key
@@ -487,6 +502,7 @@ export interface VisualNovelEngine {
      * @returns Complete globals object
      */
     (): GlobalsMap;
+
     /**
      * Set global values.
      * @param object - Partial globals object to merge
@@ -537,18 +553,21 @@ export interface VisualNovelEngine {
      * @returns Array of statements
      */
     (): unknown[];
+
     /**
      * Get a label by name.
      * @param key - Label name
      * @returns Label content
      */
     (key: string): unknown;
+
     /**
      * Set a label with language variants.
      * @param key - Label name
      * @param language - Object mapping language codes to statement arrays
      */
     (key: string, language: Record<string, unknown[]>): void;
+
     /**
      * Set a label for a specific language.
      * @param key - Label name
@@ -568,11 +587,12 @@ export interface VisualNovelEngine {
   $: (name?: string | Record<string, unknown>, value?: unknown) => unknown;
 
   /**
-   * Get or set custom functions.
-   * Custom functions can have apply and revert callbacks.
+   * Store a pair of functions under a name, or read the pair stored under it.
+   * The engine itself never calls them.
    * @param name - Function name
-   * @param callbacks - Optional apply and revert callbacks
-   * @returns Function object with apply and revert methods
+   * @param callbacks - The pair to store; a callback left out returns true.
+   * Leave it out to read the pair without changing it.
+   * @returns The stored pair, or a pair that returns true when nothing is stored
    */
   fn: (name: string, callbacks?: { apply?: () => boolean; revert?: () => boolean }) => { apply: () => boolean; revert: () => boolean };
 
@@ -686,7 +706,7 @@ export interface VisualNovelEngine {
    */
   deserializeAudioBuffer: (
     data: { channels: ArrayLike<number>[]; sampleRate: number; length: number; numberOfChannels: number },
-    audioContext: AudioContext
+    audioContext: AudioContext,
   ) => AudioBuffer;
 
   // ===== Service Worker Communication =====
@@ -809,6 +829,7 @@ export interface VisualNovelEngine {
      * @returns Action instance or null if no match
      */
     (statement: string, options: { cycle: 'Application' | 'Revert'; extras?: Record<string, unknown> }): ActionInstance | null;
+
     /**
      * Prepare an object statement.
      * @param statement - Statement object
@@ -816,6 +837,7 @@ export interface VisualNovelEngine {
      * @returns Action instance or null if no match
      */
     (statement: Record<string, unknown>, options: { cycle: 'Application' | 'Revert'; extras?: Record<string, unknown> }): ActionInstance | null;
+
     /**
      * Prepare any statement type (union of all possible types).
      * @param statement - Statement of any supported type
@@ -903,9 +925,11 @@ export interface VisualNovelEngine {
   /**
    * Replace {{variables}} in a string with storage values.
    * @param statement - String containing variable placeholders
+   * @param options - `escapeValues: true` inserts the values as text, escaped
+   * for HTML; `reportMissing: false` shows no dialog for a missing variable
    * @returns String with variables replaced
    */
-  replaceVariables: (statement: string) => string;
+  replaceVariables: (statement: string, options?: { escapeValues?: boolean; reportMissing?: boolean }) => string;
 
   /**
    * Translate _(key) patterns in a string.
@@ -1159,16 +1183,22 @@ export interface VisualNovelEngine {
   debug: {
     /** Log a message */
     log: (...args: unknown[]) => void;
+
     /** Log a debug message */
     debug: (...args: unknown[]) => void;
+
     /** Log a warning */
     warn: (...args: unknown[]) => void;
+
     /** Log an error */
     error: (...args: unknown[]) => void;
+
     /** Log a stack trace */
     trace: () => void;
+
     /** Start a collapsed console group */
     groupCollapsed: (label: string) => void;
+
     /** End a console group */
     groupEnd: (label?: string) => void;
   };

@@ -72,7 +72,7 @@ Write its name between double braces, with dots for nested values:
 From a function in your script, `storage('name')` gives you one top-level variable, and `storage()` the whole storage:
 
 ```js
-function () {
+function() {
   const player = this.storage('player');
   const gold = this.storage('inventory').gold;
 
@@ -87,7 +87,7 @@ Inside a function written with the `function` keyword, `this` is the engine, so 
 Pass an object to `storage()` with only what changes. It is **merged** into the storage: the variables you leave out keep their values, and so do the other keys of a nested object you change.
 
 ```js
-function () {
+function() {
   // Only player.age changes: player.name keeps its value
   this.storage({
     player: {
@@ -100,7 +100,7 @@ function () {
 Changes often depend on the current value. Read it, work out the new one, and write it back:
 
 ```js
-function () {
+function() {
   const { gold, potions } = this.storage('inventory');
 
   this.storage({
@@ -137,7 +137,7 @@ The player can go back to earlier lines with the **Back** button or the left arr
 | :--- | :--- | :--- |
 | A `Function` object | Its `Revert` function | The player can't go back past it. |
 | A plain function | It can't be undone | The player can't go back past it. |
-| A choice option's `onChosen` | The option's `onRevert` function | The player goes back to the choice, but the variable keeps its value. |
+| A choice option's `onChosen` | The option's `onRevert` function | The player can't go back past the choice once they've picked that option. |
 | An `Input` statement's `Save` | The input's `Revert` function | The player can't go back past it. |
 
 So change variables in a `Function` object with a `Revert` that does the opposite:
@@ -145,12 +145,12 @@ So change variables in a `Function` object with a `Revert` that does the opposit
 ```js
 {
   'Function': {
-    'Apply': function () {
+    'Apply': function() {
       const { gold } = this.storage('inventory');
 
       this.storage({ inventory: { gold: gold - 30 } });
     },
-    'Revert': function () {
+    'Revert': function() {
       const { gold } = this.storage('inventory');
 
       this.storage({ inventory: { gold: gold + 30 } });
@@ -167,7 +167,7 @@ Saving writes the storage, the state and the engine's history into the save; loa
 
 ## What a new game resets
 
-When a game ends, with `end` or the **Quit** button, every variable declared in `js/storage.js` goes back to its default before the next game starts. A variable your script added along the way without declaring it in `js/storage.js` isn't removed: it keeps its value into the next game, until the page is reloaded. That is one more reason to declare every variable.
+When a game ends, with `end` or the **Quit** button, every variable declared in `js/storage.js` goes back to its default before the next game starts. A variable your script added along the way without declaring it in `js/storage.js` is removed, and so is one added to a declared object (`player.nickname` when `js/storage.js` only declares `player.name`). Loading a save does the same before it puts the save's variables back. Declare every variable your game uses, so each one has its starting value.
 
 Reloading the page starts everything from `js/storage.js` again.
 
@@ -177,7 +177,7 @@ Some data belongs to the player rather than to one playthrough: the endings they
 
 ```js
 // In a function at the end of the true ending
-function () {
+function() {
   return this.Storage.set('Endings', { trueEnding: true });
 },
 ```
@@ -186,7 +186,7 @@ function () {
 // Anywhere later, even after the browser was closed
 {
   'Conditional': {
-    'Condition': function () {
+    'Condition': function() {
       return this.Storage.get('Endings').then((endings) => {
         return endings.trueEnding === true;
       }).catch(() => false);
@@ -241,10 +241,10 @@ monogatari.script({
     {
       'Input': {
         'Text': 'What is your name?',
-        'Validation': function (input) {
+        'Validation': (input) => {
           return input.trim().length > 0;
         },
-        'Save': function (input) {
+        'Save': function(input) {
           this.storage({
             player: {
               name: input.trim(),
@@ -253,7 +253,7 @@ monogatari.script({
 
           return true;
         },
-        'Revert': function () {
+        'Revert': function() {
           this.storage({
             player: {
               name: '',
@@ -266,12 +266,12 @@ monogatari.script({
     'Welcome, {{player.name}}. You have {{inventory.gold}} gold.',
     {
       'Function': {
-        'Apply': function () {
+        'Apply': function() {
           const { gold } = this.storage('inventory');
 
           this.storage({ inventory: { gold: gold - 30 } });
         },
-        'Revert': function () {
+        'Revert': function() {
           const { gold } = this.storage('inventory');
 
           this.storage({ inventory: { gold: gold + 30 } });

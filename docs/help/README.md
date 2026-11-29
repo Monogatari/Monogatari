@@ -1,7 +1,7 @@
 ---
 title: Help
 order: 9
-description: What to do when your Monogatari 2.8.1 game shows an error or doesn't behave, answers to common questions, and how to ask for help.
+description: What to do when your Monogatari 2.9.0 game shows an error or doesn't behave, answers to common questions, and how to ask for help.
 style: styles/docs.css
 ---
 
@@ -33,7 +33,7 @@ When the docs don't answer it, ask:
 
 People can answer on the first try when your question has:
 
-1. **The Monogatari version.** Type `monogatari.version` in the [console](diagnosing-errors.md#the-browser-console) to see it, like `'2.8.1'`. Without a console, say which zip you downloaded and when.
+1. **The Monogatari version.** Type `monogatari.version` in the [console](diagnosing-errors.md#the-browser-console) to see it, like `'2.9.0'`. Without a console, say which zip you downloaded and when.
 2. **The browser and the device**, like "Chrome on Windows" or "Safari on an iPhone", and whether the game was opened from its file (the address starts with `file://`) or from a web address.
 3. **The error, word for word.** From an error dialog, select its text and copy it: the title, the line under it and the **Details**. From the console, copy the red lines.
 4. **The part of your code it's about**, with about five lines before and after. For a script, include the label it's in.
@@ -42,7 +42,7 @@ People can answer on the first try when your question has:
 Paste code as text, not as a screenshot, and keep its indentation so people can see where each statement and label starts and ends:
 
 ```js
-monogatari.script ({
+monogatari.script({
   'Start': [
     'show scene #f7f6f6 with fadeIn',
     {
@@ -50,14 +50,14 @@ monogatari.script ({
         'Dialog': 'y Have you already read some documentation?',
         'Yes': {
           'Text': 'Yes',
-          'Do': 'jump Yes'
+          'Do': 'jump Yes',
         },
         'No': {
           'Text': 'No',
-          'Do': 'jump No'
-        }
-      }
-    }
-  ]
+          'Do': 'jump No',
+        },
+      },
+    },
+  ],
 });
 ```

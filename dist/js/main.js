@@ -1,4 +1,5 @@
 'use strict';
+
 /* global Monogatari, monogatari */
 
 /**
@@ -20,19 +21,23 @@
  *
  * You should always keep the $_ready function as the last thing on this file.
  * =============================================================================
- **/
+ * */
 
 const { $_ready, $_ } = Monogatari;
 
 // 1. Outside the $_ready function:
 
+// How much the engine tells you while you make your game: error dialogs, and a
+// step-by-step log in the browser's console. Before you release your game,
+// remove the engine/debug/debug.js line from index.html: then only errors and
+// warnings reach the console. Set this to 0 to turn everything off.
 monogatari.debug.level(5);
 
-$_ready (() => {
-	// 2. Inside the $_ready function:
+$_ready(() => {
+  // 2. Inside the $_ready function:
 
-	monogatari.init ('#monogatari').then (() => {
-		// 3. Inside the init function:
+  monogatari.init('#monogatari').then(() => {
+    // 3. Inside the init function:
 
-	});
+  });
 });

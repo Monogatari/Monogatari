@@ -22,17 +22,17 @@ A `wait` without a time waits for the player's click, which makes a moment to lo
 
 ```js
 monogatari.assets('scenes', {
-  'rooftop': 'rooftop.svg',
+  'nightLight': 'night-light.jpg',
 });
 
 monogatari.characters({
-  'y': { name: 'Yui', color: '#5bcaff' },
+  'y': { name: 'Yui', color: '#c28cf0' },
 });
 
 monogatari.script({
   'Start': [
-    'show scene rooftop',
-    'y Look at the sunset.',
+    'show scene nightLight',
+    'y Look at the lamps.',
     'hide textbox',
     'wait',
     'show textbox',
@@ -42,7 +42,7 @@ monogatari.script({
 });
 ```
 
-Put `rooftop.svg` in `assets/scenes/`. After Yui's first line, the next click hides the text box and the sunset shows on its own. The click after that brings the text box back with her second line.
+Put `night-light.jpg` in `assets/scenes/`. After Yui's first line, the next click hides the text box and the palace and its lamps show on their own. The click after that brings the text box back with her second line.
 
 Use `'wait 3000'` instead of `'wait'` to hold the scene for three seconds without a click.
 
@@ -59,12 +59,11 @@ The game moves on to the next statement at once, without waiting for a click.
 
 ## Going back
 
-`hide textbox` isn't a statement the player stops at. Going back over it shows the text box again.
+`hide textbox` isn't a statement the player stops at. Going back over it shows the text box again, unless it was already hidden when `hide textbox` ran: then it stays hidden.
 
 Whether the text box is hidden is part of the game state, so loading a save made while it was hidden hides it again.
 
-> [!WARNING]
-> In 2.8.1, `end` doesn't bring the text box back: if it's hidden when the game ends, the next game starts with it hidden. Run `'show textbox'` before `'end'`.
+[`end`](end.md) brings the text box back, so the next game starts with it showing even if it was hidden when the game ended. Before 2.9.0 it stayed hidden, and games ran `'show textbox'` before `'end'`.
 
 ## What the debug module reports
 

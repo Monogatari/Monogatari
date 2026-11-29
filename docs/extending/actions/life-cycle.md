@@ -21,7 +21,7 @@ Inside both, `this.engine` is the engine.
 flowchart TD
     subgraph mount["Mounting: once, when monogatari.init() runs"]
         direction LR
-        setup["static setup()"] --> bind["static bind(selector)"] --> init["static init(selector)"]
+        setup["static setup(selector)"] --> bind["static bind(selector)"] --> init["static init(selector)"]
     end
 
     mount --> reached(["The game reaches a statement"])
@@ -65,7 +65,7 @@ static async setup() {
 }
 ```
 
-The engine calls `setup()` without an argument. (The base class's comment says it receives the selector `monogatari.init()` was given; only `bind()` and `init()` do.)
+`setup()` receives the selector `monogatari.init()` was given, like `bind()` and `init()`: `'#monogatari'` in the starter game. Before 2.9.0 it received nothing.
 
 ### `static async bind(selector)`
 
@@ -110,13 +110,15 @@ The engine calls `didApply()` without an argument. Several built-in actions acce
 
 ### When a method throws
 
-When `willApply()`, `apply()` or `didApply()` throws or rejects, the statement stops where it is, and so does the game:
+When the constructor, `willApply()`, `apply()` or `didApply()` throws or rejects, the statement stops where it is:
 
-- The line on screen before the statement stays there, and nothing tells the player why.
-- Clicks, the Space key and the **Back** button stop working: the console shows "Extra condition check failed." each time. Quitting and starting again, or loading a save, only brings the game back when the first statement that runs then moves on by itself, like `show scene`; when it's a line of dialog, the game stays stuck until the page is reloaded.
-- With `monogatari.debug.level(5)`, the console shows "Will Apply Failed" or "Apply Failed" with your error's message.
+- The debug module shows an error dialog. When your action showed none of its own while the statement ran, the dialog is **A statement failed**, with your action's id, the method that failed and your error's message.
+- The line on screen before the statement stays there. Once the dialog is closed, the next click goes on with the statement after the failed one, and **Back** works: going back steps over the statement that failed, without calling its `revert()`.
+- The console shows the error, and with `monogatari.debug.level(5)` also "Will Apply Failed" or "Apply Failed".
 
 So throw only when the statement really can't go on, and [report the problem](#reporting-problems) first, so whoever wrote the script sees what to fix. When you can, show the error and carry on with a sensible default instead.
+
+A `didApply()` that returns nothing counts as `{ advance: false }`: the game waits for the player, and the console warns that it should return `{ advance }`.
 
 ## Moving the game forward
 
@@ -136,7 +138,7 @@ Before it asks the actions and components, the engine refuses by itself while an
 
 ### `static async willProceed()`
 
-Called on every action and component once no one refused, right before the next statement runs. Take down what should disappear when the player moves on. Don't throw here: the engine has already locked the game for the next statement, so a rejection leaves it stuck the way [a throwing `apply()`](#when-a-method-throws) does. Refuse in `shouldProceed()` instead.
+Called on every action and component once no one refused, right before the next statement runs. Take down what should disappear when the player moves on. Don't throw here: a rejection cancels the move and opens an error dialog. Refuse in `shouldProceed()` instead.
 
 ## Waiting for the player
 
@@ -165,7 +167,7 @@ class ContinueButton extends Monogatari.Action {
         this.engine.proceed({ userInitiated: true, skip: false, autoPlay: false }).catch((reason) => {
           this.engine.debug.log('Proceed prevented', reason);
         });
-      }
+      },
     });
   }
 
@@ -241,18 +243,18 @@ And use it in `js/script.js`:
 ```js
 monogatari.script({
   'Start': [
-    'show scene #4a4e69',
+    'show scene afternoon',
     'The letter is sealed.',
     'continue-button',
     'You break the seal.',
-    'end'
-  ]
+    'end',
+  ],
 });
 ```
 
 After "The letter is sealed.", the button appears in the middle of the screen. Clicking anywhere else, or pressing Space, does nothing; pressing **Continue** shows "You break the seal.". Press **Back** from there and the button comes back, with "You break the seal." still in the text box, since no line of dialog was shown again. Press **Back** once more and "The letter is sealed." shows.
 
-![The game screen with a Continue button in its middle and the line "The letter is sealed." in the text box|The ContinueButton action waiting for the player](../../assets/extending/continue-button.webp)
+![The Palacio de Bellas Artes in the afternoon, with a Continue button in the middle of the screen and the line "The letter is sealed." in the text box|The ContinueButton action waiting for the player](../../assets/extending/continue-button.webp)
 
 What each part does:
 
@@ -279,6 +281,7 @@ These static methods are called on every action at particular moments.
 | `static async onStart()` | The player presses **Start** in the main menu. The first statement runs once every action's and component's `onStart()` has finished. |
 | `static async reset()` | A game ends (the `end` statement, or **Quit** and its confirmation) and before a save loads. The engine has already emptied every history and put the storage and the label back to their starting values; remove your elements and put your state keys back to their defaults. |
 | `static async onLoad()` | After a save was loaded and its state, histories and storage restored, before the saved statement runs again. Actions run it in groups of equal `loadingOrder`. |
+| `static async onSave(slot)` | After a game was saved, by the player or an autosave, once the slot is written. `slot.key` is its name in the storage (`Save_3`, `AutoSave_1`) and `slot.value` what was saved. An error it throws is logged in the console and the save stays. Before 2.9.0 the engine never called it. |
 | `static async beforeRun({ advance })` | Before **every** statement the engine runs, whichever action it belongs to. |
 | `static async afterRun({ advance })` | After every statement's `didApply()`. `advance` says whether it moves on by itself. |
 | `static async beforeRevert({ advance, step })` | Before every statement the engine undoes. |
@@ -286,7 +289,9 @@ These static methods are called on every action at particular moments.
 
 Keep `beforeRun()` and `afterRun()` short: they run on every statement of the game.
 
-The base class also has `static onSave(slot)` and an instance method `interrupt()`, but Monogatari 2.8.1 never calls either of them, and it fires no event when a game is saved. Everything a save needs has to be in the game's state, its histories or its storage when the save happens: that's what a save is made of.
+Everything a save needs has to be in the game's state, its histories or its storage when the save happens: that's what a save is made of. `onSave()` can't add to a save that is already written; use it for what follows a save, like keeping your own record of when the player last saved.
+
+The base class also has an instance method `interrupt()` and a static `match()`, which the engine never calls. Both are deprecated: match statements with `matchString()` and `matchObject()`.
 
 ## Reporting problems
 
@@ -303,9 +308,9 @@ Monogatari.FancyError.register('flash:bad_duration', {
     'Label': '{{label}}',
     'Step': '{{step}}',
     'Help': {
-      '_': 'Write the duration with digits only, or leave it out for a 300 millisecond flash.'
-    }
-  }
+      '_': 'Write the duration with digits only, or leave it out for a 300 millisecond flash.',
+    },
+  },
 });
 ```
 
@@ -337,7 +342,7 @@ async willApply() {
 - `FancyError.register(id, template)` names a dialog once. Start your ids with your game's or your extension's name (`flash:…`), so they can't clash with the engine's own (`action:jump:label_not_found` and the others).
 - `FancyError.show(id, context)` shows it, replacing each `{{name}}` in the template with `context.name`.
 - In `props`, a text becomes a line with its key in bold, a list becomes a bulleted list, and an object becomes a section of its own whose keys starting with `_` are plain paragraphs.
-- The title and the message are shown as text. The values in `props` are inserted as HTML, so a value with `<` in it can break the dialog's layout.
+- The title, the message and the values you pass in `context` are shown as text: a value with `<` in it shows the `<`. A value can carry one kind of markup, a code block (`<code class='language-javascript'>"flash fast"</code>`), which the dialog highlights. The template's own `props` can hold HTML, such as a link. Before 2.9.0, the values were inserted as HTML.
 
 `Monogatari.FancyError.show('A title', 'A message', { 'Detail': 'value' })` works too, without registering a template first.
 

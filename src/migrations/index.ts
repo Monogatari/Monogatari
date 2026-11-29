@@ -1,5 +1,5 @@
-import AddPreviousStatementToShowHistory from './20211223-add-previous-statement-to-show-history';
 import AddPauseStateToMediaState from './20200310-add-pause-state-to-media-state';
+import AddPreviousStatementToShowHistory from './20211223-add-previous-statement-to-show-history';
 
 /**
  * Migration function type - transforms save data from old format to new format
@@ -9,9 +9,9 @@ export type Migration = (save: Record<string, unknown>) => Record<string, unknow
 /**
  * List of migrations to apply in order
  */
-const migrations: Migration[] = [
-	AddPauseStateToMediaState as unknown as Migration,
-	AddPreviousStatementToShowHistory as unknown as Migration
+const MIGRATIONS: Migration[] = [
+  AddPauseStateToMediaState as unknown as Migration,
+  AddPreviousStatementToShowHistory as unknown as Migration,
 ];
 
 /**
@@ -20,12 +20,11 @@ const migrations: Migration[] = [
  * @returns The migrated save data
  */
 const migrate = (save: Record<string, unknown>): Record<string, unknown> => {
-	migrations.forEach((migration) => {
-		save = migration(save);
-	});
+  MIGRATIONS.forEach((migration) => {
+    save = migration(save);
+  });
 
-	return save;
+  return save;
 };
 
 export default migrate;
-

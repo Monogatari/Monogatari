@@ -59,11 +59,11 @@ Call it once. A second call runs the whole start-up again: every component is de
 The engine's version, as text.
 
 ```ts
-version: string
+version: string;
 ```
 
 ```js
-console.log(monogatari.version); // '2.8.1'
+console.log(monogatari.version); // '2.9.0'
 ```
 
 ## Settings, preferences and configuration
@@ -106,8 +106,8 @@ setting(key: string, value: any): any
 ```
 
 ```js
-monogatari.setting('Label');        // 'Start'
-monogatari.setting('Skip', 200);    // lets the player skip, at 200 ms per statement
+monogatari.setting('Label'); // 'Start'
+monogatari.setting('Skip', 200); // lets the player skip, at 200 ms per statement
 ```
 
 It returns the setting's value. Reading a setting that doesn't exist throws an error, `Tried to access non existent setting with name 'Nmae'.`, so a misspelled name stops your code right there. A `value` of `null` or `undefined` reads the setting instead of changing it.
@@ -137,7 +137,7 @@ monogatari.preferences({
 
 These are defaults. Once a player has opened the game, their saved preferences replace them when `init()` runs, so changing `TextSpeed` in `js/options.js` doesn't change it for a player who already played.
 
-The first call also prepares the storage the game saves to, from the `Storage`, `Name` and `Version` settings. That's why `js/options.js` calls `settings()` before `preferences()`, and why [`upgrade()`](saving-and-loading.md#upgrade) has to come before it.
+The first call also prepares the storage the game saves to, from the `Storage`, `Name` and `Version` settings. That's why `js/options.js` calls `settings()` before `preferences()`. The storage opens later, when `init()` starts the game, so [`upgrade()`](saving-and-loading.md#upgrade) can be called before or after `preferences()`.
 
 ### `preference()`
 
@@ -149,8 +149,8 @@ preference(key: string, value: any): any
 ```
 
 ```js
-monogatari.preference('TextSpeed');      // 20
-monogatari.preference('TextSpeed', 40);  // changes it and saves it
+monogatari.preference('TextSpeed'); // 20
+monogatari.preference('TextSpeed', 40); // changes it and saves it
 ```
 
 Changing a preference this way saves every preference to the storage right away. It returns the preference's value. Reading one that doesn't exist throws an error, `Tried to access non existent preference with name 'Nmae'.`
@@ -165,13 +165,15 @@ Reads or changes the configuration of a part of the interface.
 configuration(): object
 configuration(key: string): object
 configuration(key: string, object: object): object
+configuration(parts: object): object
 ```
 
 | Form | What it does |
 | :--- | :--- |
 | `configuration()` | Returns the whole configuration: an object with `main-menu`, `quick-menu` and `credits`. |
 | `configuration('credits')` | Returns one part. |
-| `configuration('credits', { … })` | Merges the object into that part and returns it. It fires `configurationElementWillUpdate`, `configurationElementUpdate::credits` and `configurationElementDidUpdate` (see [Events](events.md#configuration)). |
+| `configuration('credits', { … })` | Merges the object into that part and returns it. It fires `configurationElementWillUpdate`, `configurationElementUpdate::credits` and `configurationElementDidUpdate` (see [Events](events.md#configuration)). For a menu (`'main-menu'`, `'quick-menu'`), the menu on screen redraws with its new buttons. |
+| `configuration({ credits: { … }, 'main-menu': { … } })` | Merges each part as the form above does, with its events, between `configurationWillUpdate` and `configurationDidUpdate`, and returns the whole configuration. |
 
 The parts the engine reads:
 
@@ -206,8 +208,7 @@ monogatari.configuration('main-menu', {
 
 [The Interface](../guides/the-interface.md) shows what a button object holds.
 
-> [!WARNING]
-> In 2.8.1, `configuration()` with an object as its only argument (`monogatari.configuration({ 'main-menu': { … } })`) fires `configurationWillUpdate` and `configurationDidUpdate` but changes nothing. Name the part as the first argument instead.
+Before 2.9.0, `configuration()` with an object as its only argument fired its two events but changed nothing.
 
 ## Give the engine the script
 

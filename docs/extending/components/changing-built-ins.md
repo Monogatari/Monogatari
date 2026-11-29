@@ -29,7 +29,7 @@ Elements you write inside a component's tag in `index.html` are kept and shown a
 
 ```html
 <main-screen>
-  <h1 class="game-title">The Lighthouse</h1>
+  <h1 class="game-title">After the Bell</h1>
   <main-menu></main-menu>
 </main-screen>
 ```
@@ -53,11 +53,11 @@ A **template** replaces a component's markup: Pandora renders the template inste
 
 ```js
 monogatari.component('main-screen').template(() => {
-  return '<h1 class="game-title">The Lighthouse</h1>';
+  return '<h1 class="game-title">After the Bell</h1>';
 });
 ```
 
-![The main screen with the title "The Lighthouse" in large dark letters, and the Start, Load, Settings and Help buttons on the right|The main screen with a template](../../assets/extending/main-screen-template.webp)
+![The main screen with the title "After the Bell" in large dark letters, and the Start, Load, Settings and Help buttons on the right|The main screen with a template](../../assets/extending/main-screen-template.webp)
 
 - Call it above `$_ready(…)`, so the component renders with it from the start. Called later, it renders every element of that component on the page again.
 - The function receives the element, also as `this` when it isn't an arrow function, so the template can read `element.props` and `element.state`.
@@ -67,7 +67,7 @@ Or write the template in `index.html`, without JavaScript: a `<template>` tag wh
 
 ```html
 <template id="main-screen">
-  <h1 class="game-title">The Lighthouse</h1>
+  <h1 class="game-title">After the Bell</h1>
 </template>
 ```
 
@@ -78,7 +78,15 @@ Pandora uses it when an element of that component goes on the page for the first
 
 ## Change a menu's buttons
 
-`<main-menu>` and `<quick-menu>` keep their buttons in the engine's configuration and have methods to change them: `addButton()`, `addButtonAfter()`, `addButtonBefore()`, `removeButton()`, `buttons()` and `button()`. Call them inside `monogatari.init()`'s `.then(…)`: earlier, the built-in menus aren't set up yet, and the call stops `js/main.js` with an error. [A screen of your own](README.md#a-screen-of-your-own) adds a button this way, and the [Main Menu](../../components/main-menu.md) and [Quick Menu](../../components/quick-menu.md) pages document the methods.
+`<main-menu>` and `<quick-menu>` keep their buttons in the engine's configuration and have methods to change them: `addButton()`, `addButtonAfter()`, `addButtonBefore()`, `removeButton()`, `buttons()`, `button()` and `configuration('buttons', [ … ])`. They work anywhere in your game's files, and inside `monogatari.init()`'s `.then(…)` they also see the **Credits** and **Gallery** buttons the engine adds when the game starts. [A screen of your own](README.md#a-screen-of-your-own) adds a button this way, and the [Main Menu](../../components/main-menu.md) and [Quick Menu](../../components/quick-menu.md) pages document the methods.
+
+Each change draws the menu again through its template, when it has one. A menu's template can draw the buttons with the element's own `render()`:
+
+```js
+monogatari.component('main-menu').template((menu) => {
+  return `<div class="menu-frame">${menu.render()}</div>`;
+});
+```
 
 ## Change it after the game is set up
 

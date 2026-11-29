@@ -8,7 +8,7 @@ description: Show a window with a title, a subtitle and longer text, such as a l
 
 `show message` opens a window over the game with a title, a subtitle and a body. Use it for text longer than a line of dialog: a letter, an email, instructions, a journal entry. The player reads it and closes it with its button to go on. You register each message once, under a name, and show it from the script by that name.
 
-![A white window titled "A Letter From Home", with the subtitle "From Mom", the letter and a "Fold the letter" button, over the classroom|The letter from the example below, with a button label of its own](../assets/script-actions/message-letter.webp)
+![A white window titled "A Letter From Home", with the subtitle "From Mom", the letter and a "Fold the letter" button, over the palace|The letter from the example below, with a button label of its own](../assets/script-actions/message-letter.webp)
 
 ## Syntax
 
@@ -42,9 +42,9 @@ Each call adds to the messages already registered, so you can register them in s
 | `title` | text | none | The heading of the window. Left out or empty, the window has no heading. |
 | `subtitle` | text | none | A smaller line under the heading. |
 | `body` | text | none | The message itself. It can hold HTML (see below). |
-| `actionString` | text | `'Close'` | The label of the button, given as the **key of a translation**, not as the text itself. See [Change the button's label](#change-the-buttons-label). |
+| `actionString` | text | `'Close'` | The label of the button: the text itself, or the key of a translation. See [Change the button's label](#change-the-buttons-label). |
 
-`{{variables}}` work in all four (see [Variables in statements](README.md#variables-in-statements)).
+`{{variables}}` work in all four (see [Variables in statements](README.md#variables-in-statements)). Their values are shown as text: HTML in a value shows as written, while the HTML you write in the message works.
 
 The body goes inside a paragraph (`<p data-content="body">`), so write it with inline HTML: `<br>` for a line break, `<em>`, `<strong>`, `<a>`, `<img>`. Block elements such as `<p>`, `<div>` or `<ul>` close that paragraph: they still show, but after it instead of inside it.
 
@@ -64,20 +64,20 @@ monogatari.action('Message').messages({
 });
 
 monogatari.assets('scenes', {
-  'classroom': 'classroom.svg',
+  'afternoon': 'afternoon.jpg',
 });
 
 monogatari.characters({
   'y': {
     name: 'Yui',
-    color: '#5bcaff',
+    color: '#c28cf0',
   },
 });
 
 monogatari.script({
   'Start': [
-    'show scene classroom',
-    'y There is a letter on my desk.',
+    'show scene afternoon',
+    'y There is a letter in my bag.',
     'show message Letter',
     'y I should call her more often.',
     'end',
@@ -85,31 +85,42 @@ monogatari.script({
 });
 ```
 
-Put `classroom.svg` in `assets/scenes/`. After Yui's first line, the next click opens the letter. Clicking **Close** closes it, and Yui's second line shows.
+Put `afternoon.jpg` in `assets/scenes/`. After Yui's first line, the next click opens the letter. Clicking **Close** closes it, and Yui's second line shows.
 
 ## Change the button's label
 
-`actionString` is looked up in the game's translations, so the button follows the player's language. Monogatari's own keys work as they are (`'Close'`, `'OK'`, `'Back'`, `'Confirm'`…). For a label of your own, add a key to the translations, then use the key:
+Write the label itself:
+
+```js
+monogatari.action('Message').messages({
+  'Letter': {
+    title: 'A Letter From Home',
+    subtitle: 'From Mom',
+    body: 'Hope you are doing well. Come visit soon.<br><br>Love, Mom',
+    actionString: 'Fold the letter',
+  },
+});
+```
+
+The button reads **Fold the letter**.
+
+In a game in several languages, use the key of a translation instead, so the button follows the player's language, also when they change it while the message is open. Monogatari's own keys work as they are (`'Close'`, `'OK'`, `'Back'`, `'Cancel'`…). For a label of your own, add a key to the translations of each language, then use the key:
 
 ```js
 monogatari.translation('English', {
   'CloseLetter': 'Fold the letter',
 });
 
-monogatari.action('Message').messages({
-  'Letter': {
-    title: 'A Letter From Home',
-    subtitle: 'From Mom',
-    body: 'Hope you are doing well. Come visit soon.<br><br>Love, Mom',
-    actionString: 'CloseLetter',
-  },
+monogatari.translation('Español', {
+  'CloseLetter': 'Doblar la carta',
 });
 ```
 
-The button reads **Fold the letter**. A game in several languages adds the key to each language it has; see [Translating your game](../guides/translating-your-game.md).
+```js
+actionString: 'CloseLetter',
+```
 
-> [!WARNING]
-> Writing the label itself, as in `actionString: 'Fold the letter'`, doesn't work: the button reads **undefined**, and while you develop an error dialog says *Translation for string "Fold the letter" could not be found*.
+A label that is a key in English but not in the player's language shows in English. See [Translating your game](../guides/translating-your-game.md). Before 2.9.0, only keys worked: a label written as text showed **undefined**.
 
 ## Style one message
 
@@ -149,7 +160,7 @@ Showing a name that was never registered fails: see [What the debug module repor
 | Dialog title | When | What to do |
 | --- | --- | --- |
 | `The message "<name>" was not found` | No message is registered under that name. The dialog lists the registered ones under *You may have meant*. | Fix the name (it's case-sensitive), or register the message. |
-| `Translation for string "<text>" could not be found` | The message's `actionString` isn't a translation key. The button reads **undefined**. | Use a translation key: see [Change the button's label](#change-the-buttons-label). |
+| `Translation for string "<key>" could not be found` | The message's `actionString` is a key English has, but the player's language doesn't. The button shows the English text. | Add the key to that language with `monogatari.translation()`: see [Change the button's label](#change-the-buttons-label). |
 
 ## Related pages
 

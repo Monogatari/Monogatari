@@ -1,14 +1,13 @@
+import { ActionApplyResult, ActionRevertResult } from '../lib/types';
 import Action from './../lib/Action';
 import { FancyError } from './../lib/FancyError';
-import { ActionApplyResult, ActionRevertResult } from '../lib/types';
-
 
 export class Message extends Action {
   static override id = 'Message';
   static override blocking = false;
 
   static _configuration: any = {
-    messages: {}
+    messages: {},
   };
 
   static override async bind(): Promise<void> {
@@ -21,7 +20,7 @@ export class Message extends Action {
     });
   }
 
-  static override async shouldProceed(_options?: { userInitiated?: boolean; skip?: boolean; autoPlay?: boolean; }): Promise<void> {
+  static override async shouldProceed(_options?: { userInitiated?: boolean; skip?: boolean; autoPlay?: boolean }): Promise<void> {
     if (Message.blocking) {
       throw new Error('Message waiting for dismissal');
     }
@@ -66,13 +65,14 @@ export class Message extends Action {
         this.message.subtitle = this.message.Subtitle;
         this.message.body = this.message.Message;
       }
+
       return Promise.resolve();
     } else {
       FancyError.show('action:message:not_found', {
         id: this.id,
         availableMessages: Object.keys(Message.messages()),
         label: this.engine.state('label'),
-        step: this.engine.state('step')
+        step: this.engine.state('step'),
       });
     }
 
@@ -86,25 +86,25 @@ export class Message extends Action {
 
     if (typeof this.message.title === 'string') {
       (element as any).setProps({
-        title: this.engine.replaceVariables(this.message.title)
+        title: this.engine.replaceVariables(this.message.title, { escapeValues: true }),
       });
     }
 
     if (typeof this.message.subtitle === 'string') {
       (element as any).setProps({
-        subtitle: this.engine.replaceVariables(this.message.subtitle)
+        subtitle: this.engine.replaceVariables(this.message.subtitle, { escapeValues: true }),
       });
     }
 
     if (typeof this.message.body === 'string') {
       (element as any).setProps({
-        body: this.engine.replaceVariables(this.message.body)
+        body: this.engine.replaceVariables(this.message.body, { escapeValues: true }),
       });
     }
 
     if (typeof this.message.actionString === 'string') {
       (element as any).setProps({
-        actionString: this.engine.replaceVariables(this.message.actionString)
+        actionString: this.engine.replaceVariables(this.message.actionString, { escapeValues: true }),
       });
     }
 
@@ -119,9 +119,11 @@ export class Message extends Action {
 
   override async revert(): Promise<void> {
     const messageModal = this.engine.component('message-modal') as { instances?: () => { remove: () => void } } | undefined;
+
     if (messageModal?.instances) {
       messageModal.instances().remove();
     }
+
     return this.apply();
   }
 

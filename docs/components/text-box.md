@@ -8,21 +8,21 @@ description: The box at the bottom of the game screen that shows who's speaking 
 
 The text box is where the story is read: the speaker's name, their side image when they have one, and the line itself, typed out letter by letter by the [Type Writer](type-writer.md) inside it. It has two modes. In ADV mode (the default) it's a band at the bottom of the screen with one line at a time. In NVL mode it covers the whole game screen and keeps adding lines below each other, like the page of a book.
 
-![The text box: Yui's side image on the left, her name in blue and the line "Look, my face is in the text box."|The text box with a side image](../assets/components/text-box.webp)
+![The text box: Yui's side image on the left, her name in purple and the line "Look, my face is in the text box."|The text box with a side image](../assets/components/text-box.webp)
 
 | | |
 | --- | --- |
 | Tag | `<text-box>` |
 | Where it lives | In `index.html`, inside `<game-screen>` (the starter game has it) |
 | Built on | `Component` |
-| Source | [`src/components/text-box/`](https://github.com/Monogatari/Monogatari/tree/v2.8.1/src/components/text-box) |
+| Source | [`src/components/text-box/`](https://github.com/Monogatari/Monogatari/tree/v2.9.0/src/components/text-box) |
 
 ## What fills it
 
 Every dialog line of your script goes through the text box ([Dialogs](../script-actions/dialogs.md) covers the syntax):
 
 - **A character's line** (`'y Hi!'`) shows the character's `name` in their `color`, or in `--character-name-color` (white) when they have none.
-- **A side image** appears when the line names an expression (`'y:happy Hi!'`) that the character declares in `expressions`, or when the character has a `default_expression`.
+- **A side image** appears when the line names an expression (`'y:happy Hi!'`) that the character declares in `expressions`, or when the character has a `default_expression`. The side images in these screenshots are Yui's, by Queen BeeBee: [`monogatari-characters-v2.9.0.zip`](https://storage.monogatari.io/releases/monogatari-characters-v2.9.0.zip) has one for each of Yui's and Mio's 16 expressions, in each character's `expressions` folder, under [their terms](../help/faq.md#can-i-use-yui-mio-and-the-tutorials-backgrounds-in-my-game).
 - **A narrator's line** (any line that doesn't start with a character's id) has no name.
 - **An `nvl` line**, or a line of a character with `nvl: true`, switches the box to NVL mode.
 - **A `centered` line** hides the text box and shows a [Centered Dialog](centered-dialog.md) instead.
@@ -58,9 +58,15 @@ Every dialog line of your script goes through the text box ([Dialogs](../script-
 
 ### Classes from your script
 
-The text box loses its classes on every line, and gets the classes the line asks for: everything after a second `:` in the line's first word, separated by `|`. `'y:happy:big|shaky Hi!'` adds `big` and `shaky`. Your game's CSS decides what they do. The engine's stylesheet has one ready: `rtl` moves the side image to the right and right-aligns the name. (It also has rules for `side-image--non-independent` and `side-image--unconstrained`, but in 2.8.1 they set what the box already has, so they change nothing.)
+The text box loses its classes on every line, and gets the classes the line asks for: everything after a second `:` in the line's first word, separated by `|`. `'y:happy:big|shaky Hi!'` adds `big` and `shaky`. Your game's CSS decides what they do. The engine's stylesheet has three ready:
 
-![The text box with the rtl class: Yui's side image and name on the right, the line on the left|'y:happy:rtl The rtl class puts it on the other side.'](../assets/components/text-box-rtl.webp)
+| Class | What it does |
+| --- | --- |
+| `rtl` | Moves the side image to the right, and puts the name and the line on the right too. In a game in a language written from right to left, the box is already laid out that way, and the class changes nothing. |
+| `side-image--non-independent` | Keeps the side image beside the text only, and lets the name run across the top of the box. By default the side image takes the full height of the box and the name starts above the text. |
+| `side-image--unconstrained` | Gives the name and the text half of the box each, with the name at the bottom of its half. |
+
+![The text box with the rtl class: Yui's side image, her name and the line on the right|'y:happy:rtl The rtl class puts it on the other side.'](../assets/components/text-box-rtl.webp)
 
 ### NVL mode
 
@@ -70,8 +76,8 @@ In NVL mode each line is added below the previous one:
 
 ```html
 <type-writer data-ui="say" data-content="dialog">
-  <div data-spoke="_narrator" class="unnamed"><type-writer>The hallway was quiet.</type-writer></div>
-  <div data-spoke="y" class="named"><span style="color: #5bcaff;">Yui: </span><type-writer>Wait for me!</type-writer></div>
+  <div data-spoke="_narrator" class="unnamed"><type-writer>The path was quiet.</type-writer></div>
+  <div data-spoke="y" class="named"><span style="color: #c28cf0;">Yui: </span><type-writer>Wait for me!</type-writer></div>
 </type-writer>
 ```
 

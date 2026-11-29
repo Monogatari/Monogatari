@@ -15,8 +15,8 @@ This packages the [Location action](actions/going-back-and-saving.md#keep-what-i
 ```js
 /* global Monogatari, monogatari */
 
-// Location badge for Monogatari 2.8.1
-// 'location The old library' shows a badge with the place's name,
+// Location badge for Monogatari 2.9.0
+// 'location Palacio de Bellas Artes' shows a badge with the place's name,
 // 'location' on its own takes it away.
 {
   class ShowLocation extends Monogatari.Action {
@@ -68,7 +68,7 @@ The script must come after `engine/core/monogatari.js`, which defines `Monogatar
 - **Use the engine's names, not your own globals.** Reach the engine as `monogatari` and the base classes as `Monogatari.Action` and `Monogatari.Component`, which every game has.
 - **Don't declare names the browser already has.** `Location`, `Image` and `Text` are names every page already has (`window.Location` and the others). Inside a block your class can't clash with a game's, but it hides the browser's own for the rest of the block.
 - **Give English strings for your interface.** Call `monogatari.translation('English', { … })` for the keys your components use, so the game works before its author translates them. See [Translating the Interface](translations.md).
-- **Say which version you wrote it for.** Extensions use the engine's methods and its markup, which can change between versions. `monogatari.version` is `'2.8.1'` in this version of Monogatari.
+- **Say which version you wrote it for.** Extensions use the engine's methods and its markup, which can change between versions. `monogatari.version` is `'2.9.0'` in this version of Monogatari.
 - **Document it for the person writing the script**: the statements and what each word does, the variables it reads from `js/storage.js`, the CSS classes to restyle it, the string keys to translate.
 
 ## Related

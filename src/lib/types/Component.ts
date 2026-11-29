@@ -1,7 +1,8 @@
 import type { DOM } from '@aegis-framework/artemis';
 import type { Component as PandoraComponent } from '@aegis-framework/pandora';
+
 import type Monogatari from '../../monogatari';
-import type { Configuration } from './index';
+import type { Configuration, SaveSlot } from './index';
 import type { VisualNovelEngine } from './Monogatari';
 
 /**
@@ -35,6 +36,7 @@ export interface StaticComponent extends PandoraComponentClass {
 
   /**
    * Priority level for component initialization order.
+   * @deprecated Never read: components are set up in the order they were registered.
    */
   _priority: number;
 
@@ -48,9 +50,10 @@ export interface StaticComponent extends PandoraComponentClass {
   /**
    * Access or update the component's configuration object.
    * @param object - Object to merge with config, string key to access, or null for entire config
+   * @param value - With a string key, the value to set it to
    * @returns The configuration or a specific property value
    */
-  configuration: (object?: string | Configuration | null) => Configuration | unknown;
+  configuration: (object?: string | Configuration | null, value?: unknown) => Configuration | unknown;
 
   // ===== DOM Queries =====
 
@@ -61,9 +64,9 @@ export interface StaticComponent extends PandoraComponentClass {
   all: () => DOM;
 
   /**
-   * Get a specific instance by ID.
+   * Get the elements of this component whose data-instance attribute is the given ID.
    * @param id - The instance ID to find
-   * @returns DOM element matching the ID
+   * @returns DOM elements matching the ID
    */
   get: (id: string) => DOM;
 
@@ -110,9 +113,10 @@ export interface StaticComponent extends PandoraComponentClass {
   onLoad: () => Promise<void>;
 
   /**
-   * Called when a game is saved.
+   * Called after a game is saved, once the slot has been written.
+   * @param slot - The slot that has just been saved: its storage key and value
    */
-  onSave: () => Promise<void>;
+  onSave: (slot?: SaveSlot) => Promise<void>;
 
   /**
    * Reset all instances of this component. Called when a game ends or before a new game loads.
