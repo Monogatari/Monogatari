@@ -1,64 +1,86 @@
 ---
 title: Gallery
-order: 25
-description: An Image Gallery of images for your players to unlock
+order: 10
+description: Unlock images in the player's gallery screen, or lock them again.
 ---
-
 
 # Gallery
 
-New to Monogatari v2 is an Image Gallery feature. With it you can create a gallery of images that your players can unlock by going through the game and seeing all the images, like you will find in many visual novels.
+The gallery is a screen of images, such as illustrations from key scenes, that players unlock by reaching points of the story. Locked images show a padlock; unlocked ones show the picture, which the player can open full size. `gallery unlock` unlocks an image, and `gallery lock` locks it again.
 
-**Action ID**: `Gallery`
+## Syntax
 
-**Reversible**: Yes
+```js
+'gallery unlock <image>'
+'gallery lock <image>'
+```
 
-**Requires User Interaction**: No
+| Part | Type | What it does |
+| --- | --- | --- |
+| `unlock` or `lock` | word | Whether to unlock the image or lock it again. |
+| `<image>` | text | The image's name, as declared with `monogatari.assets('gallery', { … })`. |
 
-## Creating the Gallery
+## Add images to the gallery
 
-By default, the Image Gallery doesn't appear, since it would be pretty disappointing to your players to see a Gallery button on the main menu and have nothing inside of it.
+Declare the gallery's images in `js/script.js`, and put the files in `assets/gallery/`:
 
-![Monogatari&apos;s Default Main Menu with no Gallery](../assets/image-3.png)
-
-This is easily fixed by simply declaring some images! First you put some images in the Gallery folder. If you don't already have a Gallery folder because you previously updated the Engine Folder from an earlier version of Monogatari v2, then you may create a new one.
-
-![The &quot;gallery&quot; folder is located inside of your &quot;assets&quot; folder in your game&apos;s directory.](../assets/image-14-1.png)
-
-Once you have an image or images in the gallery folder, you'll declare them in `script.js` .
-
-```javascript
-monogatari.assets ('gallery', {
-    'someImage': 'happy-shine.png'
+```js
+monogatari.assets('gallery', {
+  'rooftop-sunset': 'rooftop-sunset.png',
+  'first-meeting': 'first-meeting.png',
 });
 ```
 
-Once that's done, you'll see that a new option has appeared on the Main Screen of your game.
+Once at least one gallery image is declared, a **Gallery** button appears in the main menu. Without any, there's no gallery screen at all, and gallery statements do nothing. Every image starts locked, in the order you declared them.
 
-![Monogatari&apos;s Default Main Menu with the Gallery option available.](../assets/image-8.png)
+## Unlock an image
 
-## Unlocking Gallery Images
+```js
+monogatari.characters({
+  'y': { name: 'Yui', color: '#5bcaff' },
+});
 
-By default, on a fresh new game, all gallery images are locked, as these are rewards for the player for having completed parts of the game and met certain conditions.
-
-![The default Gallery screen with one image, with that one image being locked.](../assets/image-1.png)
-
-In order for the player to see this locked image, the player must reach a part of the script that enables it. To make this possible for your player, you'll include `"gallery unlock"` in your game script.
-
-```javascript
-"y You've unlocked the gallery image",
-"gallery unlock someImage", //unlocks the image
-"y Great job!"
+monogatari.script({
+  'Start': [
+    'y Look at the sunset from up here.',
+    'gallery unlock rooftop-sunset',
+    'y Let\'s remember this.',
+    'end',
+  ],
+});
 ```
 
-Once the player crosses over this line in the script, it will unlock the gallery image!
+When the story reaches the second line, `rooftop-sunset` is unlocked. The player sees it the next time they open the gallery from the main menu.
 
-![The default Gallery screen with one image, with that one image being Unlocked.](../assets/image-10-1.png)
+`'gallery lock rooftop-sunset'` locks it again, for example in a story that takes something away from the player.
 
-Monogatari gallery unlocks are not dependent on any save files, so if you, for whatever reason, want to lock the player out of being able to see any of the gallery images for any reason, like as part of, for instance, a story event that master resets the game, which includes losing the gallery, you may re-lock images by writing `"gallery lock someImage"` in your script.
+## Unlocks outlast the game
 
-```javascript
-"y This will lock the image away so that you can't see it anymore.",
-"gallery lock someImage",
-"y Goodbye, Protagonist-sama. I'll never forget you."
-```
+Unlocked images aren't part of a save. The engine keeps the list in the game's storage in the browser, next to the saves, so:
+
+- `end` and starting a new game don't lock them;
+- loading an older save doesn't lock them;
+- clearing the browser's data for the game locks them all.
+
+Unlocking an image that's already unlocked does no harm. A name that isn't declared is added to the list, but no image shows for it.
+
+## How it advances
+
+The game moves on to the next statement at once.
+
+## Going back
+
+`gallery` isn't a statement the player stops at. Going back over `gallery unlock` locks the image again, and going back over `gallery lock` unlocks it.
+
+> [!NOTE]
+> In 2.8.1, going back over a `gallery unlock` locks the image even if it was already unlocked before, for example by an earlier playthrough or an earlier statement. The next time the player passes the statement, it's unlocked again.
+
+## What the debug module reports
+
+`gallery` has no error dialogs of its own.
+
+## Related pages
+
+- [Gallery screen component](../components/gallery-screen.md): the screen and how to style it.
+- [Main menu component](../components/main-menu.md): where the Gallery button appears.
+- [Saving and loading](../guides/saving-and-loading.md): what saves keep.

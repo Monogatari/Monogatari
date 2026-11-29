@@ -1,159 +1,100 @@
 ---
 title: Load Screen
-order: 76
-description: The in-game load screen listing manual saves and, when enabled, auto-saves for the player to resume.
+order: 21
+description: The screen that lists the player's saves, and their autosaves when autosave is on, and loads the one they click.
 ---
 
 # Load Screen
 
-## Description
+The load screen lists every save, each with its picture, name and date. Clicking one loads it: the game returns to the moment it was saved. When your game saves automatically, the autosaves have their own list below.
 
-```markup
-<load-screen></load-screen>
-```
+![The load screen: the title Load, the heading Saved Games and two saves with their pictures, names and dates|The load screen with two saves](../assets/components/load-screen.webp)
 
-The load-screen component lets the player resume a previously saved game. It renders a list of the player's manual saves and, when auto-saving is enabled, a second list of auto-saves. Clicking a slot loads that game and continues play from where it was saved.
+| | |
+| --- | --- |
+| Tag | `<load-screen>` |
+| Where it lives | In `index.html`, inside `<visual-novel>` (the starter game has it) |
+| Built on | `ScreenComponent` |
+| Screen name | `load` |
+| Source | [`src/components/load-screen/`](https://github.com/Monogatari/Monogatari/tree/v2.8.1/src/components/load-screen) |
 
-![The default load screen|The load screen, with its "Saved Games" and (when auto-save is on) "Auto Saved Games" slot lists.](../assets/load-screen.png)
+## When it opens
 
-**Source Code**: [https://github.com/Monogatari/Monogatari/tree/develop/src/components/load-screen](https://github.com/Monogatari/Monogatari/tree/develop/src/components/load-screen)
+The main menu's **Load** button, the quick menu's **Load** button, <kbd>Shift</kbd> + <kbd>L</kbd> while playing, and `monogatari.showScreen('load')`.
 
-## Usage
+## What the player can do on it
 
-The load-screen is a screen component, so it is shown like any other screen:
+- **Load a save**: clicking a slot loads it. The engine clears the current game, restores the saved one (scene, characters, music, variables), shows the game screen and runs the statement the save was made on.
+- **Delete a save**: the delete button (×) in a slot's corner asks first, in an [Alert Modal](alert-modal.md).
+- **Leave**: the back button returns to where the player came from, the main menu or the game.
 
-```javascript
-// Open the load screen
-monogatari.showScreen('load');
-```
+With no saves, the list reads "No saved games".
 
-While a game is playing, the keyboard shortcut `Shift + L` opens the load screen.
+## Autosaves
 
-## Structure
+When the `AutoSave` setting is a number above `0`, the engine saves the game by itself every that many minutes while it's being played, and the load screen adds a second list, **Auto Saved Games**. Autosaves take turns in a fixed number of slots, the `Slots` setting (`10` in the starter game): `AutoSave_1`, `AutoSave_2`, and so on, then back to the first. Their names are the date and time in a machine format (like `2026-11-28T12:50:41.471-06:00`). The starter game has `'AutoSave': 0`, so it has no autosave list.
 
-The load-screen renders the following structure:
+![The load screen with "No saved games" under Saved Games, and one save under Auto Saved Games whose name is a long date and time|With AutoSave on and one autosave](../assets/components/load-screen-autosave.webp)
+
+## Markup
 
 ```html
-<load-screen data-component="load-screen" data-screen="load">
-    <button class="top left" data-action="back"><span class="fas fa-arrow-left"></span></button>
-    <h2 data-string="Load">Load</h2>
-    <div data-ui="saveSlots">
-        <h3 data-string="LoadSlots">Saved Games</h3>
-        <div data-ui="slots">
-            <slot-container label="Save" type="load"></slot-container>
-        </div>
+<load-screen data-screen="load" class="animated active">
+  <button class="top left" data-action="back"><span class="fas fa-arrow-left"></span></button>
+  <h2 data-string="Load">Load</h2>
+  <div data-ui="saveSlots">
+    <h3 data-string="LoadSlots">Saved Games</h3>
+    <div data-ui="slots">
+      <slot-container label="Save" type="load"></slot-container>
     </div>
-    <!-- Only rendered when auto-save is enabled -->
-    <div data-ui="autoSaveSlots">
-        <h3 data-string="LoadAutoSaveSlots">Auto Saved Games</h3>
-        <div data-ui="slots" data-content="slots">
-            <slot-container label="AutoSave" type="load"></slot-container>
-        </div>
+  </div>
+  <div data-ui="autoSaveSlots">
+    <h3 data-string="LoadAutoSaveSlots">Auto Saved Games</h3>
+    <div data-ui="slots" data-content="slots">
+      <slot-container label="AutoSave" type="load"></slot-container>
     </div>
+  </div>
 </load-screen>
 ```
 
-The two `<slot-container>` elements are rendered in `load` mode. Their `label` attributes come from the [`SaveLabel`](../configuration-options/game-configuration/saving.md) (default `Save`) and [`AutoSaveLabel`](../configuration-options/game-configuration/saving.md) (default `AutoSave`) settings. The `data-screen="load"` attribute and the `active` class are managed automatically by the base screen component.
+The `autoSaveSlots` part is there only when `AutoSave` is on.
 
-> [!NOTE]
-> The auto-saved section is only rendered when the [`AutoSave`](../configuration-options/game-configuration/saving.md) setting is a number greater than `0` (its value is the interval in minutes). When auto-save is disabled, the entire `autoSaveSlots` block is omitted.
+| Hook | What it is |
+| --- | --- |
+| `[data-ui="saveSlots"]` | The saves' heading and list. |
+| `[data-ui="autoSaveSlots"]` | The autosaves' heading and list. |
+| `slot-container` | Each list ([Slot Container](slot-container.md)), with `type="load"` and the `SaveLabel` or `AutoSaveLabel` setting as `label`. |
 
-## State
+## Properties and attributes
 
-The load-screen inherits its state from the base screen component.
+| Name | Type | Default | What it does |
+| --- | --- | --- | --- |
+| `open` (state) | `boolean` | `false` | Whether the screen is shown. |
 
-| Property | Type | Default | Description |
-| :--- | :--- | :--- | :--- |
-| `open` | `boolean` | `false` | Whether the screen is currently open. When `true`, the `active` class is added to the element. |
+## Events
 
-## Slot Lists
+None of its own. Loading triggers the engine's `willLoadGame` event ([Events](../engine-api/events.md)).
 
-The load-screen does not list slots itself; it delegates to the [`slot-container`](save-slot.md) component, one per list:
+## Style it
 
-| List | Heading string | slot-container label |
-| :--- | :--- | :--- |
-| Saved Games | `LoadSlots` | `SaveLabel` setting (default `Save`) |
-| Auto Saved Games | `LoadAutoSaveSlots` | `AutoSaveLabel` setting (default `AutoSave`) |
-
-Each slot in those containers is a [Save Slot](save-slot.md). When a container has no saves to show, it displays the `NoSavedGames` message instead of slots.
-
-## Loading Flow
-
-Because both containers are created with `type="load"`, clicking a slot loads it. The slot-container loads the chosen save and then resumes play from the saved position. Clicking a slot's delete button removes that save instead of loading it.
-
-> [!TIP]
-> The save/load flow itself lives in the [slot-container](save-slot.md) component. The load-screen's job is to render the headings and the two `load`-mode containers; the click-to-load and delete handling come from the container.
-
-## Localization
-
-The screen uses `data-string` attributes for translatable text:
-
-| String Key | Default | Description |
-| :--- | :--- | :--- |
-| `Load` | "Load" | Screen title |
-| `LoadSlots` | "Saved Games" | Heading for the manual saves list |
-| `LoadAutoSaveSlots` | "Auto Saved Games" | Heading for the auto-saves list |
-
-## Styling
-
-The load-screen can be styled with CSS against its real selectors:
+The headings have `2rem` of space above and below. The slots wrap onto as many rows as they need, centered ([Save Slot](save-slot.md) has their styles). In your game's `style/main.css`:
 
 ```css
-/* The screen itself */
-load-screen {
-    /* Your styles */
-}
-
-/* Only when the screen is open */
-load-screen.active {
-    /* Visible state */
-}
-
-/* Manual saves section */
-load-screen [data-ui="saveSlots"] {
-    /* Layout for the manual saves list */
-}
-
-/* Auto-saves section */
 load-screen [data-ui="autoSaveSlots"] {
-    /* Layout for the auto-saves list */
+  border-top: 1px solid rgba(0, 0, 0, 0.15);
+}
+
+load-screen h3 {
+  font-size: 1.5rem;
 }
 ```
 
-## Customizing
+## Replace or extend it
 
-### Restyle the lists
+The words come from translation strings (`Load`, `LoadSlots`, `LoadAutoSaveSlots`, `NoSavedGames`). To draw the screen differently, subclass it or give it a template (see [Components](README.md#change-or-replace-a-component)); keep a `<slot-container type="load">` for each list, with the right `label`.
 
-The two lists live in `data-ui="saveSlots"` and `data-ui="autoSaveSlots"`, each wrapping a `data-ui="slots"` row that holds a `<slot-container>`. Target those to lay out or restyle the screen:
+## Related pages
 
-```css
-/* Manual saves section */
-load-screen [data-ui="saveSlots"] {
-    /* Your styles */
-}
-
-/* Auto-saves section */
-load-screen [data-ui="autoSaveSlots"] {
-    /* Your styles */
-}
-
-/* The row that holds the slots */
-load-screen [data-ui="slots"] {
-    display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(12rem, 1fr));
-    gap: 1rem;
-}
-```
-
-To restyle the slots themselves, see [Save Slot](save-slot.md) — the load-screen only renders the headings and the two `load`-mode containers.
-
-### Change the structure
-
-To change the markup (for example to drop the headings or reorder the lists), override it with the [`template()`](../building-blocks/components/built-in-functions.md#get-or-modify-the-html-structure) function. Keep the `<slot-container … type="load">` elements so the slots are still listed and clicking one still loads it.
-
-## Related
-
-- [Save Slot](save-slot.md) - The individual slot markup and the slot list container
-- [Save Screen](save-screen.md) - Where players create new saves
-- [Saving](../configuration-options/game-configuration/saving.md) - Save labels, auto-save interval, and screenshots configuration
-- [Settings Screen](settings-screen.md) - The in-game options panel
+- [Save Screen](save-screen.md): where saves are made.
+- [Slot Container](slot-container.md) and [Save Slot](save-slot.md): the lists and their slots.
+- [Saving and loading](../guides/saving-and-loading.md): autosave and the other save settings.

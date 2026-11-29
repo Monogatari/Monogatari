@@ -1,232 +1,130 @@
 ---
 title: Show Background
-order: 43
-description: Show a background without removing any game elements.
+order: 28
+description: Change the background, to an image, a color or a gradient, and keep the characters, images and text on screen.
 ---
-
 
 # Show Background
 
-## Description
+`show background` changes the background and leaves everything else where it is: the characters, the images, the line in the text box. Use it for a change in the same place: the lights go out, the sky turns red, a flashback starts. To move to another place and clear the stage, use [`show scene`](show-scene.md).
 
-```text
-'show background <resource> [with [animations] [classes] [properties]]'
+![Yui standing in front of a plain dark blue background, with her line in the text box|show background #1b1b2f with fadeIn, after the classroom scene: Yui stays](../assets/script-actions/show-background-color.webp)
+
+## Syntax
+
+```js
+'show background <background> [with <animation>] [<classes>…] [duration <time>]'
 ```
 
-The `show background` action will change the background without removing any game elements \(as opposed to the [scene action](show-scene.md)\).
+| Part | Type | Default | What it does |
+| --- | --- | --- | --- |
+| `<background>` | text | (required) | The name of a scene declared with `monogatari.assets('scenes', { … })`, or a CSS color or background value: see [Colors and gradients](#colors-and-gradients). |
+| `with <animation>` | word | none | An animation to show the background with, such as `fadeIn`. See [Animations](#animations). |
+| `<classes>` | words | none | Other words are added as CSS classes to the background element. |
+| `duration <time>` | CSS time | `1s` | How long the animation lasts, with its unit: `duration 3s`, `duration 500ms`. |
 
-This action uses the assets from the scene action so they still need to be declared as scene assets.
+Backgrounds use the scenes you declare for `show scene`: declare them with `monogatari.assets('scenes', { … })` and put the files in `assets/scenes/`.
 
-**Action ID**: `Show::Background`
+## Turn the lights off
 
-**Reversible**: Yes
+```js
+monogatari.assets('scenes', {
+  'classroom': 'classroom.svg',
+});
 
-**Requires User Interaction**: No
+monogatari.characters({
+  'y': {
+    name: 'Yui',
+    color: '#5bcaff',
+    directory: 'yui',
+    sprites: {
+      normal: 'normal.png',
+    },
+  },
+});
 
-## Parameters
-
-<table>
-  <thead>
-    <tr>
-      <th style="text-align:left">Name</th>
-      <th style="text-align:left">Type</th>
-      <th style="text-align:left">Description</th>
-    </tr>
-  </thead>
-  <tbody>
-    <tr>
-      <td style="text-align:left">resource</td>
-      <td style="text-align:left"><code>string</code>
-      </td>
-      <td style="text-align:left">
-        <p>The resource to use as the background. This resource may be one of the
-          following:</p>
-        <ul>
-          <li><em>Asset ID</em>: The ID of a scene asset previously defined.</li>
-          <li><em>CSS Property</em>: Any valid non-spaced value for the <a href="https://developer.mozilla.org/en-US/docs/Web/CSS/background">background CSS property</a>.</li>
-        </ul>
-      </td>
-    </tr>
-    <tr>
-      <td style="text-align:left">animations</td>
-      <td style="text-align:left"><code>string</code>
-      </td>
-      <td style="text-align:left">Optional. A list of comma separated animation names with which the background
-        will be shown.</td>
-    </tr>
-    <tr>
-      <td style="text-align:left">classes</td>
-      <td style="text-align:left"><code>string</code>
-      </td>
-      <td style="text-align:left">Optional. A list of comma separated CSS class names that will be added
-        to the background element. You can create custom classes on your CSS and
-        add them to your background dynamically using this list.</td>
-    </tr>
-    <tr>
-      <td style="text-align:left">properties</td>
-      <td style="text-align:left"><code>string</code>
-      </td>
-      <td style="text-align:left">Optional. A list of comma separated properties with their respective value.</td>
-    </tr>
-  </tbody>
-</table>
-
-### Properties
-
-The following is a comprehensive list of the properties available for you to modify certain behaviors of the background action.
-
-| Property Name | Type | Description |
-| :--- | :--- | :--- |
-| duration | `string` | The duration for the animations used.  The value for this property must be a non-spaced valid value for the [`animation-duration`](https://developer.mozilla.org/en-US/docs/Web/CSS/animation-duration) CSS property. |
-
-## Examples
-
-### Using an image as the background
-
-If you want to use an image for the background, remember you first have to declare your image assets and place all your files under the `assets/scenes/` directory.
-
-**Script:**
-
-```javascript
-monogatari.script ({
-    'Start': [
-        'show background mountain',
-        'end'
-    ]
+monogatari.script({
+  'Start': [
+    'show scene classroom',
+    'show character y normal',
+    'y The lights went out...',
+    'show background #1b1b2f with fadeIn',
+    'y I can still see you, though.',
+    'show background classroom with fadeIn',
+    'y And they\'re back.',
+    'end',
+  ],
 });
 ```
 
-**Scene Assets:**
+Put `classroom.svg` in `assets/scenes/` and `normal.png` in `assets/characters/yui/`. The background fades to a dark blue and back, and Yui stays on the stage the whole time.
 
-```javascript
-monogatari.assets ('scenes', {
-    'mountain': 'mountain.png',
-    'sea': 'sea.png'
-});
+## Colors and gradients
+
+A name that isn't a declared scene is used as a CSS value for the background:
+
+| You write | The background becomes | Examples |
+| --- | --- | --- |
+| A value starting with `#`, `rgb` or `hsl` | a color | `#1b1b2f`, `rgb(20, 20, 40)`, `hsl(240, 40%, 15%)` |
+| A single word, alone in the statement | a color | `black`, `white`, `teal` |
+| Anything else | an image value | `linear-gradient(to bottom, #3a3a6e, #f8cf8f)`, `url(assets/scenes/rooftop.svg)` |
+
+Values with spaces work: everything before `with` is the value.
+
+```js
+'show background linear-gradient(to bottom, #3a3a6e, #f8cf8f) with fadeIn'
 ```
 
-### Using CSS properties as the background
+> [!WARNING]
+> A color **name** only works alone: `'show background black'` shows black, but `'show background black with fadeIn'` shows no background at all (the screen behind is black, but `white` or `red` won't show). With an animation or any other word, write the color as `#000000`, `rgb()` or `hsl()`.
 
-If you'll use CSS to set a custom background, you can use any valid non-spaced value for the [`background-image`](https://developer.mozilla.org/en-US/docs/Web/CSS/background) or [`background-color`](https://developer.mozilla.org/en-US/docs/Web/CSS/background-color) CSS properties. Using CSS is perfect for when you want your background to be a **solid color**. Here are some valid statements:
+The starter game opens with `'show scene #f7f6f6 with fadeIn'`, a light gray.
 
-```javascript
-monogatari.script ({
-    'Start': [
-        'show background #fff',
-        'show background rgb(0, 0, 0)',
-        'show background url("assets/scenes/mountain.png")',
-        'end'
-    ]
-});
+## Animations
+
+Monogatari includes the [animate.css](https://animate.style/) 4 animations. Write the animation's name after `with`, without the `animate__` prefix that site shows: `fadeIn`, `fadeInUp`, `zoomIn`, `slideInLeft`, `flash`, `pulse`…
+
+```js
+'show background rooftop with fadeIn duration 3s'
 ```
 
-You can also use CSS gradients for backgrounds.
+The animation plays once, when the background changes. It lasts one second, or what `duration` says. Players whose device asks for reduced motion see the change without the animation.
 
-```javascript
-monogatari.script ({
-    'Start': [
-        "We're about to show a linear gradient.",
-        "show background linear-gradient(to right, red, yellow)",
-        "Isn't that lovely?",
-        "end"
-    ]
-});
+Any other word after the background is added as a class to the background element (`<div data-ui="background">` in the game screen), so you can style it in `style/main.css`:
+
+```js
+'show background classroom with blurred'
 ```
-
-### Using Animations
-
-Monogatari comes with some built-in animations ready for you to use, you can see the list of animations and visualize them [here](https://daneden.github.io/animate.css/). Using animations is as simple as indicating their name!
-
-**Script:**
-
-```javascript
-monogatari.script ({
-    'Start': [
-        'show background sea with fadeIn',
-        'end'
-    ]
-});
-```
-
-**Scene Assets:**
-
-```javascript
-monogatari.assets ('scenes', {
-    'mountain': 'mountain.png',
-    'sea': 'sea.png'
-});
-```
-
-#### **Modifying an animation duration**
-
-The following will set the background to a solid color using a CSS value and modify the duration of the _fadeIn_ animation to 20 seconds.
-
-```javascript
-monogatari.script ({
-    'Start': [
-        'show background #424242 with fadeIn duration 20s',
-        'end'
-    ]
-});
-```
-
-#### **Creating a custom animation**
-
-You can also use CSS to create your own animations, you'll have to apply them to a CSS class and then use the show background statement as follows:
-
-For example, note the following CSS code creating a simple Ken Burn Animation:
-
-**Script:**
-
-```javascript
-monogatari.script ({
-    'Start': [
-        'show background mountain with ken-burn',
-        'end'
-    ]
-});
-```
-
-**Scene Assets:**
-
-```javascript
-monogatari.assets ('scenes', {
-    'mountain': 'mountain.png',
-    'sea': 'sea.png'
-});
-```
-
-**CSS:**
 
 ```css
-.ken-burn {
-    animation-name: ken-burns; /* Name of the animation to use */
-    animation-duration: 30s;
-    animation-iteration-count: infinite; /* 1 if it should only move once */
-    animation-timing-function: ease;
-    animation-fill-mode: forwards;
-    animation-delay: 0s;
-    -moz-transition: ease 1s all;
-    -o-transition: ease 1s all;
-    -webkit-transition: ease 1s all;
-    transition: ease 1s all;
-}
-
-@keyframes ken-burns {
-    0%    { 
-        transform: translateX(0); 
-    }
-    50%    {
-        transform: translateX(-500px);
-    }
-    100%  {
-        transform: translateX(0px); 
-    }
+[data-ui="background"].blurred {
+  filter: blur(4px);
 }
 ```
 
-## Related Actions
+Each `show background` (and each `show scene`) removes the classes of the background before it. See [Style and Design](../style-and-design/README.md) for more on styling a game.
 
-- [Show Scene](show-scene.md) - Change background and clear all elements
-- [Show Character](characters.md) - Display character sprites
-- [Show Image](show-image.md) - Display images
+## How it advances
+
+The background changes, and the game moves on to the next statement at once, without waiting for the animation to end.
+
+A name that isn't declared and isn't a valid CSS value leaves the background blank: no error dialog opens, and the game goes on.
+
+## Going back
+
+`show background` isn't a statement the player stops at. Going back past it brings back the background before it, with its animation.
+
+Going back past the first background of the game (the first `show background` or `show scene`) doesn't remove it: it stays on screen.
+
+A save remembers the background, and loading it shows it again.
+
+## What the debug module reports
+
+`show background` opens no error dialog.
+
+## Related pages
+
+- [Show Scene](show-scene.md): change the background and clear the stage.
+- [Show Image](show-image.md): pictures over the background.
+- [Show Video](show-video.md): a video as the background, with `show video <name> background`.
+- [Style and Design](../style-and-design/README.md): styling the game.

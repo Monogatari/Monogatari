@@ -1,160 +1,181 @@
 ---
 title: Functions
-order: 33
-description: Run JavaScript functions in your script
+order: 9
+description: Run your own JavaScript at a point of the story, and undo it when the player goes back.
 ---
-
 
 # Functions
 
-## Description
+A function in the script runs your own JavaScript when the story reaches it: change a variable, call something on the page, wait for something to finish. There are two forms. A plain function is the quickest to write. A `Function` object adds a `Revert` that undoes what the function did when the player goes back, which a plain function can't.
 
-Even though you can put more JavaScript code in the `main.js` file and do a lot of things there, sometimes we want to do something in some part of our game. This is why you can also put some JavaScript inside your game's script.
+[TOC]
 
-**Action ID**: `Function`
+## Syntax
 
-**Reversible**: Yes
-
-**Requires User Interaction**: No
-
-## Reversible Functions
-
-So far, we've been using normal JavaScript functions to achieve more functionality but one problem was that this functions were not reversible, meaning that the players were not able to go back over a function.
-
-Let's see what we mean by that, let's say you are building some kind of RPG elements in your game and thus your player has stats. Normally, those stats would be declared inside your storage variable like this:
-
-```javascript
-'use strict';
-// Persistent Storage Variable
-
-monogatari.storage ({
-    player: {
-        intelligence: 0,
-        ability: 0,
-        strength: 0
-    }
-});
-```
-
-Now, inside your script you would probably make some modifications of those stats depending on what the user does or how the story goes.
-
-```javascript
-monogatari.script({
-    // The game starts here.
-    'Start': [
-        'h Currently you have {{player.intelligence}} points of Intelligence but you seem far more intelligent, how about we add five points?',
-        function () {
-            this.storage ('player', { 
-                intelligence: this.storage ('player').intelligence + 5
-            });
-            return true;
-        },
-        'h There you have it, you now have {{player.intelligence}} points of Intelligence',
-        'end'
-    ]
-});
-```
-
-So, if we played this game, the first text would appear, then after we click for the next one, the function would be run adding 5 points to our intelligence stat and immediately would show the next text. If we wanted to go back to the first text it wouldn't be possible. This is mainly due to Monogatari not knowing what you are doing exactly in your function, if it were to allow you to go back, we could be getting infinite points just by going back and playing it again because there is no way to know what changed.
-
-To solve this problem and allow users to go back, Monoagatari v1.4 introduced reversible 'Function' objects, as with all the special script objects, these are defined in a JSON format, let's take a look at how the same situation as above would look like:
-
-```javascript
-monogatari.script({
-    // The game starts here.
-    'Start': [
-        'h Currently you have {{player.intelligence}} points of Intelligence but you seem far more intelligent, how about we add five points?',
-        {'Function':{
-            'Apply': function () {
-                this.storage ('player', { 
-                    intelligence: this.storage ('player').intelligence + 5
-                });
-                return true;
-            },
-
-            'Revert': function () {
-                this.storage ('player', { 
-                    intelligence: this.storage ('player').intelligence - 5
-                });
-            }   
-        }},
-        'h There you have it, you now have {{player.intelligence}} points of Intelligence',
-        'end'
-    ]
-});
-```
-
-As you can see, we replaced the function with a `'Function'` object which has 2 properties, an `'Apply'` function which will run when going over the game and the `'Revert'` function which will be run when going back. This now solves the previous problem we had since we are using `'Apply'` to add the 5 points and `'Revert'` to subtract them in case the player went back and thus makes possible for players to go back even when a function was run. Just as with common functions, you can use Promises and also control the flow of the game by returning `true` or `false` in the `'Apply'` function.
-
-> [!NOTE]
-> For backwards compatibility, `'Reverse'` is still supported as an alias for `'Revert'`, but using `'Revert'` is recommended for consistency with other Monogatari actions.
-
-## Normal Functions
-
-> [!WARNING]
-> Using normal JavaScript functions is not recommended because they can't be reverted and thus, players can't roll back their game on parts where functions are present which gives the impression that it's an error on the game rather than it being planned.
-
-To do it, you can actually using JavaScript functions. Yes, just like you would on any other JS file, you can use function syntax inside your script.
-
-To control the flow of your game, you can make the function return either true \(Will immediately execute the next statement.\) or false \(Will wait until the user clicks again.\) if it does not return one of those two, it will wait by default.
-
-Example:
-
-```javascript
-'Hi there!',
+```js
+// A plain function
 function () {
-    alert('This is pretty useful!');
-    return true; // Will make the engine execute the next statement when the function finishes.
+  // your code
 },
-'Isn’t it?'
+
+// A function the player can go back over
+{
+  'Function': {
+    'Apply': function () {
+      // your code
+    },
+    'Revert': function () {
+      // undo what Apply did
+    },
+  },
+},
 ```
 
-While that may be ok for a few functions, as you can see after a while your code starts to become more complicated, a way to simplify things is declaring the functions before your script and then just using the name to call it in the script like this:
+| Part | Type | What it does |
+| --- | --- | --- |
+| plain function | function | Runs when the story reaches it. |
+| `Apply` | function | Runs when the story reaches the statement. |
+| `Revert` | function | Runs when the player goes back over the statement. `Reverse` is an older name for it that still works. |
 
-```javascript
-function sendAlert () {
-    alert('This is pretty useful!');
-    return true;
-}
+Inside these functions, `this` is the engine (the `monogatari` object), as long as you write them as `function () { … }` and not as arrow functions (`() => { … }`). So `this.storage()` reads and changes variables, and `this.state()` reads where the game is.
 
-Monogatari.script ({
-    // The game starts here.
-    'Start': [
-        'Hello, after this the function will be run.',
-        sendAlert, // You can use just the name of the function!
-        'Well, that looks a lot better!'
-    ]
+What the function returns decides what happens next:
+
+| It returns | The game |
+| --- | --- |
+| nothing, or anything but `false` | moves on to the next statement at once. |
+| `false` | stays on the function, showing what was on screen, until the player clicks. |
+| a Promise | waits for it, then moves on, unless it resolves to `false`. |
+
+Returning a statement such as `'jump Ending'` doesn't run it: the engine never runs what a function returns. Use a [Conditional](conditionals.md) to branch.
+
+## Run code between two lines
+
+```js
+monogatari.characters({
+  'y': { name: 'Yui', color: '#5bcaff' },
+});
+
+monogatari.script({
+  'Start': [
+    'y Let\'s see how much money we have.',
+    function () {
+      this.storage({ gold: this.storage('gold') + 10 });
+    },
+    'y We have {{gold}} coins now.',
+    'end',
+  ],
 });
 ```
 
-Using that technique will make your game a lot more easy to debug and update!
+Declare the variable in `js/storage.js`:
 
-## Async Functions
-
-While the advanced way adds a lot of more possibilities to your game, it still doesn't solve the fact that you may need to realize some async tasks such as a request or other activities. Since v1.3.2, using [JavaScript Promises](https://developer.mozilla.org/en/docs/Web/JavaScript/Reference/Global_Objects/Promise) is possible.
-
-```javascript
-function asyncFunction () {
-    return new Promise ((resolve, reject) => {
-            // All your code should be here
-            setTimeout (function (){
-                // You need to resolve the promise once your task is done
-                resolve ('Success!'); 
-            }, 2150);
-        }).then ((successMessage) => {
-            alert (successMessage);
-            return true;
-        });
-}
-
-Monogatari.script ({
-    // The game starts here.
-    'Start': [
-        'Hello, after this the function will be run.',
-        asyncFunction,
-        'Well, that looks a lot better!'
-    ]
+```js
+monogatari.storage({
+  gold: 0,
 });
 ```
 
-Just as with the common functions, if you return a true value from your promise, the next statement will be executed as soon as it's done and will wait if you return anything else. The game will also block on the meantime so the player won't be able to continue until the Promise is resolved.
+After the first line, the next click runs the function and shows *We have 10 coins now.* The player never sees the function itself.
+
+## Decide whether the game goes on
+
+Return `false` to stop on the function until the player clicks, for example to let the player take in something your code changed:
+
+```js
+function () {
+  document.body.style.filter = 'grayscale(1)';
+  return false;
+},
+```
+
+The whole game turns grey, and the next click goes on. Going back doesn't undo it: a later function (or a `Revert`, below) has to set `document.body.style.filter = ''`.
+
+## Wait for something to finish
+
+A function that returns a Promise holds the game until it resolves: the player can't click on, and auto-play waits.
+
+```js
+function () {
+  return new Promise((resolve) => {
+    setTimeout(resolve, 2000);
+  });
+},
+```
+
+The game waits two seconds, then goes on to the next statement. For a pause with nothing else to do, [`wait 2000`](wait.md) is simpler.
+
+## Reuse a function
+
+Define the function once in `js/script.js`, above `monogatari.script(…)`, and use its name as a statement wherever you need it:
+
+```js
+const addGold = function () {
+  this.storage({ gold: this.storage('gold') + 10 });
+};
+
+monogatari.script({
+  'Start': [
+    'y Here is your allowance.',
+    addGold,
+    'y And here is your birthday present.',
+    addGold,
+    'y You have {{gold}} coins.',
+    'end',
+  ],
+});
+```
+
+## Undo with Revert
+
+Going back doesn't undo what your code changed. A plain function can't be gone back over at all: the player stays where they are. A `Function` object can, and its `Revert` runs on the way back:
+
+```js
+monogatari.script({
+  'Start': [
+    'y Here, take this.',
+    {
+      'Function': {
+        'Apply': function () {
+          this.storage({ gold: this.storage('gold') + 10 });
+        },
+        'Revert': function () {
+          this.storage({ gold: this.storage('gold') - 10 });
+        },
+      },
+    },
+    'y You have {{gold}} coins now.',
+    'end',
+  ],
+});
+```
+
+Going back from *You have 10 coins now.* runs `Revert`, which takes the coins away, and the player lands on *Here, take this.* again.
+
+`Revert` decides whether going back continues past the function: if it returns `false`, the player stops on the function, with the line after it still on screen, and the next click goes forward again. Anything else continues to the line before.
+
+## How it advances
+
+See the table under [Syntax](#syntax): the function's return value decides. While the function runs, clicks and the advance keys do nothing.
+
+## Going back
+
+- **A plain function** can't be gone back over. Going back from the line after it types that line again, and the player stays there.
+- **A `Function` object** runs its `Revert` and continues back to the line before, unless `Revert` returns `false`. Without a `Revert`, going back over it opens an error dialog, then continues.
+
+## What the debug module reports
+
+| Dialog title | When | What happens |
+| --- | --- | --- |
+| `An error occurred while trying to run a Function.` | A plain function threw an error or returned a rejected Promise. The dialog shows the error message. | The game is stuck: clicks do nothing until the page is reloaded. Fix the function. |
+| `An error occurred while trying to revert a Reversible Function.` (the text under it names `Apply`) | `Apply` threw an error or returned a rejected Promise. | The game moves on. |
+| `An error occurred while trying to revert a Reversible Function.` (the text under it names `Revert`) | `Revert` threw an error, returned a rejected Promise, or is missing. | Going back continues. |
+
+Errors in `Apply` and in `Revert` get the same title, which says *revert* for both; the line under the title names the one that failed. The details of the error are in the browser's console (see [When something goes wrong](../start-here/when-something-goes-wrong.md)).
+
+## Related pages
+
+- [Conditionals](conditionals.md): run one statement or another depending on a function.
+- [Choices](choices.md): run code when an option is picked, with `onChosen`.
+- [Variables and storage](../guides/variables-and-storage.md): the variables your functions change.
+- [Engine API](../engine-api/README.md): what `this` (the `monogatari` object) can do.

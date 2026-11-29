@@ -1,739 +1,301 @@
 ---
 title: Input
-order: 32
-description: Displays an input dialog to the player
+order: 17
+description: Ask the player for a value, such as their name, a number or a pick from a list, in a dialog, and store it.
 ---
-
 
 # Input
 
-## Description
+An `Input` opens a dialog over the game that asks the player for a value: their name, a number, a date, or a pick from a list. Your `Validation` function checks the value, your `Save` function stores it, and the game goes on. Until the player submits a value it accepts, the game waits.
 
-There are many cases where we need input from the user, like when you want to know their name. The Input statement is represented in your Script as an Object and it allows you to define the text to show to your players, the type of input, the default value, validations, etc.
+[TOC]
 
-**Action ID**: `Input`
+![The classroom scene behind a dialog that asks "What is your name?", with a text field holding "Mio" and an OK button|An input asking for the player's name](../assets/script-actions/input-name.webp)
 
-**Reversible**: Yes, as long as a [`Revert` function](input.md#input-revert) is implemented.
+## Syntax
 
-**Requires User Interaction**: Yes
-
-## Properties
-
-| Name | Type | Optional | Description |
-| :--- | :--- | :--- | :--- |
-| `Text` | `string` | No | The text to be displayed in the input dialog. Supports storage and translation interpolations. |
-| `Type` | `string` | Yes | Default is `text`. The kind of input: `text`, `number`, `password`, `email`, `color`, `select`, `radio`, `checkbox` |
-| `Default` | `string` | Yes | The default value for the input. Supports storage and translation interpolations. |
-| `Options` | `Array<object>` | Yes | Options for `select`, `radio`, or `checkbox` types. Each option has `label` and `value` properties. |
-| `Validation` | `function` | Yes | Function returning boolean. Validates the input before saving. |
-| `Save` | `function` | Yes | Function that receives the validated input. Typically saves to storage. |
-| `Revert` | `function` | Yes | Function to undo the Save action when rolling back. Required for rollback support. |
-| `Warning` | `string` | Yes | Message shown when validation fails. Supports interpolations. |
-| `actionString` | `string` | Yes | Default is `'OK'`. Translation key for the submit button text. |
-| `Class` | `string` | Yes | Space-separated CSS class names for styling. |
-| `Timer` | `object` | Yes | Timer configuration with `time` (ms) and `callback` properties. |
-| `Attributes` | `object` | Yes | HTML attributes to add to the input element (e.g., `placeholder`, `maxlength`). |
-
-## Input Text
-
-The `Text` property specifies the text that will appear to the player in the input dialog. This is the only property that is required.
-
-## Input Validation
-
-The `Validation` property expects a function. When the player presses the submit button in your input dialog, the value they provided will be passed to your `Validation` function. In there, you can perform any validation you need depending on your game's context and what was the purpose of your input. The function should return a boolean value \(`true` or `false`\) to indicate if the value was valid or not. If your validation has to perform some asynchronous operations such as consulting with an external server, then you can also return a [`Promise`](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise) that resolves to the boolean value.
-
-If the validation fails, the [input's warning](input.md#input-warning) will be shown to the player.
-
-### Synchronous Validation
-
-Let's take a look at the following input, by default an input that doesn't specifies a `Type` property has the `text` type so it expects the player to type something into a text field:
-
-```javascript
-{'Input': {
-    'Text': 'What is your name?',
-    'Validation': (input) => {
-        return input.trim ().length > 0;
-    },
-    'Save': (input) => {
-        monogatari.storage ({ player: { name: input }});
-    },
-    'Revert': () => {
-        monogatari.storage ({ player: { name: '' }});
-    },
-    'Warning': 'You must enter a name!'
-}},
+```js
+{
+  'Input': {
+    'Text': '<the question>',
+    'Type': 'text',
+    'Default': '<a starting value>',
+    'Validation': function (input) { … },
+    'Save': function (input) { … },
+    'Revert': function () { … },
+    'Warning': '<text shown when Validation fails>',
+  },
+},
 ```
 
-As you can see, we have provided a simple validation function there:
+| Property | Type | Default | What it does |
+| --- | --- | --- | --- |
+| `Text` | text | (required) | The question. HTML and `{{variables}}` work in it. |
+| `Type` | text | `'text'` | The kind of field: see [Field types](#field-types). |
+| `Default` | text or number | none | The value the field starts with. For a list, the `value` of the option that starts selected. |
+| `Options` | list | none | The choices for `select`, `radio` and `checkbox`: `[{ value: 'tea', label: 'Tea' }, …]`. |
+| `Validation` | function | accepts anything | Gets the value; return `true` to accept it. Anything else shows the `Warning` and keeps the dialog open. |
+| `Save` | function | does nothing | Gets the accepted value. Store it here, usually with `this.storage()`. |
+| `Revert` | function | none | Undoes what `Save` did when the player goes back. Without it, the player can't go back past the input. |
+| `Warning` | text | none | Shown under the field when `Validation` doesn't return `true`. `{{variables}}` work in it. |
+| `Attributes` | object | none | HTML attributes for the field, such as `{ 'maxlength': 12, 'placeholder': 'Your name' }`. |
+| `Class` | text | none | CSS classes for the dialog (the `text-input` element), separated by spaces. |
+| `actionString` | text | `'OK'` | The translation key for the button's label. See [The button's label](#the-buttons-label). |
+| `Timer` | object | none | A countdown: `{ time: <milliseconds>, callback: function }`. See [Add a countdown](#add-a-countdown). |
 
-```javascript
-(input) => {
-    return input.trim ().length > 0;
-}
+Inside the functions and the timer's `callback`, `this` is the engine (the `monogatari` object), as long as you write them as `function () { … }`.
+
+The value is always text, even from a `number` field: `'18'`, not `18`. Convert it with `parseInt(input)` or `Number(input)` before you do maths with it. A `checkbox` field gives a list of the checked values instead.
+
+## Ask for the player's name
+
+The starter game's script starts with an input like this one:
+
+```js
+monogatari.characters({
+  'y': { name: 'Yui', color: '#5bcaff' },
+});
+
+monogatari.script({
+  'Start': [
+    {
+      'Input': {
+        'Text': 'What is your name?',
+        'Validation': function (input) {
+          return input.trim().length > 0;
+        },
+        'Save': function (input) {
+          this.storage({
+            player: {
+              name: input.trim(),
+            },
+          });
+        },
+        'Revert': function () {
+          this.storage({
+            player: {
+              name: '',
+            },
+          });
+        },
+        'Warning': 'You must enter a name!',
+        'Attributes': {
+          'maxlength': 12,
+          'placeholder': 'Your name',
+        },
+      },
+    },
+    'y Hi, {{player.name}}!',
+    'end',
+  ],
+});
 ```
 
-This function is receiving the player's `input` and then, checks if that input is valid by checking if it has a length greater than 0 or, in simpler words, whether it received a non-empty input which could happen if the player didn't type anything and just pressed the submit button.
+`js/storage.js` declares `player.name`:
 
-By returning the result of that validation, it will return `true` when the input is not empty and `false` when the input is empty. Our code doesn't deal with any [asynchronous function](https://developer.mozilla.org/en-US/docs/Learn/JavaScript/Asynchronous) so we can just return a boolean value this time.
-
-### Asynchronous Validation
-
-There may come a time when for some reason, you want some complex validation to be perform on an input's value. For example, when you have to check with a server to determine whether it's valid or not.
-
-Let's say we have a server setup that given a name, it will returns us an object like this one based on some requirements we have, for example whether it's a full name \(name and last name\) or not.
-
-```javascript
-{ valid: true } // When the name is valid
-{ valid: false } // When the name is not valid
+```js
+monogatari.storage({
+  player: {
+    name: '',
+  },
+});
 ```
 
-Now, checking with our server is not an operation that we can know how much it'll take to finish so, we want to wait for it to return us the result and only then, we can determine in our game if it was actually valid or not. Here's a sample code on how we could achieve that:
-
-```javascript
-{'Input': {
-    'Text': 'What is your name?',
-    'Validation': (input) => {
-        if (input.trim ().length === 0) {
-            return false;
-        }
-        return fetch (`https://myserver.com/api/validate?name=${input}`)
-            .then ((response) => {
-                return response.json ();
-            }).then (({ valid }) => {
-                return Promise.resolve (valid);
-            });
-    },
-    'Save': (input) => {
-        monogatari.storage ({ player: { name: input }});
-    },
-    'Revert': () => {
-        monogatari.storage ({ player: { name: '' }});
-    },
-    'Warning': 'You must enter a name!'
-}},
-```
-
-Let's pay closer attention to our validation function this time:
-
-```javascript
-(input) => {
-    if (input.trim ().length === 0) {
-        return false;
-    }
-    return fetch (`https://myserver.com/api/validate?name=${input}`)
-        .then ((response) => {
-            return response.json ();
-        }).then (({ valid }) => {
-            return Promise.resolve (valid);
-        });
-}
-```
-
-As you can see, we first did a simple check to determine if the input wasn't empty \(`length 0`\) because if it was, we can tell right away it wasn't a valid name and there's no need to check with our server so we make an early `return` if that's the case.
-
-If the input was not empty, we perform the call to our server which should return us the object we discussed before letting us know if the name was valid or not. Once we receive that object, we can finally tell our validation function to return that `Promise.resolve (valid)` value which in the end, contains the valid property returned to us by the server.
-
-## Input Warning
-
-The `Warning` property expects a `string` value that will be shown to the player if the validation function determines the input was invalid.
-
-Keeping the name example from before, this input will validate the value provided by checking if it wasn't empty:
-
-```javascript
-{'Input': {
-    'Text': 'What is your name?',
-    'Validation': (input) => {
-        return input.trim ().length > 0;
-    },
-    'Save': (input) => {
-        monogatari.storage ({ player: { name: input }});
-    },
-    'Revert': () => {
-        monogatari.storage ({ player: { name: '' }});
-    },
-    'Warning': 'You must enter a name!'
-}}
-```
-
-If the player provided an empty value \(thus causing the validation function to deem it invalid\), the text in the `Warning` property will be shown to the player so they know something was wrong with the info they provided and try again:
-
-![](../assets/text-input-warning.png)
-
-## Input Save
-
-Once the `Validation` function is run and it determines the input was valid, the value will be passed along to the `Save` function. Inputs were created mostly to get information out of the player so the `Save` function is where you would, as it name says, save that information or perform any other action you need to do now that you know what the player provided is valid.
-
-Normally this operation would involve some variable in your game's storage:
-
-```javascript
-{'Input': {
-    'Text': 'What is your name?',
-    'Validation': (input) => {
-        if (input.trim ().length === 0) {
-            return false;
-        }
-        return fetch (`https://myserver.com/api/validate?name=${input}`)
-            .then ((response) => {
-                return response.json ();
-            }).then (({ valid }) => {
-                return Promise.resolve (valid);
-            });
-    },
-    'Save': (input) => {
-        monogatari.storage ({ player: { name: input }});
-    },
-    'Revert': () => {
-        monogatari.storage ({ player: { name: '' }});
-    },
-    'Warning': 'You must enter a name!'
-}},
-```
-
-If we take a closer look to the `Save` function, we can see it's saving the player's input in the player.name property on the storage:
-
-```javascript
-(input) => {
-    monogatari.storage ({ player: { name: input }});
-}
-```
-
-### Changing the game flow
-
-Something really important to know about this function is that the value it returns will affect the flow of the game. If the value returns `void` \(nothing like the one above\) or `true`, the game will continue to the next statement on the script as soon as the save operation finishes. If it returns `false`, then the input dialog will disappear but the player will have to click once more for the game to carry on.
-
-Just like the [Validation function](input.md#input-validation), this one is also able to perform asynchronous operations and the flow will be affected by what the [Promise](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise) it returns resolves to.
-
-## Input Revert
-
-You probably want players to be able to go back and enter a different value or simply go back to any point of the script even if that means passing through a previously answered input statement.
-
-In order to do so, you need to provide a `Revert` function. This function should be implemented by you and should do everything that's needed to revert what you did in your `Save` function. Let's take the following input as an example:
-
-```javascript
-{'Input': {
-    'Text': 'What is your name?',
-    'Validation': (input) => {
-        return input.trim ().length > 0;
-    },
-    'Save': (input) => {
-        monogatari.storage ({ player: { name: input }});
-    },
-    'Revert': () => {
-        monogatari.storage ({ player: { name: '' }});
-    },
-    'Warning': 'You must enter a name!'
-}}
-```
-
-In the `Save` function, we're saving the player's name to the storage:
-
-```javascript
-'Save': (input) => {
-    monogatari.storage ({ player: { name: input }});
-}
-```
-
-Therefore, what we need to do in our `Revert` function is return that value in the storage to its original or default value:
-
-```javascript
-'Revert': () => {
-    monogatari.storage ({ player: { name: '' }});
-}
-```
-
-That way, whenever the player rolls back an input, the state of your game gets reset to what it was before. If you do not provide a `Revert` function however, players won't be able to go back when reaching an input statement, you can of course use this fact to your advantage if that's the behaviour you want, otherwise we always recommend implementing your `Revert`function so players can have the best experience possible.
-
-> [!WARNING]
-> Unlike most actions, the Input action has **no default rollback**. If you don't provide a `Revert` function, the action cannot be reverted and the player will be unable to roll back past it.
-
-## Input Styling
-
-While you can always modify the overall style of your input dialogs by adding your own css code, some times you might want to have different styles for specific inputs in your game. As with most of the things in Monogatari, doing this involves using CSS classes.
-
-In your input object, you can provide a `Class` property. This property expects a `string` with **space separated class names** that will be added to your input dialog when it gets shown.
-
-First, let's remind this is what a un-styled input dialog looks like:
-
-![](../assets/text-input.png)
-
-Now, if we wanted to style it by adding some CSS classes that we have in our `main.css` file such as these ones:
-
-```javascript
-.myInput .modal__content {
-    background: #222;
-    color: #fff;
-    width: 100%;
-}
-
-.someClass {
-    font-size: 2em;
-}
-
-.otherClass {
-    background: rgba(0,184,212, 0.5);
-}
-```
-
-Then, all we'd have to do is add the `Class` property to our input and list those class names right there:
-
-```javascript
-{'Input': {
-    'Class': 'myInput someClass otherClass',
-    'Text': 'What is your name?',
-    'Validation': (input) => {
-        return input.trim ().length > 0;
-    },
-    'Save': (input) => {
-        monogatari.storage ({ player: { name: input }});
-    },
-    'Revert': () => {
-        monogatari.storage ({ player: { name: '' }});
-    },
-    'Warning': 'You must enter a name!'
-}},
-```
-
-This will result in a stylized input dialog such as this one:
-
-![](../assets/styled-input.png)
-
-## Input Timer
-
-```javascript
-{'Input': {
-    'Text': 'What is your name?',
-    'Validation': (input) => {
-        return input.trim ().length > 0;
-    },
-    'Save': (input) => {
-        monogatari.storage ({ player: { name: input }});
-    },
-    'Revert': () => {
-        monogatari.storage ({ player: { name: '' }});
-    },
-    'Warning': 'You must enter a name!'
-    'Timer': {
-        // Time in milliseconds
-        time: 5000,
-        // The function to run when the time is over
-        callback: () => {
-            // Get all choices being shown and that are not disabled
-            const input = monogatari.element ().find ('text-input').get (0);
-
-            input.content ('field').value ('My Name');
-
-            // // Pick one of those options randomly
-            const submit = input.element ().find ('button').get (0);
-
-            // // Fake a click on it
-            submit.click ();
-
-            // Promise friendly!
-            return Promise.resolve ();
-        }
-    },
-}},
-```
-
-## Input Types
-
-### Text
-
-![](../assets/text-input.png)
-
-A `text` input allows the player to enter any kind of text, that includes numbers, symbols and even emojis. If the player doesn't enter any value, the `Validation` and `Save` functions will receive an empty string \(`''`\) as the player's input.
-
-#### Sample Code
-
-```javascript
-{'Input': {
-    'Text': 'What is your name?',
-    'Validation': (input) => {
-        return input.trim ().length > 0;
-    },
-    'Save': (input) => {
-        monogatari.storage ({ player: { name: input }});
-    },
-    'Revert': () => {
-        monogatari.storage ({ player: { name: '' }});
-    },
-    'Warning': 'You must enter a name!'
-}}
-```
-
-### Number
-
-![](../assets/number-input.png)
-
-A number input allows the player to enter any kind of numeric value. Note however that the `input` received in the `Validation` and `Save` functions will be a string so **it has to be parsed to a number**. If the player doesn't enter any value, the `Validation` and `Save` functions will receive an empty string \(`''`\) as the player's input.
-
-#### Sample Code
-
-```javascript
-{'Input': {
-    'Text': 'Enter your age',
-    'Type': 'number',
-    'Validation': (input) => {
-        // Check if the input wasn't empty
-        if (input.trim ().length === 0) {
-            return false;
-        }
-
-        // Transform the input string to an integer number
-        const age = parseInt (input);
-
-        return age > 18;
-    },
-    'Save': (input) => {
-        monogatari.storage ({ player: { age: parseInt (input) }});
-    },
-    'Revert': () => {
-        monogatari.storage ({ player: { name: '' }});
-    },
-    'Warning': 'You must be at least 18 years old to continue.'
-}}
-```
-
-### Password
-
-![](../assets/password-input.png)
-
-A `password` will allow the player to enter any text just like the `text` input but whatever they type will be obscured with a symbol such as the asterisk \(`*`\) or a dot \(`•`\). If the player doesn't enter any value, the `Validation` and `Save` functions will receive an empty string \(`''`\) as the player's input.
-
-#### Sample Code
-
-```javascript
-{'Input': {
-    'Text': 'Enter the secret code',
-    'Type': 'password',
-    'Validation': (input) => {
-        // Check what the player entered against our code
-        return input.trim () === 'SecretC0de';
-    },
-    'Save': (input) => {
-        // Do something here, might not be necessary to
-        // save anything for password inputs.
-    },
-    'Revert': () => {
-        // Revert what we did in the save function
-    },
-    'Warning': 'That\'s not the right code.'
-}}
-```
-
-### Select
-
-![](../assets/select-input.png)
-
-A `select` input allows you to provide different possible values for the player to choose from, they however will only be able to choose one of them. If the player doesn't enter any value, the `Validation` and `Save` functions will receive an empty string \(`''`\) as the player's input.
-
-#### Sample Code
-
-```javascript
-{'Input': {
-    'Text': 'What\'s your favorite color?',
+The dialog asks for a name. Pressing **OK** (or <kbd>Enter</kbd>) with the field empty shows *You must enter a name!* under it; with a name, the dialog closes and Yui greets the player by it. The field takes at most 12 letters.
+
+![The same dialog with an empty field showing "Your name" in grey, and the words "You must enter a name!" under it|The Warning, shown when Validation doesn't return true](../assets/script-actions/input-warning.webp)
+
+## Field types
+
+| `Type` | The field |
+| --- | --- |
+| `text` | One line of text. |
+| `textarea` | Several lines of text. |
+| `password` | Text shown as dots. |
+| `number` | A number, with arrows to change it. |
+| `email`, `url` | Text that the browser checks is an email address or a web address before the dialog accepts it. |
+| `tel` | Text for a phone number. |
+| `color` | A color picker. The value is a color such as `#5bcaff`. |
+| `date`, `datetime-local`, `month`, `time`, `week` | The browser's date or time picker. The value is text such as `2026-05-01`. |
+| `range` | A slider. |
+| `file` | A file picker. The value is the text the browser gives for it, such as `C:\fakepath\photo.png`; the file itself isn't loaded. |
+| `select` | A drop-down list of `Options`. |
+| `radio` | A list of `Options` where the player picks one. |
+| `checkbox` | A list of `Options` where the player picks any number. |
+
+`Default` works for `text`, `textarea`, `password`, `email`, `url`, `number`, `color`, `select`, `radio` and `checkbox`. The other types ignore it.
+
+### Pick from a list
+
+```js
+{
+  'Input': {
+    'Text': 'What would you like to drink?',
     'Type': 'select',
     'Options': [
-        {
-            label: 'Pink',
-            value: 'pink',
-        },
-        {
-            label: 'Red',
-            value: 'red',
-        },
-        {
-            label: 'Orange',
-            value: 'orange',
-        },
-        {
-            label: 'Blue',
-            value: 'blue',
-        },
-        {
-            label: 'Yellow',
-            value: 'yellow',
-        },
-        {
-            label: 'Green',
-            value: 'green',
-        }
+      { value: 'coffee', label: 'Coffee' },
+      { value: 'tea', label: 'Tea' },
+      { value: 'water', label: 'Water' },
     ],
-    'Validation': (input) => {
-        // We'll receive the 'value' property of the option
-        // the player selected.
-        return input.trim ().length > 0;
+    'Default': 'tea',
+    'Save': function (input) {
+      this.storage({ drink: input });
     },
-    'Save': (input) => {
-        // Save the favorite color in the storage
-        monogatari.storage ({ player: { favorite_color: input }});
-    },
-    'Revert': () => {
-        // Reset the favorite color property
-        monogatari.storage ({ player: { favorite_color: '' }});
-    },
-    'Warning': 'You must select a color.'
-}}
+  },
+},
+'y One {{drink}}, coming up.',
 ```
 
-### Radio
+The list starts on **Tea**. The value saved is the option's `value`, so picking **Coffee** stores `'coffee'`. With `'Type': 'radio'`, the same options show as round buttons; a radio input submitted with nothing picked gives `''`.
 
-![](../assets/radio-input.png)
+### Pick several
 
-A `radio` input, just like the `select` input allows you to provide different possible values for the player to choose from and only allows them to choose one. If the player doesn't enter any value, the `Validation` and `Save` functions will receive an empty string \(`''`\) as the player's input.
-
-```javascript
-{'Input': {
-    'Text': 'What\'s your favorite color?',
-    'Type': 'radio',
-    'Options': [
-        {
-            label: 'Pink',
-            value: 'pink',
-        },
-        {
-            label: 'Red',
-            value: 'red',
-        },
-        {
-            label: 'Orange',
-            value: 'orange',
-        },
-        {
-            label: 'Blue',
-            value: 'blue',
-        },
-        {
-            label: 'Yellow',
-            value: 'yellow',
-        },
-        {
-            label: 'Green',
-            value: 'green',
-        }
-    ],
-    'Validation': (input) => {
-        // We'll receive the 'value' property of the option
-        // the player selected.
-        return input.trim ().length > 0;
-    },
-    'Save': (input) => {
-        // Save the favorite color in the storage
-        monogatari.storage ({ player: { favorite_color: input }});
-    },
-    'Revert': () => {
-        // Reset the favorite color property
-        monogatari.storage ({ player: { favorite_color: '' }});
-    },
-    'Warning': 'You must select a color.'
-}}
-```
-
-### Checkbox
-
-![](../assets/checkbox-input.png)
-
-A `checkbox` also allows you to provide different possible values for the player to choose from but, contrary to the `radio` or `select` inputs, players will be able to choose more than one option. Since this input allows multiple choices to be chosen, the input argument received by the `Validation` and `Save` functions will be an array of strings instead of a string, for example:
-
-```javascript
-['pink', 'yellow']
-```
-
-If the player doesn't enter any value, the `Validation` and `Save` functions will receive an empty array \(`[]`\) as the player's input.
-
-#### Sample Code
-
-```javascript
-{'Input': {
-    'Text': 'What are your favorite colors?',
+```js
+{
+  'Input': {
+    'Text': 'Which toppings?',
     'Type': 'checkbox',
     'Options': [
-        {
-            label: 'Pink',
-            value: 'pink',
-        },
-        {
-            label: 'Red',
-            value: 'red',
-        },
-        {
-            label: 'Orange',
-            value: 'orange',
-        },
-        {
-            label: 'Blue',
-            value: 'blue',
-        },
-        {
-            label: 'Yellow',
-            value: 'yellow',
-        },
-        {
-            label: 'Green',
-            value: 'green',
-        }
+      { value: 'cheese', label: 'Cheese' },
+      { value: 'olives', label: 'Olives' },
+      { value: 'basil', label: 'Basil' },
     ],
-    'Validation': (input) => {
-        // In this case, input is not a single string but an array
-        // of strings.
-        return input.length > 0;
+    'Save': function (input) {
+      this.storage({ toppings: input });
     },
-    'Save': (input) => {
-        monogatari.storage ({ player: { favorite_colors: input }});
-    },
-    'Warning': 'You must select at least one color!'
-}}
+  },
+},
+'y So that\'s {{toppings}}.',
 ```
 
-## Input Default Value
+The value is a list of the checked options' values, such as `['cheese', 'basil']`, or an empty list when none is checked. In a line of dialog a list shows with commas: *So that's cheese,basil.* `Default` checks one option.
 
-You can also provide a default value for the input by providing a `Default` property. For text-based inputs such as text and password, whatever you pass as the value of this property will be what's written by default on the input field.
+### A number with limits
 
-```javascript
-{'Input': {
-    'Text': 'What is your name?',
-    'Default': 'Jane Doe',
-    'Validation': (input) => {
-        return input.trim ().length > 0;
-    },
-    'Save': (input) => {
-        monogatari.storage ({ player: { name: input }});
-    },
-    'Revert': () => {
-        monogatari.storage ({ player: { name: '' }});
-    },
-    'Warning': 'You must enter a name!'
-}}
-```
+`Attributes` adds HTML attributes to the field, and the browser checks some of them itself before your `Validation` runs:
 
-For option-based inputs such as select, radio and checkbox, your `Default` property will have to match one of the value properties of the options you provided:
-
-```javascript
-{'Input': {
-    'Text': 'What are your favorite colors?',
-    'Type': 'checkbox',
-    'Default': 'orange',
-    'Options': [
-        {
-            label: 'Pink',
-            value: 'pink',
-        },
-        {
-            label: 'Red',
-            value: 'red',
-        },
-        {
-            label: 'Orange',
-            value: 'orange',
-        },
-        {
-            label: 'Blue',
-            value: 'blue',
-        },
-        {
-            label: 'Yellow',
-            value: 'yellow',
-        },
-        {
-            label: 'Green',
-            value: 'green',
-        }
-    ],
-    'Validation': (input) => {
-        // In this case, input is not a single string but an array
-        // of strings.
-        return input.length > 0;
-    },
-    'Save': (input) => {
-        monogatari.storage ({ player: { favorite_colors: input }});
-    },
-    'Warning': 'You must select at least one color!'
-}}
-```
-
-## Input Action String
-
-By default, the submit button in an input has the text `'OK'` in it, however this may not match the purpose or context of your input. This text can be changed by providing a translation key as the value for the `actionString` property.
-
-First, you'll need to register your new string, if your game is a multilanguage one, you'll have to register it for all of the languages your game is available on. Otherwise, you will only need to register in the default language of your game.
-
-```javascript
-monogatari.translation ('English', {
-    'EnterCode': 'Enter Code' 
-});
-
-monogatari.translation ('Español', {
-    'EnterCode': 'Ingresar Código' 
-});
-```
-
-Once you've registered your translation string, you can pass it to the input:
-
-```javascript
-{'Input': {
-    'Text': 'Enter the secret code',
-    'Type': 'password',
-    'actionString': 'EnterCode',
-    'Validation': (input) => {
-        // Check what the player entered against our code
-        return input.trim () === 'SecretC0de';
-    },
-    'Save': (input) => {
-        // Do something here, might not be necessary to
-        // save anything for password inputs.
-    },
-    'Revert': () => {
-        // Revert what we did in the save function
-    },
-    'Warning': 'That\'s not the right code.'
-}}
-```
-
-Your input will then show the text of your string rather than the default one:
-
-![](../assets/input-action-string.png)
-
-## Input Attributes
-
-HTML inputs allow you to set some very useful attributes for them, such as the max and min values they allow. You'll be able to set these attributes using the `Attributes` property.
-
-```javascript
-{'Input': {
-    'Text': 'What is your name?',
-    'Validation': (input) => {
-        return input.trim ().length > 0;
-    },
-    'Save': (input) => {
-        monogatari.storage ({ player: { name: input }});
-    },
-    'Revert': () => {
-        monogatari.storage ({ player: { name: '' }});
-    },
-    'Warning': 'You must enter a name!',
+```js
+{
+  'Input': {
+    'Text': 'How old are you?',
+    'Type': 'number',
+    'Default': 18,
     'Attributes': {
-        'placeholder': 'Enter your name',
-        'minlength': 3,
-        'maxlength': 20
-    }
-}}
+      'min': 1,
+      'max': 99,
+      'required': true,
+    },
+    'Save': function (input) {
+      this.storage({ age: parseInt(input) });
+    },
+  },
+},
+'y So you\'re {{age}}.',
 ```
 
-### Available Attributes
+Submitting `150` shows the browser's own message (*Value must be less than or equal to 99* in Chrome) and keeps the dialog open.
 
-The following table shows the possible attributes you can set. Some may only be available for a certain type of input. If you have doubts on the usage of these attributes, you should refer to the [documentation for the HTML input element and its types](https://developer.mozilla.org/en-US/docs/Web/HTML/Element/input).
+## Check the value
 
-| Attribute | Description |
-| :--- | :--- |
-| `maxlength` | The maximum number of characters the input should accept. For numeric inputs you should use the `max` attribute instead. |
-| `minlength` | The minimum number of characters long the input can be and still be considered valid. For numeric inputs you should use the `min` attribute instead. |
-| `placeholder` | An exemplar value to display in the input field whenever it is empty. |
-| `pattern` | A regular expression the input's contents must match in order to be valid. |
-| `max` | The maximum value to accept for this input. |
-| `min` | The minimum value to accept for this input. |
-| `step` | A stepping interval to use when using up and down arrows to adjust the value, as well as for validation. The amount a numeric value will increment or decrement by. |
+`Validation` gets the value and returns `true` to accept it. Anything else, including returning nothing, rejects it: the `Warning` shows and the dialog stays open.
 
-## Related Actions
+```js
+'Validation': function (input) {
+  return ['tea', 'coffee'].includes(input.toLowerCase());
+},
+'Warning': 'Please type tea or coffee.',
+```
 
-- [Choices](choices.md) - Present selectable options to players
-- [Functions](javascript.md) - Run JavaScript in your script
-- [Message](message.md) - Show modal messages to players
+`Validation` can also return a Promise: the dialog waits for it, and only a Promise that resolves to `false` (or fails) rejects the value.
+
+> [!WARNING]
+> A `Validation` that doesn't return anything never accepts a value, so the player can't get past the input. Make sure every path through it ends in `return true` or `return false`.
+
+## Store the value
+
+`Save` runs once the value is accepted, then the dialog closes and the game goes on. What it returns doesn't matter, and if it fails, the game still goes on, so test that it stores what you expect. A `Save` that returns a Promise is waited for before the dialog closes.
+
+## The button's label
+
+`actionString` is a key in the engine's translations, not the label itself. `OK` exists in every language the engine comes with. For your own label, add it to the translations in `js/script.js`:
+
+```js
+monogatari.translation('English', {
+  'Continue': 'Continue',
+});
+```
+
+then use `'actionString': 'Continue'`. A key that isn't in the translations shows `undefined` on the button and, while you develop, opens the error dialog *Translation for string "Continue" could not be found*. See [Translating your game](../guides/translating-your-game.md).
+
+## Add a countdown
+
+`Timer` shows a bar along the top of the game screen that shrinks over `time` milliseconds. When it runs out, the engine calls `callback` and removes the bar. The callback decides what happens; it can fill in the field and press the button:
+
+```js
+{
+  'Input': {
+    'Text': 'Quick, what\'s your name?',
+    'Validation': function (input) {
+      return input.trim().length > 0;
+    },
+    'Save': function (input) {
+      this.storage({ player: { name: input.trim() } });
+    },
+    'Revert': function () {
+      this.storage({ player: { name: '' } });
+    },
+    'Timer': {
+      time: 5000,
+      callback: function () {
+        const input = this.element().find('text-input').get(0);
+
+        if (input.content('field').value().trim() === '') {
+          input.content('field').value('Nameless');
+        }
+
+        input.element().find('button').get(0).click();
+      },
+    },
+  },
+},
+'y Hi, {{player.name}}!',
+```
+
+If the player doesn't type anything in five seconds, the name becomes *Nameless* and the game goes on. If they submit first, the timer stops.
+
+## Style one dialog
+
+`Class` adds classes to the dialog, so you can style one input differently from the others in `style/main.css`:
+
+```js
+'Class': 'name-dialog',
+```
+
+```css
+text-input.name-dialog .modal__content {
+  border: 2px solid #5bcaff;
+}
+```
+
+See the [text input component](../components/text-input.md) for the element and its parts.
+
+## How it advances
+
+The input holds the game: clicks outside the dialog and the advance keys do nothing. Once `Validation` accepts the value and `Save` has run, the game goes on to the next statement by itself.
+
+## Going back
+
+Going back from the statement after the input runs its `Revert` and opens the dialog again, empty or with its `Default`. Going back while the dialog is open closes it and goes to the line before the input.
+
+Without a `Revert` function, the player can't go back past the input: going back types the current line again.
+
+## What the debug module reports
+
+The input has no error dialogs of its own. An `actionString` that isn't in the translations opens *Translation for string "…" could not be found* (see [above](#the-buttons-label)), and a mistake in your functions shows in the browser's console.
+
+## Related pages
+
+- [Choices](choices.md): let the player pick from buttons instead.
+- [Variables and storage](../guides/variables-and-storage.md): where `Save` stores values.
+- [Dialog](dialogs.md#variables-in-the-text): show what the player typed.
+- [Text input component](../components/text-input.md) and [timer display component](../components/timer-display.md): the elements the input is made of.

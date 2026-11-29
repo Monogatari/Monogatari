@@ -30,44 +30,18 @@ Ko-fi: https://ko-fi.com/hyuchia
 - Ship to the web, or package for desktop (Electron / Electrobun) and mobile
 - Extensible through actions, components and decorators — you just can't imagine how much!
 
-## What do I need to get Started?
-The first thing about Monogatari that you should probably know is that with it, your visual novel is a web page first and a game later. That means that Monogatari has been created specifically for the web, putting things like responsiveness (the fact that your game will adapt to any screen or device size) first. You don't necessarily need to think of your game this way as well, but you'll certainly take the most out of Monogatari if you do.
+## What do I need to get started?
 
-### Set up your environment
+A web browser and a way to edit text files. Nothing to install, no terminal and no build step: a Monogatari game is a web page, and people make them on computers, tablets and phones.
 
-Making a game with Monogatari is a lot like making a web page, so all you really need is a text editor that can handle HTML, JavaScript and CSS. Almost any editor will work (yes, even Notepad), but you'll have a much nicer time with one that has syntax highlighting.
+1. **Get the starter game**: download [monogatari-v2.8.1.zip](https://storage.monogatari.io/releases/monogatari-v2.8.1.zip) and unzip it into a folder of its own (its files aren't inside a folder of their own).
+2. **Open `index.html`** in your browser and play the sample game.
+3. **Open `js/script.js`** in your editor. The story is the list of lines inside `monogatari.script({ … })`. Change one, save the file and reload the game: your change is there.
+4. **Add a scene**: put an image in `assets/scenes/`, declare it and show it. [Show Scene](https://monogatari.io/v2/script-actions/show-scene) has the steps.
 
-Some popular, free options include:
+The [Start Here](https://monogatari.io/v2/start-here) tutorial goes from that folder to a short finished story you can share.
 
-* [Visual Studio Code](https://code.visualstudio.com)
-* [VSCodium](https://vscodium.com/)
-* [Zed](https://zed.dev/)
-
-Pick whichever one you feel most comfortable with — it'll be your main tool from here on.
-
-You *can* open your game by just double-clicking its `index.html`, but several of Monogatari's features — offline support and service workers, asset preloading, and anything that loads files through `fetch` — only work when the game is served over HTTP instead of opened straight from disk. Running a small local web server is the recommended way to develop, and you don't need anything fancy. From the game's folder, any of these will do:
-
-```bash
-npx serve                # Node.js
-bunx serve               # Bun
-python3 -m http.server   # Python 3
-```
-
-If you're using Visual Studio Code, the [Live Server](https://marketplace.visualstudio.com/items?itemName=ritwickdey.LiveServer) extension gives you the same thing with a single click.
-
-### Workflow
-
-Ok so now you have the environment set up, you have some idea on what the files you got are for so how can you start developing your game?
-
-1. Try the game first, open the `index.html` file inside the directory you just unzipped and play the sample game through.
-2. Once you've played it once, open the directory (the one you unzipped) with the editor you chose to start making changes.
-3. Open the `script.js` file with your editor, find the variable called `script`, as you'll see, all the dialogs you just saw are just a simple list in there. More information can be found in [the documentation](https://monogatari.io/v2/building-blocks/script-and-labels).
-4. Change one of the dialogs, save the file and reload the game (just like you reload a website).
-5. Play it again and you'll see the dialog changed just like you made it.
-6. Now try adding more dialog to it and you'll quickly get how things are done.
-7. Once you've gotten yourself used to adding dialogs, [add a scene](https://monogatari.io/v2/script-actions/show-scene) as a challenge, that means you'll have to add your image file to the `img/scenes/` directory , more instructions are on the link.
-
-If you manage to do all that, congratulations! You just made your first game and are probably more familiarized with the workflow you'll be using, just make changes, save, reload, try and repeat!
+Opened from its file, most of a game works, but music, sound and voices don't play, and a few other things need the game *served* from a web address. [What works opened from a file](https://monogatari.io/v2/start-here/open-your-game#what-works-opened-from-a-file) lists them, with ways to serve a game that need no tools (putting it online is one). If you have a computer with [Bun](https://bun.sh) installed, `bun run serve` in the game's folder serves it at `http://localhost:5100`.
 
 ## Documentation
 You can read the documentation at [monogatari.io/v2](https://monogatari.io/v2).

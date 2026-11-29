@@ -1,78 +1,161 @@
 ---
 title: CSS Classes
-order: 91
-description: The helper CSS classes Monogatari ships with for positioning and aligning interface elements.
+order: 3
+description: The classes Monogatari 2 adds and removes while a game runs, the classes your statements put on sprites, the text box and choices, and how to style each of them in style/main.css.
+style: styles/docs.css
 ---
 
 # CSS Classes
 
-There are already some CSS classes declared to make your designing a little easier. As you may have already noticed, many are already used in the basic interface you get by default.
+A class is a name in an element's `class` attribute, such as `class="animated left focus"`. CSS selects it with a dot: `.focus`. Monogatari adds and removes classes as the game runs, to show a screen, to mark who is speaking, or to play an animation, and your script statements can add classes of their own. Each one is something you can style in `style/main.css`.
 
-## Positioning
+[TOC]
 
-| Class | Description |
-| :--- | :--- |
-| `center` | Positions the element in the horizontal center of the screen. |
-| `left` | Positions the element on the left side of the screen. |
-| `right` | Positions the element on the right side of the screen. |
-| `bottom` | Positions the element at the bottom of the screen. |
-| `middle` | Positions the element in the middle of the screen, vertically and horizontally. |
+## Classes the engine adds while the game runs
 
-## Text alignment
+These come and go on their own. Style them to change how a state looks.
 
-| Class | Description |
-| :--- | :--- |
-| `text--left` | Aligns the text content to the left. |
-| `text--center` | Aligns the text content to the center. |
-| `text--right` | Aligns the text content to the right. |
-| `text--justify` | Justifies the text content. |
+| Class | On | When |
+| :--- | :--- | :--- |
+| `active` | a screen (`[data-screen]`) | While that screen is shown. The engine hides every screen without it. |
+| `focus` | a character sprite (`[data-character]`) | While that character is speaking. Every sprite loses it at the next line, and narrator and `centered` lines leave all sprites without it. The engine gives it no style of its own. |
+| `animated` | every component, and every sprite, image and scene background | Always. The [animation](animations.md) classes only play on elements that have it. |
+| `modal` | the dialog log, messages, alerts and the name prompt (`[data-component="text-input"]`) | Always. It makes them a box over a dimmed screen. |
+| `modal--active` | the same elements, and the gallery's picture viewer | While the box is open. A `modal` without it is hidden. |
+| `transparent` | the quick menu | While the player has hidden the text box with **Hide**. |
+| `splash-screen` | the game screen and the quick menu | While the splash screen label plays (the label named in the `SplashScreenLabel` setting). The quick menu is hidden meanwhile. |
+| `unread` | the text box | In NVL mode, while there's more text below the part you can see. The engine shades the bottom edge of the box. |
+| `named`, `unnamed` | each line in an NVL text box, and each entry of the dialog log (`[data-spoke]`) | `named` for a character's line, `unnamed` for the narrator. |
+| `nvl-dialog-footer` | a line in an NVL text box | On the last line a speaker said before someone else spoke. |
+| `cursor` | the letter where the typing cursor is | Only when the cursor is turned on (see [CSS Variables](css-variables.md#the-typing-cursor)). |
+| `forceAspectRatio` | the scene area (`[data-content="visuals"]`) or the whole game | When the `ForceAspectRatio` setting is `'Visuals'` or `'Global'` (see [Responsiveness](responsiveness.md#keep-the-scene-in-proportion)). |
+| `immersive` | a video | In `fullscreen` mode, when the browser can't show the video full screen: the class makes it fill the game screen instead. |
 
-## Layout
+### Dim the characters who aren't speaking
 
-| Class | Description |
-| :--- | :--- |
-| `horizontal` | Lays the content out in a horizontal row. |
-| `horizontal--left` / `horizontal--center` / `horizontal--right` | Align the items of a `horizontal` container to the start, center, or end. |
-| `vertical` | Lays the content out in a vertical column. |
-| `vertical--left` / `vertical--center` / `vertical--right` | Align the items of a `vertical` container to the start, center, or end. |
+The `focus` class is a ready-made hook for a common effect. This rule darkens every sprite except the one speaking:
 
-## Modals
-
-| Class | Description |
-| :--- | :--- |
-| `modal--active` | Applied to a modal element (such as the [dialog log](../components/dialog-log.md)) to make it visible. |
-
-## Common patterns
-
-These classes are meant to be combined. A few combinations you'll reach for often:
-
-A horizontal row of buttons, centered:
-
-```html
-<div class="horizontal horizontal--center">
-    <button>Yes</button>
-    <button>No</button>
-</div>
+```css
+[data-screen="game"] [data-character]:not(.focus) {
+	filter: brightness(0.6);
+}
 ```
 
-An element pinned to the middle of the screen with its text centered:
+On a narrator line no sprite has `focus`, so all of them are dimmed.
 
-```html
-<div class="middle text--center">
-    <h1>Chapter One</h1>
-</div>
+![Mio, on the left, darkened while Yui speaks; Yui's line is in italics and her small portrait shows next to it|Mio is dimmed because Yui is speaking, and Yui's line uses the whisper class from the next section.](../assets/style-and-design/focus-and-dialog-class.webp)
+
+## Classes your statements add
+
+### On the text box: dialog classes
+
+A line of dialog can give the text box classes for that line only. Write them after the character and the expression, separated from them by colons, and from each other by `|`:
+
+```js
+'y:happy:whisper Can you keep a secret?',
+'y::whisper|shaken I said, can you keep a secret?',
+'narrator::whisper The room is quiet.',
+'centered::whisper Three days later.'
 ```
 
-A vertical stack of options, centered both as a group and in their text:
+The first part is the character, the second the expression shown next to the text (leave it empty, as in `y::whisper`, to show none), and the third the classes. On a `centered` line the classes go on the centered text (`[data-component="centered-dialog"]`) instead. The next line removes them, unless it has its own.
 
-```html
-<div class="vertical vertical--center text--center">
-    <button>New Game</button>
-    <button>Load Game</button>
-    <button>Settings</button>
-</div>
+Then style the class in `style/main.css`:
+
+```css
+text-box.whisper [data-content="text"] {
+	font-style: italic;
+	opacity: 0.8;
+}
 ```
 
-## See also
+[Dialogs](../script-actions/dialogs.md) describes the rest of the line's syntax.
 
-- [HTML Data Attributes](data-attributes.md) — The `data-*` hooks that pair with these classes.
+### On sprites and images: positions and animations
+
+`show character` and `show image` turn the words after `at` and `with` into classes:
+
+```js
+'show character y happy at left with fadeIn'
+```
+
+gives Yui's sprite the classes `animated left fadeIn` and the attribute `data-position="left"`. Without `at`, a sprite or an image gets `center`.
+
+- **Positions.** The engine's stylesheet places sprites for `left`, `center` and `right`, and images for `left`, `right`, `top` and `bottom` as well. Any other word after `at` still becomes a class, so you can define your own positions:
+
+  ```css
+  [data-screen="game"] [data-sprite].quarter {
+  	left: 25%;
+  }
+  ```
+
+  Now `'show character y normal at quarter'` puts Yui a quarter of the way across the screen, measured to the middle of the sprite.
+- **Animations.** Words after `with` become classes too. Most are animation names, listed in [Animations](animations.md), but any class works: `'show character y normal with blurred'` and a `.blurred { filter: blur(3px); }` rule in your stylesheet blur Yui.
+
+The same works with `show scene` and `show background`, whose words after `with` go on the background element (`[data-ui="background"]`), and with `show video` and `show canvas`.
+
+### On choices
+
+A choice can name classes for the whole set of buttons and for each button:
+
+```js
+{
+	'Choice': {
+		'Class': 'big-choices',
+		'Dialog': 'y Want to walk home together?',
+		'Yes': {
+			'Text': 'Sure',
+			'Class': 'choice-yes',
+			'Do': 'jump Yes'
+		},
+		'No': {
+			'Text': 'Not today',
+			'Do': 'jump No'
+		}
+	}
+}
+```
+
+`big-choices` goes on the `choice-container` element and `choice-yes` on the **Sure** button. A choice whose `Clickable` function returns `false` gets the `disabled` attribute instead, so `[data-component="choice-container"] button[disabled]` styles the choices the player can't pick yet. See [Choices](../script-actions/choices.md).
+
+An `Input` statement takes a `Class` the same way, for the name prompt and other text fields: it goes on the `text-input` element. See [Input](../script-actions/input.md).
+
+## Your own classes in dialog and messages
+
+Dialog and messages are HTML, so you can wrap words in an element with a class:
+
+```js
+'m I <span class="highlight">really</span> can.'
+```
+
+```css
+.highlight {
+	color: #f6c879;
+}
+```
+
+The text box keeps the `span` and its class while the line types. It keeps any element with text inside; an empty element, such as an icon, is dropped while the line types (see [Icons](icons.md#icons-in-dialog)). The same works in the `body` of a [message](../script-actions/message.md), which also accepts the [Kayros](kayros-css.md) helper classes.
+
+## Helper classes
+
+The engine's stylesheet includes Kayros CSS, which brings helper classes for layout and spacing: `horizontal`, `vertical`, `middle`, `text--center`, `padded` and others. They're listed on the [Kayros CSS](kayros-css.md) page. The engine adds a few of its own:
+
+| Class | What it does |
+| :--- | :--- |
+| `block` | `display: block` |
+| `wait` | The busy mouse pointer, on the element and everything inside it. |
+| `background-image` | Makes a background picture cover the element, centered and not repeated. |
+| `modal`, `modal--active` | A box over a dimmed screen, and showing it (see the table above). |
+| `modal--transparent` | Removes the dimmed layer of a `modal`. |
+
+## Classes with styles the engine never adds
+
+The engine's stylesheet has a rule for an `rtl` class on the text box, but nothing in 2.8.1 adds it. You can add it yourself with a [dialog class](#on-the-text-box-dialog-classes), as in `'y:happy:rtl Over here.'`: it swaps the text box's columns, so the character's portrait (the expression next to the text) and name move to the right. The dialog itself stays on the left.
+
+The stylesheet also has rules for `side-image--non-independent` and `side-image--unconstrained` on the text box, but they set values the text box already has, so adding them changes nothing. The `top` class on the round back buttons of the menu screens, and `row__column--12` on the help screen, have no rule at all.
+
+## Related pages
+
+- [HTML Data Attributes](data-attributes.md): the attributes that sit next to these classes.
+- [Animations](animations.md): every animation class.
+- [Kayros CSS](kayros-css.md): the helper classes.

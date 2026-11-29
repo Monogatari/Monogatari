@@ -1,189 +1,156 @@
 ---
 title: Placeholder
-order: 37
+order: 23
+description: Register a statement once under a name and run it from anywhere in the script with $.
 ---
 
 # Placeholder
 
-## Description
+A placeholder is a statement you register once, under a name, and run wherever you need it with `'$ <name>'`. Use it for a statement you repeat often, such as a choice menu the player comes back to, or for a statement your own code decides when the game reaches it.
 
-```javascript
-'$ <placeholder_name>'
+## Syntax
+
+```js
+'$ <name> [<arguments>…]'
 ```
 
-A placeholder allows you to save some action to use within your game by placing a placeholder on your script wherever you want to call it. This is particularly useful when you have an action that is repeated multiple times in your game or when loading your script from an external source.
+| Part | Type | Default | What it does |
+| --- | --- | --- | --- |
+| `<name>` | text | (required) | The name the statement was registered with. Names are case-sensitive. |
+| `<arguments>` | words | none | Only for names that start with `_` (see [A statement your code builds](#a-statement-your-code-builds)): the words after the name, passed to your function. |
 
-**Action ID**: `Placeholder`
+The first word is the `$` sign, followed by a space.
 
-**Reversible**: Depends on the action provided
+## Register a placeholder
 
-**Requires User Interaction**: Depends on the action provided
+Register placeholders in `js/script.js`, with `monogatari.$()`:
 
-## Parameters
-
-| Name | Type | Description |
-| :--- | :--- | :--- |
-| `placeholder_name` | `string` | The name with which you saved the action you want to call. |
-
-## Action Declarations
-
-To declare an action placeholder, you need to provide a name for it and a value. The value can be any valid monogatari action.
-
-```javascript
-monogatari.$ ('menu', {"Choice":{
-    "Text":    "Let's see, what do you want to know about?",
-    "Animations":{
-        "Text": "Animations",
-        "Do": "jump Animations"
-    },
-    "Media":{
-        "Text": "Multimedia",
-        "Do": "jump Media"
-    },
-    "Scripting":{
-        "Text": "Scripting",
-        "Do": "jump Script"
-    },
-    "Playing":{
-        "Text": "Playing",
-        "Do": "jump Playing"
-    },
-    "Nothing": {
-        "Text": "Nothing",
-        "Do": "jump Nothing",
-        "Condition": function () {
-            return storage.playing && storage.media && storage.scripting && storage.animations;
-        }
-    }
-}});
+```js
+monogatari.$('greet', 'y Good morning!');
 ```
 
-## Examples
+The first argument is the name, the second the statement: anything you could write in the script, as text or as an object. Registering a name again replaces its statement. To register several at once, pass an object:
 
-### Using a Choice in multiple places
-
-The following will declare the placeholder shown above, featuring a choice action. The recommended place to declare all your placeholders is your main.js file.
-
-```javascript
-monogatari.$ ('menu', {"Choice":{
-    "Text":    "Let's see, what do you want to know about?",
-    "Animations":{
-        "Text": "Animations",
-        "Do": "jump Animations"
-    },
-    "Media":{
-        "Text": "Multimedia",
-        "Do": "jump Media"
-    },
-    "Scripting":{
-        "Text": "Scripting",
-        "Do": "jump Script"
-    },
-    "Playing":{
-        "Text": "Playing",
-        "Do": "jump Playing"
-    },
-    "Nothing": {
-        "Text": "Nothing",
-        "Do": "jump Nothing",
-        "Condition": function () {
-            return monogatari.storage ('someFlag');
-        }
-    }
-}});
-```
-
-And then, whenever you want to use that in your script, you just need to place the following statement, saving a lot of space and making it easier to have the same choice in multiple places:
-
-```javascript
-'$ menu'
-```
-
-### Dynamic Action Generation
-
-Another great way of using placeholders is generating actions dynamically. To make this happen, be sure that the name you use for your placeholders starts with `_`
-
-The value for your placeholder should be a function that can return any action. Your function will be evaluated before executing it to retrieve the action to run.
-
-> [!WARNING]
-> **Beware, this is only recommended for advanced users.** When using dynamic action generation, you will be responsible on providing the way to rollback what you did, this means you'll need to save up your own markers in order to know what action you executed before.
-
-```javascript
-monogatari.$ ('_dialog', function () {
-    // Within this function, `this` refers to the Monogatari object.
-
-    if (this.storage ().someFlag) {
-        return 'y This means the flag was true!';
-    } else {
-        return 'y This means the flag was false!';
-    }
+```js
+monogatari.$({
+  'greet': 'y Good morning!',
+  'bell': 'play sound bell',
 });
 ```
 
-### Passing Arguments into Placeholders
+The placeholder is looked up when the game reaches the `$` statement, so it can be registered anywhere in `js/script.js` or `js/main.js`, before or after `monogatari.script()`.
 
-Arguments can be used in Placeholders like so:
+## Reuse a choice menu
 
-```javascript
-monogatari.$ ('_myAction', (arg1, arg2) => {
-    return `${arg1} ${arg2}`;
+A menu the player sees several times is the classic use:
+
+```js
+monogatari.characters({
+  'y': {
+    name: 'Yui',
+    color: '#5bcaff',
+  },
 });
-```
 
-Which would be called like this:
-
-```javascript
-'$ _myAction something something'
-```
-
-Placeholders can also have argument passed into them for dynamic functions. The following is an example of a placeholder action that yields a returnable function object block that adds a string argument to an array.
-
-```javascript
-monogatari.$ ('_addToInventory', (myArgument) => ({'Function':{
-    'Apply': function(){
-        monogatari.storage().inventory.unshift(myArgument);
+monogatari.$('ask', {
+  'Choice': {
+    'Dialog': 'y What do you want to know?',
+    'School': {
+      'Text': 'About the school',
+      'Do': 'jump School',
     },
-    'Revert':function(){
-        monogatari.storage().inventory.shift();
-    }
-}}));
-```
+    'Town': {
+      'Text': 'About the town',
+      'Do': 'jump Town',
+    },
+    'Done': {
+      'Text': 'Nothing, thanks',
+      'Do': 'jump Bye',
+    },
+  },
+});
 
-We'll declare our `inventory` as an array in `storage.js`
+monogatari.script({
+  'Start': [
+    'y Hi, I\'m Yui. I\'m new here too.',
+    '$ ask',
+  ],
 
-```javascript
-monogatari.storage ({
-    inventory: ["Sword"],
+  'School': [
+    'y The school is older than it looks.',
+    '$ ask',
+  ],
+
+  'Town': [
+    'y The town has one bakery and three bookshops.',
+    '$ ask',
+  ],
+
+  'Bye': [
+    'y See you around, then.',
+    'end',
+  ],
 });
 ```
 
-And then in our script, we'd call the placeholder like this!
+After each answer, the same menu comes back, until the player picks **Nothing, thanks**.
 
-```javascript
-monogatari.script ({
-    'Start': [
-        "That's a cool potion. Let's pick it up and put it into our inventory.",
-        "$ _addToInventory Potion",
-        "Now I am holding a {{inventory.0}}",
-    ]
+## A statement your code builds
+
+When the name starts with an underscore (`_`), the placeholder holds a function instead of a statement. When the game reaches `'$ _name'`, Monogatari calls the function and runs the statement it returns. Words after the name are passed to the function as arguments, as text:
+
+```js
+monogatari.characters({
+  'y': {
+    name: 'Yui',
+    color: '#5bcaff',
+  },
+});
+
+monogatari.$('_greet', function (time) {
+  if (time === 'morning') {
+    return 'y Good morning!';
+  }
+
+  return 'y Good evening!';
+});
+
+monogatari.script({
+  'Start': [
+    '$ _greet morning',
+    '$ _greet evening',
+    'end',
+  ],
 });
 ```
 
-Please note that placeholder arguments are delimited by spaces, so if you want to use spaces in the passed argument strings, you'll need to get a little creative. There are plenty of ways around this. One easy way is to use `&nbsp;` instead of spaces.
+The first line shows "Good morning!", the second "Good evening!".
 
-```javascript
-monogatari.script ({
-    'Start': [
-        "That's a cool potion. Let's pick it up and put it into our inventory.",
-        "$ _addToInventory Potion&nbsp;of&nbsp;Strength.",
-        "Now I am holding a {{inventory.0}}",
-    ]
-});
-```
+- Inside a `function () { … }`, `this` is the game (`monogatari`), so `this.storage('player')` reads a variable. An arrow function (`() => …`) doesn't get `this`; use `monogatari` there.
+- The function can return text or an object statement, such as a `{ 'Choice': … }` it builds.
+- It can be `async`, or return a promise: the game waits for the statement it resolves to.
+- Arguments are split at the spaces, so each word is one argument. `{{variables}}` in the line are replaced before your function is called: `'$ _greet {{time}}'` passes the variable's value.
 
-Another way to do this would be to capture all arguments and concatenate them into one string, then process that string. Up to you how you want to work with this feature!
+A function registered under a name without the underscore isn't called: the statement fails.
 
-## Related Actions
+## How it advances
 
-- [Functions](javascript.md) - Run JavaScript functions in your script
-- [Choices](choices.md) - Present options to players
+Like the statement the placeholder holds: `'$ greet'` waits for a click because a line of dialog does, `'$ bell'` moves on because a sound does. See the page of that statement.
+
+A name that was never registered fails, as described in [When a statement fails](README.md#when-a-statement-fails). No error dialog opens; the browser's console shows a `TypeError`.
+
+## Going back
+
+Going back past a placeholder undoes the statement it holds, as that statement's page describes. It's a statement the player stops at only if the statement it holds is one.
+
+A function placeholder is called **again** when the player goes back past it, with the same words, and Monogatari undoes the statement it returns this time. Make the function return the same statement for the same words (don't base it on something that changes, such as a random number or the clock), or going back undoes the wrong thing.
+
+## What the debug module reports
+
+The placeholder itself reports nothing. The statement it runs reports its own errors, on its own page.
+
+## Related pages
+
+- [Choices](choices.md): the menus placeholders often hold.
+- [Functions](javascript.md): run your own JavaScript as a statement.
+- [Conditionals](conditionals.md): choose a statement with a function, with going back handled for you.

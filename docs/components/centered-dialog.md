@@ -1,122 +1,80 @@
 ---
 title: Centered Dialog
-order: 67
-description: A floating dialog box centered on the screen, shown when a line begins with the `centered` keyword.
+order: 12
+description: The text shown in the middle of the screen, without the text box, for centered lines like a time skip or a chapter title.
 ---
 
 # Centered Dialog
 
-## Description
+A `centered` line shows its text in the middle of the game screen instead of in the text box: "The next morning…", a chapter title, a thought that stands alone. While it's shown the text box is hidden; the next line removes it and brings the text box back.
 
-```markup
-<centered-dialog></centered-dialog>
+![The rooftop at sunset with "The next morning..." in small dark gray letters in the middle of the screen, and no text box|A centered line with the engine's default style](../assets/components/centered-dialog.webp)
+
+| | |
+| --- | --- |
+| Tag | `<centered-dialog>` |
+| Where it lives | Created by the Dialog action inside `<game-screen>`, for each `centered` line |
+| Built on | `Component` |
+| Source | [`src/components/centered-dialog/`](https://github.com/Monogatari/Monogatari/tree/v2.8.1/src/components/centered-dialog) |
+
+## How to show one
+
+Start a line with `centered`:
+
+```js
+'centered The next morning...',
+'y Good morning.'
 ```
 
-The centered-dialog component displays text in a floating box centered on the screen. It is used when dialogs begin with the `centered` keyword. While a centered dialog is visible, the regular [text-box](text-box.md) is hidden.
+The text is typed out like any line, unless the `CenteredTypeAnimation` setting is `false`, and it can use the [type writer's markers](type-writer.md#markers-in-your-text). Classes after `centered::` are added to the element, separated by `|`: `'centered::dramatic The next morning...'` gives it the class `dramatic`. The line is added to the [Dialog Log](dialog-log.md), bold and centered.
 
-**Source Code**: [https://github.com/Monogatari/Monogatari/tree/develop/src/components/centered-dialog](https://github.com/Monogatari/Monogatari/tree/develop/src/components/centered-dialog)
+The element is removed when the story moves on, when the player goes back, and when the game ends. Never write `<centered-dialog>` in `index.html`.
 
-## Usage
-
-Centered dialogs are created automatically by the [Dialog action](../script-actions/dialogs.md) when the `centered` keyword is used:
-
-```javascript
-'centered This is a dramatic moment.'
-'centered::dramatic An even more dramatic moment!'
-```
-
-## Structure
-
-The centered-dialog component renders a simple structure with a type-writer for animated text:
+## Markup
 
 ```html
-<centered-dialog data-component="centered-dialog">
-    <type-writer data-content="wrapper"></type-writer>
+<centered-dialog class="dramatic animated" data-component="centered-dialog">
+  <type-writer data-content="wrapper" data-component="type-writer">…</type-writer>
 </centered-dialog>
 ```
 
-## Content Areas
+| Hook | What it is |
+| --- | --- |
+| `centered-dialog` | The element, centered on the game screen. |
+| `[data-content="wrapper"]` | The [Type Writer](type-writer.md) that types the line, its text centered. |
 
-| Name | Selector | Description |
-| :--- | :--- | :--- |
-| `wrapper` | `[data-content="wrapper"]` | The type-writer element containing the centered text |
+## Properties and attributes
 
-## Lifecycle
+None. The Dialog action gives it the line with the type writer's `setContent()`.
 
-1. When `centered` dialog is triggered, a new `<centered-dialog>` element is created
-2. The regular `<text-box>` is hidden
-3. The centered dialog is appended to the game screen
-4. When the player proceeds, the centered dialog is removed and text-box is restored
+## Events
 
-## Custom Classes
+None of its own.
 
-Custom CSS classes can be applied to the centered-dialog using the dialog syntax:
+## Style it
 
-```javascript
-'centered::highlight Important announcement!'
-'centered::dramatic|urgent Critical message!'
-```
-
-Classes are specified after double colons and separated by `|` (pipe).
-
-## Styling
+The engine places the element in the middle of the game screen (`position: absolute`, centered with a transform) and centers its text, but gives it no color or size of its own: the text has the page's `--text-color` (a dark gray) and font size, which is hard to read on a dark scene. Give it its own look in your game's `style/main.css`:
 
 ```css
-/* Main container */
 centered-dialog {
-    position: absolute;
-    top: 50%;
-    left: 50%;
-    transform: translate(-50%, -50%);
-    /* Add your styling */
+  color: #ffffff;
+  font-size: 2rem;
+  text-shadow: 0 2px 8px rgba(0, 0, 0, 0.6);
 }
 
-/* Animated entrance */
-centered-dialog.animated {
-    animation: fadeIn 0.3s ease-out;
-}
-
-/* Custom class example */
 centered-dialog.dramatic {
-    font-size: 2em;
-    text-shadow: 0 0 20px rgba(255, 255, 255, 0.8);
-}
-
-/* The text wrapper */
-centered-dialog [data-content="wrapper"] {
-    /* Type-writer container styles */
+  letter-spacing: 0.2em;
 }
 ```
 
-## Animation Settings
+![The same rooftop with "The next morning..." in large white spaced-out letters with a soft shadow|The rules above, on 'centered::dramatic The next morning...'](../assets/components/centered-dialog-styled.webp)
 
-The typing animation for centered dialogs can be controlled via the `CenteredTypeAnimation` setting:
+## Replace or extend it
 
-```javascript
-// Enable/disable typing animation for centered dialogs
-monogatari.setting('CenteredTypeAnimation', true);  // default
-monogatari.setting('CenteredTypeAnimation', false); // instant display
-```
+The Dialog action creates the element with `document.createElement('centered-dialog')` and types into its `[data-content="wrapper"]` type writer, so a subclass registered with the tag `centered-dialog` must keep that element. Most games only need the CSS above.
 
-`CenteredTypeAnimation` is part of the `TypeAnimation` family of settings that control the typewriter animation. See [Game Configuration](../configuration-options/game-configuration/README.md) for the full family.
+## Related pages
 
-## Methods
-
-The centered-dialog component inherits from the base Component class. The type-writer inside provides all text animation functionality.
-
-### Accessing the Type Writer
-
-```javascript
-const centeredDialog = document.querySelector('centered-dialog');
-const typeWriter = centeredDialog.content('wrapper').get(0);
-
-// Force finish animation
-typeWriter.finish(true);
-```
-
-## Related
-
-- [Text Box](text-box.md) - The regular dialog display component
-- [Type Writer](type-writer.md) - Handles text animation
-- [Dialog Action](../script-actions/dialogs.md) - Controls when centered dialogs appear
-
+- [Dialogs](../script-actions/dialogs.md): centered lines and the other kinds of lines.
+- [Text Box](text-box.md): where the other lines go.
+- [Type Writer](type-writer.md): the typing and its markers.

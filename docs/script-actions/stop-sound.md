@@ -1,144 +1,78 @@
 ---
 title: Stop Sound
-order: 54
-description: Stop playing sound effects
+order: 35
+description: Stop one sound effect or all of them, at once or with a fade-out.
 ---
-
 
 # Stop Sound
 
-## Description
+`stop sound` stops sounds that [`play sound`](play-sound.md) started: one sound by its name, or every sound. It's how a looping ambience (rain, a crowd, a clock) ends. With `fade`, the sound fades out before it stops. It works exactly as [`stop music`](stop-music.md) does, for sounds.
 
-```javascript
-'stop sound [sound_id] [with fade <time>]'
+> [!IMPORTANT]
+> Sounds only play in a game that is **served** (from a web host or a local server). Opened from its file, no sound plays, so there is nothing to stop. See [What works opened from a file](../start-here/open-your-game.md#what-works-opened-from-a-file).
+
+## Syntax
+
+```js
+'stop sound [<name>] [with fade <seconds>]'
 ```
 
-The stop sound action will let you stop either all sounds currently playing or only one in specific. To learn more about sounds, read the [Play Sound documentation](play-sound.md).
+| Part | Type | Default | What it does |
+| --- | --- | --- | --- |
+| `<name>` | text | every sound | The name of the sound to stop, as written in its `play sound` statement. Without it, every sound stops, paused ones too. |
+| `with` | word | | Reads well before `fade`, and is ignored. Without a name, write `with` before `fade` (`'stop sound with fade 2'`): `'stop sound fade 2'` would look for a sound named `fade`. |
+| `fade <seconds>` | number | no fade | Fade out over this many seconds, then stop. `fade` must be followed by a number. |
 
-**Action ID**: `Stop`
+Stopping a sound that isn't playing does nothing, and the game goes on. A sound without `loop` stops on its own when it ends, so `stop sound` is mostly for looping sounds.
 
-**Reversible**: Yes (restores the previously playing sounds from history)
+## End the rain
 
-**Requires User Interaction**: No
-
-## Parameters
-
-| Name | Type | Description |
-| :--- | :--- | :--- |
-| sound\_id | `string` | Optional. The name of the specific sound you want to stop. If omitted, all sounds will be stopped. |
-| fade | `number` | Optional. Fade out time in seconds. |
-
-## Examples
-
-### Stop a Specific Sound
-
-The following will stop a specific sound, identified by its name.
-
-
-
-**Script**
-
-```javascript
-monogatari.script({
-    'Start': [
-        'play sound night with loop',
-        'play sound fireCracks with loop',
-        'Two sounds are currently playing',
-        'stop sound fireCracks',
-        'I guess someone put out the fire, only the night sounds are heard now',
-        'end'
-    ]
-});
-```
-
-
-
-**Sound Assets**
-
-```javascript
+```js
 monogatari.assets('sounds', {
-    'fireCracks': 'fire-cracks.mp3',
-    'night': 'night.mp3'
+  'rain': 'rain.mp3',
 });
-```
 
+monogatari.characters({
+  'y': {
+    name: 'Yui',
+    color: '#5bcaff',
+  },
+});
 
-
-### Stop All Sounds
-
-The following will stop all sounds currently playing.
-
-
-
-**Script**
-
-```javascript
 monogatari.script({
-    'Start': [
-        'play sound night with loop',
-        'play sound fireCracks with loop',
-        'Two sounds are currently playing',
-        'stop sound',
-        'It really is a silent night, nothing is heard anymore',
-        'end'
-    ]
+  'Start': [
+    'play sound rain with loop',
+    'y Still raining...',
+    'stop sound rain with fade 2',
+    'y Oh, it stopped.',
+    'end',
+  ],
 });
 ```
 
+Put `rain.mp3` in `assets/sounds/`. When the player clicks past the first line, the rain fades out over two seconds, and then Yui's second line shows.
 
+## The game waits for the fade
 
-**Sound Assets**
+With `fade`, the next statement runs only when the sound has faded out, and clicks do nothing meanwhile. Without a name, the sounds fade out one after the other: two looping sounds with `fade 1` take two seconds.
 
-```javascript
-monogatari.assets('sounds', {
-    'fireCracks': 'fire-cracks.mp3',
-    'night': 'night.mp3'
-});
-```
+> [!WARNING]
+> `stop sound with fade <seconds>`, without a name, leaves the sounds in the game's record of what's playing: a save made afterwards can start them again when it's loaded, and going back past the statement doesn't bring them back. Name each sound instead: `'stop sound rain with fade 2'`. See [Stop Music](stop-music.md#the-game-waits-for-the-fade).
 
+## How it advances
 
+Without `fade`, the sound stops and the game moves on at once. With `fade`, it moves on when the fade ends.
 
-### Fade Out Effect
+## Going back
 
-The following will stop the sound with a fade out effect. You can also use a fade out effect when stopping all sounds.
+`stop sound` isn't a statement the player stops at. Going back past it plays the sound it stopped again, from the beginning, with the words of its `play sound` statement.
 
+## What the debug module reports
 
+`stop sound` opens no error dialog. A misspelled kind fails, as described in [When a statement fails](README.md#when-a-statement-fails), and is only reported in the browser's console.
 
-**Script**
+## Related pages
 
-```javascript
-monogatari.script({
-    'Start': [
-        'play sound night with loop',
-        'play sound fireCracks with loop',
-        'Two sounds are currently playing',
-        'stop sound fireCracks with fade 12',
-        'The fire slowly dies down...',
-        'end'
-    ]
-});
-```
-
-
-
-**Sound Assets**
-
-```javascript
-monogatari.assets('sounds', {
-    'fireCracks': 'fire-cracks.mp3',
-    'night': 'night.mp3'
-});
-```
-
-
-
-### Fade Out All Sounds
-
-```javascript
-'stop sound with fade 3'  // Fade out all sounds over 3 seconds
-```
-
-## Related Actions
-
-- [Play Sound](play-sound.md) - Play sound effects
-- [Pause](pause.md) - Pause playing media (can be resumed later)
+- [Play Sound](play-sound.md): start a sound.
+- [Stop Music](stop-music.md): the same statement for music, in more detail.
+- [Pause](pause.md): stop a sound and resume it later from the same moment.

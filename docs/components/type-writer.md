@@ -1,275 +1,205 @@
 ---
 title: Type Writer
-order: 69
-description: Animated text rendering that reveals characters one at a time, with inline effects, pauses and speed changes.
+order: 8
+description: The element that types each line letter by letter, with pauses, speed changes, text effects and your own markers.
+style: styles/docs.css
 ---
 
 # Type Writer
 
-## Description
+The type writer reveals a line one letter at a time, at the speed the player chose in the settings. Inside the line, markers in curly braces pause the typing, change its speed or give a part of the text an effect: `{shake}really{/shake}` makes that word shake. You never add a type writer yourself: the text box, each NVL line and the centered dialog make one, and you control it from your script's text and from `js/main.js`.
 
-```markup
-<type-writer></type-writer>
+![The text box halfway through typing "This line is still being typed while you read it.", with a blinking cursor after the last letter|A line being typed, with the cursor turned on](../assets/components/type-writer.webp)
+
+| | |
+| --- | --- |
+| Tag | `<type-writer>` |
+| Where it lives | Created inside the [Text Box](text-box.md) (`[data-ui="say"]`), inside each NVL line, and inside the [Centered Dialog](centered-dialog.md) |
+| Built on | `Component` |
+| Source | [`src/components/type-writer/`](https://github.com/Monogatari/Monogatari/tree/v2.8.1/src/components/type-writer) |
+
+[TOC]
+
+## How fast it types
+
+The delay between two letters is the player's **Text Speed** preference, in milliseconds, plus a random extra of up to half of it so the typing doesn't look mechanical. `js/options.js` starts it at `20`, and the [Settings Screen](settings-screen.md) slider goes from `1` to `50`. A bigger number means a longer delay: the slider types slower the further right it is.
+
+When the player clicks while a line is still being typed, the line finishes instead of the game moving on. With the `InstantText` setting `true` (the starter game's value) the rest of the line appears at once. With `false` (the engine's default) it's typed at full speed, skipping pauses.
+
+These settings turn the animation off, so lines appear whole:
+
+| Setting or property | What it turns off |
+| --- | --- |
+| `TypeAnimation: false` | Typing for every line. It also hides the Text Speed slider. |
+| `NarratorTypeAnimation: false` | Typing for the narrator's lines. |
+| `NVLTypeAnimation: false` | Typing for NVL lines. |
+| `CenteredTypeAnimation: false` | Typing for `centered` lines. |
+| `type_animation: false` on a character | Typing for that character's lines. |
+
+## Markers in your text
+
+### Pause and speed
+
+| Marker | What it does |
+| --- | --- |
+| `{pause:N}` | Stops typing for `N` milliseconds at that point. `{pause N}` works too. |
+| `{speed:N}` | From that point, divides the delay between letters by `N`/100: `{speed:200}` types twice as fast, `{speed:50}` half as fast, `{speed:0}` as fast as the screen refreshes. |
+
+```js
+'y Well{pause:800}... {speed:50}I guess so.'
 ```
 
-The type-writer component handles animated text display, revealing characters one at a time with support for inline effects, pauses, and speed changes. It is used by the [text-box](text-box.md) and [centered-dialog](centered-dialog.md) components.
+`{speed:N}` changes the speed the line has at that point, not the player's speed, so changes add up: after `{speed:20}`, a `{speed:100}` changes nothing and `{speed:500}` gets you back. Each line starts again at the player's speed.
 
-**Source Code**: [https://github.com/Monogatari/Monogatari/tree/develop/src/components/type-writer](https://github.com/Monogatari/Monogatari/tree/develop/src/components/type-writer)
+### Effects
 
-## Properties
+An effect wraps part of a line: `{name}text{/name}`. Every letter inside it gets a `data-effect-name` attribute, and the engine's stylesheet animates or styles the letters that have it. Effects can be nested: `{bold}{wave}now{/wave}{/bold}` gives each letter both.
 
-| Name | Type | Default | Description |
-| :--- | :--- | :--- | :--- |
-| `string` | `string \| false` | `false` | The text to display |
-| `typeSpeed` | `number` | User preference | Typing speed in milliseconds per character |
-| `loop` | `boolean \| number` | `false` | Whether to loop the animation, or number of loops |
-| `showCursor` | `boolean` | `false` | Show a blinking cursor during typing |
-| `hideCursorOnEnd` | `boolean` | `false` | Hide cursor when typing completes |
-| `delay` | `number` | `undefined` | Delay before starting animation (ms) |
-| `start` | `boolean` | `false` | Auto-start animation on mount |
-
-## Methods
-
-### `setContent(text: string, animate?: boolean): void`
-
-The primary API for displaying text. Sets the content and optionally animates it.
-
-```javascript
-const typeWriter = document.querySelector('type-writer');
-
-// With animation
-typeWriter.setContent('Hello, world!', true);
-
-// Without animation (instant display)
-typeWriter.setContent('Hello, world!', false);
+```js
+'y That was {shake}really{/shake} close. {whisper}Too close.{/whisper}'
 ```
 
-### `finish(instant?: boolean): void`
+| Group | Effects | What they look like |
+| --- | --- | --- |
+| Shaking | `shake`, `shake-hard`, `shake-slow`, `shake-little`, `shake-horizontal`, `shake-vertical` | The letters keep shaking, using the CSShake animations of the same names. |
+| Waves | `wave`, `wave-slow`, `wave-fast` | The letters bob up and down one after the other. |
+| Glitches | `glitch`, `glitch-hard`, `glitch-slow` | Colored fringes (`--effect-glitch-color-1` and `-2`) and small jumps every few seconds. |
+| Style | `bold`, `italic`, `big`, `small`, `robotic` | Bold, italic, 1.3× size, 0.8× size, and a monospaced font. |
+| Moods | `angry`, `scared`, `happy`, `sad`, `mysterious`, `excited`, `whisper`, `shout`, `dizzy`, `dreamy`, `static`, `rainbow`, `glow` | Combinations: `angry` is red, bold and shaking hard, `whisper` small, italic and faded, `shout` bigger, bold and shaking, `rainbow` cycles colors, `glow` pulses a glow, `mysterious` is purple with a slow glitch. |
+| Entrances | `fade`, `fade-slow`, `blur`, `scale`, `scale-bounce`, `slide-up`, `slide-down`, `impact`, `redacted`, `invisible-ink`, `handwriting`, `strike`, `flicker` | Animations meant to play as each letter appears: fading in, sharpening, popping, sliding, a black bar lifting. See the known problem below. |
 
-Complete the typing animation immediately.
+![The text box showing "Bold, italic, big, small, robotic, angry, mysterious and whispered." with each word in its effect: bold, italic, larger, smaller, monospaced, red and bold, purple, small faded italic|Style and mood effects; the cursor sits after the last letter](../assets/components/type-character.webp)
 
-```javascript
-const typeWriter = document.querySelector('type-writer');
+A closing marker that doesn't match the last opened effect, or a closing marker with nothing open, is ignored, and the debug module writes "Mismatched closing action" or "Closing action without opening" in the browser's console.
 
-// Rush through remaining text at max speed
-typeWriter.finish(false);
+> [!WARNING]
+> **Known problem in 2.8.1: entrance effects show their text too early.** The entrance animations start when the line starts, not when each letter is typed, and they make the letters visible. `fade`, `fade-slow`, `blur`, `scale`, `scale-bounce`, `slide-up`, `slide-down`, `invisible-ink`, `handwriting`, `strike`, `flicker`, `glitch-hard` and `static` show their whole text before the typing reaches it. `impact` and `redacted` play their animation before their letters appear, so the player doesn't see it. They look right on lines shown without typing.
 
-// Instantly show all text
-typeWriter.finish(true);
-```
+The markers never reach the player as text: the [Dialog Log](dialog-log.md) and lines shown without typing remove them.
 
-### `stop(): void`
+## Add a marker of your own
 
-Stop the typing animation at its current position.
+The type writer's class has an `action()` method that adds a marker. Do it in `js/main.js`, above `$_ready(…)`. There are three kinds:
 
-```javascript
-typeWriter.stop();
-```
+| `type` | Syntax in a line | What it does |
+| --- | --- | --- |
+| `enclosed` | `{name}text{/name}` | Marks the letters with `data-effect-name`. Style them in your CSS. |
+| `number` | `{name:N}` | Runs your `action(number)` when the typing reaches that point. `number` arrives as text, like `'40'`. |
+| `instance` | `{name/}` | Runs your `action()` when the typing reaches that point. |
 
-### `start(): void`
+In `action`, `this` is the type writer element. This adds a `{red}` effect and a `{flash/}` marker that brightens the background for a moment:
 
-Resume a stopped animation.
+```js
+// js/main.js, above $_ready(…)
+const TypeWriter = monogatari.component('type-writer');
 
-```javascript
-typeWriter.start();
-```
-
-### `destroy(): void`
-
-Stop and clean up the animation.
-
-```javascript
-typeWriter.destroy();
-```
-
-## Action Markers
-
-The type-writer supports inline action markers that control the animation. These are stripped from the final displayed text.
-
-### Pause
-
-Pause the animation for a specified duration:
-
-```javascript
-'Hello...{pause:1000} How are you?'  // Pause for 1 second
-'Hello...{pause 1000} How are you?'  // Alternative syntax
-```
-
-### Speed
-
-Change the typing speed as a percentage (100 = normal):
-
-```javascript
-'Normal speed. {speed:50}Half speed. {speed:200}Double speed!'
-```
-
-### Enclosed Effects
-
-Apply visual effects to portions of text using `{effect}text{/effect}` syntax:
-
-#### Animation Effects
-
-| Effect | Description |
-| :--- | :--- |
-| `{shake}` | Shaking text |
-| `{shake-hard}` | Intense shaking |
-| `{shake-slow}` | Slow shaking |
-| `{shake-little}` | Subtle shaking |
-| `{shake-horizontal}` | Horizontal shaking only |
-| `{shake-vertical}` | Vertical shaking only |
-| `{wave}` | Wavy animation |
-| `{wave-slow}` | Slow wave |
-| `{wave-fast}` | Fast wave |
-| `{fade}` | Fading in/out |
-| `{fade-slow}` | Slow fade |
-| `{blur}` | Blurred text |
-| `{scale}` | Scaling animation |
-| `{scale-bounce}` | Bouncy scaling |
-| `{slide-up}` | Sliding up |
-| `{slide-down}` | Sliding down |
-| `{glitch}` | Glitch effect |
-| `{glitch-hard}` | Intense glitch |
-| `{glitch-slow}` | Slow glitch |
-| `{flicker}` | Flickering |
-
-#### Style Effects
-
-| Effect | Description |
-| :--- | :--- |
-| `{bold}` | Bold text |
-| `{italic}` | Italic text |
-| `{big}` | Larger text |
-| `{small}` | Smaller text |
-| `{strike}` | Strikethrough |
-| `{redacted}` | Redacted/censored |
-| `{invisible-ink}` | Hidden until hover |
-| `{handwriting}` | Handwritten style |
-| `{impact}` | Impact emphasis |
-
-#### Emotion Effects
-
-| Effect | Description |
-| :--- | :--- |
-| `{angry}` | Angry styling (red, shaking) |
-| `{scared}` | Scared styling |
-| `{happy}` | Happy styling |
-| `{sad}` | Sad styling |
-| `{mysterious}` | Mysterious styling |
-| `{excited}` | Excited styling |
-| `{whisper}` | Whisper (small, faded) |
-| `{shout}` | Shouting (large, bold) |
-| `{dizzy}` | Dizzy effect |
-| `{dreamy}` | Dreamy styling |
-| `{robotic}` | Robotic/monospace |
-| `{static}` | Static noise effect |
-| `{rainbow}` | Rainbow colors |
-| `{glow}` | Glowing text |
-
-#### Example
-
-```javascript
-'y I am {angry}so frustrated{/angry}! {pause:500}{whisper}But it will be okay{/whisper}.'
-```
-
-## Registering Custom Actions
-
-You can register custom actions using the static `action` method:
-
-```javascript
-// Number action (like pause/speed)
 TypeWriter.action({
-    name: 'myaction',
-    type: 'number',
-    action: function(number) {
-        console.log('Action with value:', number);
-    }
+  name: 'red',
+  type: 'enclosed',
+  action: () => {}
 });
 
-// Usage: {myaction:500}
-
-// Enclosed action (wraps text)
 TypeWriter.action({
-    name: 'highlight',
-    type: 'enclosed',
-    action: function() {
-        // Effects are applied via CSS using the action name as a class
-    }
+  name: 'flash',
+  type: 'instance',
+  action: function () {
+    const gameScreen = document.querySelector('game-screen');
+
+    gameScreen.classList.add('flash');
+    setTimeout(() => gameScreen.classList.remove('flash'), 300);
+  }
 });
-
-// Usage: {highlight}text{/highlight}
 ```
 
-### Action Types
+```css
+/* style/main.css */
+type-character[data-effect-red] {
+  color: #ff6b6b;
+}
 
-| Type | Syntax | Description |
-| :--- | :--- | :--- |
-| `number` | `{name:N}` or `{name N}` | Action with a numeric parameter |
-| `enclosed` | `{name}...{/name}` | Wraps text, applies CSS class |
-| `instance` | `{name/}` | Self-closing, single-point action |
-
-## Static Methods
-
-### `TypeWriter.actions(): TypeWriterActions`
-
-Get all registered actions.
-
-### `TypeWriter.action(action: TypeWriterAction): TypeWriterAction`
-
-Register a new action or get an existing one.
-
-### `TypeWriter.stripActionMarkers(str: string): string`
-
-Remove all action markers from a string, returning plain text.
-
-```javascript
-const clean = TypeWriter.stripActionMarkers('Hello {pause:500} {shake}world{/shake}!');
-// Returns: 'Hello  world!'
+game-screen.flash [data-ui="background"] {
+  filter: brightness(2);
+}
 ```
 
-### `TypeWriter.configuration(config?: object): object`
+```js
+'y This word is {red}red{/red}.{flash/} And this is not.'
+```
 
-Get or set the component configuration.
+An `enclosed` action needs the `action` key too, even if it does nothing; without `name`, `type` and `action`, `action()` throws an error.
+
+## Show a typing cursor
+
+The type writer can show a blinking cursor after the last typed letter. It's off by default and no setting turns it on, but the text box's type writer has a `showCursor` property. In the `init` part of `js/main.js`:
+
+```js
+// js/main.js, inside monogatari.init('#monogatari').then(() => { … })
+document.querySelector('text-box type-writer').setProps({ showCursor: true });
+```
+
+The cursor stays after the last letter once the line is typed; `hideCursorOnEnd: true` removes it then. Its look comes from three CSS variables, and its color from `--cursor-color`, which the engine doesn't set (so it's the text's color):
+
+| Variable | Default | What it styles |
+| --- | --- | --- |
+| `--cursor-blinker` | `'\|'` | The character drawn as the cursor. |
+| `--cursor-speed` | `0.53s` | How long each blink takes. |
+| `--cursor-easing` | `cubic-bezier(1, 0, 0, 1)` | How it fades in and out. |
+| `--cursor-color` | not set | Its color. |
+
+This only affects lines in the text box in ADV mode. NVL lines and centered lines get type writers of their own, without the cursor.
+
+## Markup
+
+```html
+<type-writer data-ui="say" data-content="dialog" data-component="type-writer" string="That was {shake}really{/shake} close.">
+  <div class="type-writer-container">
+    <type-character letter="T" charindex="0" style="--char-index: 0;">T</type-character>
+    …
+    <type-character letter="r" charindex="7" data-effect-shake="" style="--char-index: 7;">r</type-character>
+    …
+  </div>
+</type-writer>
+```
+
+Each letter is a [Type Character](type-character.md); spaces stay plain text. Letters not typed yet have `style="opacity: 0"`. `<br>`, `<hr>` and `<img>` tags in a line become type characters too, and other HTML tags keep wrapping their letters.
+
+## Properties and attributes
+
+| Name | Type | Default | What it does |
+| --- | --- | --- | --- |
+| `string` | `string` | `false` | The line being typed, markers included. |
+| `typeSpeed` | `number` | the Text Speed preference | Milliseconds between letters, for this type writer only. |
+| `showCursor` | `boolean` | not set | Shows the cursor (see above). |
+| `hideCursorOnEnd` | `boolean` | not set | Removes the cursor when the line is typed. |
+| `loop` | `boolean` or `number` | `false` | Types the line again when it ends: forever, or that many times. |
+| `delay` | `number` | not set | Milliseconds to wait before typing. |
+| `start` | `boolean` | not set | Starts typing as soon as the element is on the page. |
+
+The engine drives it through these methods:
+
+| Method | What it does |
+| --- | --- |
+| `setContent(text, animate = true)` | Shows `text`, typed or (with `animate` false, or `TypeAnimation` off) all at once. |
+| `finish(instant = false)` | Ends the typing: shows the rest at once, or types it at full speed without pauses. |
+| `stop()`, `start()` | Pauses and resumes the typing. |
+| `destroy()` | Stops it for good. |
+
+The class has `actions()` (every marker), `action(name)` (one marker, or adds one when given an object) and `stripActionMarkers(text)` (the text without markers).
 
 ## Events
 
-The type-writer triggers engine events during its lifecycle:
+The type writer triggers two engine events: `didStartTyping` when a line starts, and `didFinishTyping` when it's fully shown. Listen to them with `monogatari.on('didFinishTyping', …)` in `js/main.js`. The engine's `finished_typing` global (`monogatari.global('finished_typing')`) is `true` while no line is being typed.
 
-| Event | Description |
-| :--- | :--- |
-| `didStartTyping` | Fired when typing animation begins |
-| `didFinishTyping` | Fired when typing animation completes |
+## Style it
 
-## Global State
+Style the letters through their element, `type-character`, and their effects through `type-character[data-effect-…]`. [Type Character](type-character.md) lists the variables the effects read.
 
-| Global | Description |
-| :--- | :--- |
-| `finished_typing` | `true` when typing is complete, `false` during animation |
+## Replace or extend it
 
-## Styling
+Markers cover most needs. Replacing the type writer changes how every line is shown, and the Dialog action calls `setContent()`, `finish()` and `destroy()` on it and reads its `state.strings`, so a subclass must keep those. Register it with `monogatari.registerComponent()` in `js/main.js` above `$_ready(…)`.
 
-Each character is wrapped in a `<type-character>` element:
+## Related pages
 
-```css
-/* Individual characters */
-type-character {
-    /* Base character styles */
-}
-
-/* Cursor (when enabled) */
-type-character.cursor::after {
-    content: '|';
-    animation: blink 1s infinite;
-}
-
-/* Effect classes are applied to type-character elements */
-type-character[data-special*="shake"] {
-    animation: shake 0.5s infinite;
-}
-```
-
-## Related
-
-- [Text Box](text-box.md) - Contains type-writer for dialog display
-- [Centered Dialog](centered-dialog.md) - Contains type-writer for centered text
-- [Dialog Action](../script-actions/dialogs.md) - Uses type-writer for text animation
-
+- [Type Character](type-character.md): each letter.
+- [Dialogs](../script-actions/dialogs.md): writing lines.
+- [Settings Screen](settings-screen.md): the Text Speed slider.

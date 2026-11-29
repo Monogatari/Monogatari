@@ -1,230 +1,120 @@
 ---
 title: Play Sound
-order: 39
-description: Play a sound effect
+order: 25
+description: Play a sound effect, such as a bell, a door or the rain, once or looping.
 ---
-
 
 # Play Sound
 
-## Description
+`play sound` plays a sound effect: a school bell, a door slamming, footsteps, the rain outside. It takes the same words as [`play music`](play-music.md) (loop, fade, volume and effects), but sounds have their own folder, their own declarations and their own volume slider in the settings screen. Several sounds can play at once, each known by its name.
 
-```javascript
-'play sound <sound_id> [with [loop] [fade <time>] [volume <percentage>] [<effects>]]'
-'play sound'  // Resume all paused sounds
+> [!IMPORTANT]
+> Sounds only play in a game that is **served**: from a web host, or from a local server on your computer. Opened from its file, the statement fails without an error dialog, and the game can stop responding. See [Opened from a file](play-music.md#opened-from-a-file) and [What works opened from a file](../start-here/open-your-game.md#what-works-opened-from-a-file).
+
+## Syntax
+
+```js
+'play sound <name> [with] [loop] [fade <seconds>] [volume <percent>] [<effect> <values>…]'
+'play sound'
 ```
 
-The `play sound` action lets you play sound effects in your game. You can play as many sound effects as you want simultaneously.
+| Part | Type | Default | What it does |
+| --- | --- | --- | --- |
+| `<name>` | text | (required to start a sound) | The name of a sound you declared with `monogatari.assets('sounds', { … })`. A name you didn't declare is used as a file name in `assets/sounds/`, with its extension. |
+| `with` | word | | Reads well before the other words, and is ignored. Don't write it without a name: `'play sound with fade 2'` resumes paused audio, but badly (see [Pause](pause.md#resume-with-a-plain-play)). |
+| `loop` | word | off | Start the sound again each time it ends, until it's stopped. Use it for ambiences: rain, a crowd, a clock. |
+| `fade <seconds>` | number | no fade | Fade in from silence over this many seconds. |
+| `volume <percent>` | whole number | `100` | The sound's volume, as a percentage of the player's sound volume. |
+| `<effect> <values>…` | words | none | Audio effects, the same as music's: see [Audio effects](play-music.md#audio-effects). |
 
-To stop the sound, check out the [Stop Sound documentation](stop-sound.md).
+`'play sound'` with nothing after it resumes every paused sound: see [Pause](pause.md).
 
-**Action ID**: `Play`
+## Declare your sounds
 
-**Reversible**: Yes
+Put your sound files in `assets/sounds/` and declare each one under a name in `js/script.js`. The starter game has an empty `monogatari.assets('sounds', { })` block for it (`sounds`, plural):
 
-**Requires User Interaction**: No
-
-## Parameters
-
-| Name | Type | Description |
-| :--- | :--- | :--- |
-| sound\_id | `string` | The name of the sound you want to play. These assets must be declared beforehand. |
-| loop | `flag` | Optional. Makes the sound loop indefinitely. |
-| fade | `number` | Optional. Fade in time in seconds. |
-| volume | `number` | Optional. Volume percentage (0-100). |
-| effects | `various` | Optional. Audio effects to apply (see [Audio Effects](play-music.md#audio-effects)). |
-
-## Assets Declarations
-
-To play a sound, you must first add the file to your **`assets/sounds/`** directory and then declare it. To do so, Monogatari has a function that will let you declare all kinds of assets for your game.
-
-```javascript
+```js
 monogatari.assets('sounds', {
-    '<sound_id>': 'soundFileName'
+  'bell': 'bell.mp3',
+  'rain': 'rain.mp3',
 });
 ```
 
-### Supported Formats
+## Ring the bell
 
-Each browser has its own format compatibility. **MP3** however is the format supported by every browser.
+```js
+monogatari.assets('sounds', {
+  'bell': 'bell.mp3',
+});
 
-If you wish to use other formats, you can check a [compatibility table](https://developer.mozilla.org/en-US/docs/Web/HTML/Supported_media_formats#Browser_compatibility) to discover what browsers will be able to play it.
+monogatari.assets('scenes', {
+  'classroom': 'classroom.svg',
+});
 
-## Examples
+monogatari.characters({
+  'y': {
+    name: 'Yui',
+    color: '#5bcaff',
+  },
+});
 
-### Play Sound
-
-The following will play the sound, and once the sound ends, it will simply stop.
-
-
-
-**Script**
-
-```javascript
 monogatari.script({
-    'Start': [
-        'play sound riverFlow',
-        'end'
-    ]
+  'Start': [
+    'show scene classroom',
+    'y Is it time yet?',
+    'play sound bell',
+    'y There it is. Let\'s go!',
+    'end',
+  ],
 });
 ```
 
+Put `bell.mp3` in `assets/sounds/` and `classroom.svg` in `assets/scenes/`. When the player clicks past "Is it time yet?", the bell rings and Yui's next line shows at the same time. The game doesn't wait for the sound to end.
 
+## A looping ambience
 
-**Sound Assets**
-
-```javascript
+```js
 monogatari.assets('sounds', {
-    'riverFlow': 'river_water_flowing.mp3'
+  'rain': 'rain.mp3',
 });
-```
 
-
-
-### Loop Sound
-
-The following will play the sound, and once the sound ends, it will start over on an infinite loop until it is stopped using the [Stop Sound Action](stop-sound.md).
-
-
-
-**Script**
-
-```javascript
 monogatari.script({
-    'Start': [
-        'play sound riverFlow with loop',
-        'end'
-    ]
+  'Start': [
+    'play sound rain with loop volume 50',
+    'y It\'s been raining all day.',
+    'y I hope it stops before we go home.',
+    'stop sound rain with fade 2',
+    'y Finally.',
+    'end',
+  ],
 });
 ```
 
+The rain plays under the first two lines, then fades out over two seconds. See [Stop Sound](stop-sound.md).
 
+## How it advances
 
-**Sound Assets**
+The game moves on to the next statement once the sound has loaded and started, without waiting for it to end.
 
-```javascript
-monogatari.assets('sounds', {
-    'riverFlow': 'river_water_flowing.mp3'
-});
-```
+A sound that can't be loaded fails, without an error dialog, as music does: see [Play Music](play-music.md#how-it-advances) and [When a statement fails](README.md#when-a-statement-fails).
 
+## Going back
 
+`play sound` isn't a statement the player stops at.
 
-### Fade In Effect
+- Going back past the `play sound` statement stops the sound, if it's still playing.
+- Going back to a line after it doesn't play the sound again: in the bell example, going back from a later line to "There it is. Let's go!" is silent.
 
-The following will play the sound with a fade in effect.
+A save remembers the sounds still playing (a sound that ended on its own isn't in it). Loading the save plays them again from the beginning.
 
+## What the debug module reports
 
+`play sound` opens no error dialog: its failures are only reported in the browser's console.
 
-**Script**
+## Related pages
 
-```javascript
-monogatari.script({
-    'Start': [
-        'play sound riverFlow with fade 3',
-        'end'
-    ]
-});
-```
-
-
-
-**Sound Assets**
-
-```javascript
-monogatari.assets('sounds', {
-    'riverFlow': 'river_water_flowing.mp3'
-});
-```
-
-
-
-### Custom Volume
-
-The following will set the volume of this sound to 73%.
-
-
-
-**Script**
-
-```javascript
-monogatari.script({
-    'Start': [
-        'play sound riverFlow with volume 73',
-        'end'
-    ]
-});
-```
-
-
-
-**Sound Assets**
-
-```javascript
-monogatari.assets('sounds', {
-    'riverFlow': 'river_water_flowing.mp3'
-});
-```
-
-
-
-Please note that the user's preferences regarding volumes are always respected, which means this percentage is taken from the current player preferences. If the player has set the volume to 50%, the actual volume value for the sound will be:
-
-$$
-50\% \times 73\% = 36.5\%
-$$
-
-### Resume Paused Sounds
-
-If sounds have been paused using the [Pause action](pause.md), you can resume them:
-
-```javascript
-'play sound'  // Resume all paused sounds
-```
-
-### All Together
-
-You can combine all properties. The order doesn't matter.
-
-
-
-**Script**
-
-```javascript
-monogatari.script({
-    'Start': [
-        'play sound riverFlow with volume 100 loop fade 2',
-        'end'
-    ]
-});
-```
-
-
-
-**Sound Assets**
-
-```javascript
-monogatari.assets('sounds', {
-    'riverFlow': 'river_water_flowing.mp3'
-});
-```
-
-
-
-## Audio Effects
-
-Sound effects support the same [audio effects system](play-music.md#audio-effects) available for music, including filter, delay, compressor, tremolo, distortion, reverb, and many more. See the [Play Music documentation](play-music.md#audio-effects) for a complete list of available effects and their usage.
-
-### Example with Effects
-
-```javascript
-'play sound explosion with filter lowpass 800 2 convreverb 2 1.5'
-```
-
-This plays an explosion sound with a low-pass filter and reverb for a more distant, muffled effect.
-
-## Related Actions
-
-- [Stop Sound](stop-sound.md) - Stop playing sounds
-- [Pause](pause.md) - Pause playing media
-- [Play Music](play-music.md) - Play background music (includes full audio effects documentation)
+- [Stop Sound](stop-sound.md): stop one sound or all of them.
+- [Play Music](play-music.md): every word of `play`, in detail, and the audio effects.
+- [Play Voice](play-voice.md): voice lines.
+- [Pause](pause.md): pause sounds and resume them.
+- [Music, sound and voice](../guides/music-sound-and-voice.md): the guide to audio in a game.

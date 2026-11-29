@@ -1,122 +1,119 @@
 ---
 title: Hide Character
-order: 27
-description: "Remove a character's sprite from screen"
+order: 12
+description: Remove a character's sprite from the screen, at once or with an exit animation.
 ---
-
 
 # Hide Character
 
-## Description
-
-```text
-'hide character <character_id> [at <position>] [with <animation> [classes] [properties]]'
-```
-
-The hide character action removes a character's sprite from the screen. If the character was shown with an `end-<animation>` property, that animation will play automatically when hiding.
-
-**Action ID**: `Hide::Character`
-
-**Reversible**: Yes
-
-**Requires User Interaction**: No
+`hide character` takes a character's sprite off the stage, the one a [`show character`](characters.md) statement put there. It can remove it at once or play an exit animation first, and it can move the sprite to another position while it leaves.
 
 ## Syntax
 
-### Positions
-
-The optional `at <position>` clause can move the character to a different position before applying the hide animation:
-
-```javascript
-'hide character e at right with fadeOut'
+```js
+'hide character <id> [at <position>] [with <classes>] [duration <time>]'
 ```
 
-### Properties
+| Part | Type | Default | What it does |
+| --- | --- | --- | --- |
+| `<id>` | text | (required) | The character's id. |
+| `at <position>` | text | where the character stands | Moves the sprite to `left`, `center` or `right` as it leaves. |
+| `with <classes>` | text | none | Exit animation and other CSS classes, for example `fadeOut`. Without one, the sprite plays the `end-` animation its `show character` statement gave it, or leaves at once if there's none. |
+| `duration <time>` | CSS time | the animation's own | How long the exit animation lasts, for example `duration 2s`. |
 
-| Name | Description |
-| :--- | :--- |
-| `duration` | Sets `animation-duration` CSS property. Format: `duration <time>` (e.g., `duration 2s`) |
+`at` and `with` only join the parts: every other word after the id is added to the sprite as a class.
 
-## Examples
+For one layer of a layered sprite, `'hide character <id>:<layer>'`, see [Character Layers](character-layers.md).
 
-### Basic Hide
+## Fade a character out
 
-Remove a character immediately (no animation):
+```js
+monogatari.assets('scenes', {
+  'classroom': 'classroom.svg',
+});
 
-```javascript
-'hide character e'
-```
+monogatari.characters({
+  'm': {
+    name: 'Mio',
+    color: '#f2a1c3',
+    directory: 'mio',
+    sprites: {
+      'normal': 'normal.png',
+    },
+  },
+});
 
-### Hide with Animation
-
-Remove a character with a [CSS animation](https://daneden.github.io/animate.css/):
-
-```javascript
-'hide character e with fadeOut'
-```
-
-### Hide with Duration
-
-Control how long the hide animation takes:
-
-```javascript
-'hide character e with fadeOut duration 3s'
-```
-
-### Hide with Position Change
-
-Move the character before hiding:
-
-```javascript
-'hide character e at right with slideOutRight'
-```
-
-### Using End Animations
-
-When a character is shown with `end-<animation>`, that animation automatically plays when hiding:
-
-```javascript
-// Show with exit animation prepared
-'show character e normal with fadeIn end-fadeOut',
-'e Hello!',
-// The fadeOut will play automatically
-'hide character e'
-```
-
-This is equivalent to:
-
-```javascript
-'show character e normal with fadeIn',
-'e Hello!',
-'hide character e with fadeOut'
-```
-
-## Error Handling
-
-The action will show an error if:
-
-1. **Character not found**: The character ID doesn't exist in the character definitions
-2. **Character not shown**: Attempting to hide a character that isn't currently displayed
-
-## Complete Example
-
-```javascript
 monogatari.script({
-    'Start': [
-        'show character e normal at left with fadeIn end-fadeOut',
-        'show character y happy at right with fadeIn',
-        'e Hi Yui!',
-        'y Hello Evelyn!',
-        // Evelyn will fade out (using end-fadeOut)
-        'hide character e',
-        'y Where did she go?',
-        // Yui slides out to the right over 2 seconds
-        'hide character y at right with slideOutRight duration 2s'
-    ]
+  'Start': [
+    'show scene classroom',
+    'show character m normal at left with fadeIn',
+    'm I have to go. See you tomorrow!',
+    'hide character m at right with fadeOut duration 2s',
+    'Mio walks off.',
+    'end',
+  ],
 });
 ```
 
-## Related Actions
+Put `classroom.svg` in `assets/scenes/` and Mio's `normal.png` in `assets/characters/mio/`. After her line, Mio jumps to the right side and fades out over two seconds while the narration shows: the game doesn't wait for the animation.
 
-- [Show Character](characters.md) - Display a character on screen
-- [Character Layers](character-layers.md) - Hide individual sprite layers
+More forms:
+
+```js
+// Remove her at once
+'hide character m'
+
+// Fade out where she stands
+'hide character m with fadeOut'
+
+// Slide out of the screen
+'hide character m with fadeOutLeft'
+```
+
+## Use the exit animation from show character
+
+A `show character` statement can name the animation its sprite leaves with, as a class that starts with `end-`. A plain `hide character` then plays it:
+
+```js
+'show character m normal with fadeIn end-fadeOut',
+'m Bye!',
+'hide character m',
+```
+
+Mio fades out after *Bye!*
+
+## What happens to the sprite
+
+- **No animation:** the sprite is removed at once.
+- **With an animation:** the sprite gets the classes and a `data-visibility="invisible"` attribute, and is removed when its CSS animation ends.
+
+The character leaves the game state at once, even while the animation still plays.
+
+> [!WARNING]
+> The classes after `with` must include an animation. With a class that doesn't animate anything (a typo such as `fadeOt`, or a class of your own without an animation), the sprite never leaves the screen, although the game no longer counts it as shown. A later `show character` for the same character adds a second sprite.
+
+## How it advances
+
+The game moves on to the next statement at once, without waiting for a click or for the exit animation.
+
+## Going back
+
+`hide character` isn't a statement the player stops at. Going back over it shows the character again, as their last `show character` statement showed them, with that statement's animation.
+
+Loading a save made after the `hide character` doesn't show them.
+
+## What the debug module reports
+
+| Dialog title | When | What to do |
+| --- | --- | --- |
+| `The character "<id>" does not exist` | No character has that id. | Fix the id, or declare the character. |
+| `The character "<id>" can't hide because it's not being shown` | The character isn't on screen. | Check that a `show character` for them ran before, and that no `show scene` took them away. |
+
+Either way, the statement fails: see [When a statement fails](README.md#when-a-statement-fails).
+
+## Related pages
+
+- [Characters](characters.md): show a character.
+- [Hide Image](hide-image.md): the same for images.
+- [Show Scene](show-scene.md): a new scene removes every character.
+- [Style and Design](../style-and-design/README.md): the animations you can use.

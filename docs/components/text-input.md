@@ -1,175 +1,152 @@
 ---
 title: Text Input
-order: 70
-description: A flexible modal input component used by the Input action to collect text, numbers, and choices from the player.
+order: 14
+description: The window an Input statement shows to ask the player something, like their name, and what it does with the answer.
 ---
 
 # Text Input
 
-## Description
+When your script asks the player something ("What is your name?"), the engine shows a window over the game with the question, a field and an **OK** button. The game waits until the player answers. The window is a `<text-input>`, made for that question and removed when the answer is accepted. Despite its name, it can also show a number field, a date picker, a list, radio buttons or checkboxes.
 
-```markup
-<text-input></text-input>
+![A white window over the dimmed classroom with the question "What is your name?", an empty grey field and an OK button|The starter game's name question](../assets/components/text-input.webp)
+
+| | |
+| --- | --- |
+| Tag | `<text-input>` |
+| Where it lives | Created by the Input action inside `<game-screen>` |
+| Built on | `Component` |
+| Source | [`src/components/text-input/`](https://github.com/Monogatari/Monogatari/tree/v2.8.1/src/components/text-input) |
+
+## How to show one
+
+Write an `Input` statement in your script; the starter game's `js/script.js` begins with one, and [Input](../script-actions/input.md) describes every key. These keys shape the window:
+
+| Key | What it does |
+| --- | --- |
+| `Text` | The question. It can use variables like `{{player.name}}`. |
+| `Type` | The kind of field: `text` (the default), `password`, `email`, `url`, `number`, `color`, `file`, `date`, `datetime-local`, `month`, `time`, `week`, `tel`, `range`, `textarea`, `select`, `radio` or `checkbox`. |
+| `Options` | For `select`, `radio` and `checkbox`: a list of `{ value, label }`. |
+| `Default` | The starting value. For a list, radio buttons or checkboxes, the `value` of the option to start selected. |
+| `Attributes` | Extra HTML attributes for the field, like `{ maxlength: 12 }` or `{ min: 10, max: 99 }`. |
+| `Class` | Classes added to the `<text-input>`, separated by spaces. |
+| `actionString` | The button's label, as the name of a translation string (`'OK'` by default). |
+| `Warning` | The text shown under the field when `Validation` refuses the answer. |
+| `Timer` | Shows a [Timer Display](timer-display.md) at the top of the screen. |
+
+```js
+{
+  'Input': {
+    'Text': 'Pick a club',
+    'Type': 'radio',
+    'Options': [
+      { value: 'art', label: 'Art' },
+      { value: 'music', label: 'Music' }
+    ],
+    'Default': 'music',
+    'Validation': function (input) {
+      return input !== '';
+    },
+    'Save': function (input) {
+      this.storage({ player: { club: input } });
+      return true;
+    },
+    'Revert': function () {
+      this.storage({ player: { club: '' } });
+    },
+    'Warning': 'Pick one.'
+  }
+}
 ```
 
-The text-input component is the modal dialog that asks the player for information: their name, a password, a selection from a list, and so on. It is created automatically by the [Input action](../script-actions/input.md), which passes it the text to show, the input type, validation and save callbacks, and other options. You normally never write `<text-input>` yourself; you configure it through the Input action.
+Never write `<text-input>` in `index.html`.
 
-![A text input prompt|A text input collecting the player's name, shown over the game with the quick menu below.](../assets/text-input.png)
+## What happens with the answer
 
-**Source Code**: [https://github.com/Monogatari/Monogatari/tree/develop/src/components/text-input](https://github.com/Monogatari/Monogatari/tree/develop/src/components/text-input)
+The player sends the answer with the button, or with the <kbd>Enter</kbd> key in a field that takes one line of text. Then:
 
-## Supported Input Types
+1. The answer is read: the field's text for most types, the chosen `value` for `radio` (`''` when none is chosen), and a list of the checked values for `checkbox`. Numbers arrive as text too (`'17'`).
+2. `Validation(answer)` decides whether it's accepted. Returning `true` accepts it; `false`, or returning nothing, shows the `Warning` under the field and keeps the window open. (A promise works too: it refuses the answer when it resolves to `false` or fails.)
+3. `Save(answer)` runs, with `this` set to the engine, to store the answer.
+4. The window closes and the story moves on.
 
-The `type` prop selects which form control is rendered. The following types are supported:
+The field gets the keyboard focus when the window opens, with the cursor after any `Default` text.
 
-| Category | Types |
-| :--- | :--- |
-| Text fields | `text`, `password`, `email`, `url`, `number`, `color`, `file`, `date`, `datetime-local`, `month`, `time`, `week`, `tel`, `range` |
-| Multi-line | `textarea` |
-| Single choice | `select`, `radio` |
-| Multiple choice | `checkbox` |
-
-A single-line field is rendered as an `<input>` of the matching native type. `textarea` renders a `<textarea>`. `select` renders a dropdown built from `options`. `radio` and `checkbox` render one labelled control per entry in `options`.
-
-> [!NOTE]
-> For `checkbox`, the submitted value is an **array** of the checked values. Every other type submits a single string (an empty string when nothing was entered or selected).
-
-## Structure
-
-The component renders a form inside a modal. The shape of the input region depends on the `type`:
+## Markup
 
 ```html
-<text-input class="modal modal--active" data-component="text-input">
-    <form class="modal__content">
-        <p data-content="message">What is your name?</p>
-
-        <!-- Single-line field (text, password, number, …) -->
-        <input data-content="field" name="field" type="text" tabindex="0">
-
-        <small data-content="warning" class="block"></small>
-        <div>
-            <button type="submit" tabindex="0">OK</button>
-        </div>
-    </form>
+<text-input data-component="text-input" class="animated modal modal--active" text="What is your name?" type="text" warning="You must enter a name!" actionstring="OK" classes="">
+  <form class="modal__content">
+    <p data-content="message">What is your name?</p>
+    <input data-content="field" name="field" type="text" tabindex="0">
+    <small data-content="warning" class="block"></small>
+    <div>
+      <button type="submit" tabindex="0">OK</button>
+    </div>
+  </form>
 </text-input>
 ```
 
-For `select`, the field becomes a `<select data-content="field">` containing one `<option>` per entry. For `radio` and `checkbox`, each option is rendered as:
+A `textarea` or `select` replaces the `<input>`. Radio buttons and checkboxes are one `<div class="input-pair">` per option, each with its `<input data-content="field">` and a `<label>`.
 
-```html
-<div class="input-pair">
-    <input data-content="field" id="field_0" name="field" type="radio" value="pink" tabindex="0">
-    <label for="field_0">Pink</label>
-</div>
-```
+| Hook | What it is |
+| --- | --- |
+| `.modal__content` | The white window (a `<form>`). |
+| `[data-content="message"]` | The question. |
+| `[data-content="field"]` | The field, or each radio button or checkbox. |
+| `.input-pair` | One radio button or checkbox with its label. |
+| `[data-content="warning"]` | Where the `Warning` appears. |
+| `button[type="submit"]` | The button. |
 
-### Data Content Keys
+## Properties and attributes
 
-| Key | Element | Description |
-| :--- | :--- | :--- |
-| `message` | `<p>` | The prompt text shown to the player (from the `text` prop). |
-| `field` | input / textarea / select | The control(s) the player interacts with. |
-| `warning` | `<small>` | Where the validation warning is shown when input is invalid. |
+The Input action sets them from the statement:
 
-## State
+| Name | Type | What it is |
+| --- | --- | --- |
+| `text` | `string` | The question. |
+| `type` | `string` | The field's type. |
+| `options` | `object[]` | The options of a list, radio buttons or checkboxes. |
+| `default` | `string` or `number` | The starting value. |
+| `warning` | `string` | The text shown when validation fails. |
+| `actionString` | `string` | The translation string of the button's label. |
+| `attributes` | `object` | The field's extra attributes. |
+| `classes` | `string` | The classes of the element. |
+| `validate`, `onSubmit`, `callback` | functions | `Validation`, `Save`, and what the action does when the window closes. |
 
-| Property | Type | Default | Description |
-| :--- | :--- | :--- | :--- |
-| `active` | `boolean` | `true` | Whether the modal is active. When set to `true`, the `modal--active` class is toggled. |
+## Events
 
-## Props
+None of its own. While the window is open, the component tells the engine not to move forward.
 
-The Input action sets these props for you. The names below are the component's prop names, with the matching Input action property noted.
+## Style it
 
-| Prop | Type | Default | Input Action Property | Description |
-| :--- | :--- | :--- | :--- | :--- |
-| `text` | `string` | `''` | `Text` | The prompt shown to the player. |
-| `type` | `string` | `'text'` | `Type` | One of the [supported input types](#supported-input-types). |
-| `default` | `string \| number \| null` | `null` | `Default` | Pre-filled value. For text fields it fills the field; for `select`/`radio`/`checkbox` it matches an option's `value`. |
-| `options` | `array` | `[]` | `Options` | Choices for `select`, `radio`, and `checkbox`. Each entry has `label` and `value`. |
-| `warning` | `string` | `''` | `Warning` | Message shown when validation fails. |
-| `actionString` | `string` | `'OK'` | `actionString` | Translation key for the submit button label. |
-| `onSubmit` | `function` | no-op | `Save` | Receives the value once it passes validation. |
-| `validate` | `function` | returns `true` | `Validation` | Receives the value and returns (or resolves to) a boolean. |
-| `callback` | `function` | no-op | (internal) | Run after submission completes; used by the action to resume the game. |
-| `classes` | `string` | `''` | `Class` | Space-separated CSS class names added to the modal. |
-| `attributes` | `object` | `{}` | `Attributes` | HTML attributes applied to the field (e.g. `placeholder`, `maxlength`). |
-
-> [!NOTE]
-> An `InputOption` is an object with a `value` (`string` or `number`) and a `label` (`string`). Labels and string values are run through variable interpolation when rendered.
-
-## Validation and Submit Flow
-
-When the player submits the form, the component:
-
-1. Reads the value from the field. For `radio` it takes the checked option's value (or an empty string if none is checked); for `checkbox` it collects every checked value into an array; otherwise it reads the field's value as a string.
-2. Runs the `validate` function with that value. Validation may be synchronous or return a `Promise`.
-3. If validation **passes**, it runs `onSubmit` with the value, then removes itself from the DOM and runs `callback`.
-4. If validation **fails**, the input stays open and the `warning` text (with variables interpolated) is shown in the `warning` element.
-
-Because both `validate` and `onSubmit` are awaited, you can perform asynchronous work (such as a server request) in either of them.
-
-For text-based fields (`text`, `textarea`, `password`, `email`, `url`, `number`, `color`), the `default` value is applied after the component mounts so the cursor lands at the end of the pre-filled text. The field is focused automatically when the modal opens.
-
-## Blocking Advancement
-
-While a text-input is open, the game cannot advance:
-
-```typescript
-shouldProceed (): Promise<void> {
-    return Promise.reject('Input is awaiting user input.');
-}
-```
-
-The component's `shouldProceed` always rejects, so attempts to proceed (clicking, auto-play, skip) are refused until the player submits a valid value. Submission removes the component and runs the `callback`, which is what lets the [Input action](../script-actions/input.md) resume the script.
-
-> [!WARNING]
-> When the player rolls back to an input, the component removes itself (`willRollback`). The Input action only allows rolling back through an input when its `Revert` function is defined, so always provide one if you want players to be able to go back.
-
-## Styling
+The window covers the game screen with a translucent black layer, and shows a white box in the middle, 90% of the screen wide. The question is `1rem` (`1.5rem` from `601px` up), the field has a light grey background and at least half the box's width, and the button is small (`3.5rem` by `2rem`, `5rem` by `3rem` from `601px` up). Use the `Class` key to style one question differently:
 
 ```css
-/* The modal container */
-text-input {
-    /* Inherits base .modal styles */
-}
-
-/* Active state */
-text-input.modal--active {
-    display: flex;
-}
-
-/* The form holding the prompt, field and button */
+/* style/main.css */
 text-input .modal__content {
-    /* Layout for the input dialog */
+  background-color: #1f1a2b;
+  color: #f2eefa;
 }
 
-/* The prompt text */
-text-input [data-content="message"] {
-    /* Prompt styling */
-}
-
-/* The input field itself */
 text-input [data-content="field"] {
-    width: 100%;
+  font-size: 1.25rem;
+  text-align: center;
 }
 
-/* The validation warning */
-text-input [data-content="warning"] {
-    color: #d32f2f;
-}
-
-/* A radio/checkbox option row */
-text-input .input-pair {
-    display: flex;
-    align-items: center;
+text-input.club-picker .input-pair {
+  justify-content: flex-start;
 }
 ```
 
-To style only specific inputs, pass a `Class` through the Input action; those classes are added to the `text-input` element and can be targeted in your CSS.
+> [!TIP]
+> The button's label is a translation string, not text: `actionString: 'Send'` needs `monogatari.translation('English', { 'Send': 'Send' })` in `js/main.js`, or the button reads "undefined".
 
-## Related
+## Replace or extend it
 
-- [Input Action](../script-actions/input.md) - Creates and configures the text-input
-- [Choices](../script-actions/choices.md) - An alternative way to ask the player to pick an option
-- [Message](../script-actions/message.md) - Show a modal message without collecting input
+A subclass can override `render()` to draw the window differently. Keep a `<form>` (the component listens for its `submit` event), the `[data-content="field"]` elements and a `[data-content="warning"]` element. Register it with `monogatari.registerComponent()` in `js/main.js` above `$_ready(…)`.
+
+## Related pages
+
+- [Input](../script-actions/input.md): the `Input` statement and its keys.
+- [Variables and storage](../guides/variables-and-storage.md): storing the answer.
+- [Timer Display](timer-display.md): timed questions.

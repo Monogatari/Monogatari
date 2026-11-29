@@ -1,104 +1,99 @@
 ---
 title: Save Slot
-order: 65
+order: 23
+description: One save on the save and load screens, with its picture, name, date and delete button.
 ---
 
 # Save Slot
 
-## Component Structure
+Each save on the save and load screens is a save slot: a card with a picture of the game at that moment, the save's name in a corner, its date and time below, and a round delete button. The [Slot Container](slot-container.md) makes one per save.
 
-The following code is this component's initial HTML structure. Remember you can change this structure any time by using the [`template()` component built-in function](../building-blocks/components/built-in-functions.md#get-or-modify-the-html-structure).
+![A save slot: a picture of the classroom with Yui, the name "Before the classroom" in the top left corner, the date below, and a round × button on the top right corner|One save slot](../assets/components/save-slot.webp)
 
-```javascript
-let background = '';
+| | |
+| --- | --- |
+| Tag | `<save-slot>` |
+| Where it lives | Created by the [Slot Container](slot-container.md), one per save |
+| Built on | `Component` |
+| Source | [`src/components/save-slot/`](https://github.com/Monogatari/Monogatari/tree/v2.8.1/src/components/save-slot) |
 
-if (this.props.screenshot) {
-    // With the `Screenshots` setting enabled, each save stores a screenshot
-    // taken at the moment it was created and it's used as the slot background.
-    background = `url(${this.props.screenshot})`;
-} else {
-    const assetsPath = this.engine.setting ('AssetsPath');
-    const hasImage = this.props.image && this.engine.asset ('scenes', this.props.image);
+## What it shows
 
-    if (hasImage) {
-        background = `url(${assetsPath.root}/${assetsPath.scenes}/${this.engine.asset ('scenes', this.props.image)})`;
-    } else if (this.data && 'game' in this.data && this.data.game) {
-        if (this.data.game.state.background) {
-            background = this.data.game.state.background;
+- **The picture**: the screenshot taken when the save was made, when the `Screenshots` setting was on. Otherwise the scene that was showing (its background image, or its color for a scene like `show scene #f7f6f6`).
+- **The name**: what the player typed, or for autosaves the date and time in a machine format.
+- **The date and time** the save was made, written the way the player's language writes dates, like "Nov 28, 2026, 12:50:20 PM".
+- **The delete button**: asks "Are you sure you want to delete this slot?" with the save's name, then deletes the save and its picture.
 
-            if (background.indexOf (' with ') > -1) {
-                background = Text.prefix (' with ', background);
-            }
+Saves made with Monogatari 1 (an older save format) are converted for display: their name, date and scene are read from the old fields.
 
-            background = Text.suffix ('show background', background);
-        } else if (this.data.game.state.scene) {
-            background = this.data.game.state.scene;
+![The save screen dimmed behind a window asking "Are you sure you want to delete this slot?", with "Mio arrives" under it and the buttons Delete and Cancel|The delete button's question](../assets/components/alert-modal-delete.webp)
 
-            if (background.indexOf (' with ') > -1) {
-                background = Text.prefix (' with ', background);
-            }
+## Markup
 
-            background = Text.suffix ('show scene', background);
-        }
-    }
-}
-
-const useBackgroundImage = !!this.props.screenshot || (this.props.image && this.engine.asset ('scenes', this.props.image));
-
-return `
-    <button data-delete='${this.props.slot}' aria-label="${this.engine.string ('Delete')} Slot ${this.props.name}"><span class='fas fa-times'></span></button>
-    <small class='badge'>${this.props.name}</small>
-    <div data-content="background" style="${useBackgroundImage ? 'background-image' : 'background'}: ${background}"></div>
-    <figcaption>${DateTime.fromISO (this.props.date).toLocaleString (DateTime.DATETIME_MED_WITH_SECONDS)}</figcaption>
-`;
+```html
+<save-slot data-component="save-slot" class="animated" slot="Save_1795891820557" name="Before the classroom" date="2026-11-28T12:50:20.557-06:00" image="classroom" screenshot="data:image/jpeg;base64,…">
+  <button data-delete="Save_1795891820557" aria-label="Delete Slot Before the classroom"><span class="fas fa-times"></span></button>
+  <small class="badge">Before the classroom</small>
+  <div data-content="background" style="background-image: url(data:image/jpeg;base64,…)"></div>
+  <figcaption>Nov 28, 2026, 12:50:20 PM</figcaption>
+</save-slot>
 ```
 
-> [!NOTE]
-> Save dates are formatted with [Luxon](https://moment.github.io/luxon/)'s `DateTime`
-> (`DateTime.fromISO (...).toLocaleString (...)`), **not** Moment.js. Older
-> customizations that call `moment (...)` must be updated to use Luxon.
+| Hook | What it is |
+| --- | --- |
+| `[slot="…"]` | The save's storage key. |
+| `[data-delete]` | The delete button, at the top right corner, half outside the card. |
+| `.badge` | The name, in the top left corner of the picture. |
+| `[data-content="background"]` | The picture, `10rem` tall, covering its box. |
+| `figcaption` | The date and time. |
 
-## Slot Backgrounds
+The starter game's `style/main.css` has empty rules for `[data-component="save-slot"] figure` and `img`, but a slot has neither in 2.8.1; use the hooks above.
 
-Each slot previews where the player was when they saved, in this order of preference:
+## Properties and attributes
 
-1. If the [`Screenshots`](../configuration-options/game-configuration/saving.md) setting is enabled, the slot uses the screenshot captured at save time (`this.props.screenshot`).
-2. Otherwise, if the current scene has an associated image, that scene image is used.
-3. Otherwise, the slot falls back to the saved `background` / `scene` state.
+The slot reads the save from storage itself, from its `slot` key, and fills in the rest:
 
-> [!NOTE]
-> The save-time screenshot inlines every on-screen image, so background and
-> character assets served from another origin must send CORS headers or they
-> are captured as black. See [Cross-Origin Assets Require CORS](../configuration-options/game-configuration/saving.md#cross-origin-assets-require-cors).
+| Name | Type | What it is |
+| --- | --- | --- |
+| `slot` | `string` | The save's storage key. |
+| `name` | `string` | The save's name. |
+| `date` | `string` | When it was saved, as an ISO date. |
+| `image` | `string` | The name of the scene asset that was showing. |
+| `screenshot` | `string` | The picture, as a data URL, when there is one. |
 
-## Customizing
+## Events
 
-### Restyle the slot
+None of its own. A click on the slot is handled by its [Slot Container](slot-container.md); a click on the delete button by the engine's `delete-slot` listener.
 
-A save slot renders four pieces: a delete `<button>` (with a `data-delete` attribute), the slot name in a `<small class='badge'>`, the preview in `<div data-content="background">`, and the date in a `<figcaption>`. The most common tweak is restyling those parts with CSS:
+## Style it
+
+The card is `20rem` wide, with the `--main-color` background, white text and slightly rounded corners. The name's badge is small italic bold text on the same background; the delete button is a `2rem` circle. In your game's `style/main.css`:
 
 ```css
-/* The slot preview image / background */
-save-slot [data-content="background"] {
-    border-radius: 0.5rem;
+save-slot {
+  width: 16rem;
+  border-radius: 0.75rem;
+  overflow: hidden;
 }
 
-/* The name badge */
 save-slot .badge {
-    /* Your styles */
+  font-style: normal;
 }
 
-/* The delete button */
-save-slot button[data-delete] {
-    /* Your styles */
-}
-
-/* The save date caption */
-save-slot figcaption {
-    /* Your styles */
+save-slot [data-delete] {
+  top: 0.5rem;
+  right: 0.5rem;
 }
 ```
 
-### Change the structure
+The last rule moves the delete button inside the card, which `overflow: hidden` would otherwise cut.
 
-To change the markup itself (for example to show extra information on each slot), override it with the [`template()`](../building-blocks/components/built-in-functions.md#get-or-modify-the-html-structure) function. The structure shown above is what the default template produces; keep the `data-delete` button and the `data-content="background"` element so deletion and the slot preview keep working.
+## Replace or extend it
+
+The delete listener reads the `data-delete` attribute, and the slot container reads the `slot` attribute. A subclass or a template (see [Components](README.md#change-or-replace-a-component)) must keep both, and a `[data-content="background"]` element if you want the picture.
+
+## Related pages
+
+- [Slot Container](slot-container.md): the list of slots.
+- [Save Screen](save-screen.md) and [Load Screen](load-screen.md): where slots appear.
+- [Saving and loading](../guides/saving-and-loading.md): what a save holds, and the `Screenshots` setting.

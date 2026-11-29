@@ -1,256 +1,133 @@
 ---
-title: Show Character Layer
-order: 45
-description: Control individual layers of a character sprite
+title: Character Layers
+order: 2
+description: Build character sprites from stacked layers, and change or hide one layer at a time (experimental).
 ---
-
 
 # Character Layers
 
+A layered sprite is a character image made of several images stacked on top of each other: a body, a face, clothes, accessories. Instead of drawing a full sprite for every combination, you draw each part once and change one layer at a time, such as the face for an expression or a hat that comes and goes.
+
 > [!WARNING]
-> This feature is currently **Experimental**. Syntax and behavior may change in future versions.
-> Requires `ExperimentalFeatures` to be enabled in settings.
+> Layered sprites are an **experimental feature** in 2.8.1. They only work with `'ExperimentalFeatures': true` in `js/options.js`, and they have known problems, listed on this page. Without the setting, a layered sprite shows nothing, and the layer statements below are shown as lines of narration.
 
-## Description
+[TOC]
 
-The Character Layer actions allow you to manipulate specific parts (layers) of a composite character sprite independently. This is useful for paper-doll systems where you want to change expressions, outfits, or accessories without replacing the entire character image.
+## Syntax
 
-## Actions
+```js
+'show character <id> <sprite> [at <position>] [with <classes>]'
+'show character <id>:<layer> <name> [with <classes>] [duration <time>]'
+'hide character <id>:<layer>'
+```
 
-| Action | ID | Description |
-| :--- | :--- | :--- |
-| Show Layer | `Show::Character::Layer` | Display or change a specific layer |
-| Hide Layer | `Hide::Character::Layer` | Remove a specific layer |
+| Part | Type | What it does |
+| --- | --- | --- |
+| `<id>` | text | The character's id. |
+| `<sprite>` | text | One of the character's `sprites` that is made of layers (see below). [Characters](characters.md) explains the rest of this statement. |
+| `:<layer>` | text | The layer to change or hide, one of the character's `layers`, written right after the id with a colon. |
+| `<name>` | text | The image to show on that layer, one of the names in the layer's `layer_assets`. |
+| `with <classes>` | text | CSS classes for the layer's image, such as an animation. The `animated` class is always added. |
+| `duration <time>` | CSS time | How long the animation lasts. |
 
-**Reversible**: Yes
+## Declare a layered character
 
-**Requires User Interaction**: No
+A layered character needs three things in its declaration:
 
-## Character Setup
-
-To use layers, your character definition must include:
-
-1. `layers` - An array defining the layer order (bottom to top, determines z-index)
-2. `layer_assets` - An object mapping layer names to their available sprites
-
-```javascript
+```js
 monogatari.characters({
-    'y': {
-        name: 'Yui',
-        directory: 'yui',
-        // Define layer order (bottom to top)
-        layers: ['base', 'clothes', 'face', 'accessories'],
-        // Define available sprites for each layer
-        layer_assets: {
-            base: {
-                body: 'base_body.png'
-            },
-            clothes: {
-                uniform: 'clothes_uniform.png',
-                casual: 'clothes_casual.png',
-                swimsuit: 'clothes_swimsuit.png'
-            },
-            face: {
-                neutral: 'face_neutral.png',
-                happy: 'face_happy.png',
-                sad: 'face_sad.png',
-                angry: 'face_angry.png'
-            },
-            accessories: {
-                glasses: 'acc_glasses.png',
-                hat: 'acc_hat.png'
-            }
-        },
-        // Standard sprites can still be used
-        sprites: {
-            normal: 'normal.png' // Fallback non-layered sprite
-        }
-    }
+  'y': {
+    name: 'Yui',
+    color: '#5bcaff',
+    directory: 'yui',
+    layers: ['body', 'face', 'accessory'],
+    layer_assets: {
+      body: {
+        uniform: 'body-uniform.png',
+        casual: 'body-casual.png',
+      },
+      face: {
+        smile: 'face-smile.png',
+        frown: 'face-frown.png',
+      },
+      accessory: {
+        glasses: 'accessory-glasses.png',
+      },
+    },
+    sprites: {
+      'school': { body: 'uniform', face: 'smile' },
+      'weekend': { body: 'casual', face: 'smile' },
+    },
+  },
 });
 ```
 
-### Layer Order
+- **`layers`**: the layer names, from the back to the front. A layer later in the list is drawn on top.
+- **`layer_assets`**: for each layer, the images it can show, by name. The files go in `assets/characters/`, inside the character's `directory`: `assets/characters/yui/face-smile.png`.
+- **`sprites`**: a sprite made of layers is an object that says which image each layer starts with. Layers it doesn't mention start empty, like `accessory` here.
 
-The `layers` array determines the z-index of each layer. Layers listed first appear behind layers listed later:
+Draw every layer image at the same size, with the parts in place and the rest transparent, so they line up when they're stacked. Every image a sprite or a statement names must exist. The sprite waits for all of its layer images to load before it draws them, so one missing file keeps the change from showing: the character doesn't appear, or keeps its old look.
 
-```javascript
-layers: ['base', 'clothes', 'face', 'accessories']
-//        ↑ back                        front ↑
-```
+## Change and remove layers
 
-## Show Layer
-
-```text
-'show character <character_id>:<layer> <sprite> [with <animation> [end-<animation>] [classes] [properties]]'
-```
-
-Displays a specific sprite on a specific layer for a character.
-
-### Properties
-
-| Name | Description |
-| :--- | :--- |
-| `duration` | Sets `animation-duration` CSS property. Format: `duration <time>` |
-| `transition` | Sets `transition-duration` CSS property. Format: `transition <time>` |
-| `end-<animation>` | Animation to play when this layer is changed |
-
-### Prerequisites
-
-The parent character must be shown first using `show character` before adding layers:
-
-```javascript
-// First show the character (can be a layered sprite or regular)
-'show character y normal',
-// Then add/modify individual layers
-'show character y:face happy'
-```
-
-### Examples
-
-**Set Yui's face to happy:**
-
-```javascript
-'show character y:face happy'
-```
-
-**Change clothes with animation:**
-
-```javascript
-'show character y:clothes casual with fadeIn'
-```
-
-**Add glasses with a fade effect:**
-
-```javascript
-'show character y:accessories glasses with fadeIn duration 0.5s'
-```
-
-**Prepare exit animation for a layer:**
-
-```javascript
-'show character y:accessories glasses with fadeIn end-fadeOut'
-```
-
-## Hide Layer
-
-```text
-'hide character <character_id>:<layer> [with <animation> [classes] [properties]]'
-```
-
-Removes a specific layer from a displayed character.
-
-### Properties
-
-| Name | Description |
-| :--- | :--- |
-| `duration` | Sets `animation-duration` CSS property. Format: `duration <time>` |
-
-### Examples
-
-**Remove Yui's glasses:**
-
-```javascript
-'hide character y:accessories'
-```
-
-**Remove glasses with animation:**
-
-```javascript
-'hide character y:accessories with fadeOut'
-```
-
-**Remove with custom duration:**
-
-```javascript
-'hide character y:accessories with fadeOut duration 1s'
-```
-
-## Complete Example
-
-```javascript
+```js
 monogatari.script({
-    'Start': [
-        // Show the character with base layers
-        'show character y normal at center with fadeIn',
-        
-        // Build up the character layer by layer
-        'show character y:base body',
-        'show character y:clothes uniform with fadeIn',
-        'show character y:face neutral with fadeIn',
-        
-        'y Hello! I\'m Yui.',
-        
-        // Change expression
-        'show character y:face happy',
-        'y Nice to meet you!',
-        
-        // Add accessories
-        'show character y:accessories glasses with fadeIn duration 0.3s',
-        'y Let me put on my reading glasses.',
-        
-        // Change clothes
-        'show character y:clothes casual with fadeIn end-fadeOut',
-        'y I changed into something more comfortable.',
-        
-        // Remove accessories
-        'hide character y:accessories with fadeOut',
-        'y I don\'t need these anymore.',
-        
-        // Change expression
-        'show character y:face sad',
-        'y Time to say goodbye...',
-        
-        // Hide the whole character
-        'hide character y with fadeOut'
-    ]
+  'Start': [
+    'show scene classroom',
+    'show character y school at left',
+    'y Good morning!',
+    'show character y:face frown',
+    'y Wait, I forgot my homework.',
+    'show character y:accessory glasses with fadeIn',
+    'y Let me check my bag.',
+    'hide character y:accessory',
+    'show character y:face smile',
+    'y Found it!',
+    'end',
+  ],
 });
 ```
 
-## State Management
+Yui appears in her uniform, smiling. At the second line only her face changes; at the third, her glasses fade in on top. At *Found it!* the glasses are gone and she smiles again.
 
-### State
+`'show character y weekend'` changes the whole sprite: every layer takes the images the `weekend` sprite names, and the layers it doesn't name (the glasses) are emptied.
 
-Character layers are tracked in the engine state:
+## Show the character first
 
-```javascript
-// Get current layer states
-const layers = monogatari.state('characterLayers');
-```
+A layer statement changes a sprite that's on screen. Run `show character <id> <sprite>` with a layered sprite before any `show character <id>:<layer>`: a layer statement for a character that isn't on screen shows nothing.
 
-### History
+## Hiding a layer
 
-Layer changes are recorded in history for rollback support:
+`hide character y:accessory` removes that layer's image at once. In 2.8.1, an exit animation (with `with fadeOut` or an `end-` class) doesn't get to play: the sprite redraws its layers and the image is gone right away.
 
-```javascript
-// Get layer history
-const history = monogatari.history('characterLayer');
-```
+`hide character y`, without a layer, removes the whole character, with its exit animation as usual (see [Hide Character](hide-character.md)).
 
-## Error Handling
+## How it advances
 
-The actions will show errors if:
+Both statements move on to the next statement at once.
 
-1. **Character not found**: The character ID doesn't exist
-2. **Layer not shown**: Attempting to hide a layer that isn't displayed
-3. **Parent not shown**: Attempting to add a layer when the character isn't displayed
+## Going back
 
-## CSS Styling
+Layer statements aren't statements the player stops at. Going back over a `show character <id>:<layer>` puts back the image the layer had before, and going back over a `hide character <id>:<layer>` shows the layer again.
 
-Layer images are rendered as `<img>` elements inside a wrapper:
+> [!NOTE]
+> In 2.8.1, going back over several layer changes in a row can bring back a layer that should be gone: after going back over the statement that added it, a later redraw of the sprite shows it again.
 
-```css
-/* Style all layer images */
-[data-character] [data-layer] {
-    /* Custom styles */
-}
+The layers on screen are part of the game state, so loading a save shows each character with the layers it had.
 
-/* Style a specific layer */
-[data-character="y"] [data-layer="face"] {
-    /* Face layer specific styles */
-}
-```
+## What the debug module reports
 
-## Related Actions
+| Dialog title | When | What to do |
+| --- | --- | --- |
+| `The character "<id>" does not exist` | No character has that id. | Fix the id, or declare the character. |
+| `The sprite "<name>" for layer "<layer>" of character "<id>" does not exist` | The layer's `layer_assets` has no image with that name. The dialog lists the names it has. | Fix the name, or add it to `layer_assets`. |
+| `The character layer "<layer>" can't hide because it's not being shown` | `hide character <id>:<layer>` ran while that layer was empty. | Check the layer's name, and that a statement showed it before. |
 
-- [Show Character](characters.md) - Display the parent character
-- [Hide Character](hide-character.md) - Remove the entire character
+Each of these makes the statement fail: see [When a statement fails](README.md#when-a-statement-fails). A layer name that isn't in the character's `layer_assets` at all (a typo such as `y:fac`) fails too, without a dialog.
+
+## Related pages
+
+- [Characters](characters.md): show a character, layered or not.
+- [Hide Character](hide-character.md): remove a whole character.
+- [Character sprite component](../components/character-sprite.md): the element that stacks the layers.
+- [Configuration](../configuration-options/README.md): the `ExperimentalFeatures` setting.

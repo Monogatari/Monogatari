@@ -1,0 +1,199 @@
+---
+title: Troubleshooting
+order: 2
+description: Fixes for the problems people run into most while making a Monogatari 2.8.1 game, from a typo in js/script.js to images that don't load and saves that disappear.
+style: styles/docs.css
+---
+
+# Troubleshooting
+
+Each section below starts from what you see, says why it happens and how to fix it. Everything here works with a browser and a text editor, on a computer, a phone or a tablet. When an error dialog opened, look its title up in [Diagnosing Errors](diagnosing-errors.md#every-error-dialog) first.
+
+[TOC]
+
+## The game is opened from its file
+
+When you double-click `index.html`, the browser opens it from your disk: the address bar shows an address that starts with `file://`. Most of the game works that way, but Monogatari 2.8.1 has no fallbacks for the parts a browser refuses to a page opened from a file. [What works opened from a file](../start-here/open-your-game.md#what-works-opened-from-a-file) has the full list. The ones people notice first:
+
+- **Music, sounds and voices don't play.** Monogatari loads each track's data before playing it, and neither Chrome nor Firefox lets a page opened from a file read other files. No dialog opens; the console says the browser blocked the request (`Access to fetch at 'file:///…'` in Chrome). When the `play` comes right after a line of dialog or another `play`, the game stops there and clicks don't move it any more; anywhere else the player needs one more click.
+- **In Chrome, the dialog for a typo can't say where it is.** It reads `Script error.`, with no file and line `0`. See [A typo in one of your files](diagnosing-errors.md#a-typo-in-one-of-your-files).
+- **Offline play doesn't work**, and the console says *Service Workers are not available when opening the index.html file directly in your browser*. Nothing else depends on it.
+
+To get the whole game working, **serve** it: open it from a web address that starts with `http://` or `https://`. Putting the game online does that, with no tools. [Open your game](../start-here/open-your-game.md) lists the ways, and [Share your game](../start-here/share-your-game.md) shows how to put it online.
+
+## The game doesn't start after I edited a file
+
+What you see depends on the file with the mistake:
+
+| File | What you see |
+| :--- | :--- |
+| `js/script.js` | A dialog titled *An Unknown Error Occurred*, then one titled *"Start" Label was not found* with no labels listed, then an empty screen. |
+| `js/options.js` | *An Unknown Error Occurred*, then the game starts with the engine's default settings instead of yours. |
+| `js/storage.js` | *An Unknown Error Occurred*, then the game starts without your variables. |
+| `js/main.js` | An empty screen, with no dialog at all. |
+
+The browser stopped reading that file at a typo, so nothing after it ran: in `js/script.js`, Monogatari never received your script. In `js/main.js`, the game never started, and the line that turns the dialogs on never ran either.
+
+The usual culprits:
+
+- **A missing comma between two statements**, or between two labels:
+
+  ```js
+  monogatari.script ({
+    'Start': [
+      'show scene #f7f6f6 with fadeIn', // This comma
+      'y Hi! Welcome to Monogatari.', // and this one
+      'jump Ending'
+    ], // and this one, between two labels
+    'Ending': [
+      'y See you next time.',
+      'end'
+    ]
+  });
+  ```
+
+  The last statement of a label and the last label of the script don't need one.
+
+- **A quote that isn't closed**, or a line that uses the same quote inside it: `'y I can't wait'` ends at `can`. Write `'y I can\'t wait'`, or use the typographic apostrophe: `'y I can’t wait'`.
+- **A bracket that isn't closed.** The script is an object (`{ … }`), each label is a list (`[ … ]`), and each object statement is an object again. Every opening bracket needs its closing one.
+
+Look at the part you changed last; the mistake is usually there. An editor that colors JavaScript helps: the colors go wrong right after the typo.
+
+The dialog names the file and the line where the browser noticed the mistake. For a missing comma, that's the line **after** the one that needs it. The message is the browser's own and doesn't say "comma": for a missing comma, Chrome says `Unexpected string` and Firefox says `missing ] after element list`. In Chrome with the game opened from its file, the dialog can't name the file or the line; the [browser console](diagnosing-errors.md#the-browser-console) does, and so does Firefox.
+
+If the script loads and only the first label is missing, *"Start" Label was not found* lists the labels you have: the label's name and the `Label` setting in `js/options.js` must be the same, capitals included.
+
+## The game stops and clicks do nothing
+
+Something is holding the game. In order of likelihood:
+
+1. **An error happened.** After most errors about a statement, the game stops answering clicks, the space bar and **Back**, even once you close the dialog. Fix what the dialog said, save the file and reload the page. **Quit** in the quick menu (or <kbd>Shift</kbd> + <kbd>Q</kbd>) still takes you to the main menu.
+2. **The label ran out of statements.** Without an `'end'` or a `'jump'` at the end of a label, the game stays on its last line, with no dialog and no error. Add `'end'` to finish the game, or `'jump AnotherLabel'` to go on.
+3. **Something waits for the player.** A choice, a text input or a message waits for an answer or for **Close**, and clicks on the game do nothing until then. A `wait` with a time (`'wait 5000'`) holds the game until the time is up, and some videos hold it until they end.
+4. **The text box is hidden.** <kbd>H</kbd>, or **Hide** in the quick menu, hides it, and clicks don't advance while it's hidden. Press <kbd>H</kbd> again, or **Show** in the quick menu.
+5. **Music, a sound or a voice couldn't load.** A `play` statement whose file is missing, whose name is misspelled, or that runs with the game [opened from its file](#the-game-is-opened-from-its-file) can stop the game without a dialog. The console shows the file it couldn't load. See [Music or sound doesn't play](#music-or-sound-doesnt-play).
+6. **A function of yours never finished.** A function statement that returns a promise holds the game until the promise settles. One that throws an error opens a dialog and holds the game until you reload the page.
+
+On a computer, the [console](diagnosing-errors.md#find-out-why-the-game-wont-move) says which one it is: with the debug level at `4` or `5` (the starter game uses `5`), each click that doesn't move the game writes `Proceed Prevented` and the reason.
+
+## A line shows up as text instead of doing something
+
+`'shwo scene classroom'` or `'Show scene classroom'` shows those words in the text box instead of changing the background. Statements are case-sensitive and must be spelled exactly: `'show scene classroom'`. When no statement matches a line, Monogatari shows it as a line of narration, and no dialog opens.
+
+The same happens to:
+
+- statements from Monogatari v1, like `'scene classroom'`, `'notify Welcome'` or `'display message Help'`. See [Upgrading from v1.4.1](../upgrading/from-v1.4.1.md#5-statements);
+- a character layer (`'show character y:face smile'`) while the `ExperimentalFeatures` setting is `false`, as in the starter game. See [Character Layers](../script-actions/character-layers.md).
+
+It works the other way around too: a line of narration that starts with a statement's first word runs as that statement. `'jump for joy, she said.'` is a `jump` to a label called `for`, and opens *The label "for" does not exist*. Start the line with `narrator` to keep it as narration: `'narrator jump for joy, she said.'` shows *jump for joy, she said.*
+
+## A character's line shows as narration
+
+`'yiu Hello'` shows *yiu Hello* with no name above it: no character has the id `yiu`. The word at the start of a line must match a character's id in `monogatari.characters({ … })` exactly, capitals included.
+
+A character whose id is also a statement's first word can't always speak: with a character called `stop`, `'stop Wait for me!'` runs a `stop` statement instead. Give the character another id. The words statements start with are `show`, `hide`, `play`, `stop`, `pause`, `jump`, `wait`, `end`, `next`, `clear`, `vibrate`, `gallery`, `preload`, `unload` and `$`, and `centered`, `nvl` and `narrator` have a meaning at the start of a line too. See [Characters](../guides/characters.md).
+
+## A line shows up empty
+
+The text box is empty, and a dialog says *Variable "{{player.name}}" does not exists in your storage*. Monogatari replaces each `{{name}}` in a line with the value of that variable, and when one doesn't exist, it drops the whole line.
+
+Give every variable you use a starting value in `js/storage.js`, spelled the same way:
+
+```js
+monogatari.storage ({
+  player: {
+    name: ''
+  }
+});
+```
+
+See [Variables and storage](../guides/variables-and-storage.md).
+
+## An image, a background or a character doesn't show
+
+Monogatari finds an asset in two steps: the name you use in the script, declared in `js/script.js`, and the file it points to, in the folder for its kind inside `assets/`.
+
+| Statement | Declared with | File in |
+| :--- | :--- | :--- |
+| `show scene classroom` | `monogatari.assets ('scenes', { 'classroom': 'classroom.png' })` | `assets/scenes/` |
+| `show image sign` | `monogatari.assets ('images', { 'sign': 'sign.png' })` | `assets/images/` |
+| `show character y happy` | `sprites: { 'happy': 'happy.png' }` in the character | `assets/characters/`, plus the character's `directory` if it has one |
+| `play music theme` | `monogatari.assets ('music', { 'theme': 'theme.mp3' })` | `assets/music/` |
+| `play sound bell` | `monogatari.assets ('sounds', { 'bell': 'bell.mp3' })` | `assets/sounds/` |
+| `play voice hello` | `monogatari.assets ('voices', { 'hello': 'hello.mp3' })` | `assets/voices/` |
+| `show video intro` | `monogatari.assets ('videos', { 'intro': 'intro.mp4' })` | `assets/videos/` |
+
+None of these opens a dialog when the file can't be found. A missing image, background or sprite stays missing and the game goes on; a missing music, sound or voice file stops the game (see [Music or sound doesn't play](#music-or-sound-doesnt-play)). Check, in this order:
+
+1. **The name is declared, under the right kind.** A background goes under `scenes`, not `images`. A scene name nobody declared isn't an error either: `show scene` reads it as a color, and the background turns empty.
+2. **The file is in the folder the table says**, with the exact name you wrote, extension included. Capitals count on most web servers even when they don't on your computer: `Classroom.png` and `classroom.png` are two different files once the game is online.
+3. **For a character, the `directory` matches the folder.** With `directory: 'yui'`, the sprites go in `assets/characters/yui/`.
+4. **The file is an image your browser opens.** Open it in the browser on its own; if the browser can't show it, neither can the game.
+
+On a computer, the [console](diagnosing-errors.md#the-browser-console) names the address Monogatari tried, in an error like `Failed to load resource: the server responded with a status of 404` (served) or `net::ERR_FILE_NOT_FOUND` (opened from a file). Compare it with where the file really is.
+
+The folder names come from the `AssetsPath` setting in `js/options.js`. Leave it as the starter game has it unless you moved the folders.
+
+## Music or sound doesn't play
+
+- **The main menu music doesn't start.** Browsers don't let a page play sound before the player has clicked or tapped it. When the browser holds the music back, Monogatari shows *Click here to allow audio playback.* at the top of the screen; a click on it starts the music. Nothing is wrong with your game.
+- ***The music "…" is not defined.*** opens when the page loads: the `MainScreenMusic` setting names music you didn't declare with `monogatari.assets ('music', { … })`.
+- **The game stops at a `play` statement.** The file couldn't be loaded: the name is misspelled (Monogatari then tries it as a file name), the file isn't in `assets/music/`, `assets/sounds/` or `assets/voices/`, or the game is [opened from its file](#the-game-is-opened-from-its-file). No dialog opens. Fix the name or the file and reload.
+
+See [Music, sound and voice](../guides/music-sound-and-voice.md).
+
+## Changes don't show up after I edit a file
+
+Save the file, then reload the page in the browser. If you still see the old version:
+
+- **Opened from its file**, a reload always reads the files again. Check you're editing the copy of the game you opened: the address bar shows its folder.
+- **Served**, the game keeps a copy of its files so it loads fast and works offline (the **service worker**, `service-worker.js`). Your `.js` and `.css` files update in the background: the reload after the next one shows the change, so reload twice.
+- **Served from the root of a site** (the game's address has no folder after the site's name), files under `assets/` stay as the service worker first saved them. To replace them, change the version at the top of `service-worker.js`, like `const version = '0.1.1';` to `'0.1.2'`. The next reload shows *There is new content available, reload the page to get the latest version.*, and the reload after it uses the new files. Players who come back see the same notice.
+
+## Saves disappeared or don't load
+
+Saves live in the player's browser, not in the game's folder. They seem to disappear when:
+
+- **The game's address changed.** A browser keeps each site's data apart: the game opened from its file, from a local server and from the web are three different places, each with its own saves.
+- **The `Name` setting changed.** Saves are stored under the game's name, so a new name starts with no saves. Once players have saves, keep the name.
+- **The `Version` setting went down.** With the starter game's storage (`IndexedDB`), raising `Version` keeps the saves, but a lower `Version` than before makes the browser refuse to open them: the save and load screens are empty, and a dialog titled *Error in component &lt;slot-container&gt; during connectedCallback* says `The requested version (…) is less than the existing version (…)`. Set `Version` back to its highest value, or higher. `Version` must also be above `0.0.0`.
+- **The `Storage` setting changed.** Another `Adapter` or `Store` keeps saves in another place.
+- **The browser's data was cleared**, or the game ran in a private window, which forgets its data when it closes.
+
+A game made with Monogatari v1 keeps its players' saves only with the change on [Upgrading from v1.4.1](../upgrading/from-v1.4.1.md#2-storage).
+
+### A save doesn't appear after saving
+
+When nothing shows up on the load screen after you saved, the browser refused to store the save. The console says why: `Failed to execute 'put' on 'IDBObjectStore': … could not be cloned` means your storage holds something that isn't plain data, like a function or a page element. A save keeps the whole storage, so keep only text, numbers, `true`, `false`, lists and plain objects in it. No dialog opens for this.
+
+See [Saving and loading](../guides/saving-and-loading.md).
+
+## The phone says "Please rotate your device to play"
+
+The starter game asks for landscape: `'Orientation': 'landscape'` in `js/options.js`. On a phone held upright, the message stays until the player turns the phone sideways. To let your game play either way, set `'Orientation': 'any'`; for a game made for upright phones, `'portrait'`.
+
+## The Skip or Back button is missing
+
+- **Skip** only appears when the `Skip` setting is above `0`. The starter game sets `'Skip': 0`. The number is the time between two lines while skipping, in milliseconds: `'Skip': 50` turns it on. <kbd>S</kbd> does nothing while it's `0` either.
+- **Back** only appears when `'AllowRollback': true`, as in the starter game. With `false`, <kbd>←</kbd> doesn't go back either.
+
+## The console shows warnings, but the game works
+
+These messages are normal in Monogatari 2.8.1, and you can leave them:
+
+| Message | Why |
+| :--- | :--- |
+| `Lit is in dev mode. Not recommended for production!` | Always, in every 2.8.1 game. It comes from a library inside the engine. |
+| `Persistent Storage permission has been denied. When your device gets low on storage, it may choose to delete your game files.` | The browser didn't promise to keep the game's data when the device runs low on space. Saves still work. |
+| `There was no settings saved. This may be the first time this game was opened, we'll create them now.` | The first time the game opens in a browser: there are no saved preferences yet. |
+| `Service Workers are not available when opening the index.html file directly in your browser.` | The game is opened from its file. It plays without offline support. |
+| `Service Workers are not available in this browser or have been disabled in the engine configuration.` and `AudioWorklet not supported in this browser. Some effects may not work.` | The game is served over `http://` from an address other than your own computer. Browsers keep these features for `https://` sites. |
+| `Failed to load worklet: …` | Chrome with the game opened from its file: some audio effects aren't available. |
+| `User denied notifications permission, none will be shown.` | A `show notification` statement ran, and the browser or the player blocked notifications. |
+| `Content-Security-Policy: Ignoring 'unsafe-eval' or 'wasm-unsafe-eval' inside "script-src-elem".` | Firefox, about a rule in the starter game's `index.html`. |
+| `An AudioContext was prevented from starting automatically.` | Firefox, before the player's first click. Sound starts after it. |
+| Lines that start with `[Pandora]` | The debug file lists each part of the interface as it's added to the page. |
+
+## Still stuck
+
+[Diagnosing Errors](diagnosing-errors.md) explains every dialog and the console. When you ask for help, [Help](README.md#ask-for-help) says what to include so someone can answer on the first try.

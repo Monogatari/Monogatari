@@ -1,196 +1,79 @@
 ---
 title: Clear
-order: 21
-description: Clear the text box
+order: 5
+description: Empty the text box, or start a new page of NVL text.
 ---
-
 
 # Clear
 
-## Description
+`clear` empties the text box: the text, the speaker's name and the side image. On an [NVL page](dialogs.md#nvl-a-page-of-text) it starts a new, empty page and stays in NVL.
 
-```text
+## Syntax
+
+```js
 'clear'
 ```
 
-The `clear` action removes all dialog content from the text box, leaving it blank. This is useful for scene transitions, dramatic pauses, or resetting the display between sections.
+It takes no other words.
 
-**Action ID**: `Clear`
+## Pause on an empty text box
 
-**Reversible**: Yes
+`clear` moves on by itself, so the next line would replace the text at once. Follow it with a [`wait`](wait.md) to leave the text box empty for a moment:
 
-**Requires User Interaction**: No
+```js
+monogatari.characters({
+  'y': { name: 'Yui', color: '#5bcaff' },
+});
 
-## Behavior
-
-When the `clear` action is executed:
-
-1. Calls the Dialog action's reset method
-2. Preserves and saves NVL mode state (if active)
-3. Records the text box mode in history for rollback support
-4. Automatically advances to the next statement
-
-### NVL Mode Handling
-
-The `clear` action has special handling for NVL (Novel) mode:
-- If NVL mode is active, it's preserved (`keepNVL: true`)
-- The current NVL state is saved for potential rollback (`saveNVL: true`)
-- On rollback, NVL mode can be restored if it was active
-
-## Basic Usage
-
-```javascript
 monogatari.script({
-    'Start': [
-        'y Hello there!',
-        'y How are you today?',
-        'clear',
-        'y Now the text box is empty.',
-        'end'
-    ]
+  'Start': [
+    'y I need a moment to think...',
+    'clear',
+    'wait 2000',
+    'y Okay, I\'ve decided!',
+    'end',
+  ],
 });
 ```
 
-## Use Cases
+After Yui's first line, the next click empties the text box. Two seconds later her second line starts.
 
-### Scene Transitions
+## Start a new NVL page
 
-Clear the dialog before changing scenes:
+On an NVL page, lines pile up until something empties the page. `clear` does that and keeps the NVL page, so the next `nvl` line starts at the top:
 
-```javascript
+```js
 monogatari.script({
-    'Start': [
-        'show scene bedroom',
-        'y I should get some rest.',
-        'clear',
-        'show scene black with fadeIn',
-        'wait 1000',
-        'show scene bedroom_morning with fadeIn',
-        'y A new day begins!',
-        'end'
-    ]
+  'Start': [
+    'nvl The rain had not stopped for three days.',
+    'nvl Every afternoon the same grey light came through the windows.',
+    'clear',
+    'nvl The next morning, the sky was clear.',
+    'end',
+  ],
 });
 ```
 
-### Dramatic Pauses
+The third line shows alone, at the top of a fresh page.
 
-Create dramatic moments by clearing the text:
+## When you don't need it
 
-```javascript
-monogatari.script({
-    'Start': [
-        'y I have something important to tell you...',
-        'clear',
-        'wait 2000',
-        'y I\'m leaving tomorrow.',
-        'end'
-    ]
-});
-```
+Each normal line already replaces the one before it, and a line that isn't NVL leaves the NVL page by itself. Use `clear` for an empty text box or a new NVL page, not between ordinary lines.
 
-### Chapter Breaks
+## How it advances
 
-Use clear to separate chapters or sections:
+The game moves on to the next statement at once, without waiting for a click.
 
-```javascript
-monogatari.script({
-    'Start': [
-        'y And that concludes Chapter 1.',
-        'clear',
-        'centered Chapter 2',
-        'clear',
-        'show scene new_location',
-        'y The story continues...',
-        'end'
-    ]
-});
-```
+## Going back
 
-### Before Centered Text
+`clear` isn't a statement the player stops at. Going back over it shows the line before it again, and on an NVL page it brings back the page `clear` emptied.
 
-Clear the text box before displaying centered text:
+## What the debug module reports
 
-```javascript
-monogatari.script({
-    'Start': [
-        'y This is the end of our journey.',
-        'clear',
-        'centered THE END',
-        'wait 3000',
-        'end'
-    ]
-});
-```
+`clear` has no error dialogs of its own.
 
-### NVL Mode Clearing
+## Related pages
 
-In NVL mode, clear removes all accumulated dialog but keeps NVL mode active:
-
-```javascript
-monogatari.script({
-    'Start': [
-        'nvl',  // Enable NVL mode
-        'y:nvl First line of dialog.',
-        'y:nvl Second line of dialog.',
-        'y:nvl Third line of dialog.',
-        'clear',  // Clears all lines but stays in NVL mode
-        'y:nvl New page of dialog.',
-        'end'
-    ]
-});
-```
-
-## Rollback Behavior
-
-The `clear` action supports rollback:
-- When going back past a `clear`, the previous dialog state is restored
-- If NVL mode was active when `clear` was executed, it will be restored on rollback
-- The engine tracks the text box mode (ADV or NVL) in history
-
-## Examples
-
-### Full Scene Change
-
-```javascript
-monogatari.script({
-    'Start': [
-        'show scene cafe',
-        'show character e happy at center',
-        'e Let\'s meet again sometime!',
-        'clear',
-        'hide character e with fadeOut',
-        'show scene black with fadeIn',
-        'wait 1500',
-        'show scene home with fadeIn',
-        'y I\'m finally home.',
-        'end'
-    ]
-});
-```
-
-### Conversation Reset
-
-```javascript
-monogatari.script({
-    'Start': [
-        'y Do you remember our first conversation?',
-        'clear',
-        // Flashback
-        'show scene park_old with sepia',
-        'y:past Hello, nice to meet you!',
-        'e:past Hi there!',
-        'clear',
-        // Return to present
-        'show scene park',
-        'y Those were good times.',
-        'end'
-    ]
-});
-```
-
-## Related Actions
-
-- [Dialog](dialogs.md) - Display character dialog
-- [Wait](wait.md) - Pause execution
-- [Jump](jump.md) - Jump to another label
-- [End](end.md) - End the game
+- [Dialog](dialogs.md): lines of text and NVL pages.
+- [Hide Text Box](hide-textbox.md): hide the text box altogether.
+- [Wait](wait.md): pause before the next statement.

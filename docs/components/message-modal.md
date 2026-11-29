@@ -1,141 +1,115 @@
 ---
 title: Message Modal
-order: 72
-description: A modal with a title, subtitle and body shown by the Show Message action, which blocks the game until the player closes it.
+order: 16
+description: The window a show message statement opens, with a title, a subtitle and a body, which waits for the player to close it.
 ---
 
 # Message Modal
 
-## Description
+A message is a window over the game with a title, a subtitle and a body, which can hold any HTML: links, lists, pictures. The game waits until the player presses **Close**, then moves on. Use it for a letter the character reads, a note found on a desk, or links at the end of a demo.
 
-```markup
-<message-modal></message-modal>
-```
+![A white window over the dimmed classroom with the title Help, the subtitle Some useful links, a link to Monogatari and a Close button|A message with a link](../assets/components/message-modal.webp)
 
-The message-modal component displays a modal window with an optional title, an optional subtitle and a body of text, plus a single button to close it. It is shown by the [Show Message action](../script-actions/message.md) and is meant for short, in-script messages such as notes, hints or warnings. While a message modal is open, the game cannot advance until the player closes it.
+| | |
+| --- | --- |
+| Tag | `<message-modal>` |
+| Where it lives | Created by the Message action inside `<game-screen>` |
+| Built on | `Component` |
+| Source | [`src/components/message-modal/`](https://github.com/Monogatari/Monogatari/tree/v2.8.1/src/components/message-modal) |
 
-**Source Code**: [https://github.com/Monogatari/Monogatari/tree/develop/src/components/message-modal](https://github.com/Monogatari/Monogatari/tree/develop/src/components/message-modal)
+## How to show one
 
-## Usage
+Declare the message in `js/script.js`, then show it from your script by its name ([Message](../script-actions/message.md) has the details):
 
-Message modals are not created directly. They are shown from the script with the `show message` statement, where `<id>` is the key of a message you registered beforehand:
-
-```javascript
-'show message Help'
-```
-
-You can also append custom CSS classes after the id:
-
-```javascript
-'show message Help fullscreen'
-```
-
-Messages themselves are registered with `monogatari.messages ()`:
-
-```javascript
-monogatari.messages ({
-    'Help': {
-        title: 'Help',
-        subtitle: 'Some useful information',
-        body: 'This is the body of the message shown to the player.'
-    }
+```js
+// js/script.js
+monogatari.action('message').messages({
+  'Letter': {
+    title: 'A letter',
+    subtitle: 'Left on your desk',
+    body: '<p>Meet me on the rooftop after class.</p><p>{{player.name}}, don\'t be late.</p>'
+  }
 });
 ```
 
-The action reads the message, fills the modal's props with the message fields (running each through variable replacement) and appends a `<message-modal>` to the game screen. See the [Show Message action](../script-actions/message.md) for the full message format.
+```js
+'show message Letter'
+```
 
-## Structure
+The `title`, `subtitle`, `body` and `actionString` can use variables like `{{player.name}}`. Words after the message's name in the statement become classes on the element: `'show message Letter handwritten'` adds `handwritten`.
 
-The component renders a content container with a message section and a single close button:
+Never write `<message-modal>` in `index.html`.
+
+## What the player can do
+
+- **Close it**: the window disappears and the story moves on.
+- **Go back** (the **Back** button or <kbd>←</kbd>): the window disappears and the game goes back a step.
+
+Clicks anywhere else do nothing while it's open.
+
+## Markup
 
 ```html
-<message-modal class="modal modal--active">
-    <div class="modal__content">
-        <div data-ui="message-content">
-            <h3 data-content="title">Help</h3>
-            <p data-content="subtitle">Some useful information</p>
-            <p data-content="body">This is the body of the message shown to the player.</p>
-        </div>
-        <div class="horizontal horizontal--center" data-ui="inner-menu">
-            <button data-action="close" data-close="message-modal" data-string="Close">Close</button>
-        </div>
+<message-modal data-component="message-modal" class="animated modal modal--active" title="Help" subtitle="Some useful links" body="…" actionstring="Close">
+  <div class="modal__content">
+    <div data-ui="message-content">
+      <h3 data-content="title">Help</h3>
+      <p data-content="subtitle">Some useful links</p>
+      <p data-content="body">…</p>
     </div>
+    <div class="horizontal horizontal--center" data-ui="inner-menu">
+      <button data-action="close" data-close="message-modal" data-string="Close">Close</button>
+    </div>
+  </div>
 </message-modal>
 ```
 
-The `title`, `subtitle` and `body` elements are only rendered when their corresponding prop is a non-empty string, so a message with only a body will render just the `<p data-content="body">` element.
+A title, subtitle or body that's empty is left out. The body goes inside a `<p>`, so paragraphs in it end up next to that `<p>` rather than inside it; style `[data-ui="message-content"] p` to reach them all.
 
-## Content Areas
+| Hook | What it is |
+| --- | --- |
+| `.modal__content` | The white window. |
+| `[data-ui="message-content"]` | The text: title, subtitle and body, left-aligned and selectable. |
+| `[data-content="title"]`, `[data-content="subtitle"]`, `[data-content="body"]` | Each part. |
+| `[data-ui="inner-menu"]` | The row with the **Close** button. |
+| `[data-action="close"]` | The **Close** button. |
 
-| Name | Selector | Description |
-| :--- | :--- | :--- |
-| `title` | `[data-content="title"]` | The message title (only rendered when `title` is set) |
-| `subtitle` | `[data-content="subtitle"]` | The message subtitle (only rendered when `subtitle` is set) |
-| `body` | `[data-content="body"]` | The message body (only rendered when `body` is set) |
+## Properties and attributes
 
-## Props
-
-| Property | Type | Default | Description |
-| :--- | :--- | :--- | :--- |
-| `title` | `string \| null` | `null` | The message title, rendered as an `<h3>` |
-| `subtitle` | `string \| null` | `null` | The message subtitle, rendered as a `<p>` |
-| `body` | `string` | `''` | The main message text, rendered as a `<p>` |
-| `actionString` | `string` | `'Close'` | A translation key used for the close button's label, resolved with `monogatari.string ()` |
+| Name | Type | Default | What it does |
+| --- | --- | --- | --- |
+| `title` | `string` | `null` | The title. |
+| `subtitle` | `string` | `null` | The subtitle. |
+| `body` | `string` | `''` | The body, as HTML. |
+| `actionString` | `string` | `'Close'` | The button's label, as the name of a translation string. |
 
 > [!NOTE]
-> The title, subtitle and body props are rendered as-is (they are filled with the message text after variable replacement). Only `actionString` is treated as a translation key. The button text is therefore `monogatari.string (actionString)`, defaulting to the translated `Close` string.
+> The button keeps `data-string="Close"`, so when the interface is translated again (for example after the player changes the language) it reads **Close** in that language, even with another `actionString`.
 
-## Blocking Behavior
+## Events
 
-The message modal blocks the game from proceeding while it is open. This is handled in two places:
+None of its own. While it's open, the component tells the engine not to move forward.
 
-- The [Show Message action](../script-actions/message.md) sets a `blocking` flag while the modal is visible and rejects `shouldProceed` until the player clicks the close button.
-- The component itself overrides `shouldProceed` to reject (`'Message Modal awaiting for user to close the modal window.'`), so any attempt to advance, auto-play or skip is prevented until the modal is removed.
+## Style it
 
-The close button carries both `data-action="close"` and `data-close="message-modal"`. When clicked, the action's listener clears the blocking flag, removes the modal and lets the game proceed.
-
-## Methods
-
-The message-modal overrides several lifecycle methods. All of them simply remove the modal from the DOM when the relevant event occurs.
-
-| Method | Behavior |
-| :--- | :--- |
-| `shouldProceed()` | Always rejects, blocking advancement while the modal is open |
-| `willProceed()` | Removes the modal |
-| `willRollback()` | Removes the modal so the game can revert to the previous statement |
-| `onReset()` | Removes the modal when the game is reset |
-| `willMount()` | Adds the `modal` and `modal--active` classes |
-
-## Styling
+The window covers the game screen with a translucent black layer and shows a white box in the middle, 90% of the screen wide. Links in it are `#00bcd4`. In your game's `style/main.css`, a class from the statement lets you style one message differently:
 
 ```css
-/* Main container (uses the shared .modal styles) */
-message-modal {
-    /* Modal base styles inherited from the .modal class */
+message-modal .modal__content {
+  max-width: 40rem;
 }
 
-message-modal div {
-    width: auto;
-    padding: 1rem;
-}
-
-message-modal a {
-    color: #00bcd4;
-}
-
-/* Message content is left-aligned and selectable */
-message-modal [data-ui="message-content"] {
-    text-align: left;
-    max-width: 100%;
-}
-
-message-modal [data-ui="message-content"] * {
-    user-select: text;
+message-modal.handwritten [data-ui="message-content"] {
+  font-family: 'Brush Script MT', cursive;
+  font-size: 1.5rem;
 }
 ```
 
-## Related
+## Replace or extend it
 
-- [Show Message Action](../script-actions/message.md) - Registers messages and shows this modal
-- [Alert Modal](alert-modal.md) - A related confirmation modal opened from JavaScript
-- [Text Box](text-box.md) - Displays regular dialog
+The Message action creates the element with `document.createElement('message-modal')` and closes it on clicks on `[data-component="message-modal"] [data-action="close"]`, so a subclass that overrides `render()` must keep a button with `data-action="close"`. Register it with `monogatari.registerComponent()` in `js/main.js` above `$_ready(…)`.
+
+## Related pages
+
+- [Message](../script-actions/message.md): declaring and showing messages.
+- [Alert Modal](alert-modal.md): the engine's own questions to the player.

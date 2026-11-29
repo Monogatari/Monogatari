@@ -1,206 +1,171 @@
 ---
 title: Player Preferences
-order: 87
-description: Player-adjustable preferences and their default values
+order: 2
+description: The preferences players change on the settings screen, the defaults your game gives them, and how to read and change them from code.
 ---
-
 
 # Player Preferences
 
-Player preferences are settings that players can adjust during gameplay through the settings screen. These values are saved to storage and persist between sessions.
+[TOC]
 
-## Setting Default Preferences
+Player preferences are what players change themselves on the settings screen: the volume, the text speed, the auto-play speed and, in some games, the language and the window size. The game keeps them in its storage under the name `Settings` as soon as they change, and reads them back the next time it opens. They belong to the player, not to a playthrough: save files don't include them, and going back in the story doesn't undo them.
 
-Set default preferences in your `options.js`:
+![The settings screen: four volume sliders for music, sound, voice and video on the left; Text Speed and Autoplay Speed sliders on the right|The starter game's settings screen.](../assets/configuration/settings-screen.webp)
 
-```javascript
-monogatari.preferences({
-    'Language': 'English',
-    'Volume': {
-        'Music': 1,
-        'Voice': 1,
-        'Sound': 1,
-        'Video': 1
-    },
-    'TextSpeed': 20,
-    'AutoPlaySpeed': 5
+## Set the defaults
+
+The end of `js/options.js` sets the preferences a new player starts with:
+
+```js
+// Initial Settings
+monogatari.preferences ({
+
+	// Initial Language for Multilanguage Games or for the Default GUI Language.
+	'Language': 'English',
+
+	// Initial Volumes from 0.0 to 1.
+	'Volume': {
+		'Music': 1,
+		'Voice': 1,
+		'Sound': 1,
+		'Video': 1
+	},
+
+	// Initial resolution used for Electron, it must match the settings inside
+	// the electron.js file. This has no effect on web deployed novels.
+	'Resolution': '800x600',
+
+	// Speed at which dialog text will appear
+	'TextSpeed': 20,
+
+	// Speed at which the Auto Play feature will show the next statement
+	// It is measured in seconds and starts counting after the text is
+	// completely displayed.
+	'AutoPlaySpeed': 5
 });
 ```
 
-## All Preferences
+Change a value there and reload to try it.
 
-| Preference | Type | Default | Description |
-| :--- | :--- | :--- | :--- |
-| `Language` | `string` | `'English'` | UI language / game language for multi-language games |
-| `Volume.Music` | `number` | `1` | Music volume (0.0 to 1.0) |
-| `Volume.Voice` | `number` | `1` | Voice volume (0.0 to 1.0) |
-| `Volume.Sound` | `number` | `1` | Sound effects volume (0.0 to 1.0) |
-| `Volume.Video` | `number` | `1` | Video volume (0.0 to 1.0) |
-| `Resolution` | `string` | `'800x600'` | Window resolution (Electron only) |
-| `TextSpeed` | `number` | `20` | Typewriter animation speed (lower = faster) |
-| `AutoPlaySpeed` | `number` | `5` | Seconds to wait before auto-advancing |
+> [!WARNING]
+> These are defaults for players who have never opened your game. The first time someone does, the game stores all of their preferences, so a default you change in a later update doesn't reach them: they keep the value stored on their device. To see a new default yourself, open the game in a private (incognito) window, which starts without any stored data, or clear the stored data of the game's address in your browser's site settings.
 
-## Accessing Preferences
+This call does one more thing: it sets up the game's storage, from the `Name`, `Version` and `Storage` settings above it. Keep it at the end of `js/options.js`, after `monogatari.settings({ … })`. See [Storage Engines](storage-engines.md).
 
-### Get a Preference
+## All preferences
 
-```javascript
-// Get current language
+| Preference | Type | Default | Starter game | What it is | Where the player changes it |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| `Language` | text | `'English'` | same | The language of the interface and, in a [multi-language game](internationalization.md), of the story. | The language selection screen and the settings screen, in a multi-language game only. |
+| `Volume` | object | `{ 'Music': 1, 'Voice': 1, 'Sound': 1, 'Video': 1 }` | same | The volume of each kind of audio, from `0` (silent) to `1` (full). | The four volume sliders. |
+| `TextSpeed` | number | `20` | same | The pause between two letters of the typing animation, in milliseconds. Lower is faster. | **Text Speed**, from `1` to `50`. |
+| `AutoPlaySpeed` | number | `5` | same | Seconds auto-play waits before moving on. | **Autoplay Speed**, from `0` to `60`. |
+| `Resolution` | text | `'800x600'` | same | The window size of a desktop build, as `'1280x720'`, or `'fullscreen'`. Not used on the web. | **Resolution**, in some desktop builds only (see [Window size](#window-size-in-desktop-builds)). |
+
+## Read and change preferences from code
+
+```js
+// Read one preference.
 const language = monogatari.preference('Language');
+const musicVolume = monogatari.preference('Volume').Music;
 
-// Get music volume
-const musicVol = monogatari.preference('Volume').Music;
-```
-
-### Set a Preference
-
-```javascript
-// Set language
-monogatari.preference('Language', 'Español');
-
-// Set text speed
+// Change one preference. It's stored right away.
 monogatari.preference('TextSpeed', 30);
+```
 
-// Set volume
+`monogatari.preference(name, value)` changes a preference and stores it. `monogatari.preferences({ … })` merges several into the current ones for this session only, which is what `js/options.js` does to set the defaults. Add `true` to store them as well:
+
+```js
+monogatari.preferences({ 'AutoPlaySpeed': 3 }, true);
+```
+
+`Volume` is one preference holding four channels. `monogatari.preference('Volume', value)` replaces the whole object, so pass all four channels, or the ones you leave out are lost:
+
+```js
 monogatari.preference('Volume', {
-    'Music': 0.8,
-    'Voice': 1,
-    'Sound': 0.5,
-    'Video': 1
+	'Music': 0.3,
+	'Voice': 1,
+	'Sound': 0.3,
+	'Video': 1
 });
 ```
 
-## Volume Settings
+Reading a preference that doesn't exist throws an error (`Tried to access non existent preference with name 'Volumes'.`). Passing `null` as the value reads the preference instead of changing it. `monogatari.preferences()` with no argument returns them all.
 
-Volume values range from `0.0` (muted) to `1.0` (full volume):
+You can change preferences from your script, for example in a function statement that answers a choice:
 
-```javascript
-monogatari.preferences({
-    'Volume': {
-        'Music': 0.7,    // 70% volume
-        'Voice': 1.0,    // 100% volume
-        'Sound': 0.5,    // 50% volume
-        'Video': 0.8     // 80% volume
-    }
-});
-```
-
-### Volume Categories
-
-| Category | Controls |
-| :--- | :--- |
-| `Music` | Background music played with `play music` |
-| `Voice` | Voice audio played with `play voice` |
-| `Sound` | Sound effects played with `play sound` |
-| `Video` | Video audio when playing videos |
-
-## Text Speed
-
-The `TextSpeed` preference controls how fast the typewriter animation displays text. Lower values mean faster text:
-
-```javascript
-monogatari.preferences({
-    'TextSpeed': 20  // Default speed
-});
-```
-
-| Value | Effect |
-| :--- | :--- |
-| `1` | Very fast (nearly instant) |
-| `20` | Default speed |
-| `50` | Slow, dramatic pacing |
-
-## Auto-Play Speed
-
-The `AutoPlaySpeed` preference controls how long the game waits after text is fully displayed before automatically advancing:
-
-```javascript
-monogatari.preferences({
-    'AutoPlaySpeed': 5  // 5 seconds
-});
-```
-
-| Value | Effect |
-| :--- | :--- |
-| `0` | No wait (advances immediately after text) |
-| `5` | Default (5 second pause) |
-| `10+` | Longer pause for slower readers |
-
-> [!NOTE]
-> `AutoPlaySpeed` is capped by the settings screen's Auto Play Speed slider. The
-> upper limit (`MaxAutoPlaySpeed`) is read at runtime from that slider's `max`
-> attribute (60 by default) — it is not a game setting you configure in
-> `options.js`. To raise the cap, change the slider's `max` in the settings
-> screen component.
-
-## Language Preference
-
-For multi-language games, this determines which script version is used:
-
-```javascript
-monogatari.preferences({
-    'Language': 'Español'
-});
-```
-
-See [Internationalization](game-configuration/internationalization.md) for multi-language setup.
-
-## Resolution (Electron)
-
-For desktop builds using Electron, this sets the window resolution:
-
-```javascript
-monogatari.preferences({
-    'Resolution': '1280x720'
-});
-```
-
-> [!NOTE]
-> This setting only affects Electron desktop builds. It has no effect on web-deployed games.
-
-## Settings Screen
-
-Players can adjust these preferences through the built-in settings screen:
-
-- **Audio sliders** - Adjust Music, Voice, and Sound volumes
-- **Text Speed slider** - Adjust typewriter animation speed
-- **Auto Play Speed slider** - Adjust auto-advance timing
-- **Language dropdown** - Select UI/game language (if multi-language enabled)
-- **Resolution dropdown** - Select window size (Electron only)
-
-## Programmatic Updates
-
-You can update preferences based on game events:
-
-```javascript
-// In your script, use a function
+```js
 monogatari.script({
-    'Start': [
-        // Player chooses "quiet mode"
-        function() {
-            monogatari.preference('Volume', {
-                'Music': 0.3,
-                'Sound': 0.3,
-                'Voice': 1,
-                'Video': 0.5
-            });
-            return true;
-        },
-        'The audio has been adjusted for quiet mode.',
-        'end'
-    ]
+	'Start': [
+		function () {
+			monogatari.preference('Volume', {
+				'Music': 0.3,
+				'Voice': 1,
+				'Sound': 0.3,
+				'Video': 1
+			});
+
+			return true;
+		},
+		'The music is quieter now.',
+		'end'
+	]
 });
 ```
 
-## Persistence
+After a function statement, the game moves on to the next line by itself unless the function returns `false`. The change is stored like any other preference, so it stays after the player loads a save or reopens the game.
 
-Preferences are automatically:
-- Saved to storage when changed
-- Loaded when the game starts
-- Synced with the settings screen UI
+## Volume
 
-## Related
+| Channel | What it controls |
+| :--- | :--- |
+| `Music` | [`play music`](../script-actions/play-music.md), and the main menu's music. |
+| `Voice` | [`play voice`](../script-actions/play-voice.md). |
+| `Sound` | [`play sound`](../script-actions/play-sound.md). |
+| `Video` | The sound of [videos](../script-actions/show-video.md). |
 
-- [Game Configuration](game-configuration/) - Engine settings
-- [Internationalization](game-configuration/internationalization.md) - Multi-language setup
-- [Saving](game-configuration/saving.md) - Save system configuration
+When the player moves a slider, the new volume applies to what's already playing and is stored.
+
+On an iPhone, web pages can't set the volume of each sound, so the settings screen shows **Audio settings are not supported on iOS** instead of the sliders. The game decides this from the browser's description of the device (it says iPhone or iPod), so an iPad still shows the sliders.
+
+## Text speed
+
+`TextSpeed` is the pause, in milliseconds, between two letters as a line types out. Each pause is a little longer at random, by up to half of it, so the typing looks less mechanical. Lower is faster: in a test, a line of 92 letters took about 1.2 seconds at `1`, 2.5 seconds at `20` (the default) and 5.5 seconds at `50`. At `1` the speed is limited by how often the screen redraws.
+
+The **Text Speed** slider sets this number directly, from `1` at its left end to `50` at its right end, so moving it to the right makes the text slower. A default above `50` works, but the slider shows it at its right end and sets it to `50` or less as soon as the player moves it.
+
+When the `TypeAnimation` setting is off, lines appear at once and the slider is hidden. [Text, Skip and Auto-play](text-and-auto-play.md) has the settings around it.
+
+## Auto-play speed
+
+`AutoPlaySpeed` is how many seconds auto-play waits between lines. The **Autoplay Speed** slider goes from `0` to `60`. Auto-play reads the value when the player turns it on, so a change made while it runs applies the next time it's turned on. See [Auto-play](text-and-auto-play.md#auto-play).
+
+## Language
+
+`Language` picks the interface's language and, in a multi-language game, the version of the script the player reads:
+
+```js
+monogatari.preferences ({
+	'Language': 'Español',
+	// …the other preferences
+});
+```
+
+The value is the language's name as Monogatari's interface translations call it (`'Español'`, not `'Spanish'`). [Internationalization](internationalization.md#the-languages-monogatari-ships) lists them. In a game with a single script, `Language` only changes the interface, and the player has no way to change it: the language selector appears on the settings screen of multi-language games only.
+
+## Window size in desktop builds
+
+This part only applies to games packaged as desktop apps with Electron or Electrobun, which needs a computer with tools installed (see [Desktop](../guides/releasing/desktop.md)). The behavior below was checked against the code of the hosts that ship with the starter game, with a stand-in for the desktop app, not in a packaged build.
+
+With the `ForceAspectRatio` setting at `'Global'`, the desktop window can't be resized by dragging. The settings screen then lists window sizes in your `AspectRatio` shape and **Full Screen**: for `16:9`, from 640 × 360 up to the size of the screen, in steps of 128 × 72. When the game starts, it sets the window to the `Resolution` preference, and it stores every size the player picks.
+
+> [!TIP]
+> The default `Resolution`, `'800x600'`, isn't a `16:9` size, so a `16:9` game with `ForceAspectRatio` at `'Global'` opens in an 800 × 600 window. Set the default to a size the list offers, such as `'1280x720'`.
+
+With any other `ForceAspectRatio`, the window can be resized freely, the settings screen hides **Resolution** and the preference isn't used.
+
+## Related pages
+
+- [Game Settings](game-settings.md): the settings only you change.
+- [Settings Screen](../components/settings-screen.md): the screen itself, and how to change it.
+- [Saving and loading](../guides/saving-and-loading.md): what the player keeps in save files.

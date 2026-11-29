@@ -1,144 +1,139 @@
 ---
 title: Language Selection Screen
-order: 79
-description: A pre-game screen letting players pick a language, shown for multi-language games that have the language selection screen enabled.
+order: 2
+description: The screen that asks the player to pick a language the first time a game in several languages is opened.
 ---
 
 # Language Selection Screen
 
-## Description
+A game written in several languages can greet a new player with this screen: one big button per language, with its flag, and a title that cycles through "Select your language" in each of them. The player's pick becomes their language, and the game moves on to the loading screen and the main menu. The screen appears only once: from then on the player changes the language on the [Settings Screen](settings-screen.md).
 
-```markup
-<language-selection-screen></language-selection-screen>
+![The language selection screen with three buttons, each with a flag and a language name: English, Español and 日本語|The language selection screen for a game in three languages](../assets/components/language-selection-screen.webp)
+
+| | |
+| --- | --- |
+| Tag | `<language-selection-screen>` |
+| Where it lives | In `index.html`, inside `<visual-novel>` (the starter game has it) |
+| Built on | `ScreenComponent` |
+| Screen name | `language-selection` |
+| Source | [`src/components/language-selection-screen/`](https://github.com/Monogatari/Monogatari/tree/v2.8.1/src/components/language-selection-screen) |
+
+## When it appears
+
+The engine opens this screen when the game starts, before preloading anything, if all three are true:
+
+- the `MultiLanguage` setting is `true` in `js/options.js` (the starter game has `false`);
+- the `LanguageSelectionScreen` setting is `true` (the starter game has `true`);
+- the player's preferences haven't been saved yet, which means it's the first time this browser opens the game.
+
+Otherwise the engine skips it. With `MultiLanguage` on and `LanguageSelectionScreen` off, the game starts in the `Language` preference from `js/options.js`.
+
+A game in several languages writes its script with one block per language, named like the engine's translations:
+
+```js
+// js/script.js
+monogatari.script({
+  'English': {
+    'Start': [
+      'y Hi!',
+      'end'
+    ]
+  },
+  'Español': {
+    'Start': [
+      'y ¡Hola!',
+      'end'
+    ]
+  }
+});
 ```
 
-The language-selection-screen component lets the player choose a language before the game starts. For [multi-language](../configuration-options/game-configuration/internationalization.md) games, it shows one button per language detected in your script, each with the language's flag icon and name. Selecting a language saves it as the player's `Language` preference and localizes the engine.
+The screen shows one button per block, in this order. [Translating your game](../guides/translating-your-game.md) explains the rest.
 
-**Source Code**: [https://github.com/Monogatari/Monogatari/tree/develop/src/components/language-selection-screen](https://github.com/Monogatari/Monogatari/tree/develop/src/components/language-selection-screen)
+## What the player can do on it
 
-## When It Appears
+- **Pick a language**: clicking a button sets the player's `Language` preference, translates the interface, saves the preferences and continues to the loading screen (when preloading is on) and the main menu.
 
-The screen only does any work when **both** of these settings are `true`:
+While the screen is open, its title changes every 2 seconds to the next language's translation of `SelectYourLanguage`, so a player who doesn't read the first language still finds their way.
 
-- `MultiLanguage` - marks the game as having a script in multiple languages.
-- `LanguageSelectionScreen` - enables this screen before the asset loading screen.
-
-Both are configured in `options.js`. When either is `false`, the screen renders no buttons and stays out of the way (players change language from the [Settings Screen](settings-screen.md) instead). See [Internationalization](../configuration-options/game-configuration/internationalization.md) for the full setup.
-
-> [!NOTE]
-> You most likely **won't see this screen** if you converted an existing single-language game, because your `Language` preference is already saved. To trigger it, clear the stored settings (for example, with your browser's dev tools).
-
-## How Languages Are Detected
-
-The list of languages comes from the keys of your script. By default the `languages` prop is set to `Object.keys (monogatari._script)`, which is the list of language objects you defined in `monogatari.script ()`. For each language, the screen looks up its metadata (registered via `monogatari.languageMetadata ()`) to get the flag `icon`. If a language has no metadata, an error is shown telling you which language is missing it.
-
-## Structure
-
-The component renders a heading and a row of language buttons:
+## Markup
 
 ```html
-<language-selection-screen data-screen="language-selection">
-    <div data-content="wrapper">
-        <h1 data-content="title" data-string="SelectYourLanguage">Select your language</h1>
-        <div data-content="buttons">
-            <button data-language="English" title="English">
-                <span data-content="icon">🇺🇸</span>
-                <span data-content="language">English</span>
-            </button>
-            <button data-language="Español" title="Español">
-                <span data-content="icon">🇲🇽</span>
-                <span data-content="language">Español</span>
-            </button>
-            <!-- ...one button per detected language... -->
-        </div>
+<language-selection-screen data-screen="language-selection" class="animated active" timeout="2000">
+  <div data-content="wrapper">
+    <h1 data-content="title" data-string="SelectYourLanguage">Select your language</h1>
+    <div data-content="buttons">
+      <button data-language="English" title="English">
+        <span data-content="icon">🇺🇸</span>
+        <span data-content="language">English</span>
+      </button>
+      <button data-language="Español" title="Español">
+        <span data-content="icon">🇲🇽</span>
+        <span data-content="language">Español</span>
+      </button>
     </div>
+  </div>
 </language-selection-screen>
 ```
 
-Each button carries a `data-language` attribute with the language name. The icon span is only rendered when the language metadata provides an `icon`.
+| Hook | What it is |
+| --- | --- |
+| `[data-content="title"]` | The title that cycles through the languages. |
+| `[data-content="buttons"]` | The row of buttons. It wraps onto more lines when they don't fit. |
+| `[data-language="…"]` | One language's button, by its name. |
+| `[data-content="icon"]` | The flag (any text: an emoji by default). |
+| `[data-content="language"]` | The language's name. |
 
-## Content Areas
+When the game isn't multi-language, the screen still renders its title, with no buttons, and stays hidden.
 
-| Name | Selector | Description |
-| :--- | :--- | :--- |
-| `wrapper` | `[data-content="wrapper"]` | The screen content container |
-| `title` | `[data-content="title"]` | The "Select your language" heading |
-| `buttons` | `[data-content="buttons"]` | The container holding the language buttons |
-| `icon` | `[data-content="icon"]` | A language's flag icon (only rendered when metadata provides one) |
-| `language` | `[data-content="language"]` | A language's name |
+## Properties and attributes
 
-## Props
+| Name | Type | Default | What it does |
+| --- | --- | --- | --- |
+| `languages` | `string[]` | The names of the script's blocks | The languages to offer, in order. |
+| `timeout` | `number` | `2000` | Milliseconds between two titles. |
+| `open` (state) | `boolean` | `false` | Whether the screen is shown. |
 
-| Property | Type | Default | Description |
-| :--- | :--- | :--- | :--- |
-| `languages` | `string[]` | `Object.keys (monogatari._script)` | The languages to show, taken from the script's top-level keys |
-| `timeout` | `number` | `2000` | The interval, in milliseconds, used to cycle the heading translation (see below) |
+## Add a language the engine doesn't know
 
-## State
+Each button needs the language's metadata: a code (the engine uses it to write dates, like the ones on save slots, the way that language does) and an icon. The engine has it for its 18 interface languages (English, Español, Français, Deutsch, 日本語 and the others). For any other language, add it in `js/main.js`, above `$_ready(…)`, along with the interface strings ([Translating your game](../guides/translating-your-game.md) shows those):
 
-| Property | Type | Default | Description |
-| :--- | :--- | :--- | :--- |
-| `open` | `boolean` | `false` | Whether the screen is visible (inherited from the base screen component) |
-| `index` | `number` | `0` | The index of the language whose translation is currently shown in the heading |
-
-## Cycling Heading
-
-To hint that multiple languages are available, the heading cycles through each language's translation of the `SelectYourLanguage` string. After the screen mounts, a timer advances the `index` state every `timeout` milliseconds (2 seconds by default), wrapping back to the first language at the end of the list. Each time `index` changes, the heading text is replaced with that language's translation.
-
-> [!NOTE]
-> This cycling only runs while the screen is visible, and only when both `MultiLanguage` and `LanguageSelectionScreen` are enabled. The timer is cleared automatically when the screen unmounts.
-
-## Selecting a Language
-
-Clicking a button reads its `data-language` value and applies it:
-
-```javascript
-monogatari.preference ('Language', language);
-monogatari.localize ();
+```js
+// js/main.js, above $_ready(…)
+monogatari.languageMetadata('Esperanto', {
+  code: 'eo',
+  icon: '🟩'
+});
 ```
 
-This saves the chosen language as the player's `Language` preference and re-localizes the engine so the rest of the game appears in that language.
+Without it, the debug module shows "Metadata for language "Esperanto" could not be found." and the screen leaves that language out.
 
-## Styling
+## Events
+
+None of its own. The choice triggers the engine's `didLocalize` event, which is how the engine knows to move on.
+
+## Style it
+
+The buttons have a `4px` border in `--main-color`, rounded corners and the page's `--text-color`. On hover or keyboard focus the language's name is underlined. The flags use `font-size: 3rem`, and `6rem` when the window is at least `21.87em` tall.
 
 ```css
-language-selection-screen [data-content="wrapper"] {
-    flex-direction: column;
-    padding: 2rem;
-    height: 100%;
-    justify-content: center;
-}
-
-language-selection-screen [data-content="buttons"] {
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: center;
-}
-
+/* style/main.css */
 language-selection-screen button {
-    background: transparent;
-    border: 4px solid var(--main-color);
-    border-radius: 10px;
-    padding: 1rem;
-    color: var(--text-color);
-    display: flex;
-    flex-direction: column;
-    align-items: center;
+  border-color: #5bcaff;
+  margin: 0.5rem;
 }
 
-language-selection-screen button [data-content="icon"] {
-    font-size: 3rem;
-    line-height: 1;
-    margin: 1rem 0;
-}
-
-language-selection-screen button [data-content="language"] {
-    font-weight: bold;
+language-selection-screen [data-content="title"] {
+  font-size: 2rem;
 }
 ```
 
-## Related
+## Replace or extend it
 
-- [Internationalization](../configuration-options/game-configuration/internationalization.md) - The `MultiLanguage` and `LanguageSelectionScreen` settings and the full multi-language setup
-- [Settings Screen](settings-screen.md) - Where players can change their language during play
-- [Loading Screen](loading-screen.md) - Shown after a language is selected
+To draw the screen differently, subclass it in `js/main.js` above `$_ready(…)` and override `render()`. Keep a `[data-language]` attribute on each button (the screen listens for clicks on them) and a `[data-content="title"]` element if you want the title to keep cycling. Register it with `monogatari.registerComponent()`. [Components](README.md#change-or-replace-a-component) shows the pattern.
+
+## Related pages
+
+- [Translating your game](../guides/translating-your-game.md): writing a game in several languages.
+- [Settings Screen](settings-screen.md): where the player changes the language later.
+- [Loading Screen](loading-screen.md): the screen that comes next.

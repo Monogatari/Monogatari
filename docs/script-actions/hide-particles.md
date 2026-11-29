@@ -1,165 +1,74 @@
 ---
 title: Hide Particles
-order: 29
-description: Hide a particle system animation
+order: 14
+description: Stop the particle effect on screen and remove it.
 ---
-
 
 # Hide Particles
 
-## Description
+`hide particles` stops the particle effect that [`show particles`](particles.md) started, such as rain or snow, and clears it from the screen. Only one particle effect shows at a time, so the statement doesn't need its name.
 
-```javascript
+## Syntax
+
+```js
 'hide particles'
 ```
 
-This `hide` action will stop the currently shown particle system. To learn more about the particle systems, read the [Show Particles documentation](particles.md).
+Any words after `particles` are ignored: `'hide particles snow'` does the same, and so does `'hide particles with fadeOut'`. There's no exit animation; the particles disappear at once.
 
-**Action ID**: `Particles::Hide`
+## Stop the snow
 
-**Reversible**: Yes
+```js
+monogatari.action('Particles').particles({
+  'snow': {
+    particles: {
+      number: { value: 60 },
+      color: { value: '#ffffff' },
+      size: { value: 3 },
+      move: { enable: true, speed: 2, direction: 'bottom' },
+    },
+  },
+});
 
-**Requires User Interaction**: No
+monogatari.characters({
+  'y': { name: 'Yui', color: '#5bcaff' },
+});
 
-## Parameters
-
-None
-
-## Examples
-
-The following sample will show the particle system named snow, previously declared on the [particles action configuration](particles.md#configuration) and then hide it.
-
-
-
-**Script**
-
-```javascript
-Monogatari.script ({
-    'Start': [
-        'show particles snow',
-        'Snow is now falling from the sky!',
-        'hide particles',
-        'There is no more snow :('
-        'end'
-    ] 
+monogatari.script({
+  'Start': [
+    'show particles snow',
+    'y It\'s snowing!',
+    'hide particles',
+    'y And now it stopped.',
+    'end',
+  ],
 });
 ```
 
+White snow falls during Yui's first line and is gone at the second. See [Show Particles](particles.md) for writing particle effects.
 
+## When nothing is showing
 
-**Particles Configuration**
+If no particle effect is on screen, `hide particles` does nothing, without an error.
 
-```javascript
-Monogatari.action('Particles').particles({
-    'snow': {
-        'particles': {
-            'number': {
-                'value': 400,
-                'density': {
-                    'enable': true,
-                    'value_area': 800
-                }
-            },
-            'color': {
-                'value': '#fff'
-            },
-            'shape': {
-                'type': 'circle',
-                'stroke': {
-                    'width': 0,
-                    'color': '#000000'
-                },
-                'polygon': {
-                    'nb_sides': 5
-                },
-                'image': {
-                    'src': 'img\/github.svg',
-                    'width': 100,
-                    'height': 100
-                }
-            },
-            'opacity': {
-                'value': 0.5,
-                'random': true,
-                'anim': {
-                    'enable': false,
-                    'speed': 1,
-                    'opacity_min': 0.1,
-                    'sync': false
-                }
-            },
-            'size': {
-                'value': 10,
-                'random': true,
-                'anim': {
-                    'enable': false,
-                    'speed': 40,
-                    'size_min': 0.1,
-                    'sync': false
-                }
-            },
-            'line_linked': {
-                'enable': false,
-                'distance': 500,
-                'color': '#ffffff',
-                'opacity': 0.4,
-                'width': 2
-            },
-            'move': {
-                'enable': true,
-                'speed': 6,
-                'direction': 'bottom',
-                'random': false,
-                'straight': false,
-                'out_mode': 'out',
-                'bounce': false,
-                'attract': {
-                    'enable': false,
-                    'rotateX': 600,
-                    'rotateY': 1200
-                }
-            }
-        },
-        'interactivity': {
-            'detect_on': 'canvas',
-            'events': {
-                'onhover': {
-                    'enable': true,
-                    'mode': 'bubble'
-                },
-                'onclick': {
-                    'enable': true,
-                    'mode': 'repulse'
-                },
-                'resize': true
-            },
-            'modes': {
-                'grab': {
-                    'distance': 400,
-                    'line_linked': {
-                        'opacity': 0.5
-                    }
-                },
-                'bubble': {
-                    'distance': 400,
-                    'size': 4,
-                    'duration': 0.3,
-                    'opacity': 1,
-                    'speed': 3
-                },
-                'repulse': {
-                    'distance': 200,
-                    'duration': 0.4
-                },
-                'push': {
-                    'particles_nb': 4
-                },
-                'remove': {
-                    'particles_nb': 2
-                }
-            }
-        },
-        'retina_detect': true
-    }
-});
-```
+## How it advances
+
+The game moves on to the next statement at once.
+
+## Going back
+
+`hide particles` isn't a statement the player stops at. Going back over it starts the last particle effect shown with `show particles` again.
+
+> [!NOTE]
+> In 2.8.1 that happens even when nothing was showing when `hide particles` ran: going back over a second `hide particles` brings back the effect the first one had already stopped.
+
+Whether particles are showing is part of the game state, so loading a save made after `hide particles` doesn't show them.
+
+## What the debug module reports
+
+`hide particles` has no error dialogs of its own.
+
+## Related pages
+
+- [Show Particles](particles.md): start a particle effect.
+- [Hide Canvas](hide-canvas.md): stop an effect you drew yourself.

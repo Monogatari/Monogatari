@@ -1,160 +1,100 @@
 ---
 title: Unload
-order: 56
-description: Free up memory by unloading unused assets
+order: 37
+description: Free the memory taken by assets you preloaded and no longer need.
 ---
-
 
 # Unload
 
-## Description
+`unload` frees what [`preload`](preload.md) kept in memory: an asset, a character's sprites, a block, a whole kind of asset or everything. Use it in a long game, after a chapter whose scenes and music won't come back, so that the game doesn't hold on to them on devices with little memory, such as phones.
 
-```text
-'unload <type> [asset] [permanent]'
-'unload character <id> [sprite] [permanent]'
-'unload block <block_id> [permanent]'
+`unload` doesn't hide or stop anything: a scene on screen stays, music that's playing goes on. It only frees the copy kept for later. The next `show` or `play` of that asset loads it again (from the browser's own cache, if the browser still has the file).
+
+## Syntax
+
+```js
+'unload <kind> <name> [permanent]'
+'unload <kind> [permanent]'
+'unload character <id> [<sprite>]'
+'unload block <block> [permanent]'
 'unload all [permanent]'
 ```
 
-The unload action allows you to release assets from memory when they are no longer needed. This is crucial for managing memory usage in long games or games with many high-resolution assets.
+| Part | Type | Default | What it does |
+| --- | --- | --- | --- |
+| `<kind>` | `music`, `sound`, `voice`, `scene` or `image` | (required) | The kind of asset, as in `preload`. The plural works too. |
+| `<name>` | text | every asset of the kind | The name the asset was declared with. Without it, every preloaded asset of that kind is freed. |
+| `character <id> [<sprite>]` | text | every sprite | A character's sprite, or without the sprite's name, all of that character's preloaded sprites. |
+| `block <block>` | text | | Every asset of a block registered with `monogatari.action('Preload').blocks()`. |
+| `all` | word | | Everything preloaded, of every kind. |
+| `permanent` | word | off | For audio: also delete the decoded copy that `preload` stored in the browser's IndexedDB storage for later sessions. See [Permanent](#permanent). |
 
-**Action ID**: `Unload`
+## Free a chapter
 
-**Reversible**: No (Reverting does nothing)
+```js
+monogatari.assets('scenes', {
+  'classroom': 'classroom.svg',
+  'rooftop': 'rooftop.svg',
+});
 
-**Requires User Interaction**: No
+monogatari.assets('music', {
+  'afternoon': 'afternoon.mp3',
+});
 
-## Parameters
-
-| Parameter | Description |
-| :--- | :--- |
-| `type` | The category of the asset (see [Supported Categories](#supported-categories) below). |
-| `asset` | (Optional) The specific asset to unload. If omitted, all assets of the specified type will be unloaded. |
-| `id` | When unloading a character, the character's ID. |
-| `sprite` | (Optional) When unloading a character, the specific sprite to unload. If omitted, all sprites for the character are unloaded. |
-| `block_id` | When using `unload block`, the ID of the preload block to unload. |
-| `all` | Special keyword to unload ALL cached assets. |
-| `permanent` | (Optional) If included, audio assets will also be removed from persistent storage (IndexedDB). |
-
-## Supported Categories
-
-The unload action supports the same categories as the [Preload](preload.md) action:
-
-### Default Audio Categories
-- `music` - Background music tracks
-- `sounds` or `sound` - Sound effects
-- `voices` or `voice` - Voice clips
-
-### Default Image Categories
-- `scenes` or `scene` - Scene backgrounds
-- `images` or `image` - General images
-- `characters` - Character sprites (uses special syntax, see examples)
-
-Note: Singular forms (`sound`, `voice`, `scene`, `image`) are aliases for their plural counterparts.
-
-## Examples
-
-### Unload a specific song
-```javascript
-'unload music theme_song'
-```
-
-### Unload all scenes
-```javascript
-'unload scenes'
-```
-
-### Unload a specific character sprite
-```javascript
-'unload character y happy'
-```
-
-### Unload all sprites for a character
-```javascript
-'unload character y'
-```
-
-### Unload a block of assets
-```javascript
-'unload block Chapter1'
-```
-
-### Unload everything (e.g., at end of chapter)
-```javascript
-'unload all'
-```
-
-## The `permanent` Flag
-
-By default, unload only removes assets from the in-memory cache. For audio assets, the decoded audio buffers are also stored in IndexedDB for faster loading in future sessions.
-
-Adding the `permanent` flag will also remove audio assets from IndexedDB:
-
-```javascript
-// Only removes from memory cache (will reload faster next time from IndexedDB)
-'unload music theme_song'
-
-// Removes from both memory AND IndexedDB (will need to re-download and decode)
-'unload music theme_song permanent'
-
-// Clear all audio from persistent storage
-'unload all permanent'
-```
-
-This is useful when:
-- The player has completed a section and won't return
-- You want to free up storage space
-- You're updating assets and need to force a fresh download
-
-## Memory Management Best Practices
-
-### Chapter-based Unloading
-
-For games with distinct chapters or scenes, use preload blocks and unload them when no longer needed:
-
-```javascript
 monogatari.action('Preload').blocks({
-    'Chapter1': {
-        music: ['intro_theme', 'peaceful'],
-        scenes: ['hometown', 'school']
-    },
-    'Chapter2': {
-        music: ['dramatic', 'battle'],
-        scenes: ['castle', 'dungeon']
-    }
+  'chapter_one': {
+    scenes: ['classroom'],
+    music: ['afternoon'],
+  },
 });
 
-// In your script
+monogatari.characters({
+  'y': {
+    name: 'Yui',
+    color: '#5bcaff',
+  },
+});
+
 monogatari.script({
-    'Chapter1End': [
-        'The hero leaves their hometown...',
-        'unload block Chapter1',
-        'preload block Chapter2 blocking',
-        'jump Chapter2Start'
-    ]
+  'Start': [
+    'preload block chapter_one blocking',
+    'show scene classroom',
+    'play music afternoon with loop',
+    'y Chapter one starts here.',
+    'stop music afternoon with fade 2',
+    'show scene rooftop',
+    'unload block chapter_one',
+    'y Chapter two. We won\'t be back in that classroom.',
+    'end',
+  ],
 });
 ```
 
-### Unloading Unused Characters
+Put the scenes in `assets/scenes/` and `afternoon.mp3` in `assets/music/`. When chapter two starts, the classroom and the music are freed from memory.
 
-When characters leave the story permanently:
+## Permanent
 
-```javascript
-'y:happy The adventure continues without me. Goodbye!',
-'hide character y',
-'unload character y'  // Frees all y's sprites from memory
-```
+`preload` keeps decoded audio in two places: in memory, for this session, and in the browser's IndexedDB storage, so that preloading it again in a later session doesn't download it. Without `permanent`, `unload` only frees the memory: the stored copy stays for next time. With `permanent`, it deletes the stored copy too, and the next preload downloads the file again.
 
-### Full Memory Clear
+- `'unload music afternoon permanent'` deletes the stored copy of `afternoon`.
+- `'unload block chapter_one permanent'` deletes the stored copies of the block's audio.
+- `'unload music permanent'`, without a name, and `'unload all permanent'` delete **every** stored audio copy, of every kind: music, sounds and voices.
 
-At major story transitions:
+`permanent` changes nothing for scenes, images and sprites, which aren't stored that way.
 
-```javascript
-'unload all',
-'preload block NewArc blocking',
-'show scene new_beginning'
-```
+## How it advances
 
-## Related Actions
+The game moves on to the next statement at once. `unload` never fails the statement: a kind it doesn't know (`'unload video intro'`) or a block that isn't registered is only reported in the browser's console, and the game goes on. Unloading an asset that wasn't preloaded does nothing.
 
-- [Preload](preload.md) - Load assets into memory before they're needed
+## Going back
+
+`unload` isn't a statement the player stops at, and going back past it doesn't load anything again.
+
+## What the debug module reports
+
+`unload` opens no error dialog: what goes wrong is only reported in the browser's console.
+
+## Related pages
+
+- [Preload](preload.md): load assets ahead of time, and register blocks.
+- [Configuration](../configuration-options/README.md): the `Preload` setting.

@@ -1,63 +1,71 @@
 ---
 title: Show Text Box
-order: 52
-description: Make the dialog text box visible again after it was hidden.
+order: 32
+description: Show the text box again after hide textbox hid it.
 ---
 
 # Show Text Box
 
-## Description
+`show textbox` brings back the [text box](../components/text-box.md) that [`hide textbox`](hide-textbox.md) hid. Use the pair to let the player look at a scene, a picture or a video without the text box covering part of it, then go back to the dialog.
 
-```text
+## Syntax
+
+```js
 'show textbox'
 ```
 
-The `show textbox` action makes the dialog [text box](../components/text-box.md) visible again after it has been hidden with [`hide textbox`](hide-textbox.md). Use it to bring the interface back once the player has had a moment to take in the artwork behind it.
+The statement is the two words `show textbox`, in lowercase and as one word `textbox`. It takes nothing else.
 
-**Action ID**: `Show::TextBox`
+## Hide the text box for a moment
 
-**Reversible**: Yes
+```js
+monogatari.assets('scenes', {
+  'rooftop': 'rooftop.svg',
+});
 
-**Requires User Interaction**: No
+monogatari.characters({
+  'y': {
+    name: 'Yui',
+    color: '#5bcaff',
+  },
+});
 
-## Behavior
-
-When `show textbox` runs:
-
-1. The `<text-box>` component's `hidden` state is set to `false`, so the box animates back into view.
-2. The engine records `textboxHidden: false` in its game state, so the text box's visibility is preserved across saving and loading.
-3. The game automatically advances to the next statement.
-
-On rollback, the previous (hidden) state is restored.
-
-## Usage
-
-A common pattern is to hide the text box so the player can admire a scene, then show it again to resume the conversation:
-
-```javascript
-monogatari.script ({
-    'Start': [
-        'show scene landscape with fadeIn',
-        'e Look at this view!',
-        'hide textbox',
-        'wait 2000',
-        'show textbox',
-        'e ...breathtaking, right?',
-        'end'
-    ]
+monogatari.script({
+  'Start': [
+    'y Come, I want to show you something.',
+    'hide textbox',
+    'show scene rooftop with fadeIn',
+    'wait',
+    'show textbox',
+    'y Beautiful, isn\'t it?',
+    'end',
+  ],
 });
 ```
 
-> [!TIP]
-> Pair `hide textbox` / `show textbox` with [`wait`](wait.md) or a [choice](choices.md)
-> so the player has a beat to enjoy the scene before the dialog returns.
+Put `rooftop.svg` in `assets/scenes/`. After Yui's first line, the text box disappears and the rooftop fades in. [`wait`](wait.md) holds the game until the player clicks; then the text box comes back with Yui's next line.
 
-> [!NOTE]
-> Because the hidden state is stored in the game state, a player who saves while the
-> text box is hidden will see it hidden again when they load that save.
+The text box appears at once, without an animation. If it isn't hidden, `show textbox` changes nothing.
 
-## Related Actions
+## How it advances
 
-- [Hide Text Box](hide-textbox.md) - Hide the dialog text box
-- [Text Box](../components/text-box.md) - The dialog component this action toggles
-- [Wait](wait.md) - Pause before showing the text box again
+The text box shows, and the game moves on to the next statement at once.
+
+## Going back
+
+`show textbox` isn't a statement the player stops at. Going back past it hides the text box.
+
+> [!WARNING]
+> Going back past a `show textbox` hides the text box even if it wasn't hidden before. Only write `show textbox` after a `hide textbox`. Otherwise, a player who goes back past it lands on a line with no text box, and while you develop, an error dialog says *A dialog is being shown while the textbox is hidden*.
+
+A save remembers whether the text box is hidden, and loading it hides it again if it was.
+
+## What the debug module reports
+
+`show textbox` itself reports nothing. A line of dialog shown while the text box is hidden opens *A dialog is being shown while the textbox is hidden*: see [Dialog](dialogs.md).
+
+## Related pages
+
+- [Hide Text Box](hide-textbox.md): hide the text box.
+- [Wait](wait.md): let the player look before the dialog comes back.
+- [Text box component](../components/text-box.md): the element, its markup and its styles.

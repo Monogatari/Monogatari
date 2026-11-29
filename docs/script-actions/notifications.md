@@ -1,189 +1,141 @@
 ---
-title: Show Notification
-order: 48
-description: Show a notification to the player
+title: Notifications
+order: 21
+description: Show a notification from the operating system, outside the game, such as an achievement or a reminder.
 ---
 
+# Notifications
 
-# Show Notification
+`show notification` asks the browser to show one of the player's system notifications: the small boxes their computer or phone shows in a corner of the screen or in its notification list, outside the game's window. Use it for things the player may notice even with another tab open: an achievement, a reminder, a message from a character. You register each notification once, under a name, and show it from the script by that name.
 
-## Description
+The game doesn't wait for the notification: it shows it and goes on.
 
-```javascript
-'show notification <notification_id> [time]'
+## Syntax
+
+```js
+'show notification <name> [<milliseconds>]'
 ```
 
-The `notification` action shows a system notification to the player. Notifications are useful for achievement unlocks, event alerts, or other non-intrusive messages.
+| Part | Type | Default | What it does |
+| --- | --- | --- | --- |
+| `<name>` | text | (required) | The name the notification was registered with. Names are case-sensitive. |
+| `<milliseconds>` | number | none | Close the notification after this long (1000 is one second). Without it, the operating system decides when it goes away. Only whole milliseconds count: `1500.9` is read as `1500`. |
 
-**Action ID**: `Notification`
+## Register a notification
 
-**Reversible**: Yes
+Register your notifications in `js/script.js`. The starter game registers one, called `Welcome`, near the top of that file, and its `Start` label shows it right after the first scene:
 
-**Requires User Interaction**: If no time is provided, the player must dismiss the notification, but the game continues without waiting.
-
-## Parameters
-
-| Name | Type | Description |
-| :--- | :--- | :--- |
-| notification_id | `string` | The ID of the notification to show (must be declared beforehand) |
-| time | `number` | Optional. Time in **milliseconds** before auto-dismiss |
-
-## Configuration
-
-Declare notifications with their properties before using them:
-
-```javascript
+```js
 monogatari.action('Notification').notifications({
-    '<notification_id>': {
-        title: '',
-        body: '',
-        icon: ''
-    }
+  'Achievement': {
+    title: 'Achievement unlocked',
+    body: 'You found the rooftop, {{player.name}}.',
+    icon: 'assets/icons/icon_128x128.png',
+  },
 });
 ```
 
-### Properties
+Each call adds to the notifications already registered.
 
-| Name | Type | Description |
-| :--- | :--- | :--- |
-| title | `string` | The notification title (required) |
-| body | `string` | The notification body text |
-| icon | `string` | Path to an image for the notification icon |
+| Property | Type | What it does |
+| --- | --- | --- |
+| `title` | text | The notification's title. Required: the browser has nothing else to show as the title. |
+| `body` | text | The text under the title. |
+| `icon` | text | The address of an image shown next to the text, relative to `index.html`. The starter game's icons are in `assets/icons/`. |
 
-## Browser Permissions
+`{{variables}}` work in every text property (see [Variables in statements](README.md#variables-in-statements)).
 
-> [!NOTE]
-> Notifications use the browser's native Notification API. The player must grant permission when prompted. If denied, notifications won't be shown but the game continues normally.
+Every other property is passed to the browser as it is, as an option of the notification. For example, `tag: 'rooftop'` makes a new notification with the same tag replace the old one instead of piling up. The [MDN page on notification options](https://developer.mozilla.org/en-US/docs/Web/API/Notification/Notification#options) lists them; which ones have an effect depends on the browser and the operating system.
 
-## Examples
+## Show an achievement
 
-### Simple Notification
-
-A notification the player dismisses manually:
-
-**Configuration:**
-
-```javascript
+```js
 monogatari.action('Notification').notifications({
-    'Welcome': {
-        title: 'Welcome!',
-        body: 'Thanks for playing our game!',
-        icon: 'assets/icons/game_icon.png'
-    }
+  'Achievement': {
+    title: 'Achievement unlocked',
+    body: 'You found the rooftop.',
+    icon: 'assets/icons/icon_128x128.png',
+  },
 });
-```
 
-**Script:**
+monogatari.assets('scenes', {
+  'rooftop': 'rooftop.svg',
+});
 
-```javascript
+monogatari.characters({
+  'y': {
+    name: 'Yui',
+    color: '#5bcaff',
+  },
+});
+
 monogatari.script({
-    'Start': [
-        'show notification Welcome',
-        'e Let\'s begin our adventure!',
-        'end'
-    ]
+  'Start': [
+    'y Let\'s go upstairs.',
+    'show scene rooftop',
+    'show notification Achievement 5000',
+    'y What a view.',
+    'end',
+  ],
 });
 ```
 
-### Timed Notification
+Put `rooftop.svg` in `assets/scenes/`. After the first line, the next click shows the rooftop, and Yui's next line shows right away. The notification appears outside the game and closes after five seconds.
 
-A notification that auto-dismisses after 5 seconds (5000ms):
+## The player has to allow notifications
 
-**Configuration:**
+A page can only show notifications after the player allows them. The first time the game reaches a `show notification`, the browser asks the player, in its own small window, whether to allow notifications from the game.
 
-```javascript
-monogatari.action('Notification').notifications({
-    'Achievement': {
-        title: 'Achievement Unlocked!',
-        body: 'You found the secret passage!',
-        icon: 'assets/icons/trophy.png'
-    }
-});
-```
+- **While the browser asks**, the game waits: clicks don't move it on.
+- **If the player allows them**, the notification shows, and so do all the later ones, without asking again.
+- **If the player blocks them, or closes the question**, no notification shows, now or later, and the game goes on. The browser's console says *User denied notifications permission, none will be shown.*
 
-**Script:**
+Browsers only offer notifications to a secure page: a game served over `https://`, or from your own computer (an address that starts with `http://localhost` or `http://127.0.0.1`). On a plain `http://` web address, Chrome blocks them without asking, and the game goes on.
 
-```javascript
+Players can change their answer later in the browser's settings for the site. While you test, check that your browser and your operating system aren't set to hide notifications (a "do not disturb" mode, for example).
+
+## Browsers without notifications
+
+In a browser that has no notifications at all, `show notification` fails, as described in [When a statement fails](README.md#when-a-statement-fails), and no error dialog explains it. If your game may run in such a browser, check first with a [Conditional](conditionals.md):
+
+```js
 monogatari.script({
-    'SecretRoom': [
-        'show notification Achievement 5000',
-        'e Wow, I never knew this was here!',
-        'end'
-    ]
-});
-```
-
-### Multiple Notifications
-
-**Configuration:**
-
-```javascript
-monogatari.action('Notification').notifications({
-    'NewItem': {
-        title: 'New Item',
-        body: 'You received a mysterious key.',
-        icon: 'assets/icons/key.png'
+  'Start': [
+    'y Let\'s go upstairs.',
+    {
+      'Conditional': {
+        'Condition': function () {
+          return 'Notification' in window;
+        },
+        'True': 'show notification Achievement 5000',
+        'False': 'next',
+      },
     },
-    'QuestComplete': {
-        title: 'Quest Complete',
-        body: 'The mystery has been solved!',
-        icon: 'assets/icons/check.png'
-    },
-    'Save': {
-        title: 'Game Saved',
-        body: 'Your progress has been saved.',
-        icon: 'assets/icons/save.png'
-    }
+    'y What a view.',
+    'end',
+  ],
 });
 ```
 
-**Script:**
+Where notifications are missing, the Conditional runs [`next`](next.md) instead, and the story carries on.
 
-```javascript
-monogatari.script({
-    'FindKey': [
-        'show notification NewItem 3000',
-        'e What\'s this? A key!',
-        'jump SolveMyster'
-    ],
-    'SolveMystery': [
-        'show notification QuestComplete 5000',
-        'e I finally figured it out!',
-        'end'
-    ]
-});
-```
+## How it advances
 
-### Using Variable Interpolation
+The game shows the notification and moves on to the next statement at once, unless the browser is asking the player for permission (see above). It doesn't wait for the player to read or close the notification.
 
-Notification text supports storage variable interpolation:
+## Going back
 
-**Configuration:**
+`show notification` isn't a statement the player stops at. Going back passes over it and leaves the notification where it is: it isn't closed or shown again.
 
-```javascript
-monogatari.action('Notification').notifications({
-    'LevelUp': {
-        title: 'Level Up!',
-        body: '{{player.name}} reached level {{player.level}}!',
-        icon: 'assets/icons/star.png'
-    }
-});
-```
+## What the debug module reports
 
-## Behavior Notes
+| Dialog title | When | What to do |
+| --- | --- | --- |
+| `The notification "<name>" was not found` | No notification is registered under that name. The dialog lists the registered ones under *You may have meant*. No notification shows, and the game goes on. | Fix the name (it's case-sensitive), or register the notification. |
+| `The specified time was not an integer` | The word after the name isn't a number: `'show notification Achievement soon'`. The notification still shows, without closing on its own. | Write the time as a number of milliseconds: `5000`. |
 
-- The game does **not** wait for notifications to be dismissed
-- If permission is denied, no error is thrown—the game continues
-- Notification appearance depends on the browser and OS
-- Icons should be appropriate size (usually 64x64 or 128x128 pixels)
+## Related pages
 
-## Error Handling
-
-The action will show an error if:
-- The notification ID doesn't exist in the configuration
-- The time parameter is not a valid number
-
-## Related Actions
-
-- [Show Message](message.md) - In-game modal messages
-- [Choices](choices.md) - Present options to players
+- [Message](message.md): a window inside the game that the player closes to go on.
+- [Conditionals](conditionals.md): run one statement or another depending on a function.
+- [Vibrate](vibrate.md): another statement that depends on what the device can do.

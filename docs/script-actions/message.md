@@ -1,139 +1,159 @@
 ---
-title: Show Message
-order: 47
-description: Show a message
+title: Message
+order: 19
+description: Show a window with a title, a subtitle and longer text, such as a letter or instructions, that the player closes to go on.
 ---
 
+# Message
 
-# Show Message
+`show message` opens a window over the game with a title, a subtitle and a body. Use it for text longer than a line of dialog: a letter, an email, instructions, a journal entry. The player reads it and closes it with its button to go on. You register each message once, under a name, and show it from the script by that name.
 
-## Description
+![A white window titled "A Letter From Home", with the subtitle "From Mom", the letter and a "Fold the letter" button, over the classroom|The letter from the example below, with a button label of its own](../assets/script-actions/message-letter.webp)
 
-```javascript
-'show message <message_id>'
+## Syntax
+
+```js
+'show message <name> [<classes>…]'
 ```
 
-The `message` action let's you show a message to the player. A message is a nice way of showing something that requires more text such as an email or instructions. You could also use it as a mailbox or something of the sorts in your game.
+| Part | Type | Default | What it does |
+| --- | --- | --- | --- |
+| `<name>` | text | (required) | The name the message was registered with. Names are case-sensitive. |
+| `<classes>` | words | none | Any other words are added as CSS classes to the `message-modal` element, so you can style one message differently. |
 
-Each message has a close button so the user is able to close it when he's finished reading it.
+## Register a message
 
-**Action ID**: `Message`
+Register your messages in `js/script.js`. The starter game already registers one, called `Help`, at the top of that file:
 
-**Reversible**: Yes
-
-**Requires User Interaction**: Yes, the user needs to close the message before continuing.
-
-## Parameters
-
-| Name | Type | Description |
-| :--- | :--- | :--- |
-| message\_id | `string` | The name of the message you want to show. These must be declared beforehand using this action configuration functions. |
-
-## Configuration
-
-To show a message, you must first declare it with all of it's characteristics. To do so, the message action has a configuration function where you can define your id or name for each message and their respective information.
-
-```javascript
-monogatari.action ('Message').messages ({
-    '<message_id>': {
-        title: '',
-        subtitle: '',
-        body: ''
-    }
+```js
+monogatari.action('Message').messages({
+  'Letter': {
+    title: 'A Letter From Home',
+    subtitle: 'From Mom',
+    body: 'Hope you are doing well, {{player.name}}. Come visit soon.<br><br>Love, Mom',
+  },
 });
 ```
 
-### Properties
+Each call adds to the messages already registered, so you can register them in several places. `{{player.name}}` is the player's name, which the starter game asks for in its first statements and keeps in the `player` variable that `js/storage.js` declares.
 
-| Name | Type | Description |
-| :--- | :--- | :--- |
-| title | `string` | The title of the message |
-| subtitle | `string` | A subtitle for the message |
-| body | `string` | The body or contents of the message |
+| Property | Type | Default | What it does |
+| --- | --- | --- | --- |
+| `title` | text | none | The heading of the window. Left out or empty, the window has no heading. |
+| `subtitle` | text | none | A smaller line under the heading. |
+| `body` | text | none | The message itself. It can hold HTML (see below). |
+| `actionString` | text | `'Close'` | The label of the button, given as the **key of a translation**, not as the text itself. See [Change the button's label](#change-the-buttons-label). |
 
-## Examples
+`{{variables}}` work in all four (see [Variables in statements](README.md#variables-in-statements)).
 
-### Text Message
+The body goes inside a paragraph (`<p data-content="body">`), so write it with inline HTML: `<br>` for a line break, `<em>`, `<strong>`, `<a>`, `<img>`. Block elements such as `<p>`, `<div>` or `<ul>` close that paragraph: they still show, but after it instead of inside it.
 
-The following script will show a simple text message:
+Games written for Monogatari v1 named the properties `Title`, `Subtitle` and `Message`. A message that has all three of those is still shown correctly.
 
-**Script:**
+## Show a letter
 
-```javascript
-monogatari.script ({
-    'Start': [
-        'show message SampleWriting',
-        'end'
-    ] 
+The whole example, for `js/script.js`:
+
+```js
+monogatari.action('Message').messages({
+  'Letter': {
+    title: 'A Letter From Home',
+    subtitle: 'From Mom',
+    body: 'Hope you are doing well. Come visit soon.<br><br>Love, Mom',
+  },
+});
+
+monogatari.assets('scenes', {
+  'classroom': 'classroom.svg',
+});
+
+monogatari.characters({
+  'y': {
+    name: 'Yui',
+    color: '#5bcaff',
+  },
+});
+
+monogatari.script({
+  'Start': [
+    'show scene classroom',
+    'y There is a letter on my desk.',
+    'show message Letter',
+    'y I should call her more often.',
+    'end',
+  ],
 });
 ```
 
-**Message Configuration:**
+Put `classroom.svg` in `assets/scenes/`. After Yui's first line, the next click opens the letter. Clicking **Close** closes it, and Yui's second line shows.
 
-```javascript
-monogatari.action ('Message').messages ({
-    'SampleWriting':{
-        title: 'Some sample writing',
-        subtitle: 'From Evelyn',
-        body:'Just look how easy it is!'
-    }
+## Change the button's label
+
+`actionString` is looked up in the game's translations, so the button follows the player's language. Monogatari's own keys work as they are (`'Close'`, `'OK'`, `'Back'`, `'Confirm'`…). For a label of your own, add a key to the translations, then use the key:
+
+```js
+monogatari.translation('English', {
+  'CloseLetter': 'Fold the letter',
+});
+
+monogatari.action('Message').messages({
+  'Letter': {
+    title: 'A Letter From Home',
+    subtitle: 'From Mom',
+    body: 'Hope you are doing well. Come visit soon.<br><br>Love, Mom',
+    actionString: 'CloseLetter',
+  },
 });
 ```
 
-### HTML Message
+The button reads **Fold the letter**. A game in several languages adds the key to each language it has; see [Translating your game](../guides/translating-your-game.md).
 
-You can also include HTML on your message, the following script and configuration will show a message with HTML on it.
+> [!WARNING]
+> Writing the label itself, as in `actionString: 'Fold the letter'`, doesn't work: the button reads **undefined**, and while you develop an error dialog says *Translation for string "Fold the letter" could not be found*.
 
-**Script:**
+## Style one message
 
-```javascript
-monogatari.script ({
-    'Start': [
-        'show message SampleHTML',
-        'end'
-    ] 
-});
+Extra words after the name become classes on the `message-modal` element:
+
+```js
+'show message Letter handwritten'
 ```
 
-**Message Configuration:**
+Then, in `style/main.css`:
 
-```javascript
-monogatari.action ('Message').messages ({
-    'SampleHTML':{
-        title: 'Some sample writing',
-        subtitle: 'From Evelyn',
-        body: `
-            <p>This message is being formatted with HTML</p>
-            <img src="assets/images/message.png">
-        `
-    }
-});
+```css
+message-modal.handwritten [data-content="body"] {
+  font-style: italic;
+}
 ```
 
-### Custom Button Text
+The parts of the window are `[data-content="title"]` (an `h3`), `[data-content="subtitle"]` and `[data-content="body"]` (paragraphs) and the button, `[data-action="close"]`. See the [message modal component](../components/message-modal.md) for its markup and styles.
 
-You can customize the close button text using the `actionString` property:
+## How it advances
 
-```javascript
-monogatari.action ('Message').messages ({
-    'Letter': {
-        title: 'A Letter From Home',
-        subtitle: 'From Mom',
-        body: 'Hope you\'re doing well! Come visit soon.',
-        actionString: 'Close Letter'
-    }
-});
-```
+The game waits for the player. While the message is open, clicks on the game and the advance keys (right arrow, space bar) do nothing, and auto-play waits. Clicking the button closes the message and runs the next statement.
 
-### Adding CSS Classes
+<kbd>Esc</kbd> doesn't close the message: it opens the settings screen, as it does during the rest of the game, and the message is still there when the player comes back.
 
-You can pass additional CSS classes after the message ID to style specific messages:
+Showing a name that was never registered fails: see [What the debug module reports](#what-the-debug-module-reports) and [When a statement fails](README.md#when-a-statement-fails).
 
-```javascript
-'show message ImportantNote urgent highlighted'
-```
+## Going back
 
-## Related Actions
+`show message` is a statement the player stops at.
 
-- [Input](input.md) - Get player input
-- [Choices](choices.md) - Present options to players
+- Going back from the line after a message opens the message again. The line the player went back from stays in the text box behind it until they close the message.
+- Going back while the message is open closes it and returns to the line before it.
+
+## What the debug module reports
+
+| Dialog title | When | What to do |
+| --- | --- | --- |
+| `The message "<name>" was not found` | No message is registered under that name. The dialog lists the registered ones under *You may have meant*. | Fix the name (it's case-sensitive), or register the message. |
+| `Translation for string "<text>" could not be found` | The message's `actionString` isn't a translation key. The button reads **undefined**. | Use a translation key: see [Change the button's label](#change-the-buttons-label). |
+
+## Related pages
+
+- [Input](input.md): ask the player for a value in a window.
+- [Notifications](notifications.md): a notification from the operating system, outside the game.
+- [Message modal component](../components/message-modal.md): the element behind the window.
+- [Translating your game](../guides/translating-your-game.md): translations and their keys.

@@ -1,207 +1,179 @@
 ---
-title: Show Character
-order: 44
-description: "Show a character's sprite"
+title: Characters
+order: 3
+description: Show a character's sprite with show character, change its expression, move it and animate it.
 ---
 
+# Characters
 
-# Show Character
+`show character` puts a character's sprite on the stage: an image of the character standing in the scene. Showing the same character again changes their sprite or position in place, so the same statement is how you change an expression or move someone. [`hide character`](hide-character.md) takes them off again.
 
-## Description
+[TOC]
 
-```text
-'show character <character_id> <sprite_id> [at <position>] [with <animation> [infinite] [end-<animation>] [classes] [properties]]'
-```
-
-The character action allows you to display a character's sprite. For other kind of images, take a look at the [show image action](show-image.md).
-
-**Action ID**: `Show::Character`
-
-**Reversible**: Yes
-
-**Requires User Interaction**: No
-
-## Character Definition
-
-Characters must be defined before they can be shown. Each character has a unique identifier used in scripts:
-
-```javascript
-monogatari.characters({
-    'e': {
-        name: 'Evelyn',
-        color: '#00bfff',
-        directory: 'evelyn', // Subdirectory in assets/characters/
-        sprites: {
-            normal: 'normal.png',
-            happy: 'happy.png',
-            sad: 'sad.png'
-        }
-    }
-});
-```
-
-### Character Properties
-
-| Property | Description |
-| :--- | :--- |
-| `name` | Display name shown in the text box |
-| `color` | Color for the character's name (hex, rgb, or rgba) |
-| `directory` | Subdirectory within `assets/characters/` for sprite images |
-| `sprites` | Object mapping sprite identifiers to image filenames |
-| `Face` | Optional side image shown when the character speaks |
-| `Side` | Optional object mapping side image identifiers for dialog expressions |
+![The classroom with Yui standing on the left and Mio on the right, and Mio's line at the bottom left|Two characters, at left and right](../assets/script-actions/characters-two.webp)
 
 ## Syntax
 
-### Positions
-
-The `at <position>` clause sets where the character appears on screen. If omitted, defaults to `center`.
-
-Common positions (CSS classes):
-- `left` - Left side of the screen
-- `center` - Center of the screen (default)
-- `right` - Right side of the screen
-
-Custom positions can be defined via CSS.
-
-### Properties
-
-These are special properties/classes that can be used when showing a character:
-
-| Name | Description |
-| :--- | :--- |
-| `duration` | Sets `animation-duration` CSS property. Format: `duration <time>` (e.g., `duration 2s`) |
-| `transition` | Sets `transition-duration` CSS property for the `move` class. Format: `transition <time>` |
-| `move` | Enables smooth movement animation when changing positions |
-| `end-<animation>` | Specifies an animation to play when the sprite is changed or removed |
-| `infinite` | Makes the animation loop indefinitely |
-
-## Examples
-
-### Basic Usage
-
-Show a character at the center (default position):
-
-```javascript
-'show character e normal'
+```js
+'show character <id> <sprite> [at <position>] [with <classes>] [duration <time>] [transition <time>]'
 ```
 
-Show a character with an animation:
+| Part | Type | Default | What it does |
+| --- | --- | --- | --- |
+| `<id>` | text | (required) | The character's id, as declared with `monogatari.characters()`. |
+| `<sprite>` | text | (required) | The name of one of the character's `sprites`. |
+| `at <position>` | text | `center` | Where the character stands: `left`, `center` or `right`. |
+| `with <classes>` | text | none | CSS classes for the sprite, usually an animation such as `fadeIn`. A class written `end-<animation>` (`end-fadeOut`) names the animation the sprite leaves with. |
+| `duration <time>` | CSS time | the animation's own | How long the animation lasts, for example `duration 2s`. |
+| `transition <time>` | CSS time | `0.2s` | How long the sprite takes to slide to a new position, when it has the `move` class. |
 
-```javascript
-'show character e normal with fadeIn'
-```
+`at` and `with` only join the parts: every other word after the sprite name is added to the sprite as a class, so the order of the parts doesn't matter. The sprite always gets the `animated` class too.
 
-Show a character at a specific position with animation:
+## Declare the character and its sprites
 
-```javascript
-'show character e normal at center with fadeIn'
-```
+Sprites are declared with the character, in `js/script.js`:
 
-### Infinite Animations
-
-Make an animation loop continuously:
-
-```javascript
-'show character e normal with pulse infinite'
-```
-
-### Duration
-
-Control how long an animation takes to complete:
-
-```javascript
-'show character e normal with fadeIn duration 20s'
-```
-
-### Move + Transition
-
-Smoothly move a character from one position to another:
-
-```javascript
-'show character e normal at left',
-'show character e normal at right with move transition 6s'
-```
-
-The character will move from left to right over 6 seconds.
-
-### Exit Animations
-
-Prepare an animation to play when the sprite changes. This creates smooth crossfade effects:
-
-```javascript
-'show character e normal with end-fadeOut',
-'show character e happy with fadeIn'
-```
-
-When changing from `normal` to `happy`, the old sprite will fade out while the new one fades in.
-
-### Complete Example
-
-```javascript
-monogatari.script({
-    'Start': [
-        'show character e normal at left with fadeIn',
-        'e Hello there!',
-        'show character e happy at center with move transition 1s',
-        'e I moved to the center!',
-        'show character e normal with end-fadeOut',
-        'show character e sad with fadeIn duration 2s',
-        'e Now I\'m sad...',
-        'hide character e with fadeOut'
-    ]
-});
-```
-
-## Experimental: Layered Sprites
-
-> [!WARNING]
-> This feature requires `ExperimentalFeatures` to be enabled in settings.
-
-When experimental features are enabled, you can define composite sprites made of multiple layers:
-
-```javascript
+```js
 monogatari.characters({
-    'y': {
-        name: 'Yui',
-        directory: 'yui',
-        sprites: {
-            // Object-based sprites define layers
-            normal: {
-                base: 'base_uniform.png',
-                face: 'face_neutral.png'
-            },
-            happy: {
-                base: 'base_uniform.png',
-                face: 'face_happy.png'
-            }
-        }
-    }
+  'y': {
+    name: 'Yui',
+    color: '#5bcaff',
+    directory: 'yui',
+    sprites: {
+      'normal': 'normal.png',
+      'happy': 'happy.png',
+      'sad': 'sad.png',
+    },
+  },
 });
 ```
 
-Showing a layered sprite works the same as regular sprites:
+The files go in `assets/characters/`, inside the character's `directory` if it has one: `assets/characters/yui/normal.png`. A character needs a `sprites` object to be shown, even if it has a single sprite. See [Characters](../guides/characters.md) for everything a character's declaration can hold.
 
-```javascript
-'show character y normal'
+## Show a character and change the expression
+
+```js
+monogatari.assets('scenes', {
+  'classroom': 'classroom.svg',
+});
+
+monogatari.script({
+  'Start': [
+    'show scene classroom',
+    'show character y normal with fadeIn',
+    'y Hi! I\'m Yui.',
+    'show character y happy',
+    'y I\'m happy to meet you.',
+    'end',
+  ],
+});
 ```
 
-For individual layer control, see [Character Layers](character-layers.md).
+Put `classroom.svg` in `assets/scenes/`. Yui fades in at the center. At the next click her sprite changes to `happy.png` where she stands, and she says her second line.
 
-## Sprite Caching
+Showing a character who is already on screen changes the same image: the new sprite replaces the old one, the old classes are replaced by the new statement's, and its animation plays again.
 
-Character sprites that have been preloaded are automatically cached for faster display. When showing a character, the engine checks for cached sprites before loading from disk.
+> [!IMPORTANT]
+> A `show character` without `at` puts the character in the center, even if they were standing somewhere else. To change the expression of a character at the left, write the position again: `'show character y happy at left'`.
 
-To preload character sprites:
+## Two characters on stage
 
-```javascript
-'preload character e normal'
+```js
+monogatari.characters({
+  'm': {
+    name: 'Mio',
+    color: '#f2a1c3',
+    directory: 'mio',
+    sprites: {
+      'normal': 'normal.png',
+    },
+  },
+});
+
+monogatari.script({
+  'Start': [
+    'show scene classroom',
+    'show character y normal at left with fadeIn',
+    'show character m normal at right with fadeIn',
+    'm You two know each other?',
+    'end',
+  ],
+});
 ```
 
-See the [Preload action](preload.md) for more details.
+Add this character to the `monogatari.characters()` call that declares Yui, and put Mio's `normal.png` in `assets/characters/mio/`. Both statements move on by themselves, so the two characters fade in together, before Mio's line.
 
-## Related Actions
+While a character speaks, their sprite gets the `focus` class (see [Dialog](dialogs.md#a-character-speaks)), which you can style in `style/main.css` to make the speaker stand out.
 
-- [Hide Character](hide-character.md) - Remove a character from the screen
-- [Character Layers](character-layers.md) - Control individual sprite layers
-- [Show Image](show-image.md) - Show non-character images
+## Crossfade between expressions
+
+Give a sprite an `end-` class, and the next `show character` for the same character plays that animation on the old sprite while the new one comes in:
+
+```js
+'show character y normal with fadeIn end-fadeOut',
+'y Hmm...',
+'show character y happy with fadeIn end-fadeOut',
+'y Got it!',
+```
+
+At *Got it!*, `normal.png` fades out while `happy.png` fades in over it. Without the `end-` class, the image changes at once. The entry animation (the class written right before the `end-` one) comes off the old sprite, so it doesn't play again.
+
+## Leave with an exit animation
+
+The same `end-` class is the animation the sprite leaves with: `'hide character y'` after `'show character y normal with fadeIn end-fadeOut'` fades her out. See [Hide Character](hide-character.md).
+
+## Move a character
+
+`at` places the character at once. To slide from one position to the next, add the `move` class, and `transition` for the time it takes:
+
+```js
+'show character y normal at left',
+'y I\'ll stand over here.',
+'show character y normal at right with move transition 1s',
+'y Actually, over here is better.',
+```
+
+Yui slides from the left to the right over one second. Without `transition`, the slide takes `0.2s`, the `--character-move-speed` CSS variable.
+
+## Time an animation
+
+`duration` sets how long the animation of the `with` classes lasts:
+
+```js
+'show character y normal with fadeIn duration 3s',
+```
+
+The animations come from [animate.css](https://animate.style/) 4 and [CSShake](https://elrumordelaluz.github.io/csshake/), both included with the engine: `fadeIn`, `fadeInLeft`, `bounceIn`, `zoomIn`, `shake` and many more. See [Style and Design](../style-and-design/README.md).
+
+## Layered sprites
+
+A sprite can also be made of stacked layers (a body, a face, clothes) that you change one at a time. That's an experimental feature: see [Character Layers](character-layers.md).
+
+## How it advances
+
+The game moves on to the next statement at once, without waiting for the animation. Several `show character` statements in a row run together.
+
+## Going back
+
+`show character` isn't a statement the player stops at. Going back over it puts back what that statement replaced: the character's previous sprite, position and classes, or nothing if they weren't on screen.
+
+The characters on screen are part of the game state, so loading a save shows them again, each as its last `show character` statement showed it. [Show Scene](show-scene.md) takes every character off the stage.
+
+## What the debug module reports
+
+| Dialog title | When | What to do |
+| --- | --- | --- |
+| `The character "<id>" does not exist` | No character has that id. The dialog lists the ids you have. | Fix the id (they're case-sensitive), or declare the character. |
+| `The sprite "<sprite>" for character "<id>" does not exist` | The character has no sprite of that name. The dialog lists the sprites it has. | Fix the name, or add it to the character's `sprites`. |
+
+Either way, the statement fails: see [When a statement fails](README.md#when-a-statement-fails).
+
+A character declared without a `sprites` object fails without any dialog or console message. A sprite whose file is missing doesn't fail: the browser shows a small broken-image icon in its place, and the console reports the missing file (a 404). Check the file's name and folder.
+
+## Related pages
+
+- [Hide Character](hide-character.md): take a character off the stage.
+- [Dialog](dialogs.md): make the character speak, with side images.
+- [Character Layers](character-layers.md): sprites made of layers (experimental).
+- [Characters guide](../guides/characters.md): declaring characters.
+- [Show Scene](show-scene.md): change the background and clear the stage.

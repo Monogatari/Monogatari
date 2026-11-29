@@ -1,260 +1,160 @@
 ---
 title: Preload
-order: 41
-description: Preload assets to ensure smooth playback
+order: 27
+description: Download scenes, images, sprites and audio before the story needs them, so they show and play without a wait.
 ---
-
 
 # Preload
 
-## Description
+`preload` downloads an asset before the story needs it, so that when the scene shows or the music starts, it does so at once instead of waiting for the download. It matters most for a game played over the internet: big music files and scene images can take a few seconds on a slow connection.
 
-```text
-'preload <type> <asset> [blocking]'
+You can preload one asset, a character's sprite, or a **block**: a list of assets you name once and preload together, such as everything a chapter uses.
+
+## Syntax
+
+```js
+'preload <kind> <name> [blocking]'
 'preload character <id> <sprite> [blocking]'
-'preload block <block_id> [blocking]'
+'preload block <block> [blocking]'
 ```
 
-The preload action allows you to load assets into memory before they are needed. This prevents lag or loading delays during gameplay, ensuring a smooth experience for the player.
+| Part | Type | Default | What it does |
+| --- | --- | --- | --- |
+| `<kind>` | `music`, `sound`, `voice`, `scene` or `image` | (required) | The kind of asset. The plural works too: `sounds`, `voices`, `scenes`, `images`. |
+| `<name>` | text | (required) | The name the asset was declared with, in `monogatari.assets()`. Unlike `play` and `show`, `preload` only takes declared names, not file names. |
+| `character <id> <sprite>` | text | | A character's sprite: the character's id and the sprite's name in its `sprites`. |
+| `block <block>` | text | | A block you registered (see [Preload a whole chapter](#preload-a-whole-chapter)). |
+| `blocking` | word | off | Wait until the download is done before going on. Without it, the game goes on at once and the download continues behind it. |
 
-**Action ID**: `Preload`
+## What preloading does
 
-**Reversible**: No (Reverting does nothing)
+- **Music, sounds and voices** are downloaded and decoded, and kept in memory: the next `play` of that name starts without downloading anything. The decoded audio is also stored in the browser's IndexedDB storage, in a database named after your game (`my-visual-novel_AudioCache` for the starter game's `Name`), so in a later session, preloading it again reads it from there instead of downloading it.
+- **Scenes, images and sprites** are downloaded and kept: the next `show scene`, `show image` or `show character` of that name shows the picture without downloading it again.
 
-**Requires User Interaction**: No
+Other kinds, such as videos, can't be preloaded: the console says *No loader registered for category "video"*, and the game goes on.
 
-## Parameters
+## Preload the next scene
 
-| Parameter | Description |
-| :--- | :--- |
-| `type` | The category of the asset (see [Supported Categories](#supported-categories) below). |
-| `asset` | The name/identifier of the asset to preload (as registered in `monogatari.assets()`). |
-| `id` | When preloading a character, the character's ID. |
-| `sprite` | When preloading a character, the sprite name (as defined in the character's `sprites` object). |
-| `block_id` | When using `preload block`, the ID of the defined preload block to load. |
-| `blocking` | (Optional) If included, the game will wait for the asset(s) to finish loading before proceeding to the next statement. |
-
-## Supported Categories
-
-### Default Audio Categories (use `audio` loader)
-- `music` - Background music tracks
-- `sounds` or `sound` - Sound effects
-- `voices` or `voice` - Voice clips
-
-### Default Image Categories (use `image` loader)
-- `scenes` or `scene` - Scene backgrounds
-- `images` or `image` - General images
-- `characters` - Character sprites (uses special syntax, see examples)
-
-Note: Singular forms (`sound`, `voice`, `scene`, `image`) are aliases for their plural counterparts.
-
-## Examples
-
-### Preload a single music track
-```javascript
-'preload music theme_song'
-```
-
-### Preload a scene (blocking)
-```javascript
-'preload scene library blocking'
-```
-
-### Preload a sound effect
-```javascript
-'preload sound explosion blocking'
-```
-
-### Preload a character sprite
-```javascript
-'preload character y happy blocking'
-```
-
-### Preload a predefined block of assets
-```javascript
-'preload block Chapter1'
-```
-
-## Preload Blocks
-
-Preload blocks allow you to group multiple assets together to be preloaded at once. These are defined using `monogatari.action('Preload').blocks()`.
-
-### The `default` Block
-
-The `default` block is a **special preload block** that runs automatically during the game's initial loading screen. Assets defined in the `default` block are:
-
-- **Decoded and cached** - Audio is decoded to AudioBuffers, images are pre-decoded for immediate display
-- **Loaded before gameplay** - Players see the loading progress bar while these assets load
-- **Ready for instant playback** - No delay when first using these assets in-game
-
-```javascript
-monogatari.action('Preload').blocks({
-    'default': {
-        music: ['main_theme', 'menu_music'],
-        scenes: ['title_screen', 'chapter1_intro'],
-        sounds: ['click', 'notification'],
-        characters: {
-            'y': ['normal', 'happy', 'sad']
-        }
-    }
+```js
+monogatari.assets('scenes', {
+  'classroom': 'classroom.svg',
+  'rooftop': 'rooftop.svg',
 });
-```
 
-> [!TIP]
-> Use the `default` block for assets needed immediately or frequently throughout the game. For chapter-specific assets, use named blocks and the `preload block` action.
-
-### Default Block vs. Legacy Preloading
-
-| With `default` Block | Without `default` Block (Legacy) |
-| :--- | :--- |
-| Only specified assets are preloaded | ALL registered assets are preloaded |
-| Audio is decoded to AudioBuffers | Audio is only fetched to browser cache |
-| Images are pre-decoded | Images are only fetched to browser cache |
-| Faster first playback | May have slight delay on first use |
-| More control over initial load time | Longer initial load with many assets |
-
-### Defining Named Blocks
-
-Named blocks are loaded on-demand using `preload block <name>` in your script:
-
-```javascript
-monogatari.action('Preload').blocks({
-    'default': {
-        // Loaded automatically at game start
-        music: ['main_theme'],
-        scenes: ['intro']
-    },
-    'Chapter1': {
-        // Loaded when you use 'preload block Chapter1'
-        music: ['theme_song', 'battle_music'],
-        scenes: ['school_gate', 'classroom'],
-        sounds: ['door_open', 'footsteps'],
-        characters: {
-            'y': ['happy', 'sad', 'normal']
-        }
-    },
-    'Chapter2': {
-        music: ['dramatic_theme'],
-        scenes: ['rooftop'],
-        images: ['sunset_photo']
-    }
+monogatari.assets('music', {
+  'afternoon': 'afternoon.mp3',
 });
-```
 
-### Block Structure
+monogatari.characters({
+  'y': {
+    name: 'Yui',
+    color: '#5bcaff',
+  },
+});
 
-```typescript
-interface PreloadBlock {
-    music?: string[];       // Asset names from monogatari.assets('music', {...})
-    sounds?: string[];      // Asset names from monogatari.assets('sounds', {...})
-    voices?: string[];      // Asset names from monogatari.assets('voices', {...})
-    scenes?: string[];      // Asset names from monogatari.assets('scenes', {...})
-    images?: string[];      // Asset names from monogatari.assets('images', {...})
-    characters?: {          // Character sprite names
-        [characterId: string]: string[]  // Sprite names from character's sprites object
-    };
-    [customCategory: string]: string[] | undefined;  // Custom categories (see below)
-}
-```
-
-### Using Blocks in Scripts
-
-```javascript
 monogatari.script({
-    'Start': [
-        'Before the chapter begins, let\'s load assets...',
-        'preload block Chapter1 blocking',
-        'All assets are now loaded!',
-        // ... rest of chapter
-    ]
+  'Start': [
+    'show scene classroom',
+    'preload scene rooftop',
+    'preload music afternoon',
+    'y Class is almost over.',
+    'y Let\'s go up to the roof.',
+    'show scene rooftop',
+    'play music afternoon with loop',
+    'y Here we are.',
+    'end',
+  ],
 });
 ```
 
-## Blocking vs Non-Blocking
+Put the scenes in `assets/scenes/` and `afternoon.mp3` in `assets/music/`. The two `preload` statements start the downloads while the player reads Yui's first lines, so the rooftop and the music are ready when the story gets there.
 
-By default, preload is **non-blocking** - the game immediately advances to the next statement while assets load in the background. This is useful for preloading assets you'll need later.
+## Wait for an asset with `blocking`
 
-Adding the `blocking` keyword makes the action wait for the preload to complete before advancing. This is useful when you need the asset immediately after the preload statement.
-
-```javascript
-// Non-blocking: loads in background while dialogue continues
-'preload music boss_battle',
-'The hero approaches the castle...',
-
-// Blocking: waits for asset to load before continuing
-'preload scene castle_interior blocking',
-'show scene castle_interior'
+```js
+'preload music afternoon blocking'
 ```
 
-## Advanced: Custom Categories
+With `blocking`, the next statement runs only once the asset is downloaded and decoded, and the player's clicks do nothing meanwhile. Use it right before an asset that must not be late, such as music that starts with a scene; without `blocking`, `preload` never holds the game up.
 
-You can register custom asset categories to use with the preload system.
+## Preload a whole chapter
 
-### Registering a Custom Category
+A block names a list of assets. Register your blocks in `js/script.js`:
 
-```javascript
-// Register a custom category 'posters' that uses the image loader
-monogatari.action('Preload').registerCategory('posters', 'image');
-
-// Configure the assets path for your custom category
-const assetsPath = monogatari.setting('AssetsPath');
-assetsPath.posters = 'images/posters';
-monogatari.setting('AssetsPath', assetsPath);
-
-// Register assets for your custom category
-monogatari.assets('posters', {
-    'movie_poster': 'avengers.jpg',
-    'concert_poster': 'live_show.png'
-});
-```
-
-### Using Custom Categories
-
-Once registered, custom categories work like built-in ones:
-
-```javascript
-// Single asset preload
-'preload posters movie_poster blocking'
-
-// In preload blocks
+```js
 monogatari.action('Preload').blocks({
-    'theater_scene': {
-        posters: ['movie_poster', 'concert_poster'],
-        music: ['theater_ambience']
-    }
-});
-```
-
-## Advanced: Custom Loaders
-
-For advanced use cases, you can register entirely custom loaders for new asset types.
-
-### Registering a Custom Loader
-
-```javascript
-monogatari.action('Preload').registerLoader('video', {
-    loader: async (url, engine) => {
-        // Custom loading logic
-        const video = document.createElement('video');
-        video.src = url;
-        await new Promise((resolve, reject) => {
-            video.onloadeddata = resolve;
-            video.onerror = reject;
-        });
-        return video;
+  'chapter_one': {
+    scenes: ['classroom', 'rooftop'],
+    music: ['afternoon'],
+    sounds: ['bell'],
+    images: ['letter'],
+    characters: {
+      'y': ['normal', 'happy'],
     },
-    cache: {
-        get: (engine, key) => engine.videoCache?.(key),
-        set: (engine, key, value) => engine.videoCache?.(key, value),
-        delete: (engine, key) => engine.videoUncache?.(key),
-        clear: (engine, prefix) => engine.videoClearCache?.(prefix)
-    }
+  },
 });
-
-// Then register categories to use this loader
-monogatari.action('Preload').registerCategory('videos', 'video');
 ```
 
-## Related Actions
+Then preload it with one statement:
 
-- [Unload](unload.md) - Release assets from memory when no longer needed
+```js
+'preload block chapter_one blocking'
+```
+
+| Key in a block | Holds |
+| --- | --- |
+| `music` | names declared with `monogatari.assets('music', …)` |
+| `sounds` | names declared with `monogatari.assets('sounds', …)` |
+| `voices` | names declared with `monogatari.assets('voices', …)` |
+| `scenes` | names declared with `monogatari.assets('scenes', …)` |
+| `images` | names declared with `monogatari.assets('images', …)` |
+| `characters` | an object: each character's id, with a list of its sprite names |
+
+Use these keys exactly as written: in a block, `sound` or `scene` (singular) isn't recognized, and those assets are skipped (the console says *No loader registered for category "sound" in block …*).
+
+Registering blocks again adds to the ones you have; a block with the same name replaces the old one.
+
+### The `default` block loads with the game
+
+A block named `default` is preloaded when the game starts, while the loading screen shows, if the `Preload` setting in `js/options.js` is `true` (it is in the starter game) and the game is served. Put in it what the first minutes of the story need:
+
+```js
+monogatari.action('Preload').blocks({
+  'default': {
+    scenes: ['classroom'],
+    music: ['afternoon'],
+  },
+});
+```
+
+Without a `default` block, the loading screen instead downloads every asset you declared, so the browser has them in its cache. See [Configuration](../configuration-options/README.md) for the `Preload` setting.
+
+## Opened from a file
+
+Images, scenes and sprites preload with the game opened from its file. Audio doesn't: the browser refuses to let the game read the file, the console shows the error (*Preload: Failed to preload music asset "afternoon"*), and the game goes on. The `default` block isn't loaded at startup either. See [What works opened from a file](../start-here/open-your-game.md#what-works-opened-from-a-file).
+
+## How it advances
+
+Without `blocking`, the game moves on to the next statement at once. With `blocking`, it moves on when the asset, or every asset of the block, has loaded.
+
+`preload` never fails the statement. An asset it can't load is reported in the browser's console, and the game goes on:
+
+- *Preload: Asset "&lt;name&gt;" not found in category "&lt;kind&gt;"*: the name isn't declared.
+- *Preload: Sprite "&lt;sprite&gt;" not found for character "&lt;id&gt;"*: the character has no sprite of that name in its `sprites` (expressions can't be preloaded).
+- *Preload: Block "&lt;block&gt;" not found*: no block of that name is registered.
+- *Preload: Failed to preload …*: the file couldn't be downloaded or decoded.
+
+## Going back
+
+`preload` isn't a statement the player stops at, and going back past it changes nothing: what was loaded stays loaded. To free memory, use [`unload`](unload.md).
+
+## What the debug module reports
+
+`preload` opens no error dialog: what goes wrong is only reported in the browser's console (see [How it advances](#how-it-advances)).
+
+## Related pages
+
+- [Unload](unload.md): free what you preloaded.
+- [Play Music](play-music.md), [Show Scene](show-scene.md), [Show Image](show-image.md), [Characters](characters.md): the statements that use preloaded assets.
+- [Configuration](../configuration-options/README.md): the `Preload` setting and the loading screen.
+- [Extending Monogatari](../extending/README.md): the Preload action's `registerLoader()`, `registerCategory()` and `registerAlias()`, for kinds of assets of your own.

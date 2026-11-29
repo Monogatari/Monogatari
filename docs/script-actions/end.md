@@ -1,148 +1,110 @@
 ---
 title: End
-order: 24
-description: End your game
+order: 8
+description: End the game, reset it, and go back to the main menu.
 ---
-
 
 # End
 
-## Description
+`end` finishes the game. It resets everything the story changed and shows the main menu, where the player can start again or load a save. Put it at the end of every label that ends the story; a label that runs out of statements without one leaves the player with nothing to click on to.
 
-```text
+## Syntax
+
+```js
 'end'
 ```
 
-The `end` action terminates the game and returns to the main menu. It resets all storage, actions, and components to their initial state.
+It takes no other words.
 
-**Action ID**: `End`
+## What end does
 
-**Reversible**: No
+1. Closes every screen.
+2. Stops auto-play and skipping.
+3. Resets the variables to the values you declared in `js/storage.js`.
+4. Moves the game back to the first statement of the start label (the `Label` setting).
+5. Empties the game's history, so the player can't go back past this point.
+6. Clears the stage: the scene, characters, images, canvases, particles, videos, music and sounds, the text in the text box and the dialog log.
+7. Shows the main menu.
 
-**Requires User Interaction**: No
+If the `ShowMainScreen` setting is `false`, there's no main menu to show: the game starts again from the start label right away.
 
-## Behavior
-
-When the `end` action is executed:
-
-1. All screens are hidden
-2. The `playing` global is set to `false`
-3. The game is fully reset (state, history, storage)
-4. The main menu is displayed
-5. UI elements are restored to their initial state
-
-## Usage
-
-Every script path should end with the `end` action:
-
-```javascript
-monogatari.script({
-    'Start': [
-        'Hello, this is my visual novel!',
-        'Thank you for playing!',
-        'end'
-    ]
-});
-```
-
-### Multiple Endings
-
-You can have multiple endings in your game:
-
-```javascript
-monogatari.script({
-    'Start': [
-        'y Do you want the good ending or bad ending?',
-        {'Choice': {
-            'Good': {
-                'Text': 'Good ending',
-                'Do': 'jump GoodEnd'
-            },
-            'Bad': {
-                'Text': 'Bad ending',
-                'Do': 'jump BadEnd'
-            }
-        }}
-    ],
-    'GoodEnd': [
-        'y Everything worked out perfectly!',
-        'centered THE GOOD END',
-        'end'
-    ],
-    'BadEnd': [
-        'y Things didn\'t go so well...',
-        'centered THE BAD END',
-        'end'
-    ]
-});
-```
-
-## Keyboard Shortcut
-
-Players can trigger a quit confirmation using **Shift+Q** during gameplay. This displays an alert with:
-- **Quit** button - Ends the game
-- **Cancel** button - Dismisses the alert
-
-This shortcut is automatically registered when the game initializes.
-
-## Electron/Desktop Integration
-
-When running in Electron (desktop builds), if the game is not currently playing and the quit action is triggered, a quit request is sent to the Electron process to close the application window.
-
-## Important Notes
+Saves aren't touched, and neither are the images unlocked in the [gallery](image-gallery.md).
 
 > [!WARNING]
-> The `end` action is **not reversible**. Once executed, the player cannot use the back button to return to the game. Make sure to provide save opportunities before critical endings.
+> A text box hidden with [`hide textbox`](hide-textbox.md) stays hidden in the next game. Put `'show textbox'` before `'end'` if you hid it.
 
-## Examples
+## End the game
 
-### Simple Ending
+```js
+monogatari.characters({
+  'y': { name: 'Yui', color: '#5bcaff' },
+});
 
-```javascript
 monogatari.script({
-    'Start': [
-        'y Welcome to my story.',
-        'y And that\'s the end!',
-        'end'
-    ]
+  'Start': [
+    'y This is where the story ends.',
+    'y Thank you for playing.',
+    'end',
+  ],
 });
 ```
 
-### Ending with Credits
+After *Thank you for playing.*, the next click shows the main menu.
 
-```javascript
+### Several endings
+
+Each ending is its own label, and each one finishes with `end`:
+
+```js
 monogatari.script({
-    'Start': [
-        'show scene sunset with fadeIn',
-        'y Thank you for playing...',
-        'wait 2000',
-        'show scene black with fadeIn',
-        'centered Thanks for playing!',
-        'wait 3000',
-        'end'
-    ]
-});
-```
-
-### Ending After Unlocking Gallery
-
-```javascript
-monogatari.script({
-    'Start': [
-        // Game content...
-        'y You reached the true ending!',
-        // Unlock gallery item
-        function() {
-            monogatari.storage().game.gallery.trueEnd = true;
-            return true;
+  'Start': [
+    {
+      'Choice': {
+        'Dialog': 'y Will you come with me?',
+        'Yes': {
+          'Text': 'Go with Yui',
+          'Do': 'jump GoodEnding',
         },
-        'centered TRUE END',
-        'end'
-    ]
+        'No': {
+          'Text': 'Stay behind',
+          'Do': 'jump SadEnding',
+        },
+      },
+    },
+  ],
+
+  'GoodEnding': [
+    'y Let\'s go together.',
+    'centered Good Ending',
+    'end',
+  ],
+
+  'SadEnding': [
+    'y I see. Goodbye, then.',
+    'centered Sad Ending',
+    'end',
+  ],
 });
 ```
 
-## Related Actions
+## Quit from the game
 
-- [Jump](jump.md) - Navigate to different labels
-- [Clear](clear.md) - Clear the text box
+The **Quit** button in the quick menu and the <kbd>Shift</kbd> + <kbd>Q</kbd> keys ask *Do you want to quit?*. Picking **Quit** runs `end`, with the same result as the statement.
+
+## How it advances
+
+`end` doesn't move on: the game is over, and the main menu waits for the player.
+
+## Going back
+
+The player can't go back past `end`: it empties the history, and a new game starts from the beginning.
+
+## What the debug module reports
+
+`end` has no error dialogs of its own.
+
+## Related pages
+
+- [Jump](jump.md): go to an ending's label.
+- [Choices](choices.md): let the player pick an ending.
+- [Saving and loading](../guides/saving-and-loading.md): what saves keep.

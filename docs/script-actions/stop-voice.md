@@ -1,149 +1,81 @@
 ---
 title: Stop Voice
-order: 55
-description: Stop playing voice audio
+order: 36
+description: Stop a voice before the player moves on, at once or with a fade-out.
 ---
-
 
 # Stop Voice
 
-## Description
+`stop voice` stops voices that [`play voice`](play-voice.md) started: one voice by its name, or every voice. With `fade`, the voice fades out before it stops.
 
-```javascript
-'stop voice [voice_id] [with fade <time>]'
+Most games never need it: a voice already stops when the player moves on to the next line, or goes back. Use `stop voice` to cut a voice short while the player stays on the same line, for example a looping voice (a character humming, a radio host talking) under statements that move on by themselves.
+
+> [!IMPORTANT]
+> Voices only play in a game that is **served** (from a web host or a local server). Opened from its file, no voice plays, so there is nothing to stop. See [What works opened from a file](../start-here/open-your-game.md#what-works-opened-from-a-file).
+
+## Syntax
+
+```js
+'stop voice [<name>] [with fade <seconds>]'
 ```
 
-The stop voice action will let you stop either all voices currently playing or only one in specific. To learn more about voices, read the [Play Voice documentation](play-voice.md).
+| Part | Type | Default | What it does |
+| --- | --- | --- | --- |
+| `<name>` | text | every voice | The name of the voice to stop, as written in its `play voice` statement. Without it, every voice stops. |
+| `with` | word | | Reads well before `fade`, and is ignored. Without a name, write `with` before `fade` (`'stop voice with fade 1'`): `'stop voice fade 1'` would look for a voice named `fade`. |
+| `fade <seconds>` | number | no fade | Fade out over this many seconds, then stop. `fade` must be followed by a number. |
 
-**Note**: Voice audio is automatically stopped when the player advances to the next statement. This action is useful when you want to stop a voice before the player proceeds, or when you have looping voice audio.
+Stopping a voice that isn't playing does nothing, and the game goes on.
 
-**Action ID**: `Stop`
+## Cut a voice short
 
-**Reversible**: Yes (restores the previously playing voices from history)
-
-**Requires User Interaction**: No
-
-## Parameters
-
-| Name | Type | Description |
-| :--- | :--- | :--- |
-| voice\_id | `string` | Optional. The name of the specific voice you want to stop. If omitted, all voices will be stopped. |
-| fade | `number` | Optional. Fade out time in seconds. |
-
-## Examples
-
-### Stop a Specific Voice
-
-The following will stop a specific voice, identified by its name.
-
-
-
-**Script**
-
-```javascript
-monogatari.script({
-    'Start': [
-        'play voice dialog_002 with loop',
-        'The previous voice will be repeating itself over and over',
-        'play voice dialog_001',
-        'Two voices are currently playing',
-        'stop voice dialog_002',
-        'Now the first one has stopped and the second one will stop as soon as it ends',
-        'end'
-    ]
-});
-```
-
-
-
-**Voice Assets**
-
-```javascript
+```js
 monogatari.assets('voices', {
-    'dialog_001': 'dialog_file_1.mp3',
-    'dialog_002': 'dialog_file_2.mp3'
+  'radio': 'radio-host.mp3',
 });
-```
 
+monogatari.assets('scenes', {
+  'classroom': 'classroom.svg',
+});
 
+monogatari.characters({
+  'y': {
+    name: 'Yui',
+    color: '#5bcaff',
+  },
+});
 
-### Stop All Voices
-
-The following will stop all voices currently playing.
-
-
-
-**Script**
-
-```javascript
 monogatari.script({
-    'Start': [
-        'play voice dialog_002 with loop',
-        'The previous voice will be repeating itself over and over',
-        'play voice dialog_001',
-        'Two voices are currently playing',
-        'stop voice',
-        'No voice is playing now',
-        'end'
-    ]
+  'Start': [
+    'show scene classroom',
+    'y Someone left the radio on.',
+    'play voice radio with loop',
+    'wait 3000',
+    'stop voice radio with fade 1',
+    'y Much better.',
+    'end',
+  ],
 });
 ```
 
+Put the recording, `radio-host.mp3`, in `assets/voices/`. When the player clicks past Yui's first line, the radio talks for three seconds, fades out over one more, and then Yui's second line shows. The `stop voice` is needed because no click comes between the voice and the end of the [`wait`](wait.md): a click would have stopped the voice by itself.
 
+The game waits for the fade, as with music: see [Stop Music](stop-music.md#the-game-waits-for-the-fade). Name the voice when you fade it out; `stop voice with fade <seconds>` without a name has the same problem with saves and going back as `stop music`.
 
-**Voice Assets**
+## How it advances
 
-```javascript
-monogatari.assets('voices', {
-    'dialog_001': 'dialog_file_1.mp3',
-    'dialog_002': 'dialog_file_2.mp3'
-});
-```
+Without `fade`, the voice stops and the game moves on at once. With `fade`, it moves on when the fade ends.
 
+## Going back
 
+`stop voice` isn't a statement the player stops at. Going back past it plays the voice again, from the beginning, unless going back continues past the `play voice` too, which stops it.
 
-### Fade Out Effect
+## What the debug module reports
 
-The following will stop the voice with a fade out effect. You can also use a fade out effect when stopping all voices.
+`stop voice` opens no error dialog. A misspelled kind fails, as described in [When a statement fails](README.md#when-a-statement-fails), and is only reported in the browser's console.
 
+## Related pages
 
-
-**Script**
-
-```javascript
-monogatari.script({
-    'Start': [
-        'play voice dialog_002 with loop',
-        'The previous voice will be repeating itself over and over',
-        'play voice dialog_001',
-        'Two voices are currently playing',
-        'stop voice dialog_002 with fade 2',
-        'The looping voice fades out...',
-        'end'
-    ]
-});
-```
-
-
-
-**Voice Assets**
-
-```javascript
-monogatari.assets('voices', {
-    'dialog_001': 'dialog_file_1.mp3',
-    'dialog_002': 'dialog_file_2.mp3'
-});
-```
-
-
-
-### Fade Out All Voices
-
-```javascript
-'stop voice with fade 3'  // Fade out all voices over 3 seconds
-```
-
-## Related Actions
-
-- [Play Voice](play-voice.md) - Play voice audio
-- [Pause](pause.md) - Pause playing media (can be resumed later)
+- [Play Voice](play-voice.md): voice lines, and when they stop on their own.
+- [Stop Music](stop-music.md): the same statement for music, in more detail.
+- [Wait](wait.md): pause between statements that move on by themselves.

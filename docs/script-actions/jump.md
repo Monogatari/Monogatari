@@ -1,249 +1,181 @@
 ---
 title: Jump
-order: 34
-description: Jump to a different label in your script
+order: 18
+description: Continue the story from the first statement of another label.
 ---
-
 
 # Jump
 
-## Description
+`jump` moves the story to the first statement of another [label](README.md#statements-and-labels). It's how you go from one chapter, route or scene to the next. The game doesn't come back by itself after a jump: the new label carries on until it jumps somewhere else or reaches `end`.
 
-```text
-'jump <label_id>'
+## Syntax
+
+```js
+'jump <label>'
 ```
 
-The `jump` action moves script execution to a different label. This is essential for creating branching narratives, chapters, and non-linear story structures.
+| Part | Type | Default | What it does |
+| --- | --- | --- | --- |
+| `<label>` | text | (required) | The name of the label to continue from. It must be a label in your script. Label names are case-sensitive and can't contain spaces. |
 
-**Action ID**: `Jump`
+The label name can use a variable: `'jump Day{{day}}'` goes to `Day3` while the `day` variable is `3`.
 
-**Reversible**: Yes
+## What a jump does
 
-**Requires User Interaction**: No
+1. Checks that the label exists.
+2. Pauses the main menu's music (the `MainScreenMusic` setting), if it's playing.
+3. Shows the game screen, if another screen is showing.
+4. Moves the game to the label's first statement.
+5. Empties the text box, unless it's in NVL mode.
+6. Runs the label's first statement.
 
-## Parameters
+The scene, characters, images, music and sounds stay as they are.
 
-| Name | Type | Optional | Description |
-| :--- | :--- | :--- | :--- |
-| `label_id` | `string` | No | The name of the label to jump to. |
+## Go to the next chapter
 
-## Behavior
+```js
+monogatari.assets('scenes', {
+  'classroom': 'classroom.svg',
+  'rooftop': 'rooftop.svg',
+});
 
-When a `jump` action is executed:
+monogatari.characters({
+  'y': { name: 'Yui', color: '#5bcaff' },
+});
 
-1. Validates that the target label exists
-2. Stops any ambient audio
-3. Records the jump in history (source and destination)
-4. Changes the current label and resets step to 0
-5. Clears the dialog (unless in NVL mode)
-6. Executes the first statement of the new label
-
-## Basic Usage
-
-```javascript
 monogatari.script({
-    'Start': [
-        'y Hello! Let me take you to Chapter 1.',
-        'jump Chapter1'
-    ],
-    'Chapter1': [
-        'show scene forest',
-        'y Welcome to Chapter 1!',
-        'end'
-    ]
+  'Start': [
+    'show scene classroom',
+    'y It all started after class...',
+    'jump ChapterOne',
+  ],
+
+  'ChapterOne': [
+    'show scene rooftop',
+    'y Chapter 1: A new beginning.',
+    'end',
+  ],
 });
 ```
 
-## Branching with Choices
+Put `classroom.svg` and `rooftop.svg` in `assets/scenes/`. After Yui's first line, the next click jumps to `ChapterOne`: the rooftop shows and Yui says her second line.
 
-The `jump` action is commonly used with choices to create branching paths:
+## Let the player choose where to go
 
-```javascript
+Each option of a [choice](choices.md) can jump to its own label, and those labels can jump back to a shared one:
+
+```js
 monogatari.script({
-    'Start': [
-        'y Where do you want to go?',
-        {'Choice': {
-            'Forest': {
-                'Text': 'Go to the forest',
-                'Do': 'jump Forest'
-            },
-            'Beach': {
-                'Text': 'Go to the beach',
-                'Do': 'jump Beach'
-            },
-            'Mountain': {
-                'Text': 'Go to the mountain',
-                'Do': 'jump Mountain'
-            }
-        }}
-    ],
-    'Forest': [
-        'show scene forest',
-        'y The forest is peaceful.',
-        'end'
-    ],
-    'Beach': [
-        'show scene beach',
-        'y The ocean breeze is refreshing!',
-        'end'
-    ],
-    'Mountain': [
-        'show scene mountain',
-        'y The view from up here is amazing!',
-        'end'
-    ]
+  'Start': [
+    {
+      'Choice': {
+        'Dialog': 'y Should we take the bus or walk?',
+        'Bus': {
+          'Text': 'Take the bus',
+          'Do': 'jump Bus',
+        },
+        'Walk': {
+          'Text': 'Walk',
+          'Do': 'jump Walk',
+        },
+      },
+    },
+  ],
+
+  'Bus': [
+    'y The bus is packed.',
+    'jump School',
+  ],
+
+  'Walk': [
+    'y It\'s a nice afternoon for a walk.',
+    'jump School',
+  ],
+
+  'School': [
+    'y Here we are.',
+    'end',
+  ],
 });
 ```
 
-## Organizing Large Scripts
+## Jump depending on the player's choices so far
 
-Use labels to organize your script into logical sections:
+A [Conditional](conditionals.md) with a `jump` in each branch sends the player down one route or another:
 
-```javascript
+```js
 monogatari.script({
-    // Story start
-    'Start': [
-        'show scene title_screen',
-        'wait 2000',
-        'jump Prologue'
-    ],
-    
-    // Prologue
-    'Prologue': [
-        'show scene city_night',
-        'y It all started on a rainy night...',
-        'jump Chapter1'
-    ],
-    
-    // Chapter 1
-    'Chapter1': [
-        'show scene apartment',
-        'y Chapter 1: A New Beginning',
-        // Chapter content...
-        'jump Chapter2'
-    ],
-    
-    // Chapter 2
-    'Chapter2': [
-        'show scene school',
-        'y Chapter 2: First Day',
-        // Chapter content...
-        'end'
-    ]
+  'Start': [
+    'y Thank you for today.',
+    {
+      'Conditional': {
+        'Condition': function () {
+          return this.storage('affection') >= 50;
+        },
+        'True': 'jump GoodRoute',
+        'False': 'jump NormalRoute',
+      },
+    },
+  ],
+
+  'GoodRoute': [
+    'y You\'ve been so kind to me.',
+    'end',
+  ],
+
+  'NormalRoute': [
+    'y It was nice meeting you.',
+    'end',
+  ],
 });
 ```
 
-## HTML Data Attribute
+Declare the variable in `js/storage.js`:
 
-You can trigger jumps from HTML elements using the `data-jump` attribute:
+```js
+monogatari.storage({
+  affection: 0,
+});
+```
+
+A function statement that returns `'jump GoodRoute'` doesn't jump: the engine never runs what a function returns as a statement. Use a Conditional.
+
+## Jump from a button
+
+Any element with `data-action="jump"` and a `data-jump` attribute runs `jump <data-jump>` when the player clicks it. For example, a button inside the game screen:
 
 ```html
-<button data-action="jump" data-jump="SpecialScene">Go to Special Scene</button>
+<button data-action="jump" data-jump="SecretEnding">Secret ending</button>
 ```
 
-When clicked, this will execute `jump SpecialScene`.
+Clicking it goes to the first statement of `SecretEnding`.
 
-## Error Handling
+## How it advances
 
-If the target label doesn't exist, the engine will display an error showing:
-- The target label that wasn't found
-- All available labels in your script
-- The current location in your script
+The jump runs the target label's first statement right away. What happens next depends on that statement: a line of dialog waits for a click, a scene change moves on.
 
-```javascript
-// This will show an error if 'NonExistent' label doesn't exist
-'jump NonExistent'
-```
+A jump to a label that doesn't exist fails. While you develop, an error dialog opens (see [below](#what-the-debug-module-reports)), and the game stops as described in [When a statement fails](README.md#when-a-statement-fails).
 
-## Rollback Behavior
+A jump to an empty label (`'Chapter2': []`) moves the game there, empties the text box and leaves the player with nothing to go on to. No error dialog opens; the console shows *The action did not match any of the ones registered*.
 
-The `jump` action records history to support the back button:
+> [!WARNING]
+> Don't make a label jump to itself, or two labels jump to each other, without a statement that waits for the player in between. `'Loop': ['jump Loop']` runs forever and freezes the page.
 
-- Pressing back after a jump returns to the source label and step
-- The jump history tracks both source and destination
-- Label history is also maintained for proper rollback
+## Going back
 
-> [!NOTE]
-> While jump is technically reversible, complex jump sequences may have unexpected rollback behavior. Test your back button functionality when using multiple jumps.
+`jump` isn't a statement the player stops at. Going back from the first line of the new label returns the player to the last line they stopped at before the jump, in the old label, and undoes what ran in between (a scene change, a character).
 
-## Examples
+A save remembers the label and the statement the game is on, so loading it continues in the label the jump led to.
 
-### Conditional Jumps with Functions
+## What the debug module reports
 
-```javascript
-monogatari.script({
-    'Start': [
-        function() {
-            const affection = monogatari.storage().game.affection;
-            if (affection >= 50) {
-                return 'jump GoodRoute';
-            } else {
-                return 'jump NormalRoute';
-            }
-        }
-    ],
-    'GoodRoute': [
-        'y You\'ve been so kind to me!',
-        'end'
-    ],
-    'NormalRoute': [
-        'y It was nice meeting you.',
-        'end'
-    ]
-});
-```
+| Dialog title | When | What to do |
+| --- | --- | --- |
+| `The label "<label>" does not exist` | The label isn't in your script. The dialog lists the labels you have under *You may have meant one of these*. | Fix the name (labels are case-sensitive), or add the label. |
 
-### Loop Back Pattern
+## Related pages
 
-```javascript
-monogatari.script({
-    'Start': [
-        'jump DailyLoop'
-    ],
-    'DailyLoop': [
-        'y Another day begins...',
-        'y What should I do today?',
-        {'Choice': {
-            'Study': {
-                'Text': 'Study',
-                'Do': 'jump Study'
-            },
-            'Rest': {
-                'Text': 'Rest',
-                'Do': 'jump Rest'
-            }
-        }}
-    ],
-    'Study': [
-        'y I studied hard today.',
-        function() {
-            monogatari.storage().game.studyCount++;
-            return true;
-        },
-        'jump CheckProgress'
-    ],
-    'Rest': [
-        'y I took a relaxing break.',
-        'jump DailyLoop'  // Loop back
-    ],
-    'CheckProgress': [
-        function() {
-            if (monogatari.storage().game.studyCount >= 3) {
-                return 'jump Graduation';
-            }
-            return 'jump DailyLoop';  // Loop back
-        }
-    ],
-    'Graduation': [
-        'y I graduated!',
-        'end'
-    ]
-});
-```
-
-## Related Actions
-
-- [End](end.md) - End the game
-- [Wait](wait.md) - Pause execution
-- [Clear](clear.md) - Clear the text box
-- [Choices](choices.md) - Present choices to the player
+- [End](end.md): end the game.
+- [Choices](choices.md): let the player choose where to jump.
+- [Conditionals](conditionals.md): jump depending on the game's variables.
+- [Script and labels](../guides/script-and-labels.md): how labels organise a story.

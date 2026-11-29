@@ -1,57 +1,168 @@
 ---
 title: Welcome
 order: 0
-description: Monogatari is a free, open-source web visual-novel engine. Start here to build your first game.
+description: Monogatari is a free engine for visual novels that play in a web browser. Find where to start, whether this is your first game or you work on the engine.
+style: styles/docs.css
 ---
 
 # Welcome
 
-**Monogatari** is a free and open-source visual-novel engine that runs on the web. Your game is a real website, which means it runs almost anywhere — browsers, desktop and mobile — and you can extend it with anything the web can do.
+Monogatari is a free, open-source engine for visual novels: stories told with pictures, text, music and the player's choices. A Monogatari game is a web page, so it plays in a web browser, and you make one by editing a few text files.
 
-This documentation will take you from an empty folder to a released game.
+![A classroom with a window and a chalkboard. Yui, a girl with long purple hair, stands in the middle. Two buttons read "Read the first page" and "Find its owner", and the text box at the bottom shows Yui asking "What should we do with it?"|A choice in After the Bell, the short story you write in Start Here.](assets/start-here/choice.webp)
 
-## Start here
+These docs describe Monogatari v2, version 2.8.1. If your game was made with version 1.4.1, read [Upgrading](upgrading/README.md) first.
 
-New to Monogatari? Follow these in order:
+## Where do you start
 
-1. **[Getting Started](getting-started/README.md)** — Install Monogatari and build your first scene.
-2. **[Building Blocks](building-blocks/README.md)** — The core concepts: script & labels, characters, variables, actions and components.
-3. **[Script Actions](script-actions/README.md)** — The full vocabulary for writing your story: dialog, choices, images, audio and more.
-4. **[Components](components/README.md)** — The interface pieces you can restyle and reconfigure.
-5. **[Configuration Options](configuration-options/README.md)** — Tune saving, languages, preloading and more.
-6. **[Style & Design](style-and-design/README.md)** — Make the game look like yours.
-7. **[Releasing Your Game](releasing-your-game/README.md)** — Ship to the web, desktop and mobile.
+<div class="docs-paths">
 
-## How a Monogatari game fits together
+- **[This is my first game](start-here/README.md)**
+  You have a folder with an `index.html` in it, or you're about to download one. Start Here takes you from that folder to a short finished story you can share. A browser and a way to edit text files are all you need, on a computer, a tablet or a phone.
+- **[I want to do one thing](guides/README.md)**
+  You know the basics and want a choice that leads somewhere new, a translation, a save screen that looks like yours or a desktop build. The Guides explain one task at a time, and the references list every statement, component and setting.
+- **[I want to extend the engine](extending/README.md)**
+  You write JavaScript and want your own statements or interface pieces. Extending Monogatari and the Engine API are for you.
+- **[I work on Monogatari itself](maintainers/README.md)**
+  You cloned the repository to fix the engine or release a new 2.8 version. Working on Monogatari explains how it's laid out, built and tested.
 
-```mermaid
-flowchart LR
-    script["Your script<br/>(labels & statements)"] --> engine["Monogatari engine"]
-    engine -->|matches each statement to an| action["Action"]
-    action -->|updates| components["Components & screens"]
-    components --> player(["What the player sees"])
-    player -.->|clicks / chooses| engine
+</div>
+
+## What each section is for
+
+| Section | What you find there |
+| :--- | :--- |
+| [Start Here](start-here/README.md) | A tutorial for complete beginners: get the starter game, open it, write a story with characters, choices and music, and put it online. |
+| [Guides](guides/README.md) | How-tos for telling the story (dialog, labels, characters, scenes, music, choices, variables) and for the game around it (the interface, saving, translating, accessibility, releasing). |
+| [Script Actions](script-actions/README.md) | Every statement your script can use, such as `show scene` or `jump`, with its syntax and examples. |
+| [Components](components/README.md) | The pieces of the interface (the text box, the menus, the save screen) and how to restyle, replace or extend them. |
+| [Configuration](configuration-options/README.md) | Every setting in `js/options.js`, the player's preferences, saving, preloading and languages. |
+| [Style and Design](style-and-design/README.md) | Your styles in `style/main.css`: the CSS variables, the classes and attributes the engine sets, Kayros, fonts, icons, image menus, animations and small screens. |
+| [Extending Monogatari](extending/README.md) | Your own actions and components, changes to the built-in ones, interface translations, and the libraries the engine is built on. |
+| [Engine API](engine-api/README.md) | Every method, property and event of the `monogatari` object, and using the engine with a bundler. |
+| [Help](help/README.md) | The error dialogs explained, fixes for common problems, and where to ask. |
+| [Upgrading](upgrading/README.md) | What changed for games made with version 1.4.1. |
+| [Working on Monogatari](maintainers/README.md) | For people who work on the engine: a learning path, the architecture, each part of the engine, the tests and the release process. |
+
+## A map of the docs
+
+Each planet is a section. Click one to see what it holds, and drag to turn the map.
+
+```orbit height=700 theme=material
+---
+title: Monogatari v2 docs
+---
+# Monogatari v2 docs
+Every section of the documentation, from your first game to the engine's insides.
+
+## Start Here
+Your first game, with only a browser and a text editor.
+- What you need
+- Get the starter game
+- Open your game
+- The project folder
+- Edit, save, reload
+- Your first scene
+- Characters and expressions
+- Choices and endings
+- Music and sound
+- The player's name
+- Saving and loading
+- When something goes wrong
+- Share your game
+
+## Guides
+One task at a time.
+- Telling the story
+  - Writing dialog
+  - Script and labels
+  - Characters
+  - Scenes and images
+  - Music, sound and voice
+  - Choices and branching
+  - Variables and storage
+- The game around it
+  - The interface
+  - Saving and loading
+  - Translating
+  - Accessibility
+- Releasing
+  - Web
+  - Desktop
+  - Mobile
+
+## Script Actions
+Every statement, with its syntax.
+- Dialog and text
+- Scenes, images and characters
+- Choices, input and the flow
+- Music, sound, voice and video
+- Messages and effects
+
+## Components
+The pieces of the interface.
+- Screens and menus
+- The text box and quick menu
+- Save and load screens
+- Pieces your script creates
+
+## Configuration
+The settings in js/options.js.
+- Game settings
+- Player preferences
+- Saving and storage
+- Preloading
+- Languages
+
+## Style and Design
+How the game looks.
+- Your stylesheet
+- CSS variables
+- Classes and attributes
+- Kayros CSS
+- Fonts and icons
+- Image menus
+- Animations
+- Small screens
+
+## Extending Monogatari
+For JavaScript developers.
+- Your own actions
+- Your own components
+- Interface translations
+- Core libraries
+- Bundlers
+
+## Engine API
+The monogatari object.
+- Setting up
+- Script and flow
+- State and storage
+- Saving and loading
+- Events
+
+## Help
+When something goes wrong.
+- Diagnosing errors
+- Troubleshooting
+- FAQ
+
+## Upgrading
+- From v1.4.1
+
+## Working on Monogatari
+For engine maintainers.
+- Learning path
+- Architecture
+- How each part works
+- Testing
+- Releasing
 ```
 
-You write a **[script](building-blocks/script-and-labels.md)** of statements; the engine matches each statement to an **[action](building-blocks/actions/README.md)**; actions update the **[components](components/README.md)** that make up what the player sees. That loop — read a statement, run an action, update the screen, wait for the player — is the heart of the engine.
+## Ask for help
 
-## Your game is a website
+When the docs don't answer your question, ask on the [Discord server](https://discord.gg/gWSeDTz), and report bugs in the engine on [GitHub](https://github.com/Monogatari/Monogatari/issues). [Ask for help](help/README.md#ask-for-help) lists what to include so someone can answer on the first try.
 
-While this documentation covers many parts of Monogatari, it doesn't cover everything you could do — because your VN is a website now, and the possibilities are endless. Anything you've seen on a website can be done in your game.
+## Support the project
 
-So how do you find help for those things? Another benefit of your game being a website: there are lots and lots of tutorials out there. If you want something to happen when a player clicks an image, you can search "JavaScript click image" — there's no need to look for a Monogatari-specific answer. Everything that applies to a website applies to Monogatari too, even step-by-step web-development tutorials.
-
-## Where to ask questions
-
-Of course, you are not alone! If you have a question, a problem, or just want some help, please reach out:
-
-- **[Community Forums](https://community.monogatari.io/)** — a friendly community of people making games just like you.
-- **[Discord Server](https://discord.gg/sj4uPrP)** — for something a little more immediate.
-- **[Mastodon](https://mastodon.social/@HyuchiaDiego)** or email (on my [website](https://hyuchia.com/)) — for other kinds of questions.
-- **[GitHub](https://github.com/Monogatari/Monogatari)** — to report bugs or request features.
-
-You can also check the **[F.A.Q.](f.a.q..md)** to see if your question has already been answered.
-
-## Sponsor the project
-
-If you like Monogatari and would like to support it, becoming a sponsor is the best way to do it. There are many [ways to donate or sponsor the project](https://monogatari.io/#sponsor) — sponsors can also get benefits depending on their tier, like hosting for their games.
+If Monogatari is useful to you and you'd like to support it, there are [several ways to sponsor it](https://monogatari.io/#mng-donate). Some sponsor tiers come with benefits, such as hosting for your games.

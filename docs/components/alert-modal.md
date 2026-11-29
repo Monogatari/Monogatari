@@ -1,203 +1,135 @@
 ---
 title: Alert Modal
-order: 71
-description: A confirmation modal with a message and custom action buttons, used for quit, slot deletion and slot overwrite confirmations.
+order: 17
+description: The window the engine uses to ask the player to confirm something, like quitting or overwriting a save, and how to show your own.
 ---
 
 # Alert Modal
 
-## Description
+When the engine needs the player to confirm something, it shows an alert: a short question in a window over the game, sometimes a detail or an editable field under it, and a row of buttons. Quitting, overwriting a save and deleting a save all ask this way. Your game can show its own alerts with `monogatari.alert()`.
 
-```markup
-<alert-modal></alert-modal>
-```
+![A white window over the dimmed game with "Do you want to quit?" and two buttons, Quit and Cancel|The alert of the quick menu's Quit button](../assets/components/alert-modal.webp)
 
-The alert-modal component displays a confirmation message along with one or more buttons that the player must choose from. It is the engine's general-purpose dialog for "Are you sure?" interactions, such as confirming a quit, deleting a save slot or overwriting an existing save slot. An alert can optionally show extra context (for example, the name of the slot being deleted) and can even include a text input.
+| | |
+| --- | --- |
+| Tag | `<alert-modal>` |
+| Where it lives | Created by the engine at the start of `<visual-novel>` (`monogatari.alert()`) |
+| Built on | `Component` |
+| Source | [`src/components/alert-modal/`](https://github.com/Monogatari/Monogatari/tree/v2.8.1/src/components/alert-modal) |
 
-**Source Code**: [https://github.com/Monogatari/Monogatari/tree/develop/src/components/alert-modal](https://github.com/Monogatari/Monogatari/tree/develop/src/components/alert-modal)
+## The engine's alerts
 
-## Usage
+| Id | When | Message | Buttons |
+| --- | --- | --- | --- |
+| `quit-warning` | The quick menu's **Quit**, or <kbd>Shift</kbd> + <kbd>Q</kbd>, while playing | "Do you want to quit?" | **Quit**, **Cancel** |
+| `slot-overwrite` | A click on a slot of the [Save Screen](save-screen.md) | "Are you sure you want to overwrite this slot?", with the save's name in an editable field | **Overwrite**, **Cancel** |
+| `slot-deletion` | A slot's delete button | "Are you sure you want to delete this slot?", with the save's name | **Delete**, **Cancel** |
+| `orientation-warning` | On a phone or tablet held the wrong way for the `Orientation` setting | "Please rotate your device to play" | None: it goes away when the device is turned |
 
-Alert modals are not placed in the script. They are created on demand from JavaScript using the `monogatari.alert ()` helper, which builds an `<alert-modal>`, sets its props and prepends it to the engine element:
+The starter game's `js/options.js` sets `'Orientation': 'landscape'`, so a player who opens it on a phone held upright sees the rotation alert until they turn the phone. Set it to `'any'` to never ask.
 
-```javascript
-monogatari.alert ('quit-warning', {
-    message: 'Confirm',
-    actions: [
-        {
-            label: 'Quit',
-            listener: 'quit'
-        },
-        {
-            label: 'Cancel',
-            listener: 'dismiss-alert'
-        }
-    ]
+![The save screen dimmed behind a window asking "Are you sure you want to overwrite this slot?", with the field "Before the classroom" and the buttons Overwrite and Cancel|The overwrite alert, with its editable name](../assets/components/alert-modal-overwrite.webp)
+
+## Show your own
+
+`monogatari.alert(id, options)` shows an alert, and `monogatari.dismissAlert(id)` removes it (without an id, it removes every alert). The options:
+
+| Option | Type | What it is |
+| --- | --- | --- |
+| `message` | `string` | The question, as the name of a translation string. |
+| `context` | `string` | Optional. A line of text under the question. |
+| `editable` | `boolean` | Optional. Shows `context` in a text field the player can change. |
+| `actions` | `object[]` | The buttons: each has a `label` (the name of a translation string) and a `listener` (the listener it runs). |
+
+`dismiss-alert` is the engine's listener that closes the alert. For any other button, register your own listener. In `js/main.js`, inside the `init` part:
+
+```js
+// js/main.js, inside monogatari.init('#monogatari').then(() => { … })
+monogatari.translation('English', {
+  'ResetProgress': 'Erase every save and start over?',
+  'Erase': 'Erase'
+});
+
+monogatari.registerListener('erase-progress', {
+  callback: () => {
+    // Erase the saves here
+    monogatari.dismissAlert('erase-progress');
+  }
 });
 ```
 
-The first argument is an `id` that is stored on the element as a `data-alert-id` attribute. It lets you dismiss a specific alert later:
+And where you want to ask, for example in a button's listener or a function in your script:
 
-```javascript
-// Remove the alert with the given id
-monogatari.dismissAlert ('quit-warning');
-
-// Remove every alert currently on screen
-monogatari.dismissAlert ();
+```js
+monogatari.alert('erase-progress', {
+  message: 'ResetProgress',
+  context: 'This cannot be undone.',
+  actions: [
+    { label: 'Erase', listener: 'erase-progress' },
+    { label: 'Cancel', listener: 'dismiss-alert' }
+  ]
+});
 ```
 
-## Structure
+The alert shows "Erase every save and start over?", "This cannot be undone." in small text, and the **Erase** and **Cancel** buttons.
 
-The component renders a single content wrapper with the message, an optional context element and a row of action buttons:
+> [!WARNING]
+> `message` and every `label` are names of translation strings, not text. `message: 'Hello there'` shows "undefined", and with the debug module loaded, "Translation for string "Hello there" could not be found". Add the string with `monogatari.translation()` first.
+
+## Markup
 
 ```html
-<alert-modal class="modal modal--active" data-alert-id="quit-warning">
-    <div class="modal__content" data-content="wrapper">
-        <p data-string="Confirm" data-content="message">Do you want to quit?</p>
-        <div data-content="actions">
-            <button data-action="quit" data-string="Quit">Quit</button>
-            <button data-action="dismiss-alert" data-string="Cancel">Cancel</button>
-        </div>
+<alert-modal data-alert-id="slot-overwrite" data-component="alert-modal" class="animated modal modal--active" active="true" message="SlotOverwrite" context="Before the classroom" editable="true">
+  <div class="modal__content" data-content="wrapper">
+    <p data-string="SlotOverwrite" data-content="message">Are you sure you want to overwrite this slot?</p>
+    <input type="text" data-content="context" value="Before the classroom">
+    <div data-content="actions">
+      <button data-action="overwrite-slot" data-string="Overwrite">Overwrite</button>
+      <button data-action="dismiss-alert" data-string="Cancel">Cancel</button>
     </div>
+  </div>
 </alert-modal>
 ```
 
-When the alert is given a `context` value, an extra element is rendered between the message and the actions. By default it is a `<small>` element, but if `editable` is `true` it becomes a text `<input>` instead:
+Without `editable`, the context is a `<small data-content="context">`.
 
-```html
-<!-- context (not editable) -->
-<small data-content="context">My Save File</small>
+| Hook | What it is |
+| --- | --- |
+| `[data-alert-id="…"]` | One alert, by its id. |
+| `.modal__content` | The white window. |
+| `[data-content="message"]` | The question. |
+| `[data-content="context"]` | The detail, or the editable field. |
+| `[data-content="actions"]` | The row of buttons; each has the `data-action` of its listener. |
 
-<!-- context with editable: true -->
-<input type="text" data-content="context" value="My Save File" />
-```
+## Properties and attributes
 
-## Content Areas
+The options above are its properties (`message`, `context`, `editable`, `actions`), plus `active` (`true`). The engine sets `data-alert-id` from the id.
 
-| Name | Selector | Description |
-| :--- | :--- | :--- |
-| `wrapper` | `[data-content="wrapper"]` | The modal content container |
-| `message` | `[data-content="message"]` | The confirmation message text |
-| `context` | `[data-content="context"]` | Optional extra context (only rendered when `context` is set) |
-| `actions` | `[data-content="actions"]` | The container holding the action buttons |
+## Events
 
-## Props
+None of its own. Each button runs its listener through the engine.
 
-The alert-modal is configured entirely through its props, which are typically supplied by `monogatari.alert ()`.
+## Style it
 
-| Property | Type | Default | Description |
-| :--- | :--- | :--- | :--- |
-| `active` | `boolean` | `true` | Whether the modal is shown. Toggling it to `true` toggles the `modal--active` class |
-| `message` | `string` | `''` | A translation key. The text is resolved with `monogatari.string (message)` and rendered with a matching `data-string` attribute |
-| `context` | `string \| null` | `null` | Optional extra text shown below the message. When omitted, no context element is rendered |
-| `editable` | `boolean` | `false` | When `true` (and `context` is set), the context is rendered as a text `<input>` instead of a `<small>` element |
-| `actions` | `Action[]` | `[]` | The list of buttons to render (see below) |
-
-> [!NOTE]
-> The `message` prop is a translation key, not literal text. It is passed through `monogatari.string ()`, so the key must exist in your translations. The built-in keys used by the engine are `Confirm` (quit), `SlotDeletion` and `SlotOverwrite`.
-
-## Actions
-
-Each entry in the `actions` array describes one button. Buttons render with a `data-action` attribute set to the action's `listener` and a `data-string` set to its `label`:
-
-| Field | Type | Description |
-| :--- | :--- | :--- |
-| `label` | `string` | A translation key used both as the button text (`monogatari.string (label)`) and its `data-string` attribute |
-| `listener` | `string` | The name of the registered listener that fires when the button is clicked. It becomes the button's `data-action` value |
-
-The engine registers a built-in `dismiss-alert` listener that simply removes the alert, which is why most alerts include a "Cancel" button pointing at it:
-
-```javascript
-{
-    label: 'Cancel',
-    listener: 'dismiss-alert'
-}
-```
-
-Other listeners are registered by whichever feature opens the alert. For example, the [End action](../script-actions/end.md) registers a `quit` listener, the save slot registers `delete-slot` and the slot container registers `overwrite-slot`.
-
-## Typical Uses
-
-### Quit Confirmation
-
-When the player presses `Shift + Q` (or tries to close a desktop build), a quit confirmation is shown using the `Confirm` message and `quit` / `dismiss-alert` actions:
-
-```javascript
-monogatari.alert ('quit-warning', {
-    message: 'Confirm',
-    actions: [
-        { label: 'Quit', listener: 'quit' },
-        { label: 'Cancel', listener: 'dismiss-alert' }
-    ]
-});
-```
-
-### Slot Deletion
-
-When the player deletes a save slot, the alert shows the slot's name (or date) as context:
-
-```javascript
-monogatari.alert ('slot-deletion', {
-    message: 'SlotDeletion',
-    context: saveData.name,
-    actions: [
-        { label: 'Delete', listener: 'delete-slot' },
-        { label: 'Cancel', listener: 'dismiss-alert' }
-    ]
-});
-```
-
-### Slot Overwrite
-
-When the player overwrites an existing slot, the alert is `editable` so the player can rename the save:
-
-```javascript
-monogatari.alert ('slot-overwrite', {
-    message: 'SlotOverwrite',
-    context: saveData.name,
-    editable: true,
-    actions: [
-        { label: 'Overwrite', listener: 'overwrite-slot' },
-        { label: 'Cancel', listener: 'dismiss-alert' }
-    ]
-});
-```
-
-## Styling
+The alert covers the game with a translucent black layer and shows a white box in the middle, 90% of the screen wide. The question is `1.5rem`; the editable field is centered. In your game's `style/main.css`:
 
 ```css
-/* Main container (uses the shared .modal styles) */
-alert-modal {
-    /* Modal base styles inherited from the .modal class */
+alert-modal .modal__content {
+  background-color: #1f1a2b;
+  color: #f2eefa;
 }
 
-/* Active state */
-alert-modal.modal--active {
-    /* Shown when the active prop is true */
-}
-
-/* Content wrapper */
-alert-modal [data-content="wrapper"] {
-    overflow: auto;
-    overflow-x: hidden;
-    flex-direction: column;
-}
-
-/* Message text */
-alert-modal p {
-    font-size: 1.5rem;
-}
-
-/* Editable context input */
-alert-modal input[type="text"] {
-    margin-bottom: 2rem;
-    text-align: center;
+alert-modal[data-alert-id="quit-warning"] [data-action="quit"] {
+  background-color: #b3261e;
 }
 ```
 
-## Related
+## Replace or extend it
 
-- [End Action](../script-actions/end.md) - Registers the `quit` listener used by the quit confirmation
-- [Save Slot](save-slot.md) - Opens the slot deletion alert
-- [Settings Screen](settings-screen.md) - Triggers the quit confirmation on desktop builds
-- [Message Modal](message-modal.md) - A related modal driven from the script
+The engine creates every alert with `document.createElement('alert-modal')`, and the overwrite listener reads the new name from the `[data-content="context"]` field inside `[data-content="wrapper"]`. A subclass that overrides `render()` must keep both and the buttons' `data-action`. Register it with `monogatari.registerComponent()` in `js/main.js` above `$_ready(…)`.
+
+## Related pages
+
+- [Save Screen](save-screen.md) and [Save Slot](save-slot.md): where the save alerts come from.
+- [Message Modal](message-modal.md): a window your script shows, with a title and a body.
+- [Translating your game](../guides/translating-your-game.md): translation strings.

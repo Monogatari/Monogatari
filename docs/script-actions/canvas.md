@@ -1,536 +1,266 @@
 ---
-title: Show Canvas
-order: 42
+title: Canvas
+order: 1
+description: Show a canvas object you draw with your own JavaScript, as a background, an image, a character, a modal or a full-screen view.
 ---
 
-# Show Canvas
+# Canvas
 
-## Description
+`show canvas` shows a **canvas object**: a small piece of your own JavaScript that draws on one or more HTML `<canvas>` elements. Use it for animated backgrounds, drawn effects, mini-games or anything else you want to draw yourself. You register the object once, in `js/script.js`, and show it from the script by its name. [`hide canvas`](hide-canvas.md) takes it off again.
 
-```javascript
-'show canvas <object_id> <mode> [with [...classes]]'
+[TOC]
+
+![Yui standing in front of a dark blue night sky full of small white stars, drawn on a canvas|A canvas object shown in the background mode](../assets/script-actions/canvas-stars.webp)
+
+## Syntax
+
+```js
+'show canvas <name> [<mode> [with <classes>]]'
 ```
 
-**Action ID**: Canvas
+| Part | Type | Default | What it does |
+| --- | --- | --- | --- |
+| `<name>` | text | (required) | The name of a canvas object registered with `monogatari.action('Canvas').objects({ … })`. |
+| `<mode>` | text | `displayable` | Where and how the canvas shows: `displayable`, `background`, `character`, `modal` or `immersive`. See [Modes](#modes). |
+| `with <classes>` | text | none | CSS classes for the container, usually an animation such as `fadeIn`. The `animated` class is always added. |
 
-**Reversible**: Yes
+The word right after the name is always read as the mode. To add classes, write the mode too: `'show canvas stars displayable with fadeIn'`. Written without it, `'show canvas stars with fadeIn'` reads `with` as the mode and fails.
 
-**Requires User Interaction**: Depends on the mode the canvas is displayed on
+## Register a canvas object
 
-## Parameters
+Register canvas objects through the Canvas action, in `js/script.js`:
 
-<table>
-  <thead>
-    <tr>
-      <th style="text-align:left">Name</th>
-      <th style="text-align:left">Optional</th>
-      <th style="text-align:left">Description</th>
-    </tr>
-  </thead>
-  <tbody>
-    <tr>
-      <td style="text-align:left"><code>object_id</code>
-      </td>
-      <td style="text-align:left">No</td>
-      <td style="text-align:left">The ID of a canvas object previously defined.</td>
-    </tr>
-    <tr>
-      <td style="text-align:left"><code>mode</code>
-      </td>
-      <td style="text-align:left">No</td>
-      <td style="text-align:left">
-        <p>Defines what way you want to show the canvas like.</p>
-        <p>Possible Values:</p>
-        <ul>
-          <li><code>modal</code> - Shows the canvas as a modal overlay</li>
-          <li><code>displayable</code> - Shows the canvas in the displayable area</li>
-          <li><code>immersive</code> - Shows the canvas covering the full game screen</li>
-          <li><code>background</code> - Shows the canvas as a background for your characters</li>
-          <li><code>character</code> - Shows the canvas in the character display area</li>
-        </ul>
-      </td>
-    </tr>
-    <tr>
-      <td style="text-align:left"><code>...classes</code>
-      </td>
-      <td style="text-align:left">Yes</td>
-      <td style="text-align:left">List of CSS classes to add to the component.</td>
-    </tr>
-  </tbody>
-</table>
+```js
+monogatari.action('Canvas').objects({
+  'square': {
+    start: function ({ base }) {
+      base.width = 150;
+      base.height = 150;
 
-## Canvas Objects
-
-```javascript
-{
-    layers: [],
-    props: {},
-    state: {},
-    start: function (layers, props, state, container) {
-        // In here we do everything we need to start
-        // our canvas and perform the updates
-        // Note: 'this' refers to the Monogatari engine instance
+      const context = base.getContext('2d');
+      context.fillStyle = 'green';
+      context.fillRect(0, 0, 150, 150);
     },
-    stop: function (layers, props, state, container) {
-        // Any actions we need to perform to stop the
-        // canvas such as canceling animations and
-        // freeing resources before the element gets removed
-        // Note: 'this' refers to the Monogatari engine instance
+  },
+});
+
+monogatari.script({
+  'Start': [
+    'show scene #1a1a2e',
+    'show canvas square',
+    'A green square drawn on a canvas.',
+    'hide canvas square',
+    'end',
+  ],
+});
+```
+
+A green square appears in the middle of the dark blue scene, with the line of narration under it.
+
+A canvas object can have these properties, all optional:
+
+| Property | Type | Default | What it does |
+| --- | --- | --- | --- |
+| `layers` | list of text | `['base']` | The names of the canvas layers. Each one becomes a `<canvas data-layer="<name>">`, stacked in the order you list them, the last on top. |
+| `props` | object | `{}` | Values and helper functions your object's functions share, which don't change. |
+| `state` | object | `{}` | Values that change while the canvas runs. Each `show canvas` gets its own copy. |
+| `start` | function | none | Runs once the canvas is on screen. Draw here, and start any animation. |
+| `stop` | function | none | Runs before the canvas is removed. Stop animations and timers here. |
+| `resize` | function | none | Runs when the window changes size, for canvases in the `background` and `immersive` modes only. |
+
+`start`, `stop` and `resize` all receive the same four values:
+
+```js
+function (layers, props, state, container) { … }
+```
+
+- `layers`: the canvas elements, by layer name, such as `{ sky: <canvas>, stars: <canvas> }`. Write `{ sky, stars }` in place of `layers` to get them directly, as the examples do.
+- `props` and `state`: the object's `props` and its copy of `state`.
+- `container`: the `canvas-container` element that holds the layers. `container.props.mode` is the mode it was shown in.
+
+Inside them, `this` is the engine (the `monogatari` object), as long as you write them as `function () { … }`. `this.width()` and `this.height()` give the game's size in pixels.
+
+A `<canvas>` element starts at 300 × 150 pixels. Set each layer's `width` and `height` in `start` before you draw.
+
+> [!WARNING]
+> `state` is copied for each `show canvas`, but only one level deep: a list or an object inside it is shared between shows. Create those in `start` (`state.stars = [];`) instead of filling the ones you declared.
+
+## Modes
+
+| Mode | Where it shows | How the game goes on |
+| --- | --- | --- |
+| `displayable` | In the middle of the stage, with characters and images. | At once. |
+| `background` | In the background, behind characters and images. Calls `resize`. | At once. |
+| `character` | Standing at the bottom of the stage, like a character sprite. Add the class `left` or `right` to place it. | At once. |
+| `modal` | In the middle of the stage, over the scene. | It holds the game until a `hide canvas` removes it. |
+| `immersive` | Over the whole game screen, on black. Calls `resize`. | It holds the game until a `hide canvas` removes it. |
+
+## An animated background
+
+This object draws a night sky on one layer and twinkling stars on another, animates them with `requestAnimationFrame`, stops the animation in `stop`, and redraws the sky in `resize`:
+
+```js
+monogatari.action('Canvas').objects({
+  'night': {
+    layers: ['sky', 'stars'],
+    props: {
+      drawSky: function (sky) {
+        const context = sky.getContext('2d');
+        const gradient = context.createLinearGradient(0, 0, 0, sky.height);
+
+        gradient.addColorStop(0, '#0b1d3a');
+        gradient.addColorStop(1, '#2a4d7a');
+        context.fillStyle = gradient;
+        context.fillRect(0, 0, sky.width, sky.height);
+      },
+      drawStars: function (canvas, stars, time) {
+        const context = canvas.getContext('2d');
+
+        context.clearRect(0, 0, canvas.width, canvas.height);
+
+        for (const star of stars) {
+          const glow = 0.5 + 0.5 * Math.sin(time / 500 + star.phase);
+
+          context.fillStyle = 'rgba(255, 255, 255, ' + glow + ')';
+          context.fillRect(star.x * canvas.width, star.y * canvas.height, 2, 2);
+        }
+      },
     },
-    resize: function (layers, props, state, container) {
-        // Perform any actions required when the window
-        // gets resized, it's useful for reacting to this
-        // changes by changing your canvas width and height.
-        // Note: 'this' refers to the Monogatari engine instance
+    state: {
+      stars: [],
+      frame: null,
     },
-}
-```
+    start: function ({ sky, stars }, props, state) {
+      for (const layer of [sky, stars]) {
+        layer.width = this.width();
+        layer.height = this.height();
+      }
 
-<table>
-  <thead>
-    <tr>
-      <th style="text-align:left">Property</th>
-      <th style="text-align:left">Type</th>
-      <th style="text-align:left">Description</th>
-    </tr>
-  </thead>
-  <tbody>
-    <tr>
-      <td style="text-align:left"><code>layers</code>
-      </td>
-      <td style="text-align:left"><code>Array&lt;string&gt;</code>
-      </td>
-      <td style="text-align:left">
-        <p>Most of the times, a single canvas HTML element is not enough to represent
-          all we require and it may not be efficient either since it would have to
-          re-draw all its elements every time we needed to clear it. The layers property
-          is a list of strings (names of layers) that you want your canvas to have.
-          A HTML canvas element with a <code>data-layer</code> property will be created
-          for every layer you list here.</p>
-        <p>If none is provided, a single canvas will be created with a default <code>base</code> layer.</p>
-        <p><strong>Note:</strong> When passed to the <code>start</code>, <code>stop</code>, and <code>resize</code> functions, 
-          <code>layers</code> is an object mapping layer names to their corresponding HTMLCanvasElement instances 
-          (e.g., <code>{ sky: HTMLCanvasElement, stars: HTMLCanvasElement }</code> or <code>{ base: HTMLCanvasElement }</code>). 
-          You can destructure this object in your function parameters.</p>
-      </td>
-    </tr>
-    <tr>
-      <td style="text-align:left"><code>props</code>
-      </td>
-      <td style="text-align:left"><code>object</code>
-      </td>
-      <td style="text-align:left">The props object provides a place to add any static functions or variables
-        you might want to share between your object functions. These are properties
-        that don&apos;t change throughout the execution of your canvas object.</td>
-    </tr>
-    <tr>
-      <td style="text-align:left"><code>state</code>
-      </td>
-      <td style="text-align:left"><code>object</code>
-      </td>
-      <td style="text-align:left">The state object provides a place where you can add any variables you
-        wish to share between your object functions. These are properties you expect
-        to change throughout the execution of your canvas object.</td>
-    </tr>
-    <tr>
-      <td style="text-align:left"><code>start</code>
-      </td>
-      <td style="text-align:left"><code>function</code>
-      </td>
-      <td style="text-align:left">The function that will be called right after the HTML element for the
-        canvas is created. In here, you should draw your contents to the layers
-        you setup and setup any update required. The function receives <code>(layers, props, state, container)</code>
-        as parameters, where <code>this</code> refers to the Monogatari engine instance.</td>
-    </tr>
-    <tr>
-      <td style="text-align:left"><code>stop</code>
-      </td>
-      <td style="text-align:left"><code>function</code>
-      </td>
-      <td style="text-align:left">This function will be called by the <code>hide canvas</code> action to stop
-        and remove your canvas. In here you should cancel any animations and free
-        up any resources in use by your canvas. The function receives <code>(layers, props, state, container)</code>
-        as parameters, where <code>this</code> refers to the Monogatari engine instance.</td>
-    </tr>
-    <tr>
-      <td style="text-align:left"><code>resize</code>
-      </td>
-      <td style="text-align:left"><code>function</code>
-      </td>
-      <td style="text-align:left">This function will be called every time the window gets resized, it&apos;s
-        useful for reacting to this changes by changing your canvas width and height. The function receives 
-        <code>(layers, props, state, container)</code> as parameters, where <code>this</code> refers to the 
-        Monogatari engine instance. Note: This function is only called for canvas objects with <code>background</code> 
-        or <code>immersive</code> modes.</td>
-    </tr>
-  </tbody>
-</table>
+      state.stars = [];
 
-## Showing as a background
+      for (let i = 0; i < 150; i++) {
+        state.stars.push({ x: Math.random(), y: Math.random(), phase: Math.random() * 6 });
+      }
 
-![](../assets/canvas-background.png)
+      props.drawSky(sky);
 
-### Defining the Object
+      const draw = (time) => {
+        props.drawStars(stars, state.stars, time);
+        state.frame = requestAnimationFrame(draw);
+      };
 
-The first thing we need to do is create our canvas object, we'll call this one `stars`.
+      state.frame = requestAnimationFrame(draw);
+    },
+    stop: function (layers, props, state) {
+      cancelAnimationFrame(state.frame);
+    },
+    resize: function ({ sky, stars }, props) {
+      for (const layer of [sky, stars]) {
+        layer.width = this.width();
+        layer.height = this.height();
+      }
 
-```javascript
-monogatari.action ('Canvas').objects ({
-        stars: {
+      props.drawSky(sky);
+    },
+  },
+});
 
-        }
+monogatari.script({
+  'Start': [
+    'show canvas night background with fadeIn',
+    'show character y normal',
+    'y Look how they twinkle.',
+    'hide canvas night with fadeOut',
+    'y They\'re gone.',
+    'end',
+  ],
 });
 ```
 
-We want two layers for it, one represents the sky and the other one is where the stars will be drawn, therefore, we'll provide these layers to our object:
+With Yui declared as in [Characters](characters.md), the sky fades in behind her and the stars twinkle until `hide canvas` fades them out.
 
-```javascript
-monogatari.action ('Canvas').objects ({
-        stars: {
-                layers: ['sky', 'stars'],
-        }
+> [!IMPORTANT]
+> Always stop in `stop` what you started in `start`. An animation or a timer that keeps running after the canvas is removed keeps using the player's processor and battery.
+
+## A canvas that holds the game
+
+In the `modal` and `immersive` modes, the game doesn't go on until the canvas is hidden: clicks and the advance keys do nothing. Your object hides it with `this.run('hide canvas <name>')`, which removes it and goes on to the next statement:
+
+```js
+monogatari.action('Canvas').objects({
+  'target': {
+    start: function ({ base }) {
+      base.width = 300;
+      base.height = 150;
+
+      const context = base.getContext('2d');
+      context.fillStyle = '#2a4d7a';
+      context.fillRect(0, 0, base.width, base.height);
+      context.fillStyle = '#ffffff';
+      context.font = '24px sans-serif';
+      context.fillText('Click to continue', 55, 85);
+
+      base.addEventListener('click', () => {
+        this.run('hide canvas target');
+      });
+    },
+  },
+});
+
+monogatari.script({
+  'Start': [
+    'y Try this.',
+    'show canvas target modal',
+    'y You did it!',
+    'end',
+  ],
 });
 ```
 
-Next, we'll define the functions used to draw both the sky and stars in the object's `props` property. We're placing them there because we'll want to re-draw the canvas when the window is resized so having them in a place that we can easily access from both the `start` and `resize` functions would be the best.
+A blue box appears after Yui's line, and the game waits until the player clicks it.
 
-```javascript
-monogatari.action ('Canvas').objects ({
-    stars: {
-        layers: ['sky', 'stars'],
-        props: {
-            drawStar: (ctx, r) => {
-                ctx.save();
-                ctx.beginPath();
-                ctx.moveTo(r, 0);
-                for (let i = 0; i < 9; i++) {
-                    ctx.rotate(Math.PI / 5);
-                    if (i % 2 === 0) {
-                        ctx.lineTo((r / 0.525731) * 0.200811, 0);
-                    } else {
-                        ctx.lineTo(r, 0);
-                    }
-                }
-                ctx.closePath();
-                ctx.fill();
-                ctx.restore();
-            },
-            drawSky: (sky) => {
-                const width = sky.width;
-                const height = sky.height;
-                const ctx = sky.getContext('2d');
-                ctx.fillRect(0, 0, width, height);
-                ctx.translate(width / 2, height / 2);
+> [!WARNING]
+> In the `modal`, `displayable` and `character` modes, the stage's particles layer sits on top of the canvas and catches the player's clicks. Add this to `style/main.css` so a modal canvas can be clicked:
+>
+> ```css
+> canvas-container[mode="modal"] {
+>   z-index: 2;
+> }
+> ```
+>
+> The `immersive` mode is already above it.
 
-                // Create a circular clipping path
-                ctx.beginPath();
-                ctx.arc(0, 0, width * 0.4, 0, Math.PI * 2, true);
-                ctx.clip();
+`this.run('hide canvas <name>')` always goes on to the next statement. To hide a canvas from its own code while the game is waiting on a line of dialog, without moving on, use `this.run('hide canvas <name>', false)`.
 
-                // draw background
-                const lingrad = ctx.createLinearGradient(0, -1 * width / 2, 0, height / 2);
-                lingrad.addColorStop(0, '#232256');
-                lingrad.addColorStop(1, '#143778');
+## How it advances
 
-                ctx.fillStyle = lingrad;
-                ctx.fillRect(-width/2, -height/2, width, height);
-            },
-            drawStars: (stars, drawStar) => {
-                const width = stars.width;
-                const height = stars.height;
-                const ctx = stars.getContext('2d');
-                // draw stars
-                for (var j = 1; j < 50; j++) {
-                    ctx.save();
-                    ctx.fillStyle = '#fff';
-                    ctx.translate(width - Math.floor(Math.random() * width), height - Math.floor(Math.random() * height));
-                    drawStar(ctx, Math.floor(Math.random() * 4) + 2);
-                    ctx.restore();
-                }
-            }
-        },
-    }
-});
-```
+`displayable`, `background` and `character` canvases move on to the next statement at once. `modal` and `immersive` canvases hold the game until they're hidden.
 
-We're now set to create our `start` function. On it we'll use the functions we added on the props property to actually draw our canvas. This time we didn't provided a `state` object because we don't have any variable that will be changing.
+## Going back
 
-```javascript
-monogatari.action ('Canvas').objects ({
-    stars: {
-        layers: ['sky', 'stars'],
-        props: {
-            drawStar: (ctx, r) => {
-                ctx.save();
-                ctx.beginPath();
-                ctx.moveTo(r, 0);
-                for (let i = 0; i < 9; i++) {
-                    ctx.rotate(Math.PI / 5);
-                    if (i % 2 === 0) {
-                        ctx.lineTo((r / 0.525731) * 0.200811, 0);
-                    } else {
-                        ctx.lineTo(r, 0);
-                    }
-                }
-                ctx.closePath();
-                ctx.fill();
-                ctx.restore();
-            },
-            drawSky: (sky) => {
-                const width = sky.width;
-                const height = sky.height;
-                const ctx = sky.getContext('2d');
-                ctx.fillRect(0, 0, width, height);
-                ctx.translate(width / 2, height / 2);
+`show canvas` isn't a statement the player stops at. Going back over it calls the object's `stop` and removes the canvas.
 
-                // Create a circular clipping path
-                ctx.beginPath();
-                ctx.arc(0, 0, width * 0.4, 0, Math.PI * 2, true);
-                ctx.clip();
+Two cases go wrong in 2.8.1:
 
-                // draw background
-                const lingrad = ctx.createLinearGradient(0, -1 * width / 2, 0, height / 2);
-                lingrad.addColorStop(0, '#232256');
-                lingrad.addColorStop(1, '#143778');
+- Going back while a `modal` or `immersive` canvas is waiting leaves the canvas on screen. The game keeps waiting for it, and once its code hides it, the `show canvas` statement runs again.
+- A canvas hidden by its own code (with `this.run(…)`) instead of a `hide canvas` statement in the script can't be gone back over: going back from the line after it types that line again.
 
-                ctx.fillStyle = lingrad;
-                ctx.fillRect(-width/2, -height/2, width, height);
-            },
-            drawStars: (stars, drawStar) => {
-                const width = stars.width;
-                const height = stars.height;
-                const ctx = stars.getContext('2d');
-                // draw stars
-                for (var j = 1; j < 50; j++) {
-                    ctx.save();
-                    ctx.fillStyle = '#fff';
-                    ctx.translate(width - Math.floor(Math.random() * width), height - Math.floor(Math.random() * height));
-                    drawStar(ctx, Math.floor(Math.random() * 4) + 2);
-                    ctx.restore();
-                }
-            }
-        },
-        start: function ({ sky, stars }, props, state, container) {
-            let width = 150;
-            let height = 150;
+The canvases on screen are part of the game state, so loading a save shows them again: each gets a new copy of `state`, and `start` runs again.
 
-            if (container.props.mode === 'background') {
-                width = this.width ();
-                height = this.height ();
-            }
+## What the debug module reports
 
-            sky.width = width;
-            sky.height = height;
+| Dialog title | When | What to do |
+| --- | --- | --- |
+| `The canvas mode provided ("<mode>") is not valid.` | The word after the name isn't a mode, often because the mode was left out before `with`. The dialog lists the modes. | Write a mode, or fix its spelling. |
+| `The canvas object "<name>" was not found or is invalid` | No canvas object has that name. The dialog lists the ones you registered. | Fix the name, or register the object. |
 
-            stars.width = width;
-            stars.height = height;
+| `Error in component <canvas-container> during connectedCallback` | Your `start` function threw an error. The canvas stays on screen with what it drew so far, and the game goes on. | Fix `start`: the dialog shows the error message, and the console shows where it happened. |
 
-            props.drawSky (sky);
-            props.drawStars (stars, props.drawStar);
+The first two make the statement fail: see [When a statement fails](README.md#when-a-statement-fails).
 
-            return Promise.resolve ();
-        }
-});
-```
+## Related pages
 
-Next, we'll create our `stop` function. On canvas objects that feature animations this is a very important function since all animations need to be canceled. Otherwise, they will drain the memory of the browser even if they're no longer being shown. In this case, we don't have any animations but we'll clear the canvas object completely when stopped.
-
-```javascript
-monogatari.action ('Canvas').objects ({
-    stars: {
-        layers: ['sky', 'stars'],
-        props: {
-            drawStar: (ctx, r) => {
-                ctx.save();
-                ctx.beginPath();
-                ctx.moveTo(r, 0);
-                for (let i = 0; i < 9; i++) {
-                    ctx.rotate(Math.PI / 5);
-                    if (i % 2 === 0) {
-                        ctx.lineTo((r / 0.525731) * 0.200811, 0);
-                    } else {
-                        ctx.lineTo(r, 0);
-                    }
-                }
-                ctx.closePath();
-                ctx.fill();
-                ctx.restore();
-            },
-            drawSky: (sky) => {
-                const width = sky.width;
-                const height = sky.height;
-                const ctx = sky.getContext('2d');
-                ctx.fillRect(0, 0, width, height);
-                ctx.translate(width / 2, height / 2);
-
-                // Create a circular clipping path
-                ctx.beginPath();
-                ctx.arc(0, 0, width * 0.4, 0, Math.PI * 2, true);
-                ctx.clip();
-
-                // draw background
-                const lingrad = ctx.createLinearGradient(0, -1 * width / 2, 0, height / 2);
-                lingrad.addColorStop(0, '#232256');
-                lingrad.addColorStop(1, '#143778');
-
-                ctx.fillStyle = lingrad;
-                ctx.fillRect(-width/2, -height/2, width, height);
-            },
-            drawStars: (stars, drawStar) => {
-                const width = stars.width;
-                const height = stars.height;
-                const ctx = stars.getContext('2d');
-                // draw stars
-                for (var j = 1; j < 50; j++) {
-                    ctx.save();
-                    ctx.fillStyle = '#fff';
-                    ctx.translate(width - Math.floor(Math.random() * width), height - Math.floor(Math.random() * height));
-                    drawStar(ctx, Math.floor(Math.random() * 4) + 2);
-                    ctx.restore();
-                }
-            }
-        },
-        start: function ({ sky, stars }, props, state, container) {
-            let width = 150;
-            let height = 150;
-
-            if (container.props.mode === 'background') {
-                width = this.width ();
-                height = this.height ();
-            }
-
-            sky.width = width;
-            sky.height = height;
-
-            stars.width = width;
-            stars.height = height;
-
-            props.drawSky (sky);
-            props.drawStars (stars, props.drawStar);
-
-            return Promise.resolve ();
-        },
-        stop: ({ sky, stars }, props, state, container) => {
-            sky.getContext('2d').clearRect (0, 0, sky.width, sky.height);
-            stars.getContext('2d').clearRect (0, 0, stars.width, stars.height);
-        }
-});
-```
-
-Finally, since we mentioned we wanted to re-draw our canvas when the window got resized \(to make it always fit the entire screen\), we'll create our `resize` function with code very similar to our `start` function.
-
-```javascript
-monogatari.action ('Canvas').objects ({
-    stars: {
-        layers: ['sky', 'stars'],
-        props: {
-            drawStar: (ctx, r) => {
-                ctx.save();
-                ctx.beginPath();
-                ctx.moveTo(r, 0);
-                for (let i = 0; i < 9; i++) {
-                    ctx.rotate(Math.PI / 5);
-                    if (i % 2 === 0) {
-                        ctx.lineTo((r / 0.525731) * 0.200811, 0);
-                    } else {
-                        ctx.lineTo(r, 0);
-                    }
-                }
-                ctx.closePath();
-                ctx.fill();
-                ctx.restore();
-            },
-            drawSky: (sky) => {
-                const width = sky.width;
-                const height = sky.height;
-                const ctx = sky.getContext('2d');
-                ctx.fillRect(0, 0, width, height);
-                ctx.translate(width / 2, height / 2);
-
-                // Create a circular clipping path
-                ctx.beginPath();
-                ctx.arc(0, 0, width * 0.4, 0, Math.PI * 2, true);
-                ctx.clip();
-
-                // draw background
-                const lingrad = ctx.createLinearGradient(0, -1 * width / 2, 0, height / 2);
-                lingrad.addColorStop(0, '#232256');
-                lingrad.addColorStop(1, '#143778');
-
-                ctx.fillStyle = lingrad;
-                ctx.fillRect(-width/2, -height/2, width, height);
-            },
-            drawStars: (stars, drawStar) => {
-                const width = stars.width;
-                const height = stars.height;
-                const ctx = stars.getContext('2d');
-                // draw stars
-                for (var j = 1; j < 50; j++) {
-                    ctx.save();
-                    ctx.fillStyle = '#fff';
-                    ctx.translate(width - Math.floor(Math.random() * width), height - Math.floor(Math.random() * height));
-                    drawStar(ctx, Math.floor(Math.random() * 4) + 2);
-                    ctx.restore();
-                }
-            }
-        },
-        start: function ({ sky, stars }, props, state, container) {
-            let width = 150;
-            let height = 150;
-
-            if (container.props.mode === 'background') {
-                width = this.width ();
-                height = this.height ();
-            }
-
-            sky.width = width;
-            sky.height = height;
-
-            stars.width = width;
-            stars.height = height;
-
-            props.drawSky (sky);
-            props.drawStars (stars, props.drawStar);
-
-            return Promise.resolve ();
-        },
-        stop: ({ sky, stars }, props, state, container) => {
-            sky.getContext('2d').clearRect (0, 0, sky.width, sky.height);
-            stars.getContext('2d').clearRect (0, 0, stars.width, stars.height);
-        },
-        resize: function ({ sky, stars }, props, state, container) {
-            if (container.props.mode === 'background') {
-                const width = this.width ();
-                const height = this.height ();
-
-                sky.getContext('2d').clearRect (0, 0, sky.width, sky.height);
-                stars.getContext('2d').clearRect (0, 0, stars.width, stars.height);
-
-                sky.width = width;
-                sky.height = height;
-
-                stars.width = width;
-                stars.height = height;
-
-                props.drawSky (sky);
-                props.drawStars (stars, props.drawStar);
-            }
-        }
-    }
-});
-```
-
-### Using it in our script
-
-Once we've got our canvas object setup, we can go ahead and show it in our game.
-
-```javascript
-monogatari.script ({
-    // The game starts here.
-    'Start': [
-        'show canvas stars background with fadeIn',
-        'Shooting for the stars!',
-        'end'
-    ]
-});
-```
+- [Hide Canvas](hide-canvas.md): stop and remove a canvas.
+- [Show Particles](particles.md): ready-made particle effects, without drawing them yourself.
+- [Canvas container component](../components/canvas-container.md): the element that holds the layers.
+- [Extending Monogatari](../extending/README.md): add behaviour of your own.

@@ -1,189 +1,245 @@
 ---
 title: Conditionals
-order: 22
-description: Control the flow of your game based on conditions
+order: 6
+description: Run one of several statements depending on what a Condition function returns.
 ---
-
 
 # Conditionals
 
-## Description
+A `Conditional` runs your own function, the `Condition`, and then runs one statement out of several depending on what it returns: one for `true`, one for `false`, or one named by a text the function returns. Use it to show a different line, send the player down a route, or skip part of the story depending on the game's variables.
 
-```javascript
-{'Conditional': {
-    'Condition': function() { /* return true/false or string */ },
+[TOC]
+
+## Syntax
+
+```js
+{
+  'Conditional': {
+    'Condition': function () {
+      return <true, false, a branch name or a whole number>;
+    },
     'True': '<statement>',
-    'False': '<statement>'
-}}
+    'False': '<statement>',
+    '<branch name>': '<statement>',
+  },
+},
 ```
 
-Conditionals allow you to control the flow of your game based on conditions. You can show different dialogs, jump to different labels, or execute different actions depending on storage values, player choices, or any other condition.
+| Key | Type | What it does |
+| --- | --- | --- |
+| `Condition` | function | Decides which branch runs. Inside it, `this` is the engine, so `this.storage('affection')` reads a variable. It can return a Promise. |
+| `True` | statement | Runs when the `Condition` returns `true`. |
+| `False` | statement | Runs when it returns `false`, anything that isn't `true`, a text or a number, or when it fails. |
+| any other key | statement | A branch that runs when the `Condition` returns its name. |
 
-**Action ID**: `Conditional`
-
-**Reversible**: Yes
-
-**Requires User Interaction**: Depends on the branch statement executed
-
-## Basic Structure
-
-| Property | Type | Description |
-| :--- | :--- | :--- |
-| `Condition` | `function` | Function that returns `true`, `false`, or a string key |
-| `True` | `statement` | Statement to execute if condition returns `true` |
-| `False` | `statement` | Statement to execute if condition returns `false` |
-| `<custom>` | `statement` | Custom branches when using string return values |
-
-## Examples
-
-### Boolean Condition
-
-Check if a condition is true or false:
-
-```javascript
-{'Conditional': {
-    'Condition': function () {
-        return this.storage('evelyn_name') === 'Evelyn';
-    },
-    'True': "e Evelyn... That's a lovely name! I love it!",
-    'False': 'e {{evelyn_name}}... Yeah, sounds good!'
-}},
-```
-
-### Conditional Jump
-
-Jump to different labels based on a condition:
-
-```javascript
-{'Conditional': {
-    'Condition': function () {
-        return this.storage('played');
-    },
-    'True': 'jump ReturningPlayer',
-    'False': 'jump NewGame'
-}},
-```
-
-### Multiple Branches (String Returns)
-
-Use string return values for more than two branches:
-
-```javascript
-{'Conditional': {
-    'Condition': function () {
-        const money = this.storage().money;
-        if (money < 1) {
-            return 'broke';
-        } else if (money < 5) {
-            return 'poor';
-        } else if (money < 20) {
-            return 'comfortable';
-        } else {
-            return 'rich';
-        }
-    },
-    'broke': 'jump GoHomeHungry',
-    'poor': 'jump BuySnack',
-    'comfortable': 'jump BuyMeal',
-    'rich': 'jump BuyFeast'
-}},
-```
-
-### Numeric String Branches
-
-Use numbers as string keys for indexed branches:
-
-```javascript
-{'Conditional': {
-    'Condition': function () {
-        // Convert number to string for branch key
-        const affection = this.storage().affection;
-        if (affection >= 100) return '3';
-        if (affection >= 50) return '2';
-        if (affection >= 25) return '1';
-        return '0';
-    },
-    '0': 'e I barely know you.',
-    '1': "e We're acquaintances, I suppose.",
-    '2': "e You're a good friend.",
-    '3': 'e You mean everything to me!'
-}},
-```
-
-### Complex Condition
-
-Combine multiple checks:
-
-```javascript
-{'Conditional': {
-    'Condition': function () {
-        const hasKey = this.storage().inventory.includes('key');
-        const metGuard = this.storage().flags.metGuard;
-        
-        if (hasKey && metGuard) {
-            return 'full_access';
-        } else if (hasKey) {
-            return 'has_key';
-        } else if (metGuard) {
-            return 'knows_guard';
-        }
-        return 'False';
-    },
-    'full_access': 'jump EnterCastle',
-    'has_key': 'e The guard stops me. I have a key but no permission.',
-    'knows_guard': 'e The guard lets me pass, but the door is locked.',
-    'False': "e I can't get in here."
-}},
-```
-
-## Important Notes
+A branch is one statement of any kind: a text statement (a line of dialog, a `jump`, `'next'`), an object statement (a [Choice](choices.md), another Conditional) or a function.
 
 > [!WARNING]
-> **All branches must be defined!** Monogatari throws an error if the Condition returns a value that doesn't match any branch key. Always account for all possible return values.
+> Always give a Conditional a `False` branch. When the branch the `Condition` picks isn't there (a `false` result without a `False` key, for example), the game gets stuck on the Conditional: clicks do nothing until the page is reloaded.
 
-### String vs Boolean
+## How the result picks a branch
 
-- Return `true` → executes `'True'` branch
-- Return `false` → executes `'False'` branch
-- Return `'someString'` → executes `'someString'` branch
+| The `Condition` returns | Branch that runs |
+| --- | --- |
+| `true` | `True` |
+| `false` | `False` |
+| a text, such as `'Rival'` | the branch with that name. If there's none, an error dialog opens and `False` runs. |
+| a whole number of 0 or more, such as `2` | the branch whose name is that number, `'2'`. |
+| a negative number or a number with decimals | an error dialog opens and `False` runs. |
+| anything else (`undefined`, `null`, an object) | `False` |
+| a Promise | the branch for the value it resolves to. A rejected Promise runs `False`. |
 
-### Numeric Return Values
+If the `Condition` throws an error, `False` runs, and the error isn't shown.
 
-When the `Condition` returns a `number`, Monogatari coerces it into a string and uses it as the branch key (so returning `2` selects the `'2'` branch). For this to work, the number must be a **non-negative integer**.
+## Show a different line
 
-> [!WARNING]
-> A negative number or a non-integer (such as `-1` or `1.5`) returned from the `Condition` is invalid and will raise an error instead of selecting a branch. If you need fractional or negative logic, map it to a non-negative integer or to a string key inside your `Condition` function.
+```js
+monogatari.characters({
+  'y': { name: 'Yui', color: '#5bcaff' },
+});
 
-### Errors Inside the Condition
-
-If the `Condition` function throws an error (or returns a rejected `Promise`), Monogatari does not crash the game. Instead, it falls back to running the `'False'` branch.
-
-> [!NOTE]
-> The `'False'` branch also runs whenever the `Condition` returns any value that is neither `true` nor a string nor a valid numeric key (for example `false`, `undefined`, `null`, or `NaN`). Because a thrown error is treated the same way, make sure a `'False'` branch is always defined when your condition can fail.
-
-### Async Conditions
-
-Conditions can use Promises for async operations:
-
-```javascript
-{'Conditional': {
-    'Condition': async function () {
-        const result = await someAsyncCheck();
-        return result;
+monogatari.script({
+  'Start': [
+    {
+      'Conditional': {
+        'Condition': function () {
+          return this.storage('player').name === 'Mio';
+        },
+        'True': 'y Mio! I didn\'t know you were coming.',
+        'False': 'y Nice to meet you, {{player.name}}.',
+      },
     },
-    'True': 'e The async check passed!',
-    'False': 'e The async check failed.'
-}},
+    'end',
+  ],
+});
 ```
 
-## Rollback Behavior
+The starter game's `js/storage.js` already declares `player.name`. Yui greets Mio by name with surprise, and anyone else politely.
 
-Conditionals support rollback. When the player goes back:
-- The previously executed branch is reverted
-- The condition is re-evaluated on the next forward progression
+## Send the player down a route
 
-## Related Actions
+```js
+monogatari.script({
+  'Start': [
+    'y Thank you for today.',
+    {
+      'Conditional': {
+        'Condition': function () {
+          return this.storage('affection') >= 50;
+        },
+        'True': 'jump GoodRoute',
+        'False': 'jump NormalRoute',
+      },
+    },
+  ],
 
-- [Jump](jump.md) - Navigate to different labels
-- [Choices](choices.md) - Let players choose branches
-- [Functions](javascript.md) - Run JavaScript code
+  'GoodRoute': [
+    'y You\'ve been so kind to me.',
+    'end',
+  ],
+
+  'NormalRoute': [
+    'y It was nice meeting you.',
+    'end',
+  ],
+});
+```
+
+Declare `affection` in `js/storage.js`:
+
+```js
+monogatari.storage({
+  affection: 0,
+});
+```
+
+## More than two branches
+
+Return the name of a branch:
+
+```js
+{
+  'Conditional': {
+    'Condition': function () {
+      return this.storage('route');
+    },
+    'Friend': 'jump FriendRoute',
+    'Rival': 'jump RivalRoute',
+    'False': 'jump CommonRoute',
+  },
+},
+```
+
+With `route: ''` declared in `js/storage.js` and set to `'Friend'` or `'Rival'` somewhere in the story, the Conditional jumps to that route. While `route` is still `''`, no branch has that name: an error dialog opens while you develop, and `False` runs. Keep the names you return and the keys in the same case.
+
+A whole number works the same way, with numbers as branch names:
+
+```js
+{
+  'Conditional': {
+    'Condition': function () {
+      return this.storage('day');
+    },
+    '1': 'jump DayOne',
+    '2': 'jump DayTwo',
+    'False': 'jump LaterDays',
+  },
+},
+```
+
+## Combine several checks
+
+The `Condition` is plain JavaScript, so it can check as much as you need:
+
+```js
+{
+  'Conditional': {
+    'Condition': function () {
+      const affection = this.storage('affection');
+      const metMio = this.storage('metMio');
+
+      if (affection >= 50 && metMio) {
+        return 'Both';
+      }
+
+      if (affection >= 50) {
+        return 'Close';
+      }
+
+      return false;
+    },
+    'Both': 'jump EndingTogether',
+    'Close': 'jump EndingYui',
+    'False': 'jump EndingAlone',
+  },
+},
+```
+
+## Conditionals inside conditionals
+
+A branch can be another Conditional:
+
+```js
+{
+  'Conditional': {
+    'Condition': function () {
+      return this.storage('affection') >= 50;
+    },
+    'True': {
+      'Conditional': {
+        'Condition': function () {
+          return this.storage('metMio');
+        },
+        'True': 'jump EndingTogether',
+        'False': 'jump EndingYui',
+      },
+    },
+    'False': 'jump EndingAlone',
+  },
+},
+```
+
+## A condition that takes time
+
+The `Condition` can return a Promise, for example one that waits for data from your own code. The game waits for it before running a branch:
+
+```js
+{
+  'Conditional': {
+    'Condition': function () {
+      return new Promise((resolve) => {
+        setTimeout(() => resolve(true), 1000);
+      });
+    },
+    'True': 'y That took a second.',
+    'False': 'y Something went wrong.',
+  },
+},
+```
+
+## How it advances
+
+The branch decides. A line of dialog waits for a click; `'next'`, a scene change or a function moves on by itself; a `jump` goes to the other label. A branch that holds the game, such as a [Choice](choices.md), holds it as usual.
+
+## Going back
+
+Going back over a Conditional undoes the branch that ran, and lands where that branch would: on the branch's line of dialog, or, when the branch moved on by itself, on the line the player saw before the Conditional. The `Condition` isn't run again until the player goes forward.
+
+The branch each Conditional took is part of the game's history, so a Conditional is undone correctly after loading a save.
+
+## What the debug module reports
+
+| Dialog title | When | What to do |
+| --- | --- | --- |
+| `Conditional attempted to execute a non existent branch "<branch>"` | The `Condition` returned a text with no branch of that name. `False` runs. | Add the branch, or fix the name (the dialog lists the branches you have). |
+| `Conditional condition returned a non-integer value "<value>".` | It returned a number with decimals. `False` runs. | Round the number, or return a branch name. |
+| `Conditional condition returned a negative number "<value>".` | It returned a number below 0. `False` runs. | Return 0 or more, or a branch name. |
+
+A `Condition` that throws an error runs `False` without a dialog. To find the error, open the browser's console (see [When something goes wrong](../start-here/when-something-goes-wrong.md)) and call your function's code there, or wrap it in `try` and `console.error` what it catches.
+
+## Related pages
+
+- [Jump](jump.md): go to another label from a branch.
+- [Choices](choices.md): let the player decide instead.
+- [Functions](javascript.md): run your own code without branching.
+- [Variables and storage](../guides/variables-and-storage.md): the variables a Condition reads.

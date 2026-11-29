@@ -1,539 +1,131 @@
 ---
 title: Show Particles
-order: 49
-description: Show a particle system animation
+order: 30
+description: Fill the screen with moving particles, such as snow, rain or stars, drawn by the tsParticles library.
 ---
-
 
 # Show Particles
 
-## Description
+`show particles` starts a particle system: many small shapes that move over the scene, such as falling snow, rain, fireflies or stars. You describe each system once, under a name, and start it from the script by that name. [`hide particles`](hide-particles.md) stops it.
 
-```javascript
-'show particles <particles_id>'
+Monogatari 2.8.1 draws the particles with [tsParticles](https://particles.js.org/) 3.9, in its *slim* edition. A particle system is a tsParticles options object.
+
+![Snowflakes falling over a rooftop at sunset, with Yui's line in the text box|show particles snow, with the snow options below](../assets/script-actions/particles-snow.webp)
+
+## Syntax
+
+```js
+'show particles <name>'
 ```
 
-The `particles` action let's you show amazing animations using particle systems. A particle system is useful when you want to add dynamic elements such as snow, stars, rain etc. and can be an awesome addition for your game!
+| Part | Type | Default | What it does |
+| --- | --- | --- | --- |
+| `<name>` | text | (required) | The name the particle system was registered with. Names are case-sensitive. Words after it are ignored. |
 
-To hide the particle systems, read the [Hide Particles documentation](hide-particles.md).
+Only one particle system shows at a time: starting another one replaces the one on screen.
 
-**Action ID**: Particles
+## Register a particle system
 
-**Reversible**: Yes
+The starter game's `js/script.js` has an empty `monogatari.action('particles').particles({ })` block for your systems. Each name holds the options of one system:
 
-**Requires User Interaction**: No
+```js
+monogatari.action('Particles').particles({
+  'snow': {
+    particles: {
+      number: { value: 120 },
+      color: { value: '#ffffff' },
+      shape: { type: 'circle' },
+      opacity: { value: { min: 0.4, max: 0.9 } },
+      size: { value: { min: 2, max: 6 } },
+      move: {
+        enable: true,
+        direction: 'bottom',
+        speed: 2,
+        outModes: { default: 'out' },
+      },
+    },
+  },
 
-## Parameters
-
-| Name | Type | Description |
-| :--- | :--- | :--- |
-| particles\_id | `string` | The name of the particles system you want to show. These must be declared beforehand using this action configuration functions. |
-
-## Configuration
-
-To use a particle system, you must first declare it with all of it's characteristics. To do so, the particles action has a configuration function where you can define your id for each particle system and their configuration on a JSON Object.
-
-```javascript
-Monogatari.action ('Particles').particles ({
-    '<particles_id>': ParticlesJSONObject
+  'rain': {
+    particles: {
+      number: { value: 200 },
+      color: { value: '#a8c8ff' },
+      shape: { type: 'line' },
+      stroke: { width: 1, color: { value: '#a8c8ff' } },
+      size: { value: { min: 8, max: 16 } },
+      rotate: { value: 90 },
+      move: {
+        enable: true,
+        direction: 'bottom',
+        speed: 20,
+        straight: true,
+        outModes: { default: 'out' },
+      },
+    },
+  },
 });
 ```
 
-This action uses the [Particles.js library](https://github.com/VincentGarreau/particles.js/), reading their documentation you can find more information about it and also more information on how to create a custom particle system.
+`snow` is a hundred and twenty white dots of different sizes drifting down; `rain` is two hundred thin blue lines falling fast and straight. `outModes: { default: 'out' }` makes a particle that leaves the screen come back from the other side, so the snow never runs out.
 
-### Samples
+The options are the ones the [tsParticles documentation](https://particles.js.org/docs/) describes, for version 3. Its [samples](https://particles.js.org/samples/) are a good place to start: copy a sample's options into a name of your own. The slim edition has circles, squares, polygons, stars, lines, images and emoji as shapes, the usual movements and the mouse interactions; a sample that needs a tsParticles plugin outside the slim edition doesn't work.
 
-Here are some examples that may be useful and also provide a good start point:
+Options written for the older particles.js library, with keys such as `line_linked`, `out_mode` or `value_area` (older Monogatari docs used them), still draw particles, but some keys are ignored: with `size: { value: 10, random: true }`, every particle has the same size. Write new systems with the tsParticles 3 names, as above.
 
+## Make it snow on the rooftop
 
+```js
+monogatari.assets('scenes', {
+  'rooftop': 'rooftop.svg',
+});
 
-**Snow**
+monogatari.characters({
+  'y': {
+    name: 'Yui',
+    color: '#5bcaff',
+  },
+});
 
-```javascript
-Monogatari.action('Particles').particles({
-    'snow': {
-        'particles': {
-            'number': {
-                'value': 400,
-                'density': {
-                    'enable': true,
-                    'value_area': 800
-                }
-            },
-            'color': {
-                'value': '#fff'
-            },
-            'shape': {
-                'type': 'circle',
-                'stroke': {
-                    'width': 0,
-                    'color': '#000000'
-                },
-                'polygon': {
-                    'nb_sides': 5
-                },
-                'image': {
-                    'src': 'img\/github.svg',
-                    'width': 100,
-                    'height': 100
-                }
-            },
-            'opacity': {
-                'value': 0.5,
-                'random': true,
-                'anim': {
-                    'enable': false,
-                    'speed': 1,
-                    'opacity_min': 0.1,
-                    'sync': false
-                }
-            },
-            'size': {
-                'value': 10,
-                'random': true,
-                'anim': {
-                    'enable': false,
-                    'speed': 40,
-                    'size_min': 0.1,
-                    'sync': false
-                }
-            },
-            'line_linked': {
-                'enable': false,
-                'distance': 500,
-                'color': '#ffffff',
-                'opacity': 0.4,
-                'width': 2
-            },
-            'move': {
-                'enable': true,
-                'speed': 6,
-                'direction': 'bottom',
-                'random': false,
-                'straight': false,
-                'out_mode': 'out',
-                'bounce': false,
-                'attract': {
-                    'enable': false,
-                    'rotateX': 600,
-                    'rotateY': 1200
-                }
-            }
-        },
-        'interactivity': {
-            'detect_on': 'canvas',
-            'events': {
-                'onhover': {
-                    'enable': true,
-                    'mode': 'bubble'
-                },
-                'onclick': {
-                    'enable': true,
-                    'mode': 'repulse'
-                },
-                'resize': true
-            },
-            'modes': {
-                'grab': {
-                    'distance': 400,
-                    'line_linked': {
-                        'opacity': 0.5
-                    }
-                },
-                'bubble': {
-                    'distance': 400,
-                    'size': 4,
-                    'duration': 0.3,
-                    'opacity': 1,
-                    'speed': 3
-                },
-                'repulse': {
-                    'distance': 200,
-                    'duration': 0.4
-                },
-                'push': {
-                    'particles_nb': 4
-                },
-                'remove': {
-                    'particles_nb': 2
-                }
-            }
-        },
-        'retina_detect': true
-    }
+monogatari.script({
+  'Start': [
+    'show scene rooftop',
+    'y Look up.',
+    'show particles snow',
+    'y It\'s snowing.',
+    'hide particles',
+    'y It stopped already.',
+    'end',
+  ],
 });
 ```
 
+Add the `snow` options above, and put `rooftop.svg` in `assets/scenes/`. After "Look up.", the next click starts the snow and shows Yui's next line together. The click after that stops it.
 
+## Where the particles are drawn
 
-**Night Sky**
+The particles are drawn on a `<canvas>` inside the game screen's `<div id="tsparticles" data-ui="particles">`. With tsParticles' default options, that canvas covers the whole browser window, over the scene, characters and text box, and lets clicks through to the game. A system with `background` options paints that background over the whole window too, hiding the scene.
 
-```javascript
-Monogatari.action('Particles').particles({
-    'stars': {
-        'particles': {
-            'number': {
-                'value': 355,
-                'density': {
-                    'enable': true,
-                    'value_area': 789.1476416322727
-                }
-            },
-            'color': {
-                'value': '#ffffff'
-            },
-            'shape': {
-                'type': 'circle',
-                'stroke': {
-                    'width': 0,
-                    'color': '#000000'
-                },
-                'polygon': {
-                    'nb_sides': 5
-                },
-                'image': {
-                    'src': '',
-                    'width': 100,
-                    'height': 100
-                }
-            },
-            'opacity': {
-                'value': 0.48927153781200905,
-                'random': false,
-                'anim': {
-                    'enable': true,
-                    'speed': 0.2,
-                    'opacity_min': 0,
-                    'sync': false
-                }
-            },
-            'size': {
-                'value': 2,
-                'random': true,
-                'anim': {
-                    'enable': true,
-                    'speed': 2,
-                    'size_min': 0,
-                    'sync': false
-                }
-            },
-            'line_linked': {
-                'enable': false,
-                'distance': 150,
-                'color': '#ffffff',
-                'opacity': 0.4,
-                'width': 1
-            },
-            'move': {
-                'enable': true,
-                'speed': 0.2,
-                'direction': 'none',
-                'random': true,
-                'straight': false,
-                'out_mode': 'out',
-                'bounce': false,
-                'attract': {
-                    'enable': false,
-                    'rotateX': 600,
-                    'rotateY': 1200
-                }
-            }
-        },
-        'interactivity': {
-            'detect_on': 'canvas',
-            'events': {
-                'onhover': {
-                    'enable': true,
-                    'mode': 'bubble'
-                },
-                'onclick': {
-                    'enable': true,
-                    'mode': 'push'
-                },
-                'resize': true
-            },
-            'modes': {
-                'grab': {
-                    'distance': 400,
-                    'line_linked': {
-                        'opacity': 1
-                    }
-                },
-                'bubble': {
-                    'distance': 83.91608391608392,
-                    'size': 1,
-                    'duration': 3,
-                    'opacity': 1,
-                    'speed': 3
-                },
-                'repulse': {
-                    'distance': 200,
-                    'duration': 0.4
-                },
-                'push': {
-                    'particles_nb': 4
-                },
-                'remove': {
-                    'particles_nb': 2
-                }
-            }
-        },
-        'retina_detect': true
-    }
-});
-```
+## How it advances
 
+The particles start, and the game moves on to the next statement at once.
 
+A name that isn't registered fails: the browser's console says *The Particles &lt;name&gt; could not be shown because it doesn't exist in the particles object*, no error dialog opens, and the game stops as described in [When a statement fails](README.md#when-a-statement-fails).
 
-**Fireflies**
+## Going back
 
-```javascript
-Monogatari.action('Particles').particles({
-    'fireflies': {
-        'particles': {
-            'number': {
-                'value': 202,
-                'density': {
-                    'enable': true,
-                    'value_area': 800
-                }
-            },
-            'color': {
-                'value': '#0bd318'
-            },
-            'shape': {
-                'type': 'circle',
-                'stroke': {
-                    'width': 0,
-                    'color': '#000000'
-                },
-                'polygon': {
-                    'nb_sides': 5
-                },
-                'image': {
-                    'src': 'img/github.svg',
-                    'width': 100,
-                    'height': 100
-                }
-            },
-            'opacity': {
-                'value': 0.9299789953020032,
-                'random': true,
-                'anim': {
-                    'enable': true,
-                    'speed': 1,
-                    'opacity_min': 0,
-                    'sync': false
-                }
-            },
-            'size': {
-                'value': 3,
-                'random': true,
-                'anim': {
-                    'enable': false,
-                    'speed': 4,
-                    'size_min': 0.3,
-                    'sync': false
-                }
-            },
-            'line_linked': {
-                'enable': false,
-                'distance': 150,
-                'color': '#ffffff',
-                'opacity': 0.4,
-                'width': 1
-            },
-            'move': {
-                'enable': true,
-                'speed': 3.017060304327615,
-                'direction': 'none',
-                'random': true,
-                'straight': false,
-                'out_mode': 'out',
-                'bounce': false,
-                'attract': {
-                    'enable': false,
-                    'rotateX': 1042.21783956259,
-                    'rotateY': 600
-                }
-            }
-        },
-        'interactivity': {
-            'detect_on': 'canvas',
-            'events': {
-                'onhover': {
-                    'enable': true,
-                    'mode': 'bubble'
-                },
-                'onclick': {
-                    'enable': true,
-                    'mode': 'repulse'
-                },
-                'resize': true
-            },
-            'modes': {
-                'grab': {
-                    'distance': 400,
-                    'line_linked': {
-                        'opacity': 1
-                    }
-                },
-                'bubble': {
-                    'distance': 250,
-                    'size': 0,
-                    'duration': 2,
-                    'opacity': 0,
-                    'speed': 3
-                },
-                'repulse': {
-                    'distance': 400,
-                    'duration': 0.4
-                },
-                'push': {
-                    'particles_nb': 4
-                },
-                'remove': {
-                    'particles_nb': 2
-                }
-            }
-        },
-        'retina_detect': true
-    }
-});
-```
+`show particles` isn't a statement the player stops at. Going back past it stops the particles.
 
+> [!NOTE]
+> Going back past a `show particles` stops every particle system, including one that was showing before it. With `'show particles snow'` and later `'show particles rain'`, going back past the rain leaves no particles at all, not the snow.
 
+A save remembers the particle system on screen, and loading it starts the system again.
 
-**Fire Sparks**
+## What the debug module reports
 
-```javascript
-Monogatari.action('Particles').particles({
-    'fireSparks': {
-        'particles': {
-            'number': {
-                'value': 400,
-                'density': {
-                    'enable': true,
-                    'value_area': 3000
-                }
-            },
-            'color': {
-                'value': '#fc0000'
-            },
-            'shape': {
-                'type': 'circle',
-                'stroke': {
-                    'width': 0,
-                    'color': '#000000'
-                },
-                'polygon': {
-                    'nb_sides': 3
-                },
-                'image': {
-                    'src': 'img/github.svg',
-                    'width': 100,
-                    'height': 100
-                }
-            },
-            'opacity': {
-                'value': 0.5,
-                'random': true,
-                'anim': {
-                    'enable': false,
-                    'speed': 1,
-                    'opacity_min': 0.1,
-                    'sync': false
-                }
-            },
-            'size': {
-                'value': 2,
-                'random': true,
-                'anim': {
-                    'enable': true,
-                    'speed': 5,
-                    'size_min': 0,
-                    'sync': false
-                }
-            },
-            'line_linked': {
-                'enable': false,
-                'distance': 500,
-                'color': '#ffffff',
-                'opacity': 0.4,
-                'width': 2
-            },
-            'move': {
-                'enable': true,
-                'speed': 7.8914764163227265,
-                'direction': 'top',
-                'random': true,
-                'straight': false,
-                'out_mode': 'out',
-                'bounce': false,
-                'attract': {
-                    'enable': false,
-                    'rotateX': 600,
-                    'rotateY': 1200
-                }
-            }
-        },
-        'interactivity': {
-            'detect_on': 'canvas',
-            'events': {
-                'onhover': {
-                    'enable': false,
-                    'mode': 'bubble'
-                },
-                'onclick': {
-                    'enable': false,
-                    'mode': 'repulse'
-                },
-                'resize': true
-            },
-            'modes': {
-                'grab': {
-                    'distance': 400,
-                    'line_linked': {
-                        'opacity': 0.5
-                    }
-                },
-                'bubble': {
-                    'distance': 400,
-                    'size': 4,
-                    'duration': 0.3,
-                    'opacity': 1,
-                    'speed': 3
-                },
-                'repulse': {
-                    'distance': 200,
-                    'duration': 0.4
-                },
-                'push': {
-                    'particles_nb': 4
-                },
-                'remove': {
-                    'particles_nb': 2
-                }
-            }
-        },
-        'retina_detect': true
-    }
-});
-```
+No error dialog: a name that isn't registered is only reported in the browser's console (see [How it advances](#how-it-advances)).
 
+## Related pages
 
-
-You can also play with the [Particles.js interactive tool](https://vincentgarreau.com/particles.js/) to create your own particle systems.
-
-## Examples
-
-For this examples, we'll assume you've used one of the sample configurations provided. Showing a particle system is as simple as:
-
-```javascript
-Monogatari.script ({
-    'Start': [
-        'show particles snow',
-        'end'
-    ] 
-});
-```
+- [Hide Particles](hide-particles.md): stop the particles.
+- [Show Scene](show-scene.md): the background the particles fall over.
+- [Canvas](canvas.md): drawings and animations made with your own code.

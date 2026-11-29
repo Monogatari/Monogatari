@@ -1,66 +1,119 @@
 ---
 title: Responsiveness
-order: 90
+order: 10
+description: How Monogatari 2's interface changes from phones to wide screens, the exact widths and heights where it changes, the Orientation and ForceAspectRatio settings, and how to write your own rules for each screen size in style/main.css.
+style: styles/docs.css
 ---
 
 # Responsiveness
 
-Part of what makes Monogatari unique is how it is responsive out of the box, meaning people in all kind of devices with different form factors will be able to play your game.
+People play on phones, tablets, laptops and wide monitors, held upright or sideways. Monogatari's interface rearranges itself for each instead of shrinking one fixed layout: on a narrow screen the quick menu is a row of icons at the top, on a wider one it's a bar of labelled buttons at the bottom, and the text and buttons grow on large screens.
 
-It is important to note that responsiveness is not the same as simply scaling your game up or down to fit the screen it's being displayed on. Responsiveness actually let's you create different stylings and layouts for different sizes so you can take advantage when there's more space or adapt your elements when it's less.
+<div class="docs-compare">
 
-Adapting to the device is done using CSS media queries.
+![The classroom on a narrow, tall screen: a row of small grey icons at the top, two characters, and the text box at the bottom|360 × 640 pixels](../assets/style-and-design/responsive-phone-upright.webp)
 
-## Default Screen-Width Breakpoints
+![The same moment on a wide, short screen: smaller text and the quick menu bar with labels at the bottom|844 × 390 pixels, a phone held sideways](../assets/style-and-design/responsive-phone-sideways.webp)
 
-These are the width breakpoints Monogatari defines out of the box. Each one is a `min-width` media query (except the first, which is the default style), so the rules inside apply from that width upward.
+</div>
 
-```css
-/** Default Style. Don't change. (320px) **/
-@media screen and (max-width: 20em) {}
+![The same moment on a 1280 × 720 screen, with larger text|1280 × 720 pixels](../assets/style-and-design/responsive-desktop.webp)
 
-/** Extra Small Devices, Phones (480px) **/
-@media screen and (min-width: 30em) {}
+[TOC]
 
-/** Medium Screens, Tablets (601px) **/
-@media screen and (min-width: 37.56255em) {}
+## How the interface adapts
 
-/** Medium Devices, Desktops (768px) **/
-@media screen and (min-width: 48em) {}
+The engine's stylesheet is written for narrow screens first. Rules inside `@media` blocks then change it as the screen gets wider, and a few only when the screen is also tall enough. These are all the places it changes:
 
-/** Medium Devices, Desktops (992px) **/
-@media screen and (min-width: 62em) {}
-
-/** HD Screen, Large Devices, Wide Screens (1200px) **/
-@media screen and (min-width: 75em) {}
-
-/** Full HD Screen, Large Devices, Wide Screens (1920px) **/
-@media screen and (min-width: 120em) {}
-
-/** Retina Screen, Large Devices, Wide Screens (2560px) **/
-@media screen and (min-width: 160em) {}
-
-/** 4k Screens, Large Devices, Wide Screens (3840px) **/
-@media screen and (min-width: 240em) {}
-
-/** 5k Screens, Large Devices, Wide Screens (5120px) **/
-@media screen and (min-width: 320em) {}
-```
-
-| Breakpoint | Approx. width | Targets |
+| From | Media query | What changes |
 | :--- | :--- | :--- |
-| `max-width: 20em` | up to 320px | Default styling, applied before any breakpoint kicks in. |
-| `min-width: 30em` | 480px+ | Extra small devices / phones. |
-| `min-width: 37.56255em` | 601px+ | Medium screens / tablets. |
-| `min-width: 48em` | 768px+ | Medium devices / small desktops. |
-| `min-width: 62em` | 992px+ | Larger tablets / desktops. |
-| `min-width: 75em` | 1200px+ | HD screens / wide screens. |
-| `min-width: 120em` | 1920px+ | Full HD screens. |
-| `min-width: 160em` | 2560px+ | Retina / QHD wide screens. |
-| `min-width: 240em` | 3840px+ | 4K screens. |
-| `min-width: 320em` | 5120px+ | 5K screens (the largest breakpoint). |
+| any size | none (the base rules) | The quick menu is a row of icons at the top of the screen, with no background and no labels. The text box takes the bottom quarter of the screen. Choices are 90% of the screen wide. Text is `1rem` (16 pixels). |
+| 350 pixels tall | `min-height: 21.87em` | The language selection screen's icons get bigger. |
+| 601 pixels wide | `min-width: 37.5625em` | The quick menu becomes a bar at the bottom with the `--main-color` background and a label next to each icon, and the text box moves up to sit on top of it. Gallery thumbnails get taller, the loading bar wider, and the name prompt's text and buttons bigger. |
+| 768 pixels wide | `min-width: 48em` | Choices are 70% wide. The dialog column of the text box takes at least 80% of its width. The help screen puts its sections side by side. |
+| 768 × 432 pixels | `min-width: 48em` and `min-height: 27em` | Text is `1.2rem`. Buttons are `10rem` by `3.5rem`. |
+| 992 pixels wide | `min-width: 62em` (and `min-width: 992px`) | Choices are 50% wide. The settings screen puts its groups side by side. |
+| 992 × 558 pixels | `min-width: 62em` and `min-height: 34.875em` | Text is `1.35rem`; screen titles are `3.5rem`. |
+| 1200 pixels wide | `min-width: 75em` | Choices are 40% wide. |
+| 1200 × 675 pixels | `min-width: 75em` and `min-height: 42.187em` | Text is `1.5rem` (24 pixels). |
+| 1920 pixels wide | `min-width: 120em` | Choices are 30% wide. |
+
+The breakpoints are written in `em`. In a media query, `1em` is the browser's starting font size, 16 pixels unless the player changed it in the browser's settings, so `48em` is 768 pixels.
+
+Some things stay the same at every size: the text box always takes a quarter of the screen's height (all of it in NVL mode), and character sprites are at most 80% of the screen's height, standing on its bottom edge.
 
 > [!NOTE]
-> Monogatari also pairs some of these widths with a `min-height` query (for
-> example `min-width: 48em` and `min-height: 27em`) to bump up font and button
-> sizes only when there's enough vertical space as well.
+> The engine's stylesheet also has rules for the width of messages, alerts and the name prompt at 601, 768, 992, 1200 and 1920 pixels, but a more specific rule overrides them: those boxes are 90% of the screen wide at every size. Its empty blocks for 320, 480, 2560, 3840 and 5120 pixels, which older versions of this page listed, contain no rules.
+
+## Phones held sideways
+
+A phone held sideways is wide but short: 844 × 390 pixels in the screenshot above. It gets the wide layout (the quick menu bar at the bottom, the wider choices), but not the larger text and buttons, which wait for a screen that is also at least 432 pixels tall.
+
+## Phones held upright: the Orientation setting
+
+The starter game's `js/options.js` sets:
+
+```js
+'Orientation': 'landscape',
+```
+
+On a phone or tablet held upright, the game then shows a message over the menu asking the player to rotate the device. The engine goes by what the browser says the device is (an Android device, an iPhone or an iPad, among others), so a narrow window on a computer doesn't show it.
+
+![A phone screen, upright, with a white box reading "Please rotate your device to play" over the main menu|The orientation message on a phone held upright](../assets/style-and-design/orientation-warning.webp)
+
+Set it to `'any'` (the engine's own default) to let players hold the device either way, or to `'portrait'` for a game made for upright phones. [Configuration](../configuration-options/README.md) describes the setting.
+
+## Keep the scene in proportion
+
+By default the scene fills whatever shape the screen has, and the scene picture is cut to fit. Two settings in `js/options.js` keep a fixed shape instead:
+
+```js
+'AspectRatio': '16:9',
+'ForceAspectRatio': 'Visuals',
+```
+
+| `ForceAspectRatio` | What keeps the `AspectRatio` shape |
+| :--- | :--- |
+| `'None'` (the default) | Nothing: the game fills the screen. |
+| `'Visuals'` | The scene area: the background, the sprites and the images, centered with black bars above and below, or at the sides. The text box and the quick menu still span the whole screen. |
+| `'Global'` | The whole game, menus included, centered on the page with the page's background color around it. |
+
+The engine resizes the area each time the window changes size. It also adds the `forceAspectRatio` class to the area, for your own rules.
+
+![The classroom scene in a 16:9 band in the middle of a 4:3 window, with black bars above and below; the text box and quick menu span the full width|ForceAspectRatio set to 'Visuals' in a 1024 × 768 window](../assets/style-and-design/aspect-ratio-visuals.webp)
+
+## Write your own responsive CSS
+
+Write the rules for narrow screens first, outside any `@media` block, then add a block for each width where something should change. This makes the text box taller on narrow screens, where lines wrap more, and puts it back to the engine's size from 601 pixels:
+
+```css
+/* Phones: a taller text box, since lines wrap more */
+[data-component="text-box"] {
+	min-height: 35%;
+	max-height: 35%;
+}
+
+/* From 601px: back to the engine's size */
+@media screen and (min-width: 37.56255em) {
+	[data-component="text-box"] {
+		min-height: 25%;
+		max-height: 25%;
+	}
+}
+```
+
+The starter `style/main.css` already has empty `@media` blocks at its end, from `min-width: 37.56255em` (601 pixels) up to `min-width: 500em` (8000 pixels). Fill in the ones you need. Using the engine's widths from the table keeps your changes in step with its layout.
+
+> [!WARNING]
+> A rule outside any `@media` block applies at every size, and so does its value at sizes where the engine changes the same property. For example, a `body { font-size: 18px; }` rule keeps the text at 18 pixels on every screen, because your file comes after the engine's. Use `em` sizes, or put the rule inside the right `@media` block, to keep the growth (see [Fonts](fonts.md#text-size)).
+
+## Check other screen sizes
+
+- **On a computer**, make the browser window narrower and wider: the layout changes as you cross each width in the table. The developer tools of Chromium-based browsers and of Firefox also have a mode that shows the page at a phone's size.
+- **On a phone or tablet**, turn the device: you see the layout held upright and held sideways (with the starter game's `Orientation` setting, upright shows the rotate message).
+
+## Related pages
+
+- [Fonts](fonts.md#text-size): text sizes in detail.
+- [Image Menus](image-menus.md): pictures that stay right on every screen.
+- [Your Game's Stylesheet](stylesheet.md): where these rules go.

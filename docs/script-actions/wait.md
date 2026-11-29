@@ -1,146 +1,117 @@
 ---
 title: Wait
-order: 58
-description: Wait an amount of time before continuing
+order: 39
+description: Pause the script for a number of milliseconds, or until the player clicks.
 ---
-
 
 # Wait
 
-## Description
+`wait` pauses the script. With a time, the game holds for that long and then goes on by itself; the player's clicks don't shorten it. Without a time, the game stops until the player clicks, as it does after a line of dialog, but without showing a new line.
 
-```text
-'wait [time]'
+## Syntax
+
+```js
+'wait [<milliseconds>]'
 ```
 
-The `wait` action pauses script execution for a specified amount of time or until the player interacts. Once the time has passed (or the player clicks), the game automatically continues to the next statement.
+| Part | Type | Default | What it does |
+| --- | --- | --- | --- |
+| `<milliseconds>` | whole number | none: wait for a click | How long to wait, in milliseconds (1000 is one second). Only whole milliseconds count: `wait 1.5` waits 1 ms. A word that isn't a number also waits for a click, without an error dialog. |
 
-**Action ID**: `Wait`
+## Pause for a moment
 
-**Reversible**: Yes
+```js
+monogatari.characters({
+  'y': {
+    name: 'Yui',
+    color: '#5bcaff',
+  },
+});
 
-**Requires User Interaction**: Optional (required if no time specified)
-
-## Parameters
-
-| Name | Type | Optional | Description |
-| :--- | :--- | :--- | :--- |
-| `time` | `number` | Yes | The time in **milliseconds** to wait before continuing. |
-
-## Behavior
-
-### With Time Parameter
-
-When a time value is provided, the game:
-1. Blocks all user interaction
-2. Waits for the specified duration
-3. Automatically advances to the next statement
-
-```javascript
 monogatari.script({
-    'Start': [
-        'Hello there! I want you to wait 5 seconds now',
-        'wait 5000',
-        'Wow, that was a long time!',
-        'end'
-    ]
+  'Start': [
+    'y The truth is...',
+    'wait 2000',
+    'y I\'ve always liked this school.',
+    'end',
+  ],
 });
 ```
 
-In this example, after the first dialog is shown and the player clicks to continue, the game waits for 5 seconds (5000 milliseconds) before showing the next dialog.
+When the player clicks past "The truth is...", the line stays on screen for two more seconds, then Yui's next line appears by itself. Clicking during those two seconds does nothing.
 
-### Without Time Parameter
+Waits also time a run of statements that don't stop for the player, such as scene changes and sounds:
 
-When no time is provided, the game pauses and waits for user interaction:
+```js
+monogatari.assets('scenes', {
+  'classroom': 'classroom.svg',
+  'rooftop': 'rooftop.svg',
+});
 
-```javascript
+monogatari.assets('sounds', {
+  'bell': 'bell.mp3',
+});
+
 monogatari.script({
-    'Start': [
-        'Hello there!',
-        'wait',
-        'You clicked to continue!',
-        'end'
-    ]
+  'Start': [
+    'show scene classroom with fadeIn',
+    'wait 1500',
+    'play sound bell',
+    'wait 3000',
+    'show scene rooftop with fadeIn',
+    'y Finally, lunch.',
+    'end',
+  ],
 });
 ```
 
-This is useful for creating pause points where you want the player to manually advance.
+Put the scenes in `assets/scenes/` and `bell.mp3` in `assets/sounds/`. The classroom fades in, the bell rings a moment later, and three seconds after that the rooftop shows with Yui's line. The bell only rings in a served game: see [Play Sound](play-sound.md).
 
-## Time Conversion
+## Wait for a click
 
-The `wait` action accepts time in **milliseconds**. Common conversions:
+`wait` on its own stops the game until the player clicks, where the next statement wouldn't wait. Use it to let the player look at a new scene before the text comes back:
 
-| Duration | Milliseconds |
-| :--- | :--- |
-| 1 second | `1000` |
-| 5 seconds | `5000` |
-| 10 seconds | `10000` |
-| 1 minute | `60000` |
-| 0.5 seconds | `500` |
+```js
+monogatari.assets('scenes', {
+  'rooftop': 'rooftop.svg',
+});
 
-## Error Handling
-
-If an invalid (non-numeric) time value is provided, the engine will display an error:
-
-```javascript
-// This will show an error
-'wait abc'
-```
-
-The error message will indicate the invalid time value and the location in your script.
-
-## Examples
-
-### Dramatic Pause
-
-```javascript
 monogatari.script({
-    'Start': [
-        'y The truth is...',
-        'wait 2000',
-        'y I\'ve always loved you.',
-        'end'
-    ]
+  'Start': [
+    'y Come, I want to show you something.',
+    'hide textbox',
+    'show scene rooftop with fadeIn',
+    'wait',
+    'show textbox',
+    'y Beautiful, isn\'t it?',
+    'end',
+  ],
 });
 ```
 
-### Scene Transition Delay
+With auto-play on, a click-wait lasts as long as the player's auto-play speed, like a line of dialog. Skip mode passes it.
 
-```javascript
-monogatari.script({
-    'Start': [
-        'show scene black with fadeIn',
-        'wait 1000',
-        'show scene bedroom with fadeIn',
-        'y Where am I?',
-        'end'
-    ]
-});
-```
+## How it advances
 
-### Timed Event Sequence
+| Statement | The game moves on |
+| --- | --- |
+| `wait <milliseconds>` | By itself, when the time is up. Until then, clicks, the advance keys, auto-play and skip mode don't move it on. |
+| `wait` | When the player clicks (or presses an advance key, or auto-play or skip mode moves on). |
 
-```javascript
-monogatari.script({
-    'Start': [
-        'play sound thunder',
-        'wait 500',
-        'show scene lightning with flash',
-        'wait 200',
-        'show scene dark_room',
-        'y What was that?!',
-        'end'
-    ]
-});
-```
+During a timed wait the game isn't frozen: the player can open the menus. If they open one, the wait still ends on time and the game goes on behind the menu.
 
-## Technical Details
+## Going back
 
-- During a timed wait, the `block` global is set to `true`, preventing user interaction
-- When the time elapses, `block` is set back to `false`
-- The action uses `setTimeout` internally for timing
+`wait` isn't a statement the player stops at: going back passes over it and lands on the line the player stopped at before it.
 
-## Related Actions
+During a timed wait that follows a line the player clicked past, **Back** does nothing: the player can go back once the wait is over.
 
-- [End](end.md) - End the game
-- [Jump](jump.md) - Jump to another label
+## What the debug module reports
+
+Nothing. A time that isn't a number makes `wait` wait for a click, without an error dialog.
+
+## Related pages
+
+- [Next](next.md): go on to the next statement at once.
+- [Show Text Box](show-textbox.md): bring the text box back after the player looked at the scene.
+- [Dialog](dialogs.md): lines the player clicks through.

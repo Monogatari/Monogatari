@@ -1,104 +1,87 @@
 ---
 title: Hide Video
-order: 30
-description: Stop and remove a video from the screen
+order: 16
+description: Stop a video shown with show video and remove it, at once or after an exit animation.
 ---
-
 
 # Hide Video
 
-## Description
+`hide video` stops a video that [`show video`](show-video.md) put on screen and removes it, at once or after an exit animation.
 
-```javascript
-'hide video <video_id> [with <animation>]'
+## Syntax
+
+```js
+'hide video <name> [with <classes>]'
 ```
 
-The `hide video` action stops and removes a video currently playing on the screen.
+| Part | Type | Default | What it does |
+| --- | --- | --- | --- |
+| `<name>` | text | (required) | The video's name, as in its `show video` statement. |
+| `with <classes>` | text | none | Exit animation and other CSS classes, for example `fadeOut`. Without one, the video stops and is removed at once. |
 
-**Action ID**: `Hide::Video`
+The word right after the name is skipped, whatever it is, and the words after it are the classes. Write `with` there: `'hide video rain fadeOut'` skips `fadeOut` and removes the video at once.
 
-**Reversible**: Yes
+## Turn off a video with a fade
 
-**Requires User Interaction**: No
-
-## Parameters
-
-| Name | Type | Description |
-| :--- | :--- | :--- |
-| video_id | `string` | The ID of the video to hide (same ID used in `show video`) |
-| animation | `string` | Optional. Exit animation from [Animate.css](https://daneden.github.io/animate.css/) |
-
-## Examples
-
-### Basic Hide
-
-Stop and remove a video immediately:
-
-```javascript
-'hide video rain'
-```
-
-### Hide with Animation
-
-Remove a video with a fade out effect:
-
-```javascript
-'hide video news_broadcast with fadeOut'
-```
-
-### Complete Example
-
-```javascript
+```js
 monogatari.assets('videos', {
-    'rain': 'rain_loop.webm',
-    'tv_static': 'static.mp4'
+  'rain': 'rain.mp4',
+});
+
+monogatari.characters({
+  'y': { name: 'Yui', color: '#5bcaff' },
 });
 
 monogatari.script({
-    'Start': [
-        // Show a looping background video
-        'show video rain background with loop',
-        'e The rain has been falling all day.',
-        
-        // Show another video
-        'show video tv_static displayable',
-        'e The TV signal is acting up again.',
-        
-        // Hide the TV video with animation
-        'hide video tv_static with fadeOut',
-        'e Finally, some peace and quiet.',
-        
-        // Hide the rain
-        'hide video rain',
-        'show scene sunny_day with fadeIn',
-        'e Oh, the sun is coming out!',
-        'end'
-    ]
+  'Start': [
+    'show video rain background loop',
+    'y Listen to that rain.',
+    'hide video rain with fadeOut',
+    'y It finally stopped.',
+    'end',
+  ],
 });
 ```
 
-## Behavior
+Put `rain.mp4` in `assets/videos/`. The video plays in a loop behind Yui's first line, and fades out at the second.
 
-When hiding a video:
+## What happens to the video
 
-1. The video playback is stopped
-2. Video resources are cleaned up to prevent memory leaks
-3. If an animation is specified, it plays before removal
-4. The element is removed from the DOM
+- **No classes:** every video with that name is paused, emptied and removed at once.
+- **With classes:** the videos with that name get the classes and a `data-visibility="invisible"` attribute. Each one is paused and removed when its CSS animation ends. A class that doesn't animate anything leaves it on screen, still playing.
 
-### Animation Behavior
+The video leaves the game state at once, even while its animation still plays.
 
-When using an animation:
-- The video's `data-visibility` attribute is set to `invisible`
-- The animation plays
-- Once the animation ends, the video element is removed
+## Videos that hold the game
 
-## Error Handling
+A video shown in the `modal`, `immersive` or `fullscreen` mode holds the game: the player can't click on while it plays. Those modes are meant to play to the end, with the `close` option letting the game go on when the video ends (see [Show Video](show-video.md)). `hide video` is for videos shown in the `background` and `displayable` modes, which let the game go on.
 
-If the video ID doesn't match any currently playing video, the action completes silently without error.
+> [!WARNING]
+> Don't use `hide video` on a video shown in the `modal`, `immersive` or `fullscreen` mode. It removes the video, but the game stays held: clicks do nothing until the page is reloaded.
 
-## Related Actions
+## Hide a video that isn't shown
 
-- [Show Video](show-video.md) - Display a video
-- [Hide Image](hide-image.md) - Remove an image
-- [Hide Character](hide-character.md) - Remove a character sprite
+If no video with that name is on screen, `hide video` does nothing, without an error.
+
+## How it advances
+
+The game moves on to the next statement at once, without waiting for a click or for the exit animation.
+
+## Going back
+
+`hide video` isn't a statement the player stops at. Going back over it shows the video again, as its last `show video` statement showed it, from the start.
+
+> [!NOTE]
+> In 2.8.1 that happens even when the video wasn't showing when `hide video` ran, so going back over a `hide video` for a video that was already gone can leave a copy of it on screen.
+
+Loading a save made after the `hide video` doesn't show it.
+
+## What the debug module reports
+
+`hide video` has no error dialogs of its own.
+
+## Related pages
+
+- [Show Video](show-video.md): play a video, and its modes.
+- [Hide Image](hide-image.md): the same for images.
+- [Style and Design](../style-and-design/README.md): the animations you can use.

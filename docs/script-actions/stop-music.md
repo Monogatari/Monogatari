@@ -1,144 +1,88 @@
 ---
 title: Stop Music
-order: 53
-description: Stop playing music
+order: 34
+description: Stop one music track or all of them, at once or with a fade-out.
 ---
-
 
 # Stop Music
 
-## Description
+`stop music` stops music that [`play music`](play-music.md) started: one track by its name, or every track. With `fade`, the music fades out before it stops. A stopped track is forgotten: playing it again starts it from the beginning. To stop music and resume it later from the same moment, use [`pause`](pause.md).
 
-```javascript
-'stop music [music_id] [with fade <time>]'
+> [!IMPORTANT]
+> Music only plays in a game that is **served** (from a web host or a local server). Opened from its file, no music plays, so there is nothing to stop. See [What works opened from a file](../start-here/open-your-game.md#what-works-opened-from-a-file).
+
+## Syntax
+
+```js
+'stop music [<name>] [with fade <seconds>]'
 ```
 
-The stop music action will let you stop either all music currently playing or only one in specific. To learn more about music, read the [Play Music documentation](play-music.md).
+| Part | Type | Default | What it does |
+| --- | --- | --- | --- |
+| `<name>` | text | every track | The name of the track to stop, as written in its `play music` statement. Without it, every music track stops, paused ones too. |
+| `with` | word | | Reads well before `fade`, and is ignored. Without a name, write `with` before `fade` (`'stop music with fade 2'`): `'stop music fade 2'` would look for a track named `fade`. |
+| `fade <seconds>` | number | no fade | Fade out over this many seconds, then stop. Decimals work. `fade` must be followed by a number. |
 
-**Action ID**: `Stop`
+Stopping a track that isn't playing does nothing, and the game goes on.
 
-**Reversible**: Yes (restores the previously playing music from history)
+## Stop a track
 
-**Requires User Interaction**: No
-
-## Parameters
-
-| Name | Type | Description |
-| :--- | :--- | :--- |
-| music\_id | `string` | Optional. The name of the specific music you want to stop. If omitted, all music will be stopped. |
-| fade | `number` | Optional. Fade out time in seconds. |
-
-## Examples
-
-### Stop a Specific Music
-
-The following will stop a specific music track, identified by its name.
-
-
-
-**Script**
-
-```javascript
-monogatari.script({
-    'Start': [
-        'play music mainTheme with loop',
-        'play music mystery with loop',
-        'Two songs are currently playing',
-        'stop music mainTheme',
-        'Only the mystery song is playing now',
-        'end'
-    ]
-});
-```
-
-
-
-**Music Assets**
-
-```javascript
+```js
 monogatari.assets('music', {
-    'mainTheme': 'mainThemeSong.mp3',
-    'mystery': 'mysterious_song.ogg'
+  'afternoon': 'afternoon.mp3',
 });
-```
 
+monogatari.assets('scenes', {
+  'classroom': 'classroom.svg',
+});
 
+monogatari.characters({
+  'y': {
+    name: 'Yui',
+    color: '#5bcaff',
+  },
+});
 
-### Stop All Music
-
-The following will stop all music currently playing.
-
-
-
-**Script**
-
-```javascript
 monogatari.script({
-    'Start': [
-        'play music mainTheme with loop',
-        'play music mystery with loop',
-        'Two songs are currently playing',
-        'stop music',
-        'No music is playing anymore',
-        'end'
-    ]
+  'Start': [
+    'show scene classroom',
+    'play music afternoon with loop',
+    'y Did you hear about the test?',
+    'stop music afternoon with fade 3',
+    'y We have one tomorrow.',
+    'end',
+  ],
 });
 ```
 
+Put `afternoon.mp3` in `assets/music/` and `classroom.svg` in `assets/scenes/`. When the player clicks past the first line, the music fades out over three seconds, and then Yui's second line shows.
 
+## The game waits for the fade
 
-**Music Assets**
+With `fade`, the statement lasts as long as the fade: the next statement runs only when the music has faded out, and clicks do nothing meanwhile. In the example above, "We have one tomorrow." shows three seconds after the click.
 
-```javascript
-monogatari.assets('music', {
-    'mainTheme': 'mainThemeSong.mp3',
-    'mystery': 'mysterious_song.ogg'
-});
-```
+Without a name, the tracks fade out **one after the other**, not together: two tracks with `fade 2` take four seconds, the second playing at full volume while the first fades.
 
+> [!WARNING]
+> `stop music with fade <seconds>`, without a name, stops the music but leaves it in the game's record of what's playing: a save made afterwards starts the music again when it's loaded, and going back past the statement doesn't bring the music back. Name the tracks instead, one statement each: `'stop music afternoon with fade 2'`. `stop music` without a name and without a fade has no such problem.
 
+## How it advances
 
-### Fade Out Effect
+Without `fade`, the music stops and the game moves on to the next statement at once. With `fade`, it moves on when the fade ends (see above).
 
-The following will stop the music with a fade out effect. You can also use a fade out effect when stopping all music.
+A misspelled kind (`'stop musik'`), or `stop` on its own, fails, as described in [When a statement fails](README.md#when-a-statement-fails), without an error dialog.
 
+## Going back
 
+`stop music` isn't a statement the player stops at. Going back past it plays the music it stopped again, from the beginning, with the words of its `play music` statement (`loop`, `volume`, effects, `fade`).
 
-**Script**
+## What the debug module reports
 
-```javascript
-monogatari.script({
-    'Start': [
-        'play music mainTheme with loop',
-        'play music mystery with loop',
-        'Two songs are currently playing',
-        'stop music mystery with fade 5',
-        'The mystery music is fading out over 5 seconds',
-        'end'
-    ]
-});
-```
+`stop music` opens no error dialog: its failures are only reported in the browser's console.
 
+## Related pages
 
-
-**Music Assets**
-
-```javascript
-monogatari.assets('music', {
-    'mainTheme': 'mainThemeSong.mp3',
-    'mystery': 'mysterious_song.ogg'
-});
-```
-
-
-
-### Fade Out All Music
-
-```javascript
-'stop music with fade 3'  // Fade out all music over 3 seconds
-```
-
-## Related Actions
-
-- [Play Music](play-music.md) - Play background music
-- [Pause](pause.md) - Pause playing media (can be resumed later)
+- [Play Music](play-music.md): start music.
+- [Pause](pause.md): stop music and resume it later from the same moment.
+- [Stop Sound](stop-sound.md) and [Stop Voice](stop-voice.md): the same for sounds and voices.
+- [Music, sound and voice](../guides/music-sound-and-voice.md): the guide to audio in a game.

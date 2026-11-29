@@ -1,247 +1,108 @@
 ---
 title: Play Voice
-order: 40
-description: Play a voice audio file
+order: 26
+description: Play a recorded voice for a line of dialog; it stops when the player moves on.
 ---
-
 
 # Play Voice
 
-## Description
+`play voice` plays a recorded voice, for the line of dialog that follows it. Voices work like [sounds](play-sound.md), with their own folder and volume slider, and one difference: **a voice stops as soon as the player moves on**, so a line the player clicks past doesn't keep talking over the next one.
 
-```javascript
-'play voice <voice_id> [with [loop] [fade <time>] [volume <percentage>] [<effects>]]'
-'play voice'  // Resume all paused voices
+> [!IMPORTANT]
+> Voices only play in a game that is **served**: from a web host, or from a local server on your computer. Opened from its file, the statement fails without an error dialog, and the game can stop responding. See [Opened from a file](play-music.md#opened-from-a-file) and [What works opened from a file](../start-here/open-your-game.md#what-works-opened-from-a-file).
+
+## Syntax
+
+```js
+'play voice <name> [with] [loop] [fade <seconds>] [volume <percent>] [<effect> <values>…]'
+'play voice'
 ```
 
-The `play voice` action lets you play voice files so that you can make your characters speak. You can play as many voices as you want simultaneously.
+| Part | Type | Default | What it does |
+| --- | --- | --- | --- |
+| `<name>` | text | (required to start a voice) | The name of a voice you declared with `monogatari.assets('voices', { … })`. A name you didn't declare is used as a file name in `assets/voices/`, with its extension. |
+| `with` | word | | Reads well before the other words, and is ignored. Don't write it without a name: `'play voice with fade 2'` resumes paused audio, but badly (see [Pause](pause.md#resume-with-a-plain-play)). |
+| `loop` | word | off | Start the voice again each time it ends, until the player moves on. |
+| `fade <seconds>` | number | no fade | Fade in from silence over this many seconds. |
+| `volume <percent>` | whole number | `100` | The voice's volume, as a percentage of the player's voice volume. |
+| `<effect> <values>…` | words | none | Audio effects, the same as music's: see [Audio effects](play-music.md#audio-effects). A `filter bandpass 1500` makes a voice sound like a phone call. |
 
-**Important**: Voice audio is automatically stopped when the player advances to the next statement. This ensures voice lines don't overlap with subsequent dialogue.
+`'play voice'` with nothing after it resumes every paused voice: see [Pause](pause.md).
 
-To stop a voice manually, check out the [Stop Voice documentation](stop-voice.md).
+## Declare your voices
 
-**Action ID**: `Play`
+Put your voice files in `assets/voices/` and declare each one under a name in `js/script.js`. The starter game has an empty `monogatari.assets('voices', { })` block for it (`voices`, plural). With many lines, a naming scheme helps you find them: the character, then a number.
 
-**Reversible**: Yes
-
-**Requires User Interaction**: No
-
-## Parameters
-
-| Name | Type | Description |
-| :--- | :--- | :--- |
-| voice\_id | `string` | The name of the voice file you want to play. These assets must be declared beforehand. |
-| loop | `flag` | Optional. Makes the voice loop indefinitely. |
-| fade | `number` | Optional. Fade in time in seconds. |
-| volume | `number` | Optional. Volume percentage (0-100). |
-| effects | `various` | Optional. Audio effects to apply (see [Audio Effects](play-music.md#audio-effects)). |
-
-## Assets Declarations
-
-To play a voice, you must first add the file to your **`assets/voices/`** directory and then declare it. To do so, Monogatari has a function that will let you declare all kinds of assets for your game.
-
-```javascript
+```js
 monogatari.assets('voices', {
-    '<voice_id>': 'voiceFileName'
+  'yui_001': 'yui-001.mp3',
+  'yui_002': 'yui-002.mp3',
 });
 ```
 
-### Supported Formats
+## Voice a line
 
-Each browser has its own format compatibility. **MP3** however is the format supported by every browser.
+Put the `play voice` right before the line it voices:
 
-If you wish to use other formats, you can check a [compatibility table](https://developer.mozilla.org/en-US/docs/Web/HTML/Supported_media_formats#Browser_compatibility) to discover what browsers will be able to play it.
+```js
+monogatari.assets('voices', {
+  'yui_001': 'yui-001.mp3',
+  'yui_002': 'yui-002.mp3',
+});
 
-## Examples
+monogatari.characters({
+  'y': {
+    name: 'Yui',
+    color: '#5bcaff',
+  },
+});
 
-### Play Voice
-
-The following will play the voice file, and once it ends, it will simply stop.
-
-
-
-**Script**
-
-```javascript
 monogatari.script({
-    'Start': [
-        'play voice dialog_001',
-        'This is the dialog that the voice file is narrating',
-        'end'
-    ]
+  'Start': [
+    'play voice yui_001',
+    'y Hi! I\'m Yui.',
+    'play voice yui_002',
+    'y Welcome to our school.',
+    'y This line has no voice.',
+    'end',
+  ],
 });
 ```
 
+Put the two recordings in `assets/voices/`. Each line shows while its voice plays. If the player clicks before a voice ends, it stops, and the next line (and its voice) starts.
 
+## When a voice stops
 
-**Voice Assets**
+- **When the player moves on**: a click, the advance keys, auto-play or skip mode. Every voice playing stops before the next statement runs.
+- **When the player goes back.**
+- **When it ends**, unless it loops.
+- With [`stop voice`](stop-voice.md).
 
-```javascript
-monogatari.assets('voices', {
-    'dialog_001': 'dialog_file_1.mp3'
-});
-```
+Statements that move on by themselves (a scene change, a sound) don't stop the voice: only the player moving on does.
 
+## Auto-play waits for the voice
 
+With auto-play on, the game waits for the voice to end before it moves on, even when the auto-play speed is shorter than the recording. Clicks and skip mode don't wait: they cut the voice off.
 
-### Loop Voice
+## How it advances
 
-The following will play the voice file, and once it ends, it will start over on an infinite loop until it is stopped using the [Stop Voice Action](stop-voice.md).
+The game moves on to the next statement once the voice has loaded and started. That's the line it voices, which then waits for the player.
 
+A voice that can't be loaded fails, without an error dialog, as music does: see [Play Music](play-music.md#how-it-advances) and [When a statement fails](README.md#when-a-statement-fails).
 
+## Going back
 
-**Script**
+`play voice` isn't a statement the player stops at. Going back stops the voice that's playing, and going back to a voiced line doesn't play its voice again: the player hears it again only when they move forward onto it.
 
-```javascript
-monogatari.script({
-    'Start': [
-        'play voice dialog_001 with loop',
-        'This is the dialog that the voice file is narrating',
-        'end'
-    ]
-});
-```
+A save made while a voice is still playing plays it again from the beginning when loaded.
 
+## What the debug module reports
 
+`play voice` opens no error dialog: its failures are only reported in the browser's console.
 
-**Voice Assets**
+## Related pages
 
-```javascript
-monogatari.assets('voices', {
-    'dialog_001': 'dialog_file_1.mp3'
-});
-```
-
-
-
-### Fade In Effect
-
-The following will play the voice file with a fade in effect.
-
-
-
-**Script**
-
-```javascript
-monogatari.script({
-    'Start': [
-        'play voice dialog_001 with fade 3',
-        'This is the dialog that the voice file is narrating',
-        'end'
-    ]
-});
-```
-
-
-
-**Voice Assets**
-
-```javascript
-monogatari.assets('voices', {
-    'dialog_001': 'dialog_file_1.mp3'
-});
-```
-
-
-
-### Custom Volume
-
-The following will set the volume of this voice to 73%.
-
-
-
-**Script**
-
-```javascript
-monogatari.script({
-    'Start': [
-        'play voice dialog_001 with volume 73',
-        'This is the dialog that the voice file is narrating',
-        'end'
-    ]
-});
-```
-
-
-
-**Voice Assets**
-
-```javascript
-monogatari.assets('voices', {
-    'dialog_001': 'dialog_file_1.mp3'
-});
-```
-
-
-
-Please note that the user's preferences regarding volumes are always respected, which means this percentage is taken from the current player preferences. If the player has set the volume to 50%, the actual volume value for the voice will be:
-
-$$
-50\% \times 73\% = 36.5\%
-$$
-
-### Resume Paused Voices
-
-If voices have been paused using the [Pause action](pause.md), you can resume them:
-
-```javascript
-'play voice'  // Resume all paused voices
-```
-
-### All Together
-
-You can combine all properties. The order doesn't matter.
-
-
-
-**Script**
-
-```javascript
-monogatari.script({
-    'Start': [
-        'play voice dialog_001 with volume 100 loop fade 2',
-        'This is the dialog that the voice file is narrating',
-        'end'
-    ]
-});
-```
-
-
-
-**Voice Assets**
-
-```javascript
-monogatari.assets('voices', {
-    'dialog_001': 'dialog_file_1.mp3'
-});
-```
-
-
-
-## Audio Effects
-
-Voice audio supports the same [audio effects system](play-music.md#audio-effects) available for music, including filter, delay, compressor, tremolo, distortion, reverb, and many more. See the [Play Music documentation](play-music.md#audio-effects) for a complete list of available effects and their usage.
-
-### Example with Effects
-
-```javascript
-'play voice phone_call with filter highpass 300 1 filter lowpass 3000 1'
-```
-
-This simulates a phone call effect by filtering out low and high frequencies.
-
-## Voice Behavior
-
-### Auto-Stop on Proceed
-
-Voice players are automatically stopped when the player proceeds to the next statement. This prevents voice lines from overlapping. This behavior is controlled by the `shouldProceed` and `willProceed` lifecycle hooks in the Play action.
-
-### Wait for Voice
-
-By default, if auto-proceed is enabled (not skip mode), the game will wait for voice playback to finish before automatically advancing. This ensures the player hears the full voice line.
-
-## Related Actions
-
-- [Stop Voice](stop-voice.md) - Stop playing voices
-- [Pause](pause.md) - Pause playing media
-- [Play Music](play-music.md) - Play background music (includes full audio effects documentation)
+- [Stop Voice](stop-voice.md): stop a voice before the player moves on.
+- [Play Music](play-music.md): every word of `play`, in detail, and the audio effects.
+- [Dialog](dialogs.md): the lines the voices go with.
+- [Music, sound and voice](../guides/music-sound-and-voice.md): the guide to audio in a game.

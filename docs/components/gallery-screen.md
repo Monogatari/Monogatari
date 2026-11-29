@@ -1,148 +1,125 @@
 ---
 title: Gallery Screen
-order: 77
-description: A screen that displays unlockable CG images in a grid, with locked entries hidden behind a lock icon.
+order: 26
+description: The screen of pictures the player unlocks while playing, shown full size when clicked.
 ---
 
 # Gallery Screen
 
-## Description
+The gallery collects artwork the player unlocks during the story: a special scene, an ending, a character's portrait. Locked pictures show a padlock; unlocked ones show the picture, and a click opens it full size. Unlocked pictures stay unlocked across every game played in that browser, so the gallery fills up over several playthroughs.
 
-```markup
-<gallery-screen></gallery-screen>
-```
+![The gallery: the title Gallery, an unlocked picture of the classroom and a locked card with a padlock|The gallery with one picture unlocked, with the fix described below](../assets/components/gallery-screen.webp)
 
-The gallery-screen component displays a grid of the images registered as gallery assets. Images the player has unlocked are shown as thumbnails; images that are still locked appear as a card with a lock icon. Clicking an unlocked thumbnail opens a full-size viewer. Unlocking and locking is driven from your script by the [Gallery action](../script-actions/image-gallery.md).
+| | |
+| --- | --- |
+| Tag | `<gallery-screen>` |
+| Where it lives | In `index.html`, inside `<visual-novel>` (the starter game has it) |
+| Built on | `ScreenComponent` |
+| Screen name | `gallery` |
+| Source | [`src/components/gallery-screen/`](https://github.com/Monogatari/Monogatari/tree/v2.8.1/src/components/gallery-screen) |
 
-**Source Code**: [https://github.com/Monogatari/Monogatari/tree/develop/src/components/gallery-screen](https://github.com/Monogatari/Monogatari/tree/develop/src/components/gallery-screen)
+## Set up a gallery
 
-## Configuring Gallery Assets
+Put the pictures in your game's `assets/gallery/` folder and declare them in `js/script.js` (the starter game has an empty `gallery` block ready):
 
-Gallery images are registered with `monogatari.assets`, using `gallery` as the category. The keys are the names you reference from your script; the values are the file names inside your gallery folder:
-
-```javascript
-monogatari.assets ('gallery', {
-    'someImage': 'happy-shine.png'
+```js
+// js/script.js
+monogatari.assets('gallery', {
+  'classroom': 'classroom.png',
+  'rooftop': 'rooftop.png'
 });
 ```
 
-By default the files live in `assets/gallery`. That location is controlled by the `AssetsPath` setting (`root` and `gallery` keys).
+Then unlock a picture from your script when the player reaches it, by its name:
 
-> [!NOTE]
-> If no gallery assets are defined, the screen removes itself and **no Gallery button is added** to the main menu. The [Gallery button](main-menu.md) only appears once at least one image has been registered.
-
-## Locking and Unlocking
-
-On a fresh game every gallery image starts locked. To reveal an image, your script reaches a `gallery unlock` statement; to hide it again, a `gallery lock` statement:
-
-```javascript
-"gallery unlock someImage", // shows the image in the gallery
-"gallery lock someImage"    // hides it again behind the lock icon
+```js
+'gallery unlock classroom'
 ```
 
-The list of unlocked images is stored in the engine's `Storage` under the `gallery` key, so unlocks **persist independently of save files**. Updating that state re-renders the grid immediately. See the [Gallery action](../script-actions/image-gallery.md) for the full scripting reference.
+`gallery lock classroom` locks it again. [Image Gallery](../script-actions/image-gallery.md) covers the statements.
 
-## Structure
+With at least one picture declared, the engine adds a **Gallery** button to the [Main Menu](main-menu.md) when the game starts. With none, it removes `<gallery-screen>` from the page, so a game without a gallery shows neither.
 
-The screen renders a back button, a heading, the image grid, and a hidden full-screen image viewer:
+## What the player can do on it
+
+- **Look at an unlocked picture**: clicking it opens it in a viewer over the screen, as large as fits; a click anywhere closes it.
+- **Leave**: the back button returns to the main menu, or to the game if they opened it while playing.
+
+The unlocked pictures are kept in the game's storage under the key `gallery`, apart from the saves: loading a save or starting a new game doesn't lock them again.
+
+![The classroom picture shown large in a white frame over the dimmed gallery|The viewer, after a click on the picture](../assets/components/gallery-viewer.webp)
+
+## Known problem: the pictures have no width
+
+![The gallery in 2.8.1 without the fix: the title and a narrow card holding only a padlock; the unlocked picture doesn't show at all|The gallery without the fix](../assets/components/gallery-screen-default.webp)
+
+In 2.8.1 the cards get their width from grid classes (`row__column--6` and the like) that the engine's stylesheet no longer has. A locked card is only as wide as its padlock, and an unlocked picture has no width at all, so the player can't see or click it. Give the cards a width in your game's `style/main.css`:
+
+```css
+gallery-screen [data-ui="gallery"] figure {
+  width: 15rem;
+}
+```
+
+The first screenshot on this page has it.
+
+## Markup
 
 ```html
-<gallery-screen data-component="gallery-screen" data-screen="gallery">
-    <div class="modal" data-ui="image-viewer">
-        <figure class="modal__content"></figure>
-    </div>
-    <button class="fas fa-arrow-left top left" data-action="back"></button>
-    <h2 data-string="Gallery">Gallery</h2>
-    <div data-ui="gallery">
-        <!-- one <figure> per gallery asset -->
-    </div>
+<gallery-screen data-screen="gallery" class="animated active">
+  <div class="modal" data-ui="image-viewer">
+    <figure class="modal__content"></figure>
+  </div>
+  <button class="fas fa-arrow-left top left" data-action="back"></button>
+  <h2 data-string="Gallery">Gallery</h2>
+  <div data-ui="gallery">
+    <figure class="card--depth--2 row__column row__column--6 …" data-image="classroom" style="background-image: url('assets/gallery/classroom.png')"></figure>
+    <figure class="card--depth--2 row__column row__column--6 …"><span class="fas fa-lock"></span></figure>
+  </div>
 </gallery-screen>
 ```
 
-Each asset is rendered as a `<figure>` inside the gallery grid. The markup differs depending on whether it is unlocked:
+Font Awesome replaces the back button itself with an `<svg data-action="back">` (it has the icon's classes), which still works as a back button.
 
-```html
-<!-- Unlocked: the image is shown as a clickable thumbnail -->
-<figure class="card--depth--2 row__column row__column--6 row__column--tablet--4 row__column--desktop--3 row__column--retina--2"
-        data-image="someImage"
-        style="background-image: url('assets/gallery/happy-shine.png')"></figure>
+| Hook | What it is |
+| --- | --- |
+| `[data-ui="gallery"]` | The cards, in centered rows with `2rem` between them. |
+| `figure[data-image="…"]` | An unlocked picture, by its name, shown as the card's background. |
+| `[data-ui="gallery"] figure:not([data-image])` | A locked card, with its padlock. |
+| `[data-ui="image-viewer"]` | The viewer; it has the class `modal--active` while it's open. |
 
-<!-- Locked: a lock icon is shown instead -->
-<figure class="card--depth--2 row__column row__column--6 row__column--tablet--4 row__column--desktop--3 row__column--retina--2">
-    <span class="fas fa-lock"></span>
-</figure>
-```
+## Properties and attributes
 
-### Data UI Keys
+| Name | Type | Default | What it does |
+| --- | --- | --- | --- |
+| `open` (state) | `boolean` | `false` | Whether the screen is shown. |
+| `unlocked` (state) | `string[]` | what's stored | The names of the unlocked pictures. Changing it redraws the gallery and stores the list. |
 
-| Key | Element | Description |
-| :--- | :--- | :--- |
-| `gallery` | `<div>` | The grid that holds one `<figure>` per asset. |
-| `image-viewer` | `<div class="modal">` | The full-screen viewer shown when an unlocked image is clicked. |
+## Events
 
-Only unlocked figures carry a `data-image` attribute (the asset key), which is what makes them clickable.
+None of its own.
 
-## The Image Viewer
+## Style it
 
-When the player clicks an unlocked `<figure>`, the screen activates the viewer by adding `modal--active` to the `image-viewer` element and setting the figure's `background-image` to the full-size asset. Clicking anywhere on the open viewer closes it again and clears the background.
-
-> [!TIP]
-> The whole viewer closes on click, so there is no separate close button. If you want one, you can add it in your own theme and bind it to the same behaviour.
-
-## State
-
-| Property | Type | Default | Description |
-| :--- | :--- | :--- | :--- |
-| `open` | `boolean` | `false` | Whether the screen is open. Inherited from the base screen component; toggles the `active` class. |
-| `unlocked` | `string[]` | `[]` | The asset keys the player has unlocked. Loaded from `Storage` when the screen mounts. |
-
-When `unlocked` changes, the component saves the new list back to `Storage` under `gallery` and re-renders the grid.
-
-## Styling
+The cards are at least `10rem` tall (`15rem` from `601px` up), with a shadow, and the picture covers each card. The padlock is `2rem`. The viewer is a white frame 90% of the screen wide and 80% tall, with the picture inside it at its own proportions. In your game's `style/main.css`:
 
 ```css
-/* The screen container */
-gallery-screen {
-    /* Inherits base screen styles; shown when active */
+gallery-screen [data-ui="gallery"] figure {
+  width: 15rem;
+  border-radius: 0.5rem;
 }
 
-/* The grid of images */
-gallery-screen [data-ui="gallery"] {
-    display: flex;
-    flex-wrap: wrap;
-}
-
-/* Each image card */
-gallery-screen figure {
-    background-size: cover;
-    background-position: center;
-}
-
-/* The lock icon on locked entries */
-gallery-screen figure .fa-lock {
-    /* Lock styling */
-}
-
-/* The full-screen viewer */
-gallery-screen [data-ui="image-viewer"] {
-    /* Modal viewer styling */
-}
-
-/* The viewer's image area */
-gallery-screen [data-ui="image-viewer"] figure {
-    background-size: contain;
-    background-repeat: no-repeat;
-    background-position: center;
-}
-
-/* The back button */
-gallery-screen [data-action="back"] {
-    /* Back button styling */
+gallery-screen [data-ui="gallery"] figure:not([data-image]) {
+  background-color: #ddd5e8;
 }
 ```
 
-## Related
+## Replace or extend it
 
-- [Gallery Action](../script-actions/image-gallery.md) - Locks and unlocks gallery images from your script
-- [Main Menu](main-menu.md) - Gains a Gallery button when gallery assets are defined
-- [Show Image](../script-actions/show-image.md) - Display images during gameplay
+The cards are drawn from the `gallery` assets and the `unlocked` state, and the screen listens for clicks on `[data-image]` and on `[data-ui="image-viewer"]`. A subclass or a template (see [Components](README.md#change-or-replace-a-component)) must keep those, and the `[data-ui="image-viewer"]` element with a `figure` inside.
+
+## Related pages
+
+- [Image Gallery](../script-actions/image-gallery.md): unlocking and locking pictures.
+- [Main Menu](main-menu.md): the **Gallery** button.
+- [The project folder](../start-here/the-project-folder.md): where `assets/gallery/` is.
