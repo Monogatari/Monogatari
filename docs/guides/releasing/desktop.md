@@ -1,6 +1,6 @@
 ---
 title: Desktop
-order: 2
+order: 3
 description: Package your game as a Windows, macOS or Linux app with Electron or Electrobun, on a computer with Bun installed, and what works in each.
 style: styles/docs.css
 ---

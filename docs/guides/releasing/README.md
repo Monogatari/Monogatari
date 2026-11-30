@@ -17,6 +17,8 @@ If words like "text editor" or "browser" are new to you, start with [Start Here]
 
 - **[Web](web.md)**
   Players open an address in their browser, on a computer, phone or tablet. You need a web host and a way to edit text files. Nothing to install.
+- **[itch.io](itch-io.md)**
+  The web release on an itch.io page, played in the browser, with desktop downloads next to it if you want them. Step by step, from the ZIP to publishing.
 - **[Mobile](mobile.md)**
   Phones and tablets play the web release, and their browser can install it on the home screen. Store apps are an optional extra that needs a computer.
 - **[Desktop](desktop.md)**

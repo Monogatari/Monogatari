@@ -1,6 +1,6 @@
 ---
 title: Mobile
-order: 3
+order: 4
 description: How your web release plays on phones and tablets, how players install it on the home screen, and what store apps involve.
 ---
 

@@ -92,19 +92,7 @@ What you can delete: `engine/debug/`, `engine/electron/`, `engine/electrobun/`, 
 
 ## Upload to itch.io
 
-itch.io hosts browser games and serves them over HTTPS.
-
-<div class="docs-steps">
-
-1. **Make a ZIP of the copy's contents.** Select the files and folders *inside* the release copy, not the folder itself, and compress them into a ZIP, so `index.html` sits at the top of the ZIP. Look for a compress or ZIP option in your file manager; on a phone or tablet, you need a file manager that can make ZIP files.
-
-2. **Create a project on itch.io** and choose HTML as its kind of project.
-
-3. **Upload the ZIP** and choose how players see the game: embedded in the page at a size you give, or behind a button that opens it full screen.
-
-</div>
-
-itch.io serves each game from a sub-folder of its own site. A game started before 2.9.0 needs its [service worker updated](#a-game-started-before-290-update-its-service-worker) first, to play offline there. Its [HTML5 guide](https://itch.io/docs/creators/html5) limits what a game's ZIP may hold: at most 1,000 files, 500 MB once unpacked, 200 MB for any one file, and file names up to 240 characters including their folders. Check the guide for the current limits and every embed option.
+itch.io hosts browser games and serves them over HTTPS. [itch.io](itch-io.md) walks through it step by step: the ZIP, the project page, the embed options that suit a Monogatari game, saves, full screen, updates, and desktop downloads next to the browser version.
 
 ## Upload to another web host
 

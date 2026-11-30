@@ -73,7 +73,7 @@ Most hosts take your game as a single ZIP file. Select the files and folders **i
 
 Any host that serves files as they are works, and the game runs entirely in the player's browser, saves included.
 
-- **[itch.io](https://itch.io/)** hosts browser games: you create a project, pick *HTML Game* as its kind of game, and upload the ZIP from its website. Its [guide for HTML games](https://itch.io/docs/creators/html5) explains the steps and the limits: at most 1,000 files and 500 MB once unpacked, an `index.html` in the ZIP, and file names whose capitals match exactly.
+- **[itch.io](https://itch.io/)** hosts browser games: you create a project, make it an HTML one, and upload the ZIP from its website. [Release on itch.io](../guides/releasing/itch-io.md) goes through it step by step, and its limits: at most 1,000 files and 500 MB once unpacked, an `index.html` in the ZIP, and file names whose capitals match exactly.
 - **Any other host for static files** works the same way: upload the files so that `index.html` is at the top of what you upload. The game works at the top of a site or in a folder of it. Use an address that starts with `https://`: browsers only allow offline play there.
 
 Then open your game's address and play it through, the way a player would: start it, listen for the music, pick both answers, save, and load.
