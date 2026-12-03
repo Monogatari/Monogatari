@@ -2,7 +2,6 @@
 title: Your Game's Stylesheet
 order: 1
 description: Where a Monogatari 2 game's CSS goes, why it wins over the engine's, what each rule in the starter style/main.css selects, pictures in CSS, and what to check when a change doesn't show.
-style: styles/docs.css
 ---
 
 # Your Game's Stylesheet
@@ -48,13 +47,13 @@ For example, to give the choice buttons a gold border and a darker background, f
 }
 ```
 
-<div class="docs-compare">
+:::columns
 
 ![Two grey choice buttons, Sure and Not today, over the Palacio de Bellas Artes, with Mio on the left and Yui on the right|Before](../assets/style-and-design/choice-buttons-before.webp)
 
 ![The same buttons with a gold border and a dark brown background|After filling in the choice rules](../assets/style-and-design/choice-buttons-after.webp)
 
-</div>
+:::
 
 Here is what each rule in the file selects.
 

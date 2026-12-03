@@ -2,7 +2,6 @@
 title: How a Change Gets In
 order: 13
 description: Triaging and reproducing a v2 report, the develop and master branches, what to check and commit before a pull request, commit messages, writing the pull request, and what done means.
-style: styles/docs.css
 ---
 
 # How a Change Gets In
@@ -41,7 +40,7 @@ git switch -c fix-move-transition
 
 ## Before you open the pull request
 
-<div class="docs-steps">
+:::steps
 
 1. **The specs your change touches pass**, and the full suite has no new failures: `bunx cypress run --browser chromium`. The whole suite passes on `develop` ([Known failures](testing.md#known-failures) covers a test that fails once and passes when run again).
 2. **`bun run build` passes.** It lints, type-checks and rebuilds.
@@ -49,7 +48,7 @@ git switch -c fix-move-transition
 4. **The docs say what changed.** A new statement gets a page in `docs/script-actions/`, a new component one in `docs/components/`, a changed behavior a corrected page ([Writing and Publishing the Docs](writing-docs.md)).
 5. **Nothing else is in the diff.** No stray formatting changes, no unrelated fixes.
 
-</div>
+:::
 
 ## Commits
 

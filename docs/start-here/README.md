@@ -2,7 +2,6 @@
 title: Start Here
 order: 1
 description: A tutorial for complete beginners, from the downloaded ZIP file to a short finished visual novel you can share, with only a browser and a text editor.
-style: styles/docs.css
 ---
 
 # Start Here
@@ -21,7 +20,7 @@ Along the way you'll use what most visual novels are made of: narration and dial
 
 ## The steps
 
-<div class="docs-steps">
+:::steps
 
 1. **[What you need](what-you-need.md)**: a browser, a text editor, and what a Monogatari game is.
 2. **[Get the starter game](get-the-starter-game.md)**: download it and unzip it.
@@ -37,7 +36,7 @@ Along the way you'll use what most visual novels are made of: narration and dial
 12. **[When something goes wrong](when-something-goes-wrong.md)**: read the error messages and fix the usual mistakes.
 13. **[Share your game](share-your-game.md)**: put it online.
 
-</div>
+:::
 
 Each step takes a few minutes. You can stop after any of them and come back later: your game is saved in its folder, like any other file.
 

@@ -2,7 +2,6 @@
 title: Storage Engines
 order: 7
 description: Where a Monogatari 2.9.0 game keeps the player's saves and preferences, how the Storage setting chooses it, and how to keep that data working across versions of your game.
-style: styles/docs.css
 ---
 
 # Storage Engines
@@ -121,8 +120,7 @@ Two rules of the browser apply:
 
 `monogatari.upgrade()` works with `FileSystem`: the files remember the `Version` that wrote them, and the next start with a newer `Version` runs the upgrades in between, once.
 
-<details class="docs-more">
-<summary>The messages a desktop host must answer for FileSystem</summary>
+:::details The messages a desktop host must answer for FileSystem
 
 This is for developers writing their own desktop host; the starter game's hosts answer them with `engine/desktop/storage.js`. The game finds the host through `window.electron` or `window.electrobun`, an object with `send(channel, data)` and `on(channel, callback)`. For each operation it sends a message whose data includes a `requestId`, plus `name` and `store` (the storage name described below and the `Store` setting, which tell the host which game's data it is), and waits for an answer on the channel `monogatari:storage-response` with the same `requestId`, and either `data` or `error`:
 
@@ -139,7 +137,7 @@ This is for developers writing their own desktop host; the starter game's hosts 
 
 A message unanswered for 5 seconds makes the game give up on the host and use IndexedDB, as described above. The storage keeps one entry of its own, `__monogatari_storage_version__`, with the `Version` that last opened it; `keys()` and `getAll()` never list it.
 
-</details>
+:::
 
 ## The name and version of the storage
 

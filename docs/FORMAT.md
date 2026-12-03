@@ -13,7 +13,6 @@ Every page is a `.md` file that starts with frontmatter:
 title: Characters
 order: 2
 description: One plain sentence, used for search and as the page's meta description.
-style: styles/docs.css
 ---
 
 # Characters
@@ -24,7 +23,6 @@ Body content…
 - **`title`** (required): the sidebar label and the page's heading. Title Case. A file with no `title` is skipped on publish, like this one.
 - **`order`**: the position among the page's siblings. A section's `README.md` takes the section's number; the pages inside a section are 1, 2, 3… in reading order.
 - **`description`**: one plain sentence.
-- **`style`**: `styles/docs.css`, on pages that use the shared components. The path is relative to `docs/`, so it's the same from every folder.
 
 The first `#` heading is kept for people reading the file on GitHub; the site shows the frontmatter `title` instead.
 
@@ -46,6 +44,7 @@ A folder is a section and its `README.md` is the section's landing page. The pub
 - **Links between pages** are relative links to the `.md` file, such as `[Characters](../guides/characters.md)`. The publisher rewrites them to site addresses; on GitHub they work as they are. Never write `/v2/…` or `https://monogatari.io/…` for a docs page.
 - **Images** go in `assets/<section>/` as WebP, and are linked relatively with a caption after a `|`: `![Alt text|Caption](../assets/start-here/main-menu.webp)`. Publishing uploads them to the CDN, where they're public.
 - **Callouts** are GitHub-style alerts: `> [!NOTE]`, `> [!TIP]`, `> [!IMPORTANT]`, `> [!WARNING]`, `> [!DANGER]`.
+- **Components** (steps, cards, columns, sections to open, tabs, file trees) are the site's built-in `:::` blocks, with no stylesheet: [the shared components](maintainers/writing-docs.md#the-shared-components) lists them.
 - **Fenced code** is never rewritten, so `.md` links and `assets/…` paths inside a code block stay as written.
 
 ## Moving a page

@@ -2,7 +2,6 @@
 title: Testing the Engine
 order: 7
 description: How v2's Cypress specs run against the starter game, every spec and what it covers, the custom commands, writing a spec for a change, the known failures, and what CI runs.
-style: styles/docs.css
 ---
 
 # Testing the Engine

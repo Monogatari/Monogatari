@@ -2,7 +2,6 @@
 title: Reviewing a Change
 order: 14
 description: A review checklist for v2 engine changes that says, for each item, what to look for in the diff, why it matters in this codebase, and whether anything checks it for you.
-style: styles/docs.css
 ---
 
 # Reviewing a Change

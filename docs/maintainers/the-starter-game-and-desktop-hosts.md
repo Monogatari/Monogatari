@@ -2,7 +2,6 @@
 title: The Starter Game and Desktop Hosts
 order: 10
 description: What v2's dist/ folder holds, which parts the build writes and which you edit, how the starter game is served and released for the web, and how its Electron and Electrobun hosts are run and packaged, with what is known not to work.
-style: styles/docs.css
 ---
 
 # The Starter Game and Desktop Hosts

@@ -95,7 +95,7 @@ Each line names a file, its key count, and the keys it lacks or has extra: `Espa
 
 ## Add a new language
 
-<div class="docs-steps">
+:::steps
 
 1. **Copy `English.ts`** to a file named after the language, such as `src/translations/Italiano.ts`, and change the name and the translators in the comment at the top.
 2. **Translate every value.** Keep the keys as they are.
@@ -104,7 +104,7 @@ Each line names a file, its key count, and the keys it lacks or has extra: `Espa
 5. **See it.** Serve `dist/`, open the game, and in the console type `monogatari.preference('Language', 'Italiano'); monogatari.localize();`. The main menu's buttons change to your strings. (Done with a two-string test file: the menu went from `Start`, `Load` to `Inizia`, `Carica`.) Then set the preference back, since it's saved.
 6. **Send it** as a pull request against `develop` with the file, the registration and the rebuilt bundles ([How a Change Gets In](contributing-changes.md)).
 
-</div>
+:::
 
 ## Add a string to the interface
 

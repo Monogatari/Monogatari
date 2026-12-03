@@ -2,7 +2,6 @@
 title: What You Need
 order: 1
 description: A web browser and a way to edit text files, on a computer, a tablet or a phone, and what a Monogatari game is made of.
-style: styles/docs.css
 ---
 
 # What You Need

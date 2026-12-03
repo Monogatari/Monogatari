@@ -2,7 +2,6 @@
 title: Variables and Storage
 order: 7
 description: Remember things about the player with variables in js/storage.js, change them from the script, undo the changes when the player goes back, and keep data across playthroughs.
-style: styles/docs.css
 ---
 
 # Variables and storage
@@ -203,12 +202,11 @@ function() {
 
 The data stays when the game ends, when the page is reloaded and when the player goes back. It's lost only when the player clears the site's data in their browser.
 
-<details class="docs-more">
-<summary>Where the storage engine keeps the data</summary>
+:::details Where the storage engine keeps the data
 
 The starter game's `js/options.js` sets `'Adapter': 'IndexedDB'` in its `Storage` setting, so the data goes into the browser's IndexedDB database for your game's `Name`. That's why the `Name` setting shouldn't change once your game is released: a new name starts an empty database, with no saves. [Storage Engine](../configuration-options/storage-engines.md) describes the other adapters.
 
-</details>
+:::
 
 ## The state, and temporary values
 

@@ -2,7 +2,6 @@
 title: Translating Your Game
 order: 10
 description: Put your game in another language, or offer it in several, with the language selection screen, translated menus and one script per language.
-style: styles/docs.css
 ---
 
 # Translating your game
@@ -59,7 +58,7 @@ The page's language follows too. `index.html` starts with `<html lang="en" …>`
 
 ## A game in several languages
 
-<div class="docs-steps">
+:::steps
 
 1. **Turn on `MultiLanguage`** in `js/options.js`:
 
@@ -94,7 +93,7 @@ The page's language follows too. `index.html` starts with `<html lang="en" …>`
 
 4. **Open `index.html`.** The first time, the game shows the language selection screen, with a button for each language of your script. The player picks one, and the menus and the story follow. Later, they can change it on the settings screen, which now has a Language choice.
 
-</div>
+:::
 
 ![The language selection screen: the title "Selecciona tu idioma", and two buttons, English with a United States flag and Español with a Mexican flag|The language selection screen. Its title changes every few seconds to say "Select your language" in each of the game's languages.](../assets/guides/translating-language-selection.webp)
 

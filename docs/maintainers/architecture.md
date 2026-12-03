@@ -2,7 +2,6 @@
 title: Architecture
 order: 5
 description: How the v2 engine boots, how a statement becomes an action, what a click does, how a rollback reverts statements one by one, and how a save is written and loaded.
-style: styles/docs.css
 ---
 
 # Architecture

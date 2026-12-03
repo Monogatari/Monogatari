@@ -2,7 +2,6 @@
 title: Screens and Interface
 order: 5
 description: The methods that open screens, show dialogs, reach the game's elements, and connect buttons and keys to your own code.
-style: styles/docs.css
 ---
 
 # Screens and Interface

@@ -2,7 +2,6 @@
 title: CSS Classes
 order: 3
 description: The classes Monogatari 2 adds and removes while a game runs, the classes your statements put on sprites, the text box and choices, and how to style each of them in style/main.css.
-style: styles/docs.css
 ---
 
 # CSS Classes

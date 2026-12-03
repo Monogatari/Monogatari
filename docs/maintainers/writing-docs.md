@@ -2,7 +2,6 @@
 title: Writing and Publishing the Docs
 order: 11
 description: Who the v2 docs are for, how they're organized, how every claim is checked against v2's code, how they read, which features of the docs site to use, and how to check and publish them with restless-dreams.
-style: styles/docs.css
 ---
 
 # Writing and Publishing the Docs
@@ -52,7 +51,7 @@ The folder is the navigation. Every folder has a `README.md` that is its landing
 | 10 | `upgrading/` | Upgrading | moving a game from an older version |
 | 11 | `maintainers/` | Working on Monogatari | engine maintainers |
 
-`docs/FORMAT.md` has no `title`, so it's never published; it points here. Images live in `docs/assets/<section>/`, and `docs/styles/docs.css` holds the shared page components.
+`docs/FORMAT.md` has no `title`, so it's never published; it points here. Images live in `docs/assets/<section>/`. The shared page components are built into the site (below), so the docs carry no stylesheet of their own.
 
 ## A page
 
@@ -61,7 +60,6 @@ The folder is the navigation. Every folder has a `README.md` that is its landing
 title: Writing and Publishing the Docs
 order: 11
 description: One plain sentence, used for search and as the page's meta description.
-style: styles/docs.css
 ---
 
 # Writing and Publishing the Docs
@@ -72,7 +70,6 @@ The first paragraph says what the page is for.
 - `title` is required: a file without one isn't published.
 - `order` places the page among its siblings.
 - `description` is one plain sentence.
-- `style: styles/docs.css` only on pages that use the shared components below. The path is relative to `docs/`, so it's the same from every folder.
 
 The site shows the `title`, not the first `#` heading, which stays for people reading the file on GitHub.
 
@@ -136,27 +133,32 @@ Leave these out:
 
 ### The shared components
 
-`docs/styles/docs.css` styles a few components; a page opts in with `style: styles/docs.css`. Each wraps Markdown in an HTML block, and a blank line ends an HTML block, so keep the tags on their own lines with blank lines around the Markdown inside:
+The site draws these itself, in its own colours, in light and dark, on phones and on paper: a page needs no stylesheet for them. Each is a block: `:::name` on a line of its own, Markdown inside, and `:::` on a line of its own to close it. Keep blank lines around the Markdown inside, as around any list:
 
-```html
-<div class="docs-steps">
+```markdown
+:::steps
 
 1. Open `js/script.js`.
 2. Change the first line of dialog.
 3. Reload the page: the new line shows.
 
-</div>
+:::
 ```
 
-| Component | Use it for |
+| Block | Use it for |
 | --- | --- |
-| `<div class="docs-paths">` around a list of links | cards for "where do you start" choices |
-| `<div class="docs-steps">` around an ordered list | a numbered stepper |
-| `<div class="docs-compare">` around two blocks | two columns, stacked on small screens |
-| `<details class="docs-more"><summary>…</summary>…</details>` | an optional deep dive, or the answer to an exercise |
-| `<kbd>` | a key, like <kbd>Esc</kbd> |
+| `:::cards` around a list of links | cards for "where do you start" choices: each item starts with a bold link to its page, with its description on the next line |
+| `:::steps` around an ordered list | a numbered stepper |
+| `:::columns` around two blocks | two columns, stacked on small screens: a before and an after, or a script and what it shows |
+| `:::details Title` | an optional deep dive, or the answer to an exercise: closed until the reader opens it, and open on paper |
+| `:::tabs`, with `== Label` before each tab | the same thing two ways, like Windows and macOS; a reader's choice is kept from page to page |
+| `:::files` around a nested list | a folder's layout: a name ending in `/` is a folder, `**name**` highlights a file, words after a name explain it |
+| `:badge[Since 2.9]{tip}` | a version or a status beside a heading or a setting |
+| `<kbd>` | a key, like <kbd>Esc</kbd>. Keep it as HTML: it shows as a key on GitHub too |
 
-Don't use `<rd-tabs>` or `<rd-accordion>` (the site loads no script for them), side-stripe accents, glows or hover lifts. When a page needs a component the stylesheet lacks, add it to `docs/styles/docs.css` for every page rather than writing a second stylesheet.
+On GitHub the `:::` lines show as plain text, and the Markdown between them reads as it is.
+
+Don't use `<rd-tabs>` or `<rd-accordion>` (the site loads no script for them), side-stripe accents, glows or hover lifts, and don't give a page a stylesheet of its own: something these blocks don't cover is a change for the site, not for one page.
 
 ## Moving a page
 

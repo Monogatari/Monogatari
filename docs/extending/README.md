@@ -2,7 +2,6 @@
 title: Extending Monogatari
 order: 7
 description: Add your own script statements and interface elements to a Monogatari game, change the built-in ones, and translate the engine's interface, by editing your game's files.
-style: styles/docs.css
 ---
 
 # Extending Monogatari
@@ -13,7 +12,7 @@ These pages are for you once you're comfortable with JavaScript classes. If you 
 
 ## What you can add
 
-<div class="docs-paths">
+:::cards
 
 - **[Actions](actions/README.md)**
 
@@ -39,7 +38,7 @@ These pages are for you once you're comfortable with JavaScript classes. If you 
 
   Optional: writing your extensions in a project built with Node.js or Bun and the npm package.
 
-</div>
+:::
 
 ## What you need
 

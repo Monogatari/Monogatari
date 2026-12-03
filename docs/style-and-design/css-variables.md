@@ -2,7 +2,6 @@
 title: CSS Variables
 order: 2
 description: Every CSS variable Monogatari 2 reads, its default and what it changes on screen, the variables for text effects, animations and the typing cursor, and the few colors no variable reaches.
-style: styles/docs.css
 ---
 
 # CSS Variables
@@ -26,21 +25,21 @@ Put a `:root` rule at the end of `style/main.css`, with one line per variable yo
 
 `:root` is the page itself, the same place the engine sets its defaults, and your file loads after the engine's, so your values win. Variables you leave out keep their defaults. Save and reload: there's nothing else to do.
 
-<div class="docs-compare">
+:::columns
 
 ![Mio speaking in front of the Palacio de Bellas Artes, the text box grey and half transparent, her name in white|Before](../assets/style-and-design/variables-before.webp)
 
 ![The same moment with a dark brown text box and Mio's name in gold|After setting the four variables above](../assets/style-and-design/variables-after.webp)
 
-</div>
+:::
 
-<div class="docs-compare">
+:::columns
 
 ![The settings screen on a light grey page with dark grey text|Before](../assets/style-and-design/variables-settings-before.webp)
 
 ![The settings screen on a paper colored page with dark brown text and a brown back button|After](../assets/style-and-design/variables-settings-after.webp)
 
-</div>
+:::
 
 A color can be any CSS color: a name (`gold`), a hex code (`#f6c879`) or `rgba(red, green, blue, opacity)`, where an opacity under 1 lets the scene show through. The default `--main-color` is half transparent black, which is why the text box is see-through.
 

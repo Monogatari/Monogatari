@@ -2,14 +2,13 @@
 title: Help
 order: 9
 description: What to do when your Monogatari 2.9.0 game shows an error or doesn't behave, answers to common questions, and how to ask for help.
-style: styles/docs.css
 ---
 
 # Help
 
 Something went wrong, or you have a question. Start with the page that matches what you see.
 
-<div class="docs-paths">
+:::cards
 
 - [Diagnosing Errors](diagnosing-errors.md)
   An error dialog opened, or the console shows an error. What each part of a dialog means, how much the console shows, and every error dialog listed by its title.
@@ -18,7 +17,7 @@ Something went wrong, or you have a question. Start with the page that matches w
 - [FAQ](faq.md)
   Short answers about the license, the tools you need, making games on a phone, keyboard shortcuts and saves.
 
-</div>
+:::
 
 If your game was made with an older version of Monogatari, see [Upgrading](../upgrading/README.md).
 

@@ -2,7 +2,6 @@
 title: Image Menus
 order: 9
 description: Why a Monogatari 2 game's menus work better as HTML buttons with pictures than as one big picture with clickable areas, and how to give the main menu, its buttons and the text box pictures of your own.
-style: styles/docs.css
 ---
 
 # Image Menus
@@ -20,7 +19,7 @@ You can keep almost any look and still use real buttons: buttons, screens and th
 
 This example gives the main menu a background picture and turns its four buttons into framed labels, centered near the bottom.
 
-<div class="docs-steps">
+:::steps
 
 1. Put your pictures in the game's `assets/ui/` folder (the starter game already has it). Here they're `assets/ui/title.jpg`, the background (the Palacio de Bellas Artes at night, from the [tutorial's pictures](../start-here/README.md)), and `assets/ui/button.svg`, an empty frame for the buttons. `.png`, `.jpg`, `.webp` and `.svg` pictures all work.
 
@@ -55,17 +54,17 @@ This example gives the main menu a background picture and turns its four buttons
 
 3. Save and reload. The main menu shows your picture behind four framed buttons.
 
-</div>
+:::
 
 ![The starter main menu: four grey buttons in the bottom right corner of a light grey page|Before](../assets/style-and-design/main-menu-before.webp)
 
-<div class="docs-compare">
+:::columns
 
 ![The Palacio de Bellas Artes at night, its lamps lit, behind four framed buttons, Start, Load, Settings and Help, centered near the bottom|After, on a wide window](../assets/style-and-design/image-menu-wide.webp)
 
 ![The same menu on a narrow, tall window: the picture is cut at the sides, the buttons are still centered|After, on a narrow window](../assets/style-and-design/image-menu-narrow.webp)
 
-</div>
+:::
 
 What each rule does:
 

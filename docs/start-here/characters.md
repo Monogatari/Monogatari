@@ -2,7 +2,6 @@
 title: Characters and Expressions
 order: 7
 description: Define two characters with a name, a name color and their pictures, make one of them talk, and change her expression.
-style: styles/docs.css
 ---
 
 # Characters and Expressions
@@ -111,12 +110,11 @@ A character without a position stands in the middle. To place one, add `at left`
 
 You'll use this on the next page, when Mio arrives. Yui and Mio are drawn turned a little to one side, Yui toward the left of the screen and Mio toward the right, so the tutorial puts Mio on the left and Yui on the right: that way they face each other, and look into the scene rather than out of it. To take a character off the screen, use `'hide character y'`. A new background (`show scene`) clears every character from the screen too.
 
-<details class="docs-more">
-<summary>Side images: a small picture next to the text</summary>
+:::details Side images: a small picture next to the text
 
 Besides sprites, a character can have **side images**: small pictures, usually of the face, that the text box shows next to their line. They go in the character's `expressions`, and a line asks for one after a colon: `'y:happy I found it!'`. The tutorial's characters don't use them. [Characters](../guides/characters.md) explains how.
 
-</details>
+:::
 
 ## Next
 

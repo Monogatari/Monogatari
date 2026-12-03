@@ -2,7 +2,6 @@
 title: Help Screen
 order: 25
 description: The screen that explains to players how to move the story forward, what the quick menu buttons do, and the keyboard shortcuts.
-style: styles/docs.css
 ---
 
 # Help Screen

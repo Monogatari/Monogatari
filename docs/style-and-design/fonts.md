@@ -2,7 +2,6 @@
 title: Fonts
 order: 7
 description: The font a Monogatari 2 game uses by default, how to use a font file from your game's folder or a font service, how to set a font for one part of the interface, and how text sizes change with the screen.
-style: styles/docs.css
 ---
 
 # Fonts
@@ -27,7 +26,7 @@ Everything inherits the `body` font: the menus, the buttons and fields, the text
 
 This way the font travels with your game and works offline. It works the same whether you open `index.html` from a file or serve the game (checked in Chromium and Firefox).
 
-<div class="docs-steps">
+:::steps
 
 1. Put the font file in your game's `assets/fonts/` folder (the starter game already has it). `.woff2` files are the smallest; `.ttf` works too. For this example the file is `assets/fonts/story-serif.woff2`.
 
@@ -53,15 +52,15 @@ This way the font travels with your game and works offline. It works the same wh
 
 4. Save and reload. Every text in the game, from the main menu to the dialog, uses the new font.
 
-</div>
+:::
 
-<div class="docs-compare">
+:::columns
 
 ![Yui's line in the text box, in a sans-serif font|Before: the default font](../assets/style-and-design/font-before.webp)
 
 ![The same line in a serif font|After: the font file in assets/fonts](../assets/style-and-design/font-after.webp)
 
-</div>
+:::
 
 Check the font's license allows you to include it in a game you share: many free fonts do, some only for personal use.
 
@@ -72,7 +71,7 @@ Check the font's license allows you to include it in a game you share: many free
 
 A font service, such as Google Fonts, gives you a line that loads the font from its website. Two changes are needed, because the starter game's `index.html` only lets stylesheets load from the game's own folder:
 
-<div class="docs-steps">
+:::steps
 
 1. Open `index.html` and find the line that starts with `<meta http-equiv="Content-Security-Policy"`, near the top. Inside its `content`, add the service's address after `style-src 'self' 'unsafe-inline'`. For Google Fonts, this part:
 
@@ -99,7 +98,7 @@ A font service, such as Google Fonts, gives you a line that loads the font from 
    }
    ```
 
-</div>
+:::
 
 Without the first step, the browser blocks the service's stylesheet (the console shows a message about the Content Security Policy) and the game falls back to the next font in the list. The font files themselves come from another address (`fonts.gstatic.com` for Google Fonts), which the starter policy already allows, like any `https` address. Both steps were checked in Chromium and Firefox, served and opened from a file.
 

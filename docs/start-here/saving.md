@@ -2,7 +2,6 @@
 title: Saving and Loading
 order: 11
 description: What players can do in every Monogatari game without any work from you, from saving and loading to going back, the log and the keyboard keys.
-style: styles/docs.css
 ---
 
 # Saving and Loading
@@ -30,13 +29,13 @@ Click **Save**. The save screen opens, with a field for the save's name, already
 
 The picture depends on how the game was opened. Opened from its file, it's black, with only the text box's line in small letters: the browser doesn't let the game copy the backgrounds and characters into a picture. Once the game is served (see [Open your game](open-your-game.md#what-works-opened-from-a-file)), the picture shows the moment you saved.
 
-<div class="docs-compare">
+:::columns
 
 ![The save screen: a field with "By the palace" and a Save button, and one save card below whose picture is black, with a small line of text at its bottom and the date under it|Opened from the file: a black picture.](../assets/start-here/save-screen-from-file.webp)
 
 ![The same save screen, where the card's picture shows the palace with the text box and its line at the bottom|Served: the card shows the moment you saved.](../assets/start-here/save-screen.webp)
 
-</div>
+:::
 
 Clicking a card that's already there saves over it, after asking you to confirm. The **×** at the card's corner deletes the save, after asking too. The arrow at the top left goes back to the game.
 

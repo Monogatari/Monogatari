@@ -2,7 +2,6 @@
 title: Web
 order: 1
 description: Put your game online as plain files, prepared by hand and uploaded to itch.io or any web host, and keep offline play and updates working.
-style: styles/docs.css
 ---
 
 # Web
@@ -45,7 +44,7 @@ To fix all three, [download the starter game](../../start-here/get-the-starter-g
 
 ## Prepare a release copy
 
-<div class="docs-steps">
+:::steps
 
 1. **Copy your game folder.** Name the copy something like `my-game-release`. You keep working in the original; the copy is what players get.
 
@@ -70,7 +69,7 @@ To fix all three, [download the starter game](../../start-here/get-the-starter-g
 
 5. **Open the copy's `index.html` in your browser** and start a game, to check it still loads.
 
-</div>
+:::
 
 What stays in the copy:
 

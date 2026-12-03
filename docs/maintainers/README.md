@@ -2,7 +2,6 @@
 title: Working on Monogatari
 order: 11
 description: For people who clone the v2 engine's repository to fix it or release a 2.8.x version, a learning path from the first build to reviews and releases, and the reference for every part of the engine.
-style: styles/docs.css
 ---
 
 # Working on Monogatari
@@ -18,7 +17,7 @@ If you write your own actions or components for a game, without changing the eng
 
 [Becoming a Maintainer](learning-path.md) takes you through this section in seven stages, from a fresh clone to the work a maintainer does. Each stage says what to read, gives you something to do, and ends with a check you can run:
 
-<div class="docs-steps">
+:::steps
 
 1. **Run everything:** build the engine, run the Cypress specs, play the starter game, and find out why two specs fail on the tag.
 2. **Trace one click** from the game screen to the line it shows, through the engine's events and a breakpoint.
@@ -28,13 +27,13 @@ If you write your own actions or components for a game, without changing the eng
 6. **Review changes,** break a rule on purpose, and find the ones nothing checks.
 7. **Build, release and check the docs:** the package, the zip, and the docs lint.
 
-</div>
+:::
 
 After the path, you can fix a bug in any part of v2 without breaking it, add an action or a component with a Cypress spec and docs, review someone else's change, and cut a 2.8.x release.
 
 ## Where to start
 
-<div class="docs-paths">
+:::cards
 
 - **[Becoming a Maintainer](learning-path.md)**
   The path above, one stage at a time.
@@ -49,7 +48,7 @@ After the path, you can fix a bug in any part of v2 without breaking it, add an 
 - **[Releasing a 2.8.x Patch](releasing.md)**
   From the version number to the zip on storage.monogatari.io.
 
-</div>
+:::
 
 ## The engine's parts
 

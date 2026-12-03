@@ -2,7 +2,6 @@
 title: Choices and Endings
 order: 8
 description: Give the player a choice, send each answer to its own label with jump, place two characters side by side, and finish each path with its own ending.
-style: styles/docs.css
 ---
 
 # Choices and Endings
@@ -106,13 +105,13 @@ Save, reload and play. After Yui's line, two buttons appear over the palace, and
 
 Pick one and play it to the end, then start again from the main menu and pick the other.
 
-<div class="docs-compare">
+:::columns
 
 ![The palace in the afternoon. Mio, a girl with long dark hair and a white dress, smiles on the left, and Yui, looking worried, stands on the right. Mio says "It's fine. You two are in the drawing anyway."|Ending 1, in the afternoon.](../assets/start-here/ending-drawing.webp)
 
 ![The palace at night, its lamps lit under a crescent moon. Mio stands on the left and Yui on the right, both smiling. Mio says "Thank you. Do you want to see what I was drawing?"|Ending 2, once the lamps are on.](../assets/start-here/ending.webp)
 
-</div>
+:::
 
 ## The choice, piece by piece
 

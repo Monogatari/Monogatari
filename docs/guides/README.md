@@ -2,7 +2,6 @@
 title: Guides
 order: 2
 description: How-tos for one task at a time, from writing dialog and choices to saving, translating and releasing your game.
-style: styles/docs.css
 ---
 
 # Guides
@@ -18,7 +17,7 @@ If you're new to Monogatari, do [Start Here](../start-here/README.md) first: it 
 
 The story itself: what the player reads, sees and hears, and the paths it can take.
 
-<div class="docs-paths">
+:::cards
 
 - [Script and Labels](script-and-labels.md)
   How the script is organized, how to jump between labels and end the game, and how to run your own code.
@@ -35,13 +34,13 @@ The story itself: what the player reads, sees and hears, and the paths it can ta
 - [Variables and Storage](variables-and-storage.md)
   Remember things about the player, undo changes when they go back, and keep data across playthroughs.
 
-</div>
+:::
 
 ## The game around the story
 
 Everything the player uses besides the story: the menus, their saves, the language, who can play it, and how they get the game in the first place.
 
-<div class="docs-paths">
+:::cards
 
 - [The Game's Interface](the-interface.md)
   The main menu, the quick menu and the screens, and how to change them.
@@ -54,7 +53,7 @@ Everything the player uses besides the story: the menus, their saves, the langua
 - [Releasing Your Game](releasing/README.md)
   Put the finished game on the web, on the desktop, or on phones and tablets.
 
-</div>
+:::
 
 ## Which file to edit
 

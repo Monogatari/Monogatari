@@ -2,7 +2,6 @@
 title: Diagnosing Errors
 order: 1
 description: How Monogatari 2.9.0 tells you what went wrong, through error dialogs and the browser console, with every error dialog listed by its title.
-style: styles/docs.css
 ---
 
 # Diagnosing Errors

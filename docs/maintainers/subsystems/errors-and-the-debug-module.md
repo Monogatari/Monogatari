@@ -2,7 +2,6 @@
 title: Errors and the Debug Module
 order: 8
 description: How v2 reports problems to the game's developer, from FancyError's catalog and dialog to the debug module the starter game loads first and the engine's console logging, with what reaches the developer and what doesn't.
-style: styles/docs.css
 ---
 
 # Errors and the Debug Module
@@ -375,8 +374,7 @@ Do these in a scratch copy of the repository, not your working branch. The check
 
 **Check.** The spec below fails before your change (no `.fancy-error`) and passes after it. `cypress/e2e/actions/wait.spec.js` still passes.
 
-<details class="docs-more">
-<summary>Solution</summary>
+:::details Solution
 
 `src/actions/Wait.ts`:
 
@@ -471,7 +469,7 @@ The statement in the context keeps the `language=javascript` spelling the other 
 
 2.9.0 fixed it the same way, in `src/actions/Wait.ts`: it keeps the word that isn't a number in `invalidTime` and reports it from `willApply()`, and it reads the time as the first word after `wait` that isn't empty, so `'wait  500'` with two spaces waits 500 milliseconds. Compare your change with that file, and its tests in `cypress/e2e/actions/wait.spec.js`.
 
-</details>
+:::
 
 ### Exercise 2: show queued errors on a real host
 
@@ -481,8 +479,7 @@ The statement in the context keeps the `language=javascript` spelling the other 
 
 **Check.** Cypress always serves the game from `localhost`, so this check is a Playwright script that maps a made-up host name to your machine. Serve `dist/` (`cd dist && python3 -m http.server 8080 --bind 127.0.0.1`), then run `node check-error-queue.mjs 8080`: it prints `FAIL` before the change and `PASS` after it.
 
-<details class="docs-more">
-<summary>Solution</summary>
+:::details Solution
 
 `src/lib/FancyError.ts`:
 
@@ -550,7 +547,7 @@ process.exit(1);
 
 `--host-resolver-rules` makes Chromium send `game.test` to `127.0.0.1` while the page's `location.hostname` stays `game.test`, which is what `isDevEnvironment()` reads.
 
-</details>
+:::
 
 ### Exercise 3: report a statement no action takes
 
@@ -562,8 +559,7 @@ This exercise starts from 2.8.1, which had no dialog for this. Make the scratch 
 
 **Check.** The spec fails before the change and passes after it; `actions/choices.spec.js`, `conditionals.spec.js`, `functions.spec.js` and `reversible_functions.spec.js` still pass.
 
-<details class="docs-more">
-<summary>Solution</summary>
+:::details Solution
 
 `src/engine/lifecycle.ts`, in `run()`:
 
@@ -665,7 +661,7 @@ bunx cypress run --browser chromium --spec 'cypress/e2e/exercises/unknown-statem
 
 The game is still stuck after the dialog: the error is now visible, and the flag that blocks it is [Statements and Actions](statements-and-actions.md)' business. 2.9.0 made the same change in `run()` (`src/engine/lifecycle.ts`), and fixed the lock in `next()`: compare the two.
 
-</details>
+:::
 
 ### Exercise 4: show errors thrown during play
 
@@ -675,8 +671,7 @@ The game is still stuck after the dialog: the error is now visible, and the flag
 
 **Check.** The spec fails before the change and passes after it. Cypress fails a test on any uncaught error, so the spec turns that off with `cy.on('uncaught:exception', () => false)`, and it builds the failing function with the game window's `Function`, so the error is thrown in the game's window and not in the spec's.
 
-<details class="docs-more">
-<summary>Solution</summary>
+:::details Solution
 
 `debug/index.js`, the `error` listener:
 
@@ -757,7 +752,7 @@ bunx cypress run --browser chromium --spec 'cypress/e2e/exercises/late-errors.sp
 
 To check the load-time case still works, break `dist/js/script.js` with a missing comma, serve `dist/` and open it: "An Unknown Error Occurred" names the file and the line. 2.9.0 went further: it separates the two cases, giving a mistake found while the page loads its own dialog ("There is a mistake in js/script.js"), and its test is "Shows an error thrown after the game started" in `cypress/e2e/error_dialogs.spec.js`. Rejected promises still don't show: that needs an `unhandledrejection` listener, a bigger change, because some engine code leaves a refused `proceed()` unhandled (`src/actions/InputModal.ts`, `Message.ts` and `Video.ts` call it without a `catch`), and those would show as errors.
 
-</details>
+:::
 
 ## Related pages
 

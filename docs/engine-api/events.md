@@ -2,7 +2,6 @@
 title: Events
 order: 9
 description: Every event the engine fires, what it carries in its detail and when it fires, and how a game listens to them with monogatari.on().
-style: styles/docs.css
 ---
 
 # Events

@@ -2,7 +2,6 @@
 title: itch.io
 order: 2
 description: Publish your game on itch.io, step by step: the ZIP, the project page, the embed options, saves, full screen, updates and downloads.
-style: styles/docs.css
 ---
 
 # itch.io
@@ -26,7 +25,7 @@ itch.io only accepts `.zip` (not `.rar` or `.7z`), and checks what's inside: at 
 
 ## Create the project
 
-<div class="docs-steps">
+:::steps
 
 1. **Sign in to itch.io**, open your **Dashboard** (at the top of the page) and create a new project with its button.
 
@@ -44,7 +43,7 @@ itch.io only accepts `.zip` (not `.rar` or `.7z`), and checks what's inside: at 
 
 8. **Choose Save & view page.** A new project is a draft: only you can see it, so you can try it before anyone else.
 
-</div>
+:::
 
 ### The embed options
 
@@ -89,7 +88,7 @@ The game keeps its saves and settings in the player's browser, as it does on any
 
 ## Update the game
 
-<div class="docs-steps">
+:::steps
 
 1. **Make a new release copy and ZIP** the same way, with the same `'Name'`.
 
@@ -97,7 +96,7 @@ The game keeps its saves and settings in the player's browser, as it does on any
 
 3. **Save**, and play the update on the page.
 
-</div>
+:::
 
 Players who come back get your new script and styles on their next visit, and images or sounds you replaced under the same file name by the visit after at the latest. [Update a released game](web.md#update-a-released-game) explains when each kind of file reaches them. Their saves stay: the browser keeps them under your game's `'Name'`, whatever the upload. If the update changes your script, read [Keep saves working when you update your game](../saving-and-loading.md#keep-saves-working-when-you-update-your-game) first. To tell players what changed, post a **devlog** from your project's page: people who follow you see it.
 

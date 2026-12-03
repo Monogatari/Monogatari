@@ -2,7 +2,6 @@
 title: The Game's Interface
 order: 8
 description: The screens and menus around your story, what each button does, and how to change them from your game's own files.
-style: styles/docs.css
 ---
 
 # The game's interface
@@ -282,7 +281,7 @@ To hide a setting, hide its row in `style/main.css`. Each row has a `data-settin
 
 A screen of your own, such as an Extras page or a chapter list, takes three changes.
 
-<div class="docs-steps">
+:::steps
 
 1. **List it in `index.html`**, inside `<visual-novel>` next to the other screens, with what it shows. The tag name must contain a hyphen; the screen's name is the tag without `-screen`, so `<extras-screen>` is the `extras` screen.
 
@@ -318,7 +317,7 @@ A screen of your own, such as an Extras page or a chapter list, takes three chan
    });
    ```
 
-</div>
+:::
 
 The screen opens over the whole game with the same look as the built-in ones. Anything inside it can be styled in `style/main.css` with `[data-screen="extras"]`. A screen that builds its content from code, like the gallery does, is a component of your own: see [Extending Monogatari](../extending/README.md).
 

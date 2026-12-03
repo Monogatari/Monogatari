@@ -2,7 +2,6 @@
 title: Icons
 order: 8
 description: The Font Awesome Free 7.1.0 icons included in Monogatari 2, how to write one, the icons the engine's menus use, adding icons to menu buttons and your own HTML, and coloring and sizing them.
-style: styles/docs.css
 ---
 
 # Icons
@@ -105,13 +104,13 @@ An icon is drawn in the color of its text and is as tall as its font size, so `c
 }
 ```
 
-<div class="docs-compare">
+:::columns
 
 ![The quick menu with white icons|Before](../assets/style-and-design/quick-menu-icons-before.webp)
 
 ![The quick menu with smaller gold icons and a Help button|After the rule, with the Help button from above](../assets/style-and-design/quick-menu-icons-after.webp)
 
-</div>
+:::
 
 The quick menu's icons are `1.5rem` tall at every screen size, and a rule like the one above changes them. On screens under 601 pixels wide the quick menu shows only its icons, at the top of the screen, in the `--quick-menu-text-color` [variable](css-variables.md#the-engines-variables). Before 2.9.0, the engine's rule for their size didn't match the drawing, so they were as tall as the text (`1rem`).
 

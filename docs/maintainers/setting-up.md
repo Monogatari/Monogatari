@@ -2,7 +2,6 @@
 title: Setting Up the Repository
 order: 2
 description: The tools the v2 repository needs, getting the code on the develop branch, installing, the first build, running the starter game and the specs, and a dev loop that works.
-style: styles/docs.css
 ---
 
 # Setting Up the Repository

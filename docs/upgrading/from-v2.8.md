@@ -2,7 +2,6 @@
 title: Upgrading from 2.8
 order: 1
 description: How to move a game made with Monogatari 2.8.0 or 2.8.1 to 2.9.0, and every change in 2.9.0 that a game could notice.
-style: styles/docs.css
 ---
 
 # Upgrading from 2.8
@@ -15,7 +14,7 @@ This page is for a game made with 2.8.0 or 2.8.1. To check yours, open the game,
 
 ## Update your game
 
-<div class="docs-steps">
+:::steps
 
 1. **Keep a copy of your game folder**, so you can go back to it.
 2. **Download the 2.9.0 starter game** from [Get the Starter Game](../start-here/get-the-starter-game.md) and unpack it somewhere else.
@@ -24,7 +23,7 @@ This page is for a game made with 2.8.0 or 2.8.1. To check yours, open the game,
 5. **If you release desktop apps**, copy the starter's `engine/desktop/`, `engine/electron/` and `engine/electrobun/` folders into your game too, and compare your `package.json` with the starter's (see [the desktop apps](#the-desktop-apps) below).
 6. **Play your game from the start**, with the debug file still loaded. 2.9.0 shows an error dialog for problems 2.8 kept quiet about, so a dialog that's new to you points at something to fix in your script. Then read the sections below that match what your game uses.
 
-</div>
+:::
 
 Every other starter file (`index.html`, `js/options.js`, `style/main.css`…) is yours to keep. The starter's own copies changed a little, and the sections below say how, in case you want the same.
 

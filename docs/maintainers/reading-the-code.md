@@ -2,7 +2,6 @@
 title: Reading the Code
 order: 4
 description: Where to start reading the v2 engine, how to find your way around src/monogatari.ts, the two sides of an action, the naming conventions, search recipes, and the Cypress specs as documentation.
-style: styles/docs.css
 ---
 
 # Reading the Code
@@ -15,7 +14,7 @@ The engine is about 186 files in `src/`, but you only need a handful to understa
 
 Read these in order. Each one takes a few minutes and the next builds on it.
 
-<div class="docs-steps">
+:::steps
 
 1. **`src/index.ts`.** What the engine is made of: it imports the 18 translations, the 27 components and the 36 actions, and assigns them to `Monogatari._translations`, `Monogatari._components` and `Monogatari._actions`. The order of `_actions` is the order statements are matched in, which is why `Dialog` is last.
 2. **`src/lib/Action.ts`.** The comment at the top describes the three cycles of an action (mounting, application, reverting), and the class lists every method an action can implement, each with a comment.
@@ -24,7 +23,7 @@ Read these in order. Each one takes a few minutes and the next builds on it.
 5. **`src/components/game-screen/index.ts`.** A short component: the click listener that calls `proceed()`, the left-arrow listener that calls `rollback()`, and a `render()`.
 6. **`src/monogatari.ts`, from `init()` (line 2376) backwards** to `bind()` (line 2123) and `setup()` (line 1913): how the game boots.
 
-</div>
+:::
 
 [Architecture](architecture.md) draws what these files do together.
 
@@ -122,10 +121,9 @@ The Cypress specs in `cypress/e2e/` are the closest thing v2 has to an executabl
 1. Without running anything, say which action takes `{ 'Choice': { … } }` and how the engine finds it.
 2. A game is loaded. Which action rebuilds its part of the screen first, and why?
 
-<details class="docs-more">
-<summary>Answers</summary>
+:::details Answers
 
 1. `Choice`. `prepareAction()` in `src/engine/lifecycle.ts` sees an object, so it calls `matchObject()` on every action in order. `Choice.matchObject()` returns `typeof statement.Choice !== 'undefined'`. `Conditional` (`statement.Conditional`) and `Input` (`statement.Input`) match the same way on their own keys.
 2. `Scene`, which has `loadingOrder = -2`. `onLoad()` in `src/monogatari.ts` (line 676) groups the actions by `loadingOrder` and runs the groups one after another, lowest first, so the scene is drawn before the characters and images that go on it. `ShowCharacterLayer` (order 1) runs last. Every other action has the default, 0. Read line 682 closely: the orders are sorted with `.sort()` and no compare function, which compares them as text. That gives the right order for -2, 0 and 1, but would put 10 before 2 and -1 before -2.
 
-</details>
+:::

@@ -2,7 +2,6 @@
 title: When Something Goes Wrong
 order: 12
 description: Read Monogatari's error dialogs, open the browser console in Chrome, Firefox, Safari and Edge, and fix the mistakes beginners make most, including the ones that show no message.
-style: styles/docs.css
 ---
 
 # When Something Goes Wrong
@@ -57,13 +56,13 @@ This is the most common mistake. You changed `js/script.js`, reloaded, and the g
 
 A typo stops the browser from running `js/script.js` at all, so Monogatari never received your script. Your labels are still in the file. A dialog titled *There is a mistake in js/script.js* opens. It names the file, says what the mistake means for your game, and, when the game is served, gives the line and the browser's message:
 
-<div class="docs-compare">
+:::columns
 
 ![A dialog titled "There is a mistake in js/script.js", with File: js/script.js, Line: "Not given: opened from its file, the browser only shows it in the console.", The browser says: "Script error." and What happens now: "The game has no script, or only part of it, so it may not start."|Opened from the file, in Chrome or Firefox: the file, but no line.](../assets/start-here/script-error-file.webp)
 
 ![The same dialog, served: File: js/script.js, Line: 107, The browser says: "Uncaught SyntaxError: Unexpected string"|Served: the file and the line. Look at line 107, and at the line before it.](../assets/start-here/script-error-served.webp)
 
-</div>
+:::
 
 When you close it, the page stays blank, without the main menu, until you fix the typo.
 
@@ -71,7 +70,7 @@ The console always names the file and the line, in Chrome and Firefox, opened fr
 
 The usual causes:
 
-<div class="docs-compare">
+:::columns
 
 ```js
 // A missing comma after a statement
@@ -97,7 +96,7 @@ The usual causes:
 'y Hey, look.',
 ```
 
-</div>
+:::
 
 A missing bracket does the same: every `{` needs its `}`, and every `[` its `]`. Look first at the last thing you changed. A code editor helps here, because its colors change at the exact place a quote or a bracket goes wrong.
 

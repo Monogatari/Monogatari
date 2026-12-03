@@ -2,7 +2,6 @@
 title: Loading Screen
 order: 3
 description: The screen shown while the game downloads its images and sounds before the main menu appears.
-style: styles/docs.css
 ---
 
 # Loading Screen

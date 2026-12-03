@@ -2,7 +2,6 @@
 title: Becoming a Maintainer
 order: 1
 description: Seven stages from a fresh clone of the v2 engine to reviewing changes and cutting a 2.8.x release, each with what to read, what to do and a check that tells you you're ready for the next.
-style: styles/docs.css
 ---
 
 # Becoming a Maintainer
@@ -40,7 +39,7 @@ Every scratch spec uses the commands in `cypress/support/commands.js`: `cy.open(
 
 **Do:**
 
-<div class="docs-steps">
+:::steps
 
 1. **Install and build.** Follow [Setting Up the Repository](setting-up.md) to `bun run build`. It cleans the build output, lints, type-checks and builds; on the machine these pages were written on it took 7 seconds and ended with `🎉 Build completed successfully!`. Then run `git status`: it shows nothing, because the committed bundles match `src/`.
 2. **Run one spec:** `bun run test --spec cypress/e2e/actions/dialog.spec.js`. It plays 67 tests in about a minute and ends with `All specs passed!`.
@@ -48,7 +47,7 @@ Every scratch spec uses the commands in `cypress/support/commands.js`: `cy.open(
 4. **Look at the release before it.** In a second worktree, check out the `v2.8.1` tag, install and build there, and run two specs: `git worktree add ../monogatari-2.8.1 v2.8.1`, then in that folder `bun install`, `bun run build` and `bunx cypress run --browser chromium --spec 'cypress/e2e/actions/show_scene.spec.js,cypress/e2e/components/load-screen.spec.js'`. Two tests fail there. Keep their names; the checkpoint asks about them. Remove the worktree when you're done (`git worktree remove ../monogatari-2.8.1`).
 5. **Play the starter game.** Serve `dist/` (`cd dist && python3 -m http.server 8080`, or any static server) and open `http://localhost:8080`. Play through the sample story. Open the browser's developer tools and type `monogatari.state()` in the console: it prints the current label and step and what is on screen.
 
-</div>
+:::
 
 **Checkpoint.** Every item holds:
 
@@ -56,8 +55,7 @@ Every scratch spec uses the commands in `cypress/support/commands.js`: `cy.open(
 - You know which two tests fail on the `v2.8.1` tag and why, and which commit fixed them. Find out with `git log -S` before you open the answer.
 - You can say where the starter game's copy of the engine lives (`dist/engine/core/`), and why a change to `src/` is committed together with it.
 
-<details class="docs-more">
-<summary>Why two tests fail on v2.8.1</summary>
+:::details Why two tests fail on v2.8.1
 
 The failures are "Show Scene: Shows the correct background on when both scene and background are used" and "Load Screen: Gives priority to the last known background". Both compare a background with `url("https://datadyne.perfectdark.space/monogatari/assets/images/christmas.png")`.
 
@@ -65,7 +63,7 @@ The failures are "Show Scene: Shows the correct background on when both scene an
 
 Load Screen still fails: the save slot shows a `data:image/jpeg` URL, a screenshot of the game. `git log -S "'Screenshots': true" -- dist/js/options.js` finds commit `f6bf8beb`, which turned save screenshots on in the starter game, and the specs load the starter game's `js/options.js`. Turning them off in that test (`this.monogatari.setting ('Screenshots', false);`, next to its `TypeAnimation` line) makes it pass. Both fixes were run on the tag: the two specs then pass 3 of 3 and 5 of 5. These were bugs in the tests, not in the engine, and 2.9.0 fixed them: `git log --oneline v2.8.1..develop -- cypress/e2e/actions/show_scene.spec.js` finds the commit.
 
-</details>
+:::
 
 ## Stage 2: trace one click
 
@@ -128,25 +126,24 @@ context('Scratch', () => {
 
 Run it with `bunx cypress run --browser chromium --spec cypress/e2e/scratch.spec.js`. It passes. One click ran two statements. Before you read the answer, find in `src/engine/lifecycle.ts` why.
 
-<details class="docs-more">
-<summary>Why two statements ran on one click</summary>
+:::details Why two statements ran on one click
 
 The click reaches the listener in `GameScreen.bind()` (`src/components/game-screen/index.ts`), which calls `engine.proceed()`. `proceed()` in `src/engine/lifecycle.ts` waits for `shouldProceed()`, sets the `_engine_block` global, runs `willProceed()` and calls `next()`, which adds 1 to `step` and, on the next turn of the event loop, calls `run()` with `show scene #000000`. `run()` matches the statement to `Scene`, fires `willRunAction`, calls `willApply()`, `apply()` and `didApply()`, and fires `didRunAction`. `Scene.didApply()` returns `{ advance: true }`, so `run()` calls `next()` again and `Second.` runs too. `Dialog.didApply()` returns `{ advance: false }`, so the chain stops there and the game waits for the next click. `next()` clears `_engine_block` once the statement it ran has finished.
 
-</details>
+:::
 
 ### Stop the engine at a breakpoint
 
 The browser bundle has a linked source map that holds every file of `src/`, so the developer tools show the TypeScript files and stop in them.
 
-<div class="docs-steps">
+:::steps
 
 1. Serve `dist/` as in stage 1 and open the game.
 2. Open the developer tools (<kbd>F12</kbd>), go to **Sources**, press <kbd>Ctrl</kbd>+<kbd>P</kbd> and open `lifecycle.ts`.
 3. Find `export const proceed` and set a breakpoint on its line `await shouldProceed(engine, { userInitiated, skip, autoPlay });` (line 1107 on `develop` at 2.9.0).
 4. Click **Start**, wait for the first line of text, then click the game screen.
 
-</div>
+:::
 
 The game stops on your breakpoint. The call stack reads, from the top: `proceed` in `src/engine/lifecycle.ts` line 1107, `proceed` in `src/monogatari.ts` line 2041 (the engine object's wrapper), and the click listener in `src/components/game-screen/index.ts` line 30, called by Artemis's delegated event handler. Step into `shouldProceed()` to watch it ask every action and component, then press <kbd>F8</kbd> to let the game go on. (This stack was read through the Chrome DevTools Protocol on the starter game, with the source map applied.)
 
@@ -158,14 +155,13 @@ Put a breakpoint on line 345 of the same file instead, the first line of `run()`
 2. Why does a click during the typing animation finish the line instead of moving on?
 3. The quick menu's Save button is a `<button>` inside the game screen. Why doesn't clicking it also move the game forward?
 
-<details class="docs-more">
-<summary>Answers</summary>
+:::details Answers
 
 1. `Dialog`. It accepts any string and is registered last, so a statement nothing else matches becomes a line of narration that reads "show scen beach". In the console, `monogatari.prepareAction('show scen beach', { cycle: 'Application' }).constructor.id` prints `"Dialog"`. v2 has no script check that warns about it.
 2. `Dialog.shouldProceed()` (in `src/actions/Dialog.ts`) runs on every click. While the `finished_typing` global is false and the type-writer has text, it calls `engine.stopTyping()` and throws `'TypeWriter effect has not finished.'`. The rejection stops `proceed()` before `next()`, so the click only finishes the line.
 3. Two reasons. The game screen's listener is bound to `[data-screen="game"] *:not([data-choice]):not([data-action]):not([data-delete])` and returns early when the click is inside a `[data-action]`. And the `data-action` handler that `bind()` sets up in `src/monogatari.ts` calls `event.stopPropagation()` before running the listener.
 
-</details>
+:::
 
 **Checkpoint.** You can draw the path of a click from memory: the game screen's listener calls `proceed()`, which asks every action's and component's `shouldProceed()` (and refuses while a modal is visible, in distraction-free mode, or while `_engine_block` or the deprecated `block` is set), sets `_engine_block`, runs `willProceed()`, and calls `next()`, which adds 1 to `step` and calls `run()`; `run()` matches the statement in `prepareAction()` and calls `willApply()`, `apply()` and `didApply()`, which either advances again or waits. Your scratch spec passes and your breakpoint stopped where you set it.
 
@@ -177,7 +173,7 @@ Put a breakpoint on line 345 of the same file instead, the first line of `run()`
 
 **Do.** You'll reproduce the bug that release 2.8.1 fixed. The report: a character shown with `show character y happy at center with move` jumps to its new position instead of sliding there, and the `transition 3s` property makes no difference.
 
-<div class="docs-steps">
+:::steps
 
 1. **Find the fix and check out the commit before it**, in a worktree of its own. From your clone:
 
@@ -226,14 +222,13 @@ Put a breakpoint on line 345 of the same file instead, the first line of `run()`
 6. **Compare with the real fix:** `git show $FIX -- src/components/game-screen/index.css src/style/variables.css`. It positions the sprite with `left` and the `translate` property (`left: 50%; translate: -50%` for center), which both animate, and gives `.move` a transition on `left, translate` whose duration and easing come from two new variables, `--character-move-speed` (0.2s) and `--character-move-easing` (ease). With the real fix in place, `git diff $FIX -- dist/engine/core/monogatari.css` prints nothing: your rebuilt stylesheet is byte for byte the one the release committed.
 7. **Clean up:** go back to your clone and `git worktree remove --force ../monogatari-bug`.
 
-</div>
+:::
 
-<details class="docs-more">
-<summary>The other half of the same commit</summary>
+:::details The other half of the same commit
 
 The commit's title has two parts. "Types not being generated": at the parent commit, `bun build.ts --types` prints `✅ Type declarations built successfully`, yet `ls dist/types` finds nothing. `build.ts` ran `tsc --emitDeclarationOnly`, and `tsconfig.json` sets `"noEmit": true`, so `tsc` emitted nothing and exited with 0. Release 2.8.0 was published to npm without type declarations although `package.json` pointed at them. The fix added `--noEmit false` and `--rootDir`, and made the build fail when `dist/types/index.d.ts` is missing: a check for the symptom, so the same mistake can't pass silently again. The same commit also vendored the `random-js` library into `src/vendor/random-js/` and rebuilt every bundle. A release commit that mixes three changes is harder to review; [How a Change Gets In](contributing-changes.md) asks for one change per commit.
 
-</details>
+:::
 
 **Checkpoint.** The spec failed (14 passing, 2 failing) before your fix and passes (16 of 16) after it, and you can say why a CSS-only fix only needs `bun build.ts --css` to reach the specs. You can also say why the "Anchors the sprite to each position" test passed before the fix too: it pins the behavior the fix had to keep, not the bug.
 
@@ -245,7 +240,7 @@ The commit's title has two parts. "Types not being generated": at the parent com
 
 **Do.** In your scratch worktree, you'll add `stamp Approved`, a statement that stamps its words over the scene until the next `stamp`, and the `<stamp-badge>` element that shows them.
 
-<div class="docs-steps">
+:::steps
 
 1. **Write the spec first**, `cypress/e2e/actions/stamp.spec.js`. It shows the stamp, rolls back, and loads a save:
 
@@ -474,7 +469,7 @@ The commit's title has two parts. "Types not being generated": at the parent com
 
 7. **The record.** A real change would also add a page for the statement in `docs/script-actions/` and one for the element in `docs/components/`, and commit the rebuilt bundles with the source in the same branch ([How a Change Gets In](contributing-changes.md)).
 
-</div>
+:::
 
 **Checkpoint.** In your scratch worktree the stamp spec passes and `bun run build` passes. You can say why `Stamp` must come before `Dialog` in `_actions`, why `didApply()` and not `apply()` writes to `state` and `history`, and why `onLoad()` passes `updateHistory: false`. Keep the worktree for stages 5 and 6.
 
@@ -587,15 +582,14 @@ All three pass. Answer from the code before you open the answers:
 3. In the third test, what did the load do to show "You have 5 gold." again?
 4. A player saved at step 40 of a label, and the next release of the game shortened that label to 30 statements. What happens when they load?
 
-<details class="docs-more">
-<summary>Answers</summary>
+:::details Answers
 
 1. v2 has no snapshots: nothing restores `storage` on a rollback except the reverting actions themselves. `rollback()` calls `previous()`, which calls `revert()` on the statement before the current one, the Function statement, and its `Revert` function took the 5 gold back. `ReversibleFunction.didRevert()` returns `{ advance: true, step: true }` (the function didn't return `false`), so `revert()` stepped back and reverted the statement before it as well, the line "You find a purse.", which `Dialog` shows again and stops on.
 2. `revert()` in `src/engine/lifecycle.ts` refuses to revert a plain function (`if (typeof actionToRevert === 'function') { return Promise.reject (); }`). `previous()` catches that, moves `step` back by one and calls `proceed()`, which moves it forward again and runs "You have {{gold}} gold." a second time. The gold stays at 5. A game that needs rollback over code must use a `Function` statement with a `Revert`.
 3. `cy.load()` calls `loadFromSlot('Save_1')` and then runs the statement at the saved step, the same thing the load screen's slots do (`src/components/slot-container/index.ts`). `loadFromSlot()` resets the game (`resetGame()`: every action's `reset()`, history emptied, storage back to its structure from boot), reads the slot, passes `game` through the migrations in `src/migrations/`, writes it back with `state()`, `history()` and `storage()`, and calls `onLoad()` on every action in `loadingOrder` groups so each one rebuilds what it shows. Then the line at step 2 runs again with `{{gold}}` read from the loaded storage.
 4. `loadFromSlot()` checks the step against the label's length and moves it back to the label's last statement (30 statements: step 29). The player lands on a different line than the one they saved on, and the state they restored may not match it. Release notes for a game should say when saves from an older version won't land where they were; `monogatari.upgrade()` lets a game migrate its stored data between versions.
 
-</details>
+:::
 
 **Checkpoint.** Your spec passes. You can explain what `history` is for and what `state` is for, which of the two a save keeps (both, with `storage`), why an action's `onLoad()` must not write history again, and what `loadingOrder` changes.
 
@@ -631,8 +625,7 @@ Some mistakes pass the build and every spec. Look for these in the code of the `
 
 Review the 2.8.1 commit, `git show fea01a2e`, item by item against [Reviewing a Change](reviewing-changes.md), and write down what you would ask its author.
 
-<details class="docs-more">
-<summary>What a review of fea01a2e finds</summary>
+:::details What a review of fea01a2e finds
 
 - **The tests:** three new tests in `cypress/e2e/actions/show_character.spec.js`, two of which fail before the fix (stage 3). Good. Nothing tests that `dist/types/` is generated, but the build now fails when `dist/types/index.d.ts` is missing, which does the same job.
 - **The record:** the version in `package.json` went from 2.8.0 to 2.8.1 and the rebuilt `dist/engine/`, `dist/types/` and `lib/` are in the same commit. There is no changelog file in v2 to update.
@@ -640,7 +633,7 @@ Review the 2.8.1 commit, `git show fea01a2e`, item by item against [Reviewing a 
 - **Compatibility:** the CSS now uses the `translate` property and adds two variables. A game that restyled `[data-sprite]` positions with `transform` in its own `style/main.css` may now combine both; worth a line in the release notes.
 - **Not caught here:** the two specs that fail on the tag because of the test asset host (stage 1) were already failing before this commit and still were after it. 2.9.0 fixed them.
 
-</details>
+:::
 
 **Checkpoint.** For every item of the review checklist, you can name what checks it for you (ESLint, `tsc`, a Cypress spec, the build's own checks) or say that nothing does and the reviewer must.
 
@@ -652,7 +645,7 @@ Review the 2.8.1 commit, `git show fea01a2e`, item by item against [Reviewing a 
 
 **Do**, in your clone on the `v2.8.1` tag (`git switch --detach v2.8.1`):
 
-<div class="docs-steps">
+:::steps
 
 1. **Build, and check the tree is clean:** `bun run build`, then `git status`.
 2. **See what npm would publish**, without publishing: `npm pack --dry-run`. It lists every file, then a summary:
@@ -684,7 +677,7 @@ Review the 2.8.1 commit, `git show fea01a2e`, item by item against [Reviewing a 
    `v2.8.1:dist` names the `dist/` folder at the tag, so the zip has no top folder, like the published one. Both list 417 entries, and `diff -r` prints `same files, same contents`.
 4. **Check the docs:** `restless-dreams docs lint docs` and `restless-dreams orbit validate docs/maintainers/README.md`.
 
-</div>
+:::
 
 **Checkpoint.** You can list what a 2.8.x release changes and in which order (the version, the build, the commit, the tag, npm, the zip, the docs), you've run every step above, and you know which steps you don't run without the people who own the npm package, the `storage.monogatari.io` bucket and the docs site: publishing and uploading.
 

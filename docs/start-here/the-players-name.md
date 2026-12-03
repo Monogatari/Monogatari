@@ -2,7 +2,6 @@
 title: The Player's Name
 order: 10
 description: Ask the player for their name with a text field, keep it in a variable, use it in the dialog with {{player.name}}, and let the Back button undo it.
-style: styles/docs.css
 ---
 
 # The Player's Name
@@ -95,8 +94,7 @@ The name stays with the game: a save keeps it, and loading the save brings it ba
 
 [Variables and storage](../guides/variables-and-storage.md) explains variables further: numbers that go up and down, choices the game remembers, and more.
 
-<details class="docs-more">
-<summary>The whole script at this point</summary>
+:::details The whole script at this point
 
 ```js
 monogatari.script({
@@ -188,7 +186,7 @@ monogatari.script({
 });
 ```
 
-</details>
+:::
 
 ## Next
 

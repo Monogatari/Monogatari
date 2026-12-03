@@ -2,7 +2,6 @@
 title: Settings Screen
 order: 24
 description: The screen where players set the volume, the text speed, the auto-play speed and the language, which the game remembers between visits.
-style: styles/docs.css
 ---
 
 # Settings Screen

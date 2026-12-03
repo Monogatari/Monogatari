@@ -2,7 +2,6 @@
 title: Upgrading from v1.4.1
 order: 2
 description: How to move a game made with Monogatari v1.4.1 to Monogatari 2.9.0, keeping your players' saves.
-style: styles/docs.css
 ---
 
 # Upgrading from v1.4.1

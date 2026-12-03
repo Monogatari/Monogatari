@@ -2,7 +2,6 @@
 title: Game Screen
 order: 6
 description: The screen where the story plays, holding the scene, the characters, the text box and the quick menu, and moving the game forward on every click.
-style: styles/docs.css
 ---
 
 # Game Screen

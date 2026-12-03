@@ -2,7 +2,6 @@
 title: Share Your Game
 order: 13
 description: Put your game online as plain files, with no tools and no build step: make a copy for players, zip it, and upload it to a web host such as itch.io.
-style: styles/docs.css
 ---
 
 # Share Your Game
@@ -36,7 +35,7 @@ Decide on four things, in your game folder:
 
 You keep working in your game folder. Players get a copy without the parts meant for you.
 
-<div class="docs-steps">
+:::steps
 
 1. **Copy your game folder**, and give the copy a name such as `after-the-bell-web`.
 
@@ -61,7 +60,7 @@ You keep working in your game folder. Players get a copy without the parts meant
 
 5. **Open the copy's `index.html`** and start a game, to check the story still plays. It no longer shows error dialogs.
 
-</div>
+:::
 
 The copy now holds `index.html`, `favicon.ico`, `manifest.json`, `service-worker.js`, and the folders `assets/`, `engine/core/`, `js/` and `style/`, with `engine/LICENSE`. Without step 4, the starter game alone has 367 files; after it, 53 (ten of them are hidden `.gitignore` files that keep the empty folders), plus your assets.
 

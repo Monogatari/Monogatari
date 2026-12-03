@@ -2,7 +2,6 @@
 title: State, Storage and Rollback
 order: 2
 description: The engine's stores (state, history, storage, globals and the smaller ones), how each one merges and resets, and how rollback walks back through the script by calling each action's revert methods.
-style: styles/docs.css
 ---
 
 # State, Storage and Rollback
@@ -545,8 +544,7 @@ Each check is a Cypress spec. Put it in `cypress/e2e/exercises/`, run it with `b
 
 **Check.** After one rollback the text box shows `'One'`, `step` is 0, `[data-stamp="gold"]` is gone and both `state('stamps')` and `history('stamp')` are empty. Without `revert()` and `didRevert()`, the first Back leaves the game on `'Two'` at step 1 with the stamp still there; with `revert()` but the base `didRevert()`, the stamp goes but the text box still shows `'Two'`. Both fail the check.
 
-<details class="docs-more">
-<summary>Solution</summary>
+:::details Solution
 
 `cypress/e2e/exercises/stamp.spec.js`:
 
@@ -631,7 +629,7 @@ The action is registered after `init()` (the page has already started the engine
 
 `revert()` targets `label[1]`, the stamp. Its `{ advance: true, step: true }` moves the step to 1 and reverts `label[0]`, the line, which shows `'One'` and stops. The base class's `{ advance: false, step: true }` stops after the stamp: the step is 1, but nothing replaced `'Two'` on screen.
 
-</details>
+:::
 
 ### Exercise 2: points that roll back
 
@@ -641,8 +639,7 @@ The action is registered after `init()` (the page has already started the engine
 
 **Check.** With `storage({ points: 0 })`, after one proceed `storage('points')` is 10 and the text box shows `'After'`; after one rollback it shows `'Before'`, `step` is 0 and `points` is 0. With the plain function the check fails: Back leaves the game on `'After'` with 10 points.
 
-<details class="docs-more">
-<summary>Solution</summary>
+:::details Solution
 
 `cypress/e2e/exercises/points.spec.js`:
 
@@ -687,7 +684,7 @@ context('Exercise: points that roll back', () => {
 
 A plain function makes `revert()` reject; `previous()` steps back, proceeds, and `'After'` runs again. The `Function` statement matches the Function action (its id is `'Function'`, its class `ReversibleFunction`), whose `revert()` calls `Revert` with the engine as `this`. `Revert` returns `undefined`, so `didRevert()` says `advance: true` and the rollback goes on to `'Before'`.
 
-</details>
+:::
 
 ### Exercise 3: test going back across a jump
 
@@ -697,8 +694,7 @@ A plain function makes `revert()` reject; `previous()` steps back, proceeds, and
 
 **Check.** The spec passes on the engine as it is: Back from `B1` shows `B0` (`Other`, step 0); Back again shows `A1` (`Start`, step 1) with both histories empty. With the broken `didRevert()`, it fails on `A1`. Restore with `git checkout -- src dist/engine/core`.
 
-<details class="docs-more">
-<summary>Solution</summary>
+:::details Solution
 
 `cypress/e2e/exercises/jump-rollback.spec.js`:
 
@@ -755,7 +751,7 @@ context('Exercise: rolling back across a jump', () => {
 
 The second Back starts at step 0 of `Other`. `rollback()` finds the jump whose destination is `Other` at step 0, so it doesn't stop. `revert()` sets `label` to `Start` and `step` to 2 and undoes `label[2]`, the `jump`. `Jump.didRevert()` pops both histories and returns `{ advance: true, step: false }`: the step stays at 2 and the next `revert()` undoes `label[1]`, `'A1'`, which shows it and moves the step to 1. With `advance: false`, the rollback stops on the jump with `Start`/2 in the state and `B0` still on screen.
 
-</details>
+:::
 
 ### Exercise 4: start every new game with the declared storage
 
@@ -767,8 +763,7 @@ The second Back starts at step 0 of `Other`. `rollback()` finds the jump whose d
 
 **Check.** On the engine as it is, the spec fails with `{ player: { name: '', nickname: 'Z' }, secret: 'found' }`. After the fix and `bun build.ts --browser`, it passes. `components/save-screen.spec.js`, `actions/input.spec.js`, `actions/reversible_functions.spec.js` and `main_menu_after_load.spec.js` still pass with the fix. Restore with `git checkout -- src dist/engine/core`.
 
-<details class="docs-more">
-<summary>Solution</summary>
+:::details Solution
 
 `cypress/e2e/exercises/reset-storage.spec.js`:
 
@@ -826,7 +821,7 @@ The fix, in `resetGame()` in `src/engine/persistence.ts`, replaces the storage i
 
 2.9.0 made the same change in `resetGame()`. Its tests are "Resets the storage to what the game declared" in `cypress/e2e/actions/end.spec.js` and "Loads a save without the variables of the game being played" in `cypress/e2e/components/load-screen.spec.js`.
 
-</details>
+:::
 
 ## Related pages
 

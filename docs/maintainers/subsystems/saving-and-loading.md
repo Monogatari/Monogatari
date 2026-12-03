@@ -2,7 +2,6 @@
 title: Saving and Loading
 order: 3
 description: How v2 sets up its storage space, writes a save slot, keeps the player's preferences, autosaves, migrates old saves and rebuilds a game from a slot, with the rules each step keeps.
-style: styles/docs.css
 ---
 
 # Saving and Loading
@@ -524,8 +523,7 @@ The specs use the repository's commands from `cypress/support/commands.js` (`cy.
 
 **Check.** The spec passes. With `loadFromSlot()` alone, the step and the scene come back but the text box stays empty, and the last assertion fails.
 
-<details class="docs-more">
-<summary>Solution</summary>
+:::details Solution
 
 `cypress/e2e/exercises/load-from-code.spec.js`:
 
@@ -573,7 +571,7 @@ context('Load a slot from code', () => {
 
 `loadFromSlot()` resets the game (which empties the text box), writes the stores back and redraws the scene through `Scene.onLoad()`, but nothing in it runs a statement. The saved step points at the line the player was reading, so running it again shows that line.
 
-</details>
+:::
 
 ### Exercise 2: make a custom action come back after a load
 
@@ -583,8 +581,7 @@ context('Load a slot from code', () => {
 
 **Check.** The spec passes. Without `onLoad()`, no stamp shows after the load. Without `reset()`, three show (`gold` and `silver` from the game you left, and `gold` again from the replay).
 
-<details class="docs-more">
-<summary>Solution</summary>
+:::details Solution
 
 `cypress/e2e/exercises/stamp-on-load.spec.js`:
 
@@ -684,7 +681,7 @@ context ('A custom action after a load', function() {
 
 The class extends the page's own `Monogatari.Action` (from `cy.window()`), so the engine treats it like a built-in. `registerAction()` puts it at the front of the list, ahead of `Dialog`, which would otherwise take `stamp gold` as a line of dialog. The saved state holds `stamps: ['stamp gold']`, and the load writes it back before `onLoad()` runs.
 
-</details>
+:::
 
 ### Exercise 3: write a save-data migration
 
@@ -694,8 +691,7 @@ The class extends the page's own `Monogatari.Action` (from `cy.window()`), so th
 
 **Check.** After `bun build.ts --browser`, the spec passes. Without the migration, `textboxHidden` stays `false` after the load and the first assertion fails.
 
-<details class="docs-more">
-<summary>Solution</summary>
+:::details Solution
 
 `src/migrations/20261128-rename-textbox-hidden-state.ts`:
 
@@ -778,7 +774,7 @@ context('A save-data migration', () => {
 
 `bunx tsc --noEmit` passes with the new file. The migration leaves a save that already uses `textboxHidden` alone, so it can run on every load. Without it, the reset sets `textboxHidden: false`, the load merges a state that doesn't have the key, and the stray `textBoxHidden` is kept.
 
-</details>
+:::
 
 ## Related pages
 

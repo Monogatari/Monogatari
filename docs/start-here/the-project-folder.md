@@ -2,7 +2,6 @@
 title: The Project Folder
 order: 4
 description: A tour of the starter game's folder, what each file is for, which ones you'll change, and which ones to leave alone.
-style: styles/docs.css
 ---
 
 # The Project Folder

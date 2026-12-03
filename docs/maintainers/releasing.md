@@ -2,7 +2,6 @@
 title: Releasing a 2.8.x Patch
 order: 15
 description: A v2 release end to end, from the version number and the build to the tag, the npm package, the starter game zip on storage.monogatari.io, the GitHub release and the docs, with what went wrong in past releases.
-style: styles/docs.css
 ---
 
 # Releasing a 2.8.x Patch
@@ -190,7 +189,7 @@ Not every match is the current version: the maintainer pages describe 2.8.1's hi
 
 ## The checklist
 
-<div class="docs-steps">
+:::steps
 
 1. `develop` has every fix, each with its spec and rebuilt files.
 2. `package.json` has the new version.
@@ -204,4 +203,4 @@ Not every match is the current version: the maintainer pages describe 2.8.1's hi
 10. GitHub release for the tag, with the zip and the notes.
 11. Docs: the version in the download links, lint, publish.
 
-</div>
+:::

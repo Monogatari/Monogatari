@@ -2,7 +2,6 @@
 title: How Each Part Works
 order: 6
 description: Walkthroughs of the v2 engine's parts in the order the code runs them, each with its files, data, rules, recipes, history and exercises you check with Cypress.
-style: styles/docs.css
 ---
 
 # How Each Part Works

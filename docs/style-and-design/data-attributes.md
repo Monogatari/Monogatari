@@ -2,7 +2,6 @@
 title: HTML Data Attributes
 order: 4
 description: The data- attributes that mark Monogatari 2's screens, components and parts, the ones the engine writes on sprites, the text box and the game screen as the story moves, and the data-action values that make buttons work.
-style: styles/docs.css
 ---
 
 # HTML Data Attributes

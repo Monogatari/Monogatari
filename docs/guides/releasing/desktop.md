@@ -2,7 +2,6 @@
 title: Desktop
 order: 3
 description: Package your game as a Windows, macOS or Linux app with Electron or Electrobun, on a computer with Bun installed, and what works in each.
-style: styles/docs.css
 ---
 
 # Desktop
@@ -39,7 +38,7 @@ This downloads Electron, electron-builder and Electrobun into a `node_modules/` 
 
 The desktop apps pack your `index.html` as it is, including the debug module (`engine/debug/debug.js`), which shows error dialogs meant for you. Before you build a release for players:
 
-<div class="docs-steps">
+:::steps
 
 1. **Delete the debug module's lines from `index.html`:**
 
@@ -60,7 +59,7 @@ The desktop apps pack your `index.html` as it is, including the debug module (`e
 
 4. **Put both back** when you return to writing your game.
 
-</div>
+:::
 
 ## Electron
 

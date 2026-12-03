@@ -2,20 +2,19 @@
 title: Responsiveness
 order: 10
 description: How Monogatari 2's interface changes from phones to wide screens, the exact widths and heights where it changes, the Orientation and ForceAspectRatio settings, and how to write your own rules for each screen size in style/main.css.
-style: styles/docs.css
 ---
 
 # Responsiveness
 
 People play on phones, tablets, laptops and wide monitors, held upright or sideways. Monogatari's interface rearranges itself for each instead of shrinking one fixed layout: on a narrow screen the quick menu is a row of icons at the top, on a wider one it's a bar of labelled buttons at the bottom, and the text and buttons grow on large screens.
 
-<div class="docs-compare">
+:::columns
 
 ![The palace on a narrow, tall screen: a row of small grey icons at the top, Mio and Yui, and the text box at the bottom|360 × 640 pixels](../assets/style-and-design/responsive-phone-upright.webp)
 
 ![The same moment on a wide, short screen: smaller text and the quick menu bar with labels at the bottom|844 × 390 pixels, a phone held sideways](../assets/style-and-design/responsive-phone-sideways.webp)
 
-</div>
+:::
 
 ![The same moment on a 1280 × 720 screen, with larger text|1280 × 720 pixels](../assets/style-and-design/responsive-desktop.webp)
 

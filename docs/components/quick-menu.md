@@ -2,7 +2,6 @@
 title: Quick Menu
 order: 10
 description: The bar of buttons the player uses during the game (Back, Hide, Log, Auto, Save, Load, Settings, Quit) and how to change them.
-style: styles/docs.css
 ---
 
 # Quick Menu

@@ -2,7 +2,6 @@
 title: Open Your Game
 order: 3
 description: Open the starter game by double-clicking index.html, what works opened from a file and what needs the game served, and how to serve it without installing anything.
-style: styles/docs.css
 ---
 
 # Open Your Game
@@ -13,7 +12,7 @@ Your game is a web page, so you open it the way you'd open any file: from its fo
 
 ## Open index.html
 
-<div class="docs-steps">
+:::steps
 
 1. **Open your game folder** (`monogatari-v2.9.0`, or the name you gave it).
 
@@ -25,7 +24,7 @@ Your game is a web page, so you open it the way you'd open any file: from its fo
 
 3. **Look at the address bar.** The address starts with `file://`, followed by the place of the folder on your computer. That means the browser opened a file from your computer, not a page from the internet. You'll see why it matters below.
 
-</div>
+:::
 
 You should see the main menu: a light gray screen with four buttons at the bottom right, **Start**, **Load**, **Settings** and **Help**.
 
@@ -50,13 +49,13 @@ Open `index.html` the way your editor shows pages, with its preview for example 
 
 The starter game is made to be played sideways. Held upright, a phone shows the main menu behind a message: *Please rotate your device to play*. Turn the phone sideways and the message goes away.
 
-<div class="docs-compare">
+:::columns
 
 ![A phone held upright: the main menu is dimmed behind a white box that says "Please rotate your device to play", with an OK button|Upright: the game asks you to turn the phone. **OK** closes the message.](../assets/start-here/phone-portrait.webp)
 
 ![The same game on a phone held sideways: the palace, Yui, two choice buttons and the text box fill the screen|Sideways: the game plays. This is the story you'll write in this tutorial.](../assets/start-here/phone-landscape.webp)
 
-</div>
+:::
 
 To make a game that plays upright, or either way, change `'Orientation'` in `js/options.js` from `'landscape'` to `'portrait'` or `'any'`. [Aspect Ratio and Orientation](../configuration-options/aspect-ratio-and-orientation.md) explains the setting.
 
@@ -104,7 +103,7 @@ A **local web server** is a small program that serves your game folder at an add
 
 You start it from a **terminal**: a window where you type commands instead of clicking. Windows has *Terminal* (or *PowerShell*), and macOS and Linux have *Terminal*.
 
-<div class="docs-steps">
+:::steps
 
 1. **Install Bun**, once, following [Bun's installation page](https://bun.com/docs/installation). Today it says to type this in a terminal on macOS and Linux:
 
@@ -138,7 +137,7 @@ You start it from a **terminal**: a window where you type commands instead of cl
 
 5. **To stop the server,** click the terminal and press <kbd>Ctrl</kbd>+<kbd>C</kbd>.
 
-</div>
+:::
 
 You don't need to run `bun install` for this: the server uses nothing but Bun.
 

@@ -2,7 +2,6 @@
 title: Get the Starter Game
 order: 2
 description: Download the Monogatari v2.9.0 starter game, unzip it into a folder of its own on Windows, macOS, Linux, a tablet or a phone, and find out what's in it.
-style: styles/docs.css
 ---
 
 # Get the Starter Game
@@ -27,7 +26,7 @@ This ZIP file has no folder inside it. Its files (`index.html`, the `js` folder 
 - **Windows' Extract All** and **macOS' Archive Utility** make a new folder named after the ZIP file, `monogatari-v2.9.0`, and put the files in it. That's what you want.
 - **Other tools** may put the files straight into the folder the ZIP file is in, mixed with whatever else is there. Some Linux file managers, phone apps and "extract here" options do this.
 
-<div class="docs-steps">
+:::steps
 
 1. **Find `monogatari-v2.9.0.zip`** in your downloads folder.
 
@@ -44,7 +43,7 @@ This ZIP file has no folder inside it. Its files (`index.html`, the `js` folder 
 
 4. **Move the folder** somewhere you'll find it again, such as your Documents folder, and rename it after your game if you like: the name of the folder doesn't matter to the game. This tutorial calls it your **game folder**.
 
-</div>
+:::
 
 > [!WARNING]
 > Windows and some phones can show what's inside a ZIP file without unzipping it, as if it were a folder. Don't open the game from there: the files aren't unpacked yet, and the page can't find the rest of the game. Extract first, then open the folder it creates.

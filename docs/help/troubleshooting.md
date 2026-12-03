@@ -2,7 +2,6 @@
 title: Troubleshooting
 order: 2
 description: Fixes for the problems people run into most while making a Monogatari 2.9.0 game, from a typo in js/script.js to images that don't load and saves that disappear.
-style: styles/docs.css
 ---
 
 # Troubleshooting

@@ -2,7 +2,6 @@
 title: Components and Screens
 order: 5
 description: How v2 builds its interface from Pandora 0.5 web components, from the moment the engine defines each tag to screens, menus, modals and the hooks that let a component hold the game.
-style: styles/docs.css
 ---
 
 # Components and Screens
@@ -535,8 +534,7 @@ Delete the folder when you're done. Two things specific to components:
 
 **Check.** Clicking About shows the About screen, it is the only `[data-screen]` with `active`, and its back button returns to the main menu. Build the screen on `Monogatari.Component` instead and the check fails (no `[data-screen="about"]`); leave out the translation and it fails too (the error dialog covers the menu).
 
-<details class="docs-more">
-<summary>Solution</summary>
+:::details Solution
 
 ```js
 const beforeInit = (callback) => ({
@@ -595,7 +593,7 @@ context ('About screen', function() {
 
 `ScreenComponent.willMount()` turns `about-screen` into `data-screen="about"`, which is what the `open-screen` listener passes to `showScreen()`. The button goes through the configuration; since 2.9.0, `monogatari.component ('main-menu').addButton (…)` works there too.
 
-</details>
+:::
 
 ### Exercise 2: a quick-menu button that doesn't advance the game
 
@@ -605,8 +603,7 @@ context ('About screen', function() {
 
 **Check.** After the click, `storage('bookmark')` is `{ label: 'Start', step: 0 }` and the text box still shows the first line; the next proceed shows the second. Give the button `data: { bookmark: '' }` and handle the click with `monogatari.on ('click', '[data-bookmark]', …)` instead, and the check fails: the game moves to the second line.
 
-<details class="docs-more">
-<summary>Solution</summary>
+:::details Solution
 
 ```js
 context('Bookmark button', () => {
@@ -658,7 +655,7 @@ context('Bookmark button', () => {
 
 The game screen ignores any click inside an element with `data-action`. The callback returns nothing on purpose: return `true` and a click on the button's padding advances the game as well ([Pitfalls and history](#pitfalls-and-history)).
 
-</details>
+:::
 
 ### Exercise 3: a component that holds the game
 
@@ -668,8 +665,7 @@ The game screen ignores any click inside an element with `data-action`. The call
 
 **Check.** With the banner on screen, a click on the text box leaves the first line; after Continue, a click shows the second. Remove the instance's `shouldProceed()` and the check fails. Define the tag with `win.customElements.define()` instead of `registerComponent()` and it fails too: the engine never asks a component it doesn't know.
 
-<details class="docs-more">
-<summary>Solution</summary>
+:::details Solution
 
 ```js
 context ('Hold banner', function() {
@@ -739,7 +735,7 @@ context ('Hold banner', function() {
 
 Registered after `init()`, the component is defined at once and joins `components()`, which is all the proceed check needs; its static hooks would not have run, but it has none. The style goes in `willMount()`: set in the constructor, it would make `createElement()` fail.
 
-</details>
+:::
 
 ### Exercise 4: make the menu helpers work before init
 
@@ -749,8 +745,7 @@ Registered after `init()`, the component is defined at once and joins `component
 
 **Check.** The spec below adds a Website button before `init()`. Against the unchanged engine it fails with the `TypeError`; with your change the main menu shows five buttons, the fifth being Website. `bunx tsc --noEmit` still passes, and so do `main_menu_after_load.spec.js` and the specs in `cypress/e2e/components/` that passed before.
 
-<details class="docs-more">
-<summary>Solution</summary>
+:::details Solution
 
 The spec:
 
@@ -797,7 +792,7 @@ for (const component of Monogatari._components) {
 
 2.9.0 fixed it the same way, in `src/index.ts`, for the built-in actions as well, and its `cypress/e2e/components/main-menu.spec.js` has this check.
 
-</details>
+:::
 
 ## Related pages
 

@@ -2,7 +2,6 @@
 title: Translations and Strings
 order: 7
 description: How the engine puts its interface in the player's language, fills _(Key) markers and {{variables}} into a statement before it is matched, keeps a script per language, and what a language change reaches and what it misses.
-style: styles/docs.css
 ---
 
 # Translations and Strings
@@ -461,8 +460,7 @@ context('Exercise: a built-in interface language', () => {
 });
 ```
 
-<details class="docs-more">
-<summary>Solution</summary>
+:::details Solution
 
 Copy `src/translations/English.ts` to `src/translations/Italiano.ts`, change the header, and translate the values (the spec checks `Start`; a real contribution translates all 62):
 
@@ -508,7 +506,7 @@ Register it in `src/index.ts`, in the table and in the metadata:
 
 Then `bun build.ts --browser` and run the spec. Without the metadata, the first test fails on `languageMetadata('Italiano')` and the second on the Luxon locale: `localize()` only sets it when the language has a `code`.
 
-</details>
+:::
 
 ### Exercise 2: predict a language change in the middle of a game
 
@@ -518,8 +516,7 @@ Then `bun build.ts --browser` and run the spec. Without the metadata, the first 
 
 **Check.** The spec below passes on the unchanged engine. If your prediction differed, change the asserted text to what you expected and run it again: it fails, and the failure tells you which step you got wrong.
 
-<details class="docs-more">
-<summary>Solution</summary>
+:::details Solution
 
 ```js
 context('Exercise: the script follows the language', () => {
@@ -574,7 +571,7 @@ context('Exercise: the script follows the language', () => {
 
 `localize()` rewrites only `[data-string]` elements, so the quick menu changes and "Two." stays. `next()` adds one to the step and runs `label()[step]`, and `label()` reads the preference at that moment: "Tres.". Rolling back runs the revert cycle on `label()[step - 1]`, also read now: "Dos.", which was never shown before. The `LanguageSelectionScreen` line matters: without it, a first run in Cypress sends the engine to the language selection screen, because the spec turns `MultiLanguage` on while `init()` is still running.
 
-</details>
+:::
 
 ### Exercise 3: translate every marker
 
@@ -620,8 +617,7 @@ context('Exercise: translation markers', () => {
 });
 ```
 
-<details class="docs-more">
-<summary>Solution</summary>
+:::details Solution
 
 `\S+` takes every character up to a space and gives back only what the final `\)` needs, so in `(_(Day))` it matches `_(Day))`, the key becomes `Day)`, and nothing is found. Exclude parentheses from the key and replace each match with a callback:
 
@@ -652,7 +648,7 @@ The loop also fixes the dotted-path pitfall: a path that walks past a string now
 
 2.9.0's `translate()` uses the same pattern and replacer, and also reads a key the player's language lacks from English; compare it with yours (`git show v2.9.0:src/engine/i18n.ts`, once the release is tagged).
 
-</details>
+:::
 
 ### Exercise 4: keep a custom button label through a language change
 
@@ -698,8 +694,7 @@ context('Exercise: a button keeps its string across languages', () => {
 });
 ```
 
-<details class="docs-more">
-<summary>Solution</summary>
+:::details Solution
 
 `render()` in `src/components/message-modal/index.ts` writes the text from `actionString` but marks the button with the fixed key `Close`, and `localize()` trusts the attribute. Mark it with the key it was rendered from:
 
@@ -712,7 +707,7 @@ The text-input's submit button had the opposite problem on the tag: it rendered 
 
 2.9.0 goes further: `translateLabel()` in `src/engine/i18n.ts` tells a key from text, and the message, input and alert components set `data-string` to the key only when the label is one, so a label written as text shows as written and keeps no stale key. `actions/message.spec.js` has this exercise's test.
 
-</details>
+:::
 
 ## Related pages
 

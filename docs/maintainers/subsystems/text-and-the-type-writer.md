@@ -2,7 +2,6 @@
 title: Text and the Type-Writer
 order: 4
 description: How a line of dialog becomes text on screen, from the Dialog action's parsing to the text box, the type-writer's characters and markers, NVL pages, the dialog log and what a click does while a line is still typing.
-style: styles/docs.css
 ---
 
 # Text and the Type-Writer
@@ -465,8 +464,7 @@ Each check is a Cypress spec you put in `cypress/e2e/exercises/` and run with `b
 
 **Check.** Both tests pass on the engine as it is, and both fail ("expected 1 to equal 0") once the throw is gone.
 
-<details class="docs-more">
-<summary>Solution</summary>
+:::details Solution
 
 `cypress/e2e/exercises/first-click.spec.js`:
 
@@ -536,7 +534,7 @@ context ('Exercise: the first click finishes the line', function() {
 
 The rush takes about a second for the 70-odd characters left, well inside Cypress's four-second retry. With the throw removed, `stopTyping()` still runs, but nothing refuses the proceed, so the first `proceed()` finishes the line and advances to step 1 in the same click.
 
-</details>
+:::
 
 ### Exercise 2: add a highlight effect
 
@@ -546,8 +544,7 @@ The rush takes about a second for the 70-odd characters left, well inside Cypres
 
 **Check.** The spec passes with the registration. Without it, `{highlight}` stays in the line as typed text and the spec fails ("never found `text-box [data-effect-highlight]`").
 
-<details class="docs-more">
-<summary>Solution</summary>
+:::details Solution
 
 `cypress/e2e/exercises/highlight-effect.spec.js`:
 
@@ -597,7 +594,7 @@ context ('Exercise: a highlight effect', function() {
 
 The function of an enclosed action never runs for its effect; what matters is that the name is in the registry, so the parser recognizes the marker and puts `highlight-<n>` in the `special` state of the characters inside.
 
-</details>
+:::
 
 ### Exercise 3: find out when a marker doesn't run
 
@@ -607,8 +604,7 @@ The function of an enclosed action never runs for its effect; what matters is th
 
 **Check.** The counter is 1, 1, 0 and 0. Without the registration, the first, second and fourth tests fail.
 
-<details class="docs-more">
-<summary>Solution</summary>
+:::details Solution
 
 `cypress/e2e/exercises/instance-marker.spec.js`:
 
@@ -680,7 +676,7 @@ context('Exercise: an instance marker', () => {
 
 `finish(false)` keeps the animation loop running with no delay, so `typewrite()` still meets the marker. `finish(true)` and `setContent(text, false)` reveal the line's characters at once instead: the marker is parsed out of the text, but `typewrite()` never reaches its position, so its function is never called. This is the first rule of this page in a test.
 
-</details>
+:::
 
 ### Exercise 4: keep the dialog log in step on NVL rollbacks
 
@@ -692,8 +688,7 @@ This exercise uses the `v2.8.1` tag, where the bug still is: do it in a scratch 
 
 **Check.** Before the fix the spec fails at the second rollback ("Found '2', expected '1'"). After it, the spec passes, and so do `actions/dialog.spec.js`, `actions/clear.spec.js`, `components/dialog-log-scroll.spec.js` and `components/text-box-scroll.spec.js` (70 tests).
 
-<details class="docs-more">
-<summary>Solution</summary>
+:::details Solution
 
 `cypress/e2e/exercises/nvl-log-rollback.spec.js`:
 
@@ -749,7 +744,7 @@ Rebuild with `bun build.ts --browser` and run the spec with the four existing on
 
 2.9.0 made the same change in `Dialog.didRevert()`; its test is "Keeps the dialog log in step on NVL rollbacks" in `cypress/e2e/actions/dialog.spec.js`.
 
-</details>
+:::
 
 ## Related pages
 

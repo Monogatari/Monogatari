@@ -2,7 +2,6 @@
 title: Engine API
 order: 8
 description: The monogatari object your game's JavaScript files talk to, with every public method and property grouped by what it is for.
-style: styles/docs.css
 ---
 
 # Engine API
@@ -86,7 +85,7 @@ A few patterns repeat across the whole API:
 
 ## The pages
 
-<div class="docs-paths">
+:::cards
 
 - **[Setting Up and Starting](setting-up.md)**
   `init()`, `settings()`, `preferences()`, `configuration()`, `script()`, `label()`, placeholders with `$()`, `version`, and the steps `init()` runs.
@@ -113,7 +112,7 @@ A few patterns repeat across the whole API:
 - **[Using a Bundler](bundlers.md)**
   Optional, needs Node or Bun: the `@monogatari/core` npm package and its entry points.
 
-</div>
+:::
 
 ## Internal members
 

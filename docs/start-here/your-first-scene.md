@@ -2,7 +2,6 @@
 title: Your First Scene
 order: 6
 description: Get the tutorial's pictures and music, replace the sample story with your own, write narration, and show a plain color, then a picture, as the background.
-style: styles/docs.css
 ---
 
 # Your First Scene
@@ -13,7 +12,7 @@ On this page you start your own story. By the end, the game shows the Palacio de
 
 The tutorial's story uses a few pictures and sounds, and the starter game's `assets/` folders are empty. Download them in one file:
 
-<div class="docs-steps">
+:::steps
 
 1. **[Download the tutorial assets](https://storage.monogatari.io/releases/monogatari-tutorial-assets-v2.9.0.zip)** (`monogatari-tutorial-assets-v2.9.0.zip`, about 7 MB) and unzip it, the same way as the [starter game](get-the-starter-game.md#unzip-it-into-a-folder-of-its-own). Inside, you'll find a folder called `monogatari-tutorial-assets`.
 
@@ -21,7 +20,7 @@ The tutorial's story uses a few pictures and sounds, and the starter game's `ass
 
 3. **Check one:** `assets/scenes/` in your game now holds `afternoon.jpg`, `morning.jpg`, `night.jpg` and `night-light.jpg`, four pictures of the same place.
 
-</div>
+:::
 
 The pictures, the Palacio de Bellas Artes in Mexico City at four times of day and the characters Yui and Mio, are by [Queen BeeBee](https://queenbeebee.carrd.co/). The music is Monogatari's sample music. They belong to the Monogatari project, and you can use them to learn and to try things out; `CREDITS.txt` in the download says where each file comes from. Queen BeeBee's pictures also have [terms of their own](../help/faq.md#can-i-use-yui-mio-and-the-tutorials-backgrounds-in-my-game), in `TERMS.txt`: always credit her, and never use them with AI or in anything that makes money.
 
@@ -47,7 +46,7 @@ When the player clicks, the game moves to the next statement.
 
 Replace the sample story with yours.
 
-<div class="docs-steps">
+:::steps
 
 1. **Select everything from the line `monogatari.script({` to the end of the file**, the last line being `});`, and delete it.
 
@@ -65,7 +64,7 @@ Replace the sample story with yours.
 
 3. **Save the file and reload the game.** Click **Start**.
 
-</div>
+:::
 
 The screen turns dark purple, and the text box at the bottom says *The bell rings at the end of the drawing class.* Click once more and the game goes back to the main menu.
 
@@ -90,7 +89,7 @@ Each of the three statements does one thing:
 
 A picture you use in the game is an **asset**. Before the script can show an asset, you give it a name in `js/script.js`, so the script can call it by that name instead of by its file.
 
-<div class="docs-steps">
+:::steps
 
 1. **Find the list of backgrounds** in `js/script.js`, above the characters. It starts with a comment, the line beginning with `//`:
 
@@ -129,7 +128,7 @@ A picture you use in the game is an **asset**. Before the script can show an ass
 
 4. **Save, reload and click Start.** Click through the lines.
 
-</div>
+:::
 
 After the first line, the palace fades in over the purple, and the narration goes on.
 

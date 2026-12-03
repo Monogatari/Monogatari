@@ -2,7 +2,6 @@
 title: Releasing Your Game
 order: 12
 description: Put your finished game where players can reach it, on the web, on phones and tablets, or as a desktop app.
-style: styles/docs.css
 ---
 
 # Releasing your game
@@ -13,7 +12,7 @@ If words like "text editor" or "browser" are new to you, start with [Start Here]
 
 ## Where your game can go
 
-<div class="docs-paths">
+:::cards
 
 - **[Web](web.md)**
   Players open an address in their browser, on a computer, phone or tablet. You need a web host and a way to edit text files. Nothing to install.
@@ -24,7 +23,7 @@ If words like "text editor" or "browser" are new to you, start with [Start Here]
 - **[Desktop](desktop.md)**
   An app players download for Windows, macOS or Linux, made with Electron or Electrobun. You need a computer with Bun installed and a terminal.
 
-</div>
+:::
 
 Most games start with the web release. It reaches players on every kind of device, you can make it with no tools at all, and it's also what phones and tablets install.
 

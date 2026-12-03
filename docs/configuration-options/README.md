@@ -2,7 +2,6 @@
 title: Configuration
 order: 5
 description: Where a Monogatari 2.9.0 game's settings and player preferences live, and a guide to every page about them.
-style: styles/docs.css
 ---
 
 # Configuration
@@ -31,7 +30,7 @@ Three kinds of values decide how the game behaves, and they live in different pl
 
 ## Pages in this section
 
-<div class="docs-paths">
+:::cards
 
 - [Game Settings](game-settings.md) Every setting the engine reads, its type, its default, what the starter game sets, and which are read only at start.
 - [Player Preferences](player-preferences.md) Volume, text speed, auto-play speed, language and window size, and the defaults you give them.
@@ -44,7 +43,7 @@ Three kinds of values decide how the game behaves, and they live in different pl
 - [Internationalization](internationalization.md) A game in several languages, and the eighteen languages of the interface.
 - [Split Files](split-files.md) Spreading a long script over several files.
 
-</div>
+:::
 
 ## How-to guides
 

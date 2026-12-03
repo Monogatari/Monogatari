@@ -2,7 +2,6 @@
 title: Debugging the Engine
 order: 8
 description: How to reproduce a v2 engine bug in a scratch game or a spec, read the engine from the browser console, use the debug levels and the error dialogs, stop at a breakpoint in the TypeScript, bisect, and run the desktop hosts.
-style: styles/docs.css
 ---
 
 # Debugging the Engine

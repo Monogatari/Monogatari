@@ -2,7 +2,6 @@
 title: Type Writer
 order: 8
 description: The element that types each line letter by letter, with pauses, speed changes, text effects and your own markers.
-style: styles/docs.css
 ---
 
 # Type Writer

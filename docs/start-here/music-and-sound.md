@@ -2,7 +2,6 @@
 title: Music and Sound
 order: 9
 description: Add a bell and background music to the story, stop the music at each ending, and hear them, opened from the file or served.
-style: styles/docs.css
 ---
 
 # Music and Sound
@@ -119,8 +118,7 @@ Reload the game and click **Start**. The bell rings over the dark screen, and th
 
 A misspelled name, or a file missing from `assets/music/` or `assets/sounds/`, doesn't stop the story: the game goes on in silence, and an error dialog names the file it couldn't load. [When something goes wrong](when-something-goes-wrong.md#a-sound-doesnt-play) explains how to find it.
 
-<details class="docs-more">
-<summary>Music on the main menu</summary>
+:::details Music on the main menu
 
 The `'MainScreenMusic'` setting in `js/options.js` plays a music on the main menu. Give it the name of a music you declared:
 
@@ -131,7 +129,7 @@ The `'MainScreenMusic'` setting in `js/options.js` plays a music on the main men
 
 Browsers don't let a page play sound before the player has clicked on it, so the first time, the main menu may show *Click here to allow audio playback.* at the top; one click and the music starts.
 
-</details>
+:::
 
 ## Next
 

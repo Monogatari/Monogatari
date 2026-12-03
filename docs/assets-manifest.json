@@ -3,6 +3,22 @@
     "url": "https://cdn.restlessdreams.cloud/f5681be2-4815-4a83-b5a9-b6afed3bb1b7.webp",
     "file": "extending/about-screen.png"
   },
+  "027dcddfaca9e6e5d973221ff2c2f9cad63c04cbdbc6bbd38bc9751d04ff075d": {
+    "url": "https://cdn.restlessdreams.cloud/2ddf4cfd-07a7-4e9d-95d3-c310aa59e818.webp",
+    "file": "components/centered-dialog.webp"
+  },
+  "02eb0a3e0e185827622c4bd664d23cb04276a823910e40d6ebaa92ff5ca7bfa5": {
+    "url": "https://cdn.restlessdreams.cloud/405793fd-3339-469b-b882-47676dcb9577.webp",
+    "file": "style-and-design/font-after.webp"
+  },
+  "03a9007eaa326d7c425f7b0522d62a9b076eb02a51b067723bc224225c0076df": {
+    "url": "https://cdn.restlessdreams.cloud/87314c2c-08d0-4e9d-9a4e-cfba85954f98.webp",
+    "file": "configuration/force-aspect-ratio-visuals.webp"
+  },
+  "04761c437fd167d2d610b457c8a1d7cbfceba03701a2416b83b14b994968dc68": {
+    "url": "https://cdn.restlessdreams.cloud/4c162e2e-ceb0-4b6b-ab0f-bd619d55e3eb.webp",
+    "file": "guides/translating-language-selection.webp"
+  },
   "04f76a94e65d0acfa2bda38dd680f44f2f0d8abc0193d6fa1e8d08e0fb473a28": {
     "url": "https://cdn.restlessdreams.cloud/533e04a2-ba03-4382-954c-7140670761a6.webp",
     "file": "start-here/name-line.png"
@@ -27,9 +43,21 @@
     "url": "https://cdn.restlessdreams.cloud/88fd515d-e64c-49cd-afc8-9d019a17a018.webp",
     "file": "components/main-screen.png"
   },
+  "07ea590559463c6729ab7da27561c74a884cf88c2a32d6d4f747c0b250260663": {
+    "url": "https://cdn.restlessdreams.cloud/77747a2d-b0dc-43fb-8f70-98f8802c6691.webp",
+    "file": "components/text-input.webp"
+  },
+  "082eae1ec2616c836e70d5d52c303f2373221fa1f8e6707e3df55304bac96e38": {
+    "url": "https://cdn.restlessdreams.cloud/a5c506f8-cc2b-4387-a1bc-fef24cd52190.webp",
+    "file": "style-and-design/try-it-main-menu.webp"
+  },
   "09a0f1480863a044d699197a54513efefb169fe337a8f2ed5f479eb293bd8d06": {
     "url": "https://cdn.restlessdreams.cloud/20dd707c-0fe6-43c1-95fb-c31cf827e649.webp",
     "file": "start-here/phone-landscape.png"
+  },
+  "09ab65777994e86d1d6f550ff64ed8e315e32ef1f4ab41c2f5351560aaade2da": {
+    "url": "https://cdn.restlessdreams.cloud/98fa0175-1c01-49ba-87c2-dc326f1e5e55.webp",
+    "file": "components/slot-container.webp"
   },
   "0aec00b43e1e272401e00d2a9d640c05fb43e229bc312b92e15618b14ea46397": {
     "url": "https://cdn.restlessdreams.cloud/0f61b171-ad28-400b-8254-0c9b73035c0c.webp",
@@ -38,6 +66,10 @@
   "0b0140b8ced0cc3a3bbbe8b1a44ba96465d62d6ea05e66f1d6f4c80c4ec55d84": {
     "url": "https://cdn.restlessdreams.cloud/839f6a69-644a-4218-844c-fcd24894fc0d.webp",
     "file": "guides/dialog-centered.webp"
+  },
+  "0b44e9607afb1c469218e845944a40acdc467249bcc1ec15c7fcb40c7df14da2": {
+    "url": "https://cdn.restlessdreams.cloud/c6c046a9-e95e-4af8-8f6d-35922f4b7509.webp",
+    "file": "guides/releasing-new-content.webp"
   },
   "0b68d90cfc139c727357da22c0d4de4d33811a0ed3cefb6aaaf4065f67509c6d": {
     "url": "https://cdn.restlessdreams.cloud/e65c3a7c-dc1e-484b-bf04-9638d05507e8.webp",
@@ -55,6 +87,22 @@
     "url": "https://cdn.restlessdreams.cloud/77da1896-894b-4f28-8761-6a6ea1f751e9.webp",
     "file": "style-and-design/aspect-ratio-visuals.png"
   },
+  "1028739b7abd618577ff1f645f247796d7730da56c317a4a3a4d57760ba74fe1": {
+    "url": "https://cdn.restlessdreams.cloud/854b1eac-6dbd-4d06-b97d-e72d7e6960a5.webp",
+    "file": "guides/saving-save-screen.webp"
+  },
+  "108feaa7d50abfc07c4d6fddfc72584c9d8d431c7604a3048aa1d8f5a3aadf40": {
+    "url": "https://cdn.restlessdreams.cloud/821f4088-5955-4b44-ac19-dab743ece430.webp",
+    "file": "script-actions/canvas-stars.webp"
+  },
+  "110501048946c6f5c012ab6a69aa207a53d7fb82cd1d7b8ffe2fbe2dd5043d82": {
+    "url": "https://cdn.restlessdreams.cloud/7a99e991-670d-4ba3-85f5-0af894157dc5.webp",
+    "file": "guides/saving-load-screen.webp"
+  },
+  "1407433d695c9f0f833d4ce541309726c1de0a9cbd319adf8568747d1e115c73": {
+    "url": "https://cdn.restlessdreams.cloud/217dc4c6-26f0-41c2-adbf-9ac81c6b005a.webp",
+    "file": "style-and-design/text-box-frame.webp"
+  },
   "14596db1c9131326b1c40b6bb23daa54de4ca810114a9605bff6b7037b65c781": {
     "url": "https://cdn.restlessdreams.cloud/f0f59af8-485a-4aca-83e6-abc24552597f.webp",
     "file": "configuration/force-aspect-ratio-none.png"
@@ -67,13 +115,29 @@
     "url": "https://cdn.restlessdreams.cloud/527bf5cc-9a1d-41b1-8d23-08209401508b.webp",
     "file": "components/message-modal.png"
   },
+  "179b564d68a2c180e7939b5820b234c901d26f5b2b0f23729a6f0d0d3aacf264": {
+    "url": "https://cdn.restlessdreams.cloud/4ab23918-8617-42cc-9b98-4de132974a57.webp",
+    "file": "components/credits-screen.webp"
+  },
   "180faa294b55ea97d538438a9a07aa7184cde4465e8726e11e086f35b8451597": {
     "url": "https://cdn.restlessdreams.cloud/dcc61448-e9c5-47f9-886b-8e1d01b3d054.webp",
     "file": "start-here/starter-game.png"
   },
+  "18d1596872371b667974b43dd611e53b28be619a6bd411ca8ab3abb254937389": {
+    "url": "https://cdn.restlessdreams.cloud/284a9e35-c6d2-474a-8fd8-7eaa5a877998.webp",
+    "file": "configuration/main-menu-allow-playback.webp"
+  },
+  "1a39801d3538160f8a218301f7cc3194a9dde25a56d4ac1270a85b658914fd77": {
+    "url": "https://cdn.restlessdreams.cloud/434fd415-a941-4552-a479-ec8f00b47eed.webp",
+    "file": "start-here/name-line.webp"
+  },
   "1a5d36a81a7e7f8b379a5c44bb1804603723460cfba4b027199d385c99736dfd": {
     "url": "https://cdn.restlessdreams.cloud/c5eefe1a-3c6d-481b-ba40-0548012fe0a7.webp",
     "file": "extending/flash-error.png"
+  },
+  "1aec3af60a0e4b7c74399c159621f8719be1a8b88aa31955fc42592995c0df27": {
+    "url": "https://cdn.restlessdreams.cloud/3027da11-7fde-4ef0-85cd-002ea71efa59.webp",
+    "file": "guides/choice-menu.webp"
   },
   "1b21fc1a07c05cc2c53db56d4d1bab633a7543d26542fdf9dda409f689b6ce08": {
     "url": "https://cdn.restlessdreams.cloud/b84df4ac-0651-454b-8919-be494ecf9978.webp",
@@ -91,13 +155,25 @@
     "url": "https://cdn.restlessdreams.cloud/93f35a35-3657-40d7-8bb2-7f4da518fec4.webp",
     "file": "components/visual-novel.png"
   },
+  "1dffa531173f9acb7f980cb99bf2e0c9c529b61003c12218f33ad087c5065f89": {
+    "url": "https://cdn.restlessdreams.cloud/e9e5918c-5084-4378-9277-248eb01bce7d.webp",
+    "file": "engine-api/alert-with-actions.webp"
+  },
   "21cad6c15e8218339b72d4330515a770bddf9b95f90fb30d1bb088c3135b40bc": {
     "url": "https://cdn.restlessdreams.cloud/b5f81e8e-1009-461c-bf64-dd54d77a7649.webp",
     "file": "start-here/save-screen-from-file.png"
   },
+  "231764f2bfa928aad42932e409d2fcc8552de184b655d6c84d247c9bf6d2a370": {
+    "url": "https://cdn.restlessdreams.cloud/8bcb9c29-7e00-4bf7-adb7-d37dfc16bb24.webp",
+    "file": "maintainers/errors-label-not-found.webp"
+  },
   "237c064f37663e535f688b9a36fb20ee71b96bd6bf09db5244d05e0878327b3f": {
     "url": "https://cdn.restlessdreams.cloud/b22c7e3d-c536-4962-ac61-e176920f8051.webp",
     "file": "guides/saving-load-screen.png"
+  },
+  "23954b67148b2ae6063c1cbf0ae5e9feb1d8ec07633a0844d52061ca625fb572": {
+    "url": "https://cdn.restlessdreams.cloud/fe6b70dd-d52a-4ffc-b859-da1bbb2d3f1c.webp",
+    "file": "components/centered-dialog-styled.webp"
   },
   "243af1fbeeb64bf34a1c3e2f8cbba5c5d593dbdd53f49d1b05137b39ba920432": {
     "url": "https://cdn.restlessdreams.cloud/55cf12ed-3565-4161-8d9f-6cea3ac97de6.webp",
@@ -106,6 +182,14 @@
   "24a1b8388d1b03d09b61312922fe923b9c036c6917d1c1bae5e2c2f1394b0f04": {
     "url": "https://cdn.restlessdreams.cloud/4ff5ca21-2020-450c-9ff8-923b85457bbc.webp",
     "file": "script-actions/input-warning.png"
+  },
+  "24a43b88b3f4530613cb81633d110339769513c119c0dfd3f53875535edfc969": {
+    "url": "https://cdn.restlessdreams.cloud/4af05f62-264e-47e5-820e-731a726df6d0.webp",
+    "file": "components/main-menu.webp"
+  },
+  "251644c76e8db9bffd08da7233ac8e932307d734627963322e3bd1f3e9528301": {
+    "url": "https://cdn.restlessdreams.cloud/facc78b9-3f97-47d0-80a7-377ca2b73e88.webp",
+    "file": "components/quick-menu-mobile.webp"
   },
   "252150868938b0691088c0e59b228aa8ca3019a33d6642c4497353b99d8fc237": {
     "url": "https://cdn.restlessdreams.cloud/4e41df5b-995f-4f16-a3f0-656264b17b64.webp",
@@ -123,9 +207,41 @@
     "url": "https://cdn.restlessdreams.cloud/1f8bbd8f-8b43-46f8-8f64-f9f85e487a2a.webp",
     "file": "guides/releasing-electron-quit.png"
   },
+  "2716d818620add03f329b145652ccb1d736a77578ca1f412e423aa0ccf8f2dec": {
+    "url": "https://cdn.restlessdreams.cloud/9c7c011c-86d9-4bf2-a01e-7a407a030e95.webp",
+    "file": "script-actions/choices-timer.webp"
+  },
+  "27366a321d45774d4cb1826a81d130ad4fea62111f055e89a3eff9f4854e9710": {
+    "url": "https://cdn.restlessdreams.cloud/90cc4bb7-c6fe-4b21-9f03-7e2d45e803e1.webp",
+    "file": "guides/dialog-centered.webp"
+  },
+  "27cce91bca0b7a74c45922e4c3cbac7d803bce389c3e9e90b064eb9fd07f7e85": {
+    "url": "https://cdn.restlessdreams.cloud/d9af184d-05d1-424c-98ea-08ca2b38fb7b.webp",
+    "file": "guides/interface-game-screen.webp"
+  },
   "27d6ab5a4217d5981b1b4144f221e1ded599be0142fb93cb87d139f5a2db5345": {
     "url": "https://cdn.restlessdreams.cloud/165ee715-079c-46c9-8f08-a1b94cd371c8.webp",
     "file": "guides/dialog-nvl.webp"
+  },
+  "2830c9f6237587d0f89a1994b0923c5f6da245f8e2bcc78f485fe394eae70b35": {
+    "url": "https://cdn.restlessdreams.cloud/ceba7aa4-f0ab-423a-abc0-9e01d5d54462.webp",
+    "file": "guides/dialog-character.webp"
+  },
+  "28f2fe143dbae55342c44044ac1ce37657359dcf9aa4dec414555c143249ebf3": {
+    "url": "https://cdn.restlessdreams.cloud/1cdaeea7-5d0a-4ab9-804b-72e202f5e5fa.webp",
+    "file": "start-here/main-menu.webp"
+  },
+  "2a43a31178663c9f94ed86384654a1a5a252cae486a138c36d49fe4e6ccf6be5": {
+    "url": "https://cdn.restlessdreams.cloud/f492dff9-bf5b-41f2-8b36-4139a37054b7.webp",
+    "file": "script-actions/choices-menu.webp"
+  },
+  "2b1f443e8385a02646d8ffcd3d67e98807adf450003e03cda9c3cb3f3102f7ce": {
+    "url": "https://cdn.restlessdreams.cloud/f1f6e79d-75bb-4307-8691-9e767fe7bbdb.webp",
+    "file": "script-actions/show-background-color.webp"
+  },
+  "2b41b98c71f8157237578355c9230ece9598b2bd64028a6a81569015888eec82": {
+    "url": "https://cdn.restlessdreams.cloud/03dca249-f8db-4363-8d9c-c3912da32559.webp",
+    "file": "components/canvas-container.webp"
   },
   "2be048a0beb446713ab4ec72db79b9ee385c1707c2260d44be2b15fa5c129b83": {
     "url": "https://cdn.restlessdreams.cloud/cfbb6520-f621-4e4f-824c-5337db62da1b.webp",
@@ -135,9 +251,33 @@
     "url": "https://cdn.restlessdreams.cloud/e1722034-5cda-4b38-926f-0fb73c86e5d4.webp",
     "file": "components/choice-container-styled.png"
   },
+  "2c8806e91e33653bae6e159b4e9389a5a12c0b8354b88ce7c2cd8bc4e8526f49": {
+    "url": "https://cdn.restlessdreams.cloud/7757ab67-3b3c-4053-bf3e-efcd42ae99c0.webp",
+    "file": "script-actions/show-image-letter.webp"
+  },
+  "2cb5ff2026e3a8745abff958f89045665f7b3ad361bb217dc4f93d104994c769": {
+    "url": "https://cdn.restlessdreams.cloud/19ad04c8-9871-4996-b1b8-a1dde8e57fb7.webp",
+    "file": "components/character-sprite.webp"
+  },
+  "2d2e28bc345657c1a265731c3ddd9a6909370ba40a2727a663c3acf70f7f8f2f": {
+    "url": "https://cdn.restlessdreams.cloud/81d6637f-63c2-4e33-b775-085deddfa78d.webp",
+    "file": "style-and-design/focus-and-dialog-class.webp"
+  },
+  "2e9f1486e27aae10f6ed71d7e6eb8bb6a7a592cbe2acfe92cfb91566725564c0": {
+    "url": "https://cdn.restlessdreams.cloud/da0abd5c-5682-4087-b839-28f05892d6f4.webp",
+    "file": "extending/about-screen.webp"
+  },
+  "30a00315034996f5fe6cf2ed7cad3f781c652fe4d37a6fdce13f60a506fc495f": {
+    "url": "https://cdn.restlessdreams.cloud/545618b4-2ec6-4333-8fbe-9c10378d8111.webp",
+    "file": "maintainers/file-mistake-dialog.webp"
+  },
   "310544d32ae6675527fb33036d29f790bd5cf55ec0bc7aedcb218e4c542cadaf": {
     "url": "https://cdn.restlessdreams.cloud/61139e5e-a718-45ab-9a55-b5c85b132d4c.webp",
     "file": "guides/interface-custom-main-menu.png"
+  },
+  "33dc369c8aae2c6980bb7602f38e87d8bc889a24dd14c7f73181e836c51c8733": {
+    "url": "https://cdn.restlessdreams.cloud/ad52a200-dbe9-4040-a00f-d7de0e36d2e1.webp",
+    "file": "maintainers/errors-file-mistake.webp"
   },
   "34feb8613cab45412664e618ac6cb58703c075de84e6d2eb61c65edafa46705d": {
     "url": "https://cdn.restlessdreams.cloud/228db965-7138-46a9-8d6f-b4199c794f03.webp",
@@ -146,6 +286,10 @@
   "3680c9668f09ff801df6c907370d189429c9fae46b9863b5ee205cea00819b93": {
     "url": "https://cdn.restlessdreams.cloud/b685f96c-16f3-4b7e-a7a8-027812d65c2f.webp",
     "file": "style-and-design/image-menu-wide.png"
+  },
+  "37a88e86e3dceeee8065add5ed980ed5ff2b8cc74efdc0731a9a139c8c1dc448": {
+    "url": "https://cdn.restlessdreams.cloud/3fef46fa-1712-474e-8bdc-61c0531fa6b8.webp",
+    "file": "components/game-screen.webp"
   },
   "38c3c5a0f8e2bcc3036c7c7d90dc50af2a2b4d3c13db5a60d00ec27878b354ed": {
     "url": "https://cdn.restlessdreams.cloud/77b8d704-fda9-4177-a969-a7d1456a9f79.webp",
@@ -163,6 +307,10 @@
     "url": "https://cdn.restlessdreams.cloud/7dd3dd7a-435f-4ccf-942d-faf582737354.webp",
     "file": "components/centered-dialog-styled.png"
   },
+  "3b67e12d97f997b7e5807bbc0bde0db7c72e4533f557a527ccb16aff59f2a29c": {
+    "url": "https://cdn.restlessdreams.cloud/19723a23-8040-495a-b7f5-836b45225a3e.webp",
+    "file": "extending/main-screen-template.webp"
+  },
   "3c20b513ea7da5b6b167f90a8e3d2e45419e048b964df6ef5bd97619e680dc4b": {
     "url": "https://cdn.restlessdreams.cloud/97986942-c9d7-487e-89df-fcbd0cfd9053.webp",
     "file": "guides/timed-choice.webp"
@@ -179,6 +327,10 @@
     "url": "https://cdn.restlessdreams.cloud/d4f62651-2772-4627-8048-7d8fadcd058f.webp",
     "file": "guides/interface-extras-screen.png"
   },
+  "3d939f3d1ff043b388993bcffba430bc213ea1e585d68a8fab2283db44069054": {
+    "url": "https://cdn.restlessdreams.cloud/7831af17-f480-4d17-805e-ad46cf072767.webp",
+    "file": "help/file-mistake.webp"
+  },
   "3dee1bde2a36c0f0e3577db78ad1638e4d8ccf7c216eefa9f67f6648e2eac710": {
     "url": "https://cdn.restlessdreams.cloud/5a09b822-0d8a-4437-b207-bcd814117800.webp",
     "file": "script-actions/particles-snow.png"
@@ -191,21 +343,57 @@
     "url": "https://cdn.restlessdreams.cloud/71c20a85-a5a7-49f6-b211-01a708c23129.webp",
     "file": "components/timer-display.png"
   },
+  "402d67655fb11ea95ab2772935b07ef8a0d5ecbcd8d2f6ab3180e12c1ecbe4ce": {
+    "url": "https://cdn.restlessdreams.cloud/3e210fa4-2dfa-4a3a-bafc-8b38edebd65b.webp",
+    "file": "style-and-design/main-menu-icon-button.webp"
+  },
   "412d3d50868c7fd234b1b28654b1e9948ecd053bd73a3bd864355859bd177adc": {
     "url": "https://cdn.restlessdreams.cloud/029cc6c2-7412-44d9-9889-103218660e84.webp",
     "file": "help/error-dialog.png"
+  },
+  "41e8d84796ce740b75ce4d5867e3501a7c54b1f96cc37557100db1c0189ef2bd": {
+    "url": "https://cdn.restlessdreams.cloud/2bca4aa8-23be-496e-aea8-00304b99e508.webp",
+    "file": "configuration/load-screen-saves-and-autosaves.webp"
   },
   "42516a14dda9402591f799ad624880f5cc14b9bc1c387c61a1ff7d1eae88f7db": {
     "url": "https://cdn.restlessdreams.cloud/e6ba741c-0453-4c05-a308-da52e2ed218a.webp",
     "file": "components/dialog-log.png"
   },
+  "429b6220d78fe9f9027274a5436ee49d2e0708f432db134b6541a55244912b46": {
+    "url": "https://cdn.restlessdreams.cloud/1879cd52-07e6-472a-8a94-d884a2ae210f.webp",
+    "file": "script-actions/characters-two.webp"
+  },
+  "433d0351ed875f1d78a517d07c8104f8dc80872801bdce95508e2643e20aa410": {
+    "url": "https://cdn.restlessdreams.cloud/7a9b8d08-de34-4a9e-ac6b-a7f1b2faa37a.webp",
+    "file": "guides/dialog-text-effects.webp"
+  },
+  "43f1bb9c3165f21fc3aa94b7bd02c15cda099ee0d313e6d21fc7677f3535d7b0": {
+    "url": "https://cdn.restlessdreams.cloud/85d1ec55-2791-42e1-a0bd-c04c5902d843.webp",
+    "file": "start-here/phone-landscape.webp"
+  },
+  "4447b51bd21bb28c6062d80eea35fe7b9b7ebc8b54b5d9719b415921e6da9476": {
+    "url": "https://cdn.restlessdreams.cloud/3c457642-f0f1-47e0-93f9-dfb6939d5b1a.webp",
+    "file": "style-and-design/quick-menu-icons-before.webp"
+  },
   "4479e2b14df9edea65dbef146f1aa969075e1c2fbe6356c34bbd6580a0528a9e": {
     "url": "https://cdn.restlessdreams.cloud/6cca01f5-951d-467c-b573-dc275c35ac31.webp",
     "file": "start-here/characters.png"
   },
+  "477ab57cf985856afd6835e9bc71d230f7f9298aa27368eb75617e813f850d06": {
+    "url": "https://cdn.restlessdreams.cloud/185b3a5d-7844-4421-ba94-5d77a3f8d90a.webp",
+    "file": "start-here/ending.webp"
+  },
+  "47ae5362e952c0fb548f1d0f86164b2dec33c6d82ceb73c54c4ff2ccb643ea90": {
+    "url": "https://cdn.restlessdreams.cloud/38627f52-3e6a-494c-9329-559d8bda3388.webp",
+    "file": "components/loading-screen.webp"
+  },
   "4881b018aa1a58f8da95bcdb51b46c1a05ebf300b09c70709efa1347df6b09b0": {
     "url": "https://cdn.restlessdreams.cloud/e675c631-5426-4036-a04a-83e63170fe5e.webp",
     "file": "components/text-box-nvl.png"
+  },
+  "49aafd7690afc1ad2a5bba5ecd1e1d0fd308033bdae6cae051914f7059c0da11": {
+    "url": "https://cdn.restlessdreams.cloud/be6871b9-961b-45ad-96ea-2374df8a8c82.webp",
+    "file": "components/quick-menu-hidden.webp"
   },
   "4a722f92dd5d1b73ecd7bece37788822996f11c0564affc5bcf07eeaef30ff63": {
     "url": "https://cdn.restlessdreams.cloud/a072b4f6-b664-44ba-9c37-49f6f020236c.webp",
@@ -215,29 +403,89 @@
     "url": "https://cdn.restlessdreams.cloud/09e2db53-d4c4-4798-b448-f9e69a0461e6.webp",
     "file": "style-and-design/variables-after.png"
   },
+  "4a82cfc44f6c81f90a7dca0800e394bd4656f900deb2088dca04dfd71972020d": {
+    "url": "https://cdn.restlessdreams.cloud/76b07dac-f802-4671-827f-113edba7530c.webp",
+    "file": "components/alert-modal-delete.webp"
+  },
+  "4a9fd701e26bd9cf111c817c4641945280eb60579e2588a32a93b9cf738965c8": {
+    "url": "https://cdn.restlessdreams.cloud/c4eff8e2-91e5-4081-a300-ee4361100d9a.webp",
+    "file": "style-and-design/variables-after.webp"
+  },
   "4b805f0cea33dec8e50a3dca8a04e0905f088790567aedf9ef7299ea8f97450d": {
     "url": "https://cdn.restlessdreams.cloud/8c6248d0-da2d-4ad1-995b-44a10aca6451.webp",
     "file": "components/type-character.png"
+  },
+  "4d14ac03e46f224271af78bc1330c96d48b35d3726462d7c698c1f0a99315f5e": {
+    "url": "https://cdn.restlessdreams.cloud/87cea167-b729-492a-902d-c8add90e50e7.webp",
+    "file": "components/timer-display.webp"
   },
   "4d7e963a214e9e3ad6b3f26cfe0772be96e119129e2b8068f42ede31abfcf1ec": {
     "url": "https://cdn.restlessdreams.cloud/f09af77d-3075-41b6-b58d-a7a1e6389345.webp",
     "file": "components/loading-screen.png"
   },
+  "4d80b9d438367906a2dbd396caf01aa434d4c411461b0ce6fecd26a6f9c869f4": {
+    "url": "https://cdn.restlessdreams.cloud/99caa858-f80d-449e-91ff-c47e150ec201.webp",
+    "file": "style-and-design/label-attribute.webp"
+  },
+  "4df5b94a8dfd577f5859e8db9dfb4e132f2c2b17079a8d7f06ee60859f7817dd": {
+    "url": "https://cdn.restlessdreams.cloud/463bfb7b-e66a-4b80-8fe5-698a972ae024.webp",
+    "file": "guides/releasing-phone-landscape.webp"
+  },
   "4e4afccddd9830e0db8c4006246da126edf168fd5ff7a4e5d33be23258516410": {
     "url": "https://cdn.restlessdreams.cloud/e4842644-7430-47cc-b772-0b76b0bd1902.webp",
     "file": "extending/continue-button.png"
+  },
+  "4f305eacd27178c21e5d2d40ff8d80a54081324e1c44196b2688050070877f3f": {
+    "url": "https://cdn.restlessdreams.cloud/27816e2b-9133-43da-b8f2-f602bd36a23b.webp",
+    "file": "extending/language-selection.webp"
   },
   "4fd7fbac8d14ef5d5d09cad4c61686e379df2adfd008fc912c7d6717c9d48b65": {
     "url": "https://cdn.restlessdreams.cloud/cc7eb05a-19fb-43a0-b46c-0479e7e85b8e.webp",
     "file": "script-actions/show-scene-classroom.png"
   },
+  "5001908b0e9186692ad8938d219c929f49325749f9a4701fa513528e004ba3f3": {
+    "url": "https://cdn.restlessdreams.cloud/9e3c8c56-8261-44e9-b8cd-7a54848a0978.webp",
+    "file": "start-here/save-screen.webp"
+  },
+  "5001a5d55b88edb729f719fb4164b640bdf465a5761ec8632b069887d595a63c": {
+    "url": "https://cdn.restlessdreams.cloud/757a81fe-8d66-4492-ad06-a34bdee5b453.webp",
+    "file": "components/choice-container-styled.webp"
+  },
   "54f84656e932822b8b510de2f24c416d1a17fbcba9ceecbf41fd118b49ddeaf5": {
     "url": "https://cdn.restlessdreams.cloud/b78d3c52-bc67-41d1-b079-057a3fc236bc.webp",
     "file": "style-and-design/kayros-message.png"
   },
+  "57c399f1902e7377eea26df2d0d7befc4f216a70ce9c898e6e970be9ee1db715": {
+    "url": "https://cdn.restlessdreams.cloud/ee39a014-a039-41ad-b394-1c2aac04100e.webp",
+    "file": "components/dialog-log.webp"
+  },
+  "58539e5d3cbe608cc7670c5a27432fce834d16869bdeeb9fd09e2357a84b2d27": {
+    "url": "https://cdn.restlessdreams.cloud/6b1ae588-cfb0-432e-957b-fdc841c5b293.webp",
+    "file": "script-actions/message-letter.webp"
+  },
+  "586348c7fbb0dc956136ba4e0db3ae8af5122d05ff0e97bea69fb03706550b3f": {
+    "url": "https://cdn.restlessdreams.cloud/4c9dae27-c341-44c0-a976-334cb3d0c9c7.webp",
+    "file": "guides/interface-extras-screen.webp"
+  },
   "588cac1ab620c86f783502b127c3b99018f75c5cfff34aca40d6c06cd3b3f45f": {
     "url": "https://cdn.restlessdreams.cloud/cc38ae73-dbb7-487a-9b19-ae566fd5ba1b.webp",
     "file": "components/quick-menu-hidden.png"
+  },
+  "59ca8dbd133cece01f574a4a9ca18f75693bcf0baac68eae136cc211d0e31c3c": {
+    "url": "https://cdn.restlessdreams.cloud/04685b98-23d7-4383-837f-49a3cc2ebd74.webp",
+    "file": "start-here/ending-drawing.webp"
+  },
+  "5a2391cfbb671714fdd993084bc90340246f53503984a91f99e54101a9070765": {
+    "url": "https://cdn.restlessdreams.cloud/547ac3c1-a697-4ea0-8af5-59a362877144.webp",
+    "file": "components/text-box-nvl.webp"
+  },
+  "5a7b5c233f71a9d6127d7603a282f2cd79893d80e8fd44d6d8c2ad834b9ed044": {
+    "url": "https://cdn.restlessdreams.cloud/9a61add7-abb7-4425-8f57-a590983cdaa3.webp",
+    "file": "components/help-screen.webp"
+  },
+  "5ad10095a1579b6bf66934b80bc980ba5eebb0cea8e42c9d2cedd2887c9e9c6e": {
+    "url": "https://cdn.restlessdreams.cloud/42b869a2-c7d6-4199-9f94-1ea198f7c733.webp",
+    "file": "components/alert-modal-overwrite.webp"
   },
   "5b2eb32cd20d36c8fdfb95053ecb00df1a85668c73954bb3e0104e553815d7a4": {
     "url": "https://cdn.restlessdreams.cloud/6d4d2c7f-7a8b-48a2-a2b9-e4c0d79b5d0b.webp",
@@ -247,17 +495,45 @@
     "url": "https://cdn.restlessdreams.cloud/7be9ac75-358b-4aad-b3a6-71bb2e2d07ae.webp",
     "file": "guides/releasing-new-content.png"
   },
+  "5c1ade7d50939dc5f0931de374d1cb803407cebe2341df48969fa276c8191153": {
+    "url": "https://cdn.restlessdreams.cloud/0ee32a93-2679-4626-910a-2a83f12838af.webp",
+    "file": "components/settings-screen-language.webp"
+  },
   "5cf27d17d3df9bac037e2439571d2403d90bec10398e05e62cdd25495f41f927": {
     "url": "https://cdn.restlessdreams.cloud/a290c28c-ca6a-4088-bbd3-ff3fec6456ef.webp",
     "file": "components/text-input.png"
+  },
+  "5d1df701dd178b502725a45c74b9af53beac44479b533e219202ed5ea7dc5385": {
+    "url": "https://cdn.restlessdreams.cloud/3af6d93a-2250-418b-a796-e47798066763.webp",
+    "file": "style-and-design/image-menu-wide.webp"
+  },
+  "5d396400cb5afbadf9abd80bd63920a67d5710c414c0800ea4c060211b658223": {
+    "url": "https://cdn.restlessdreams.cloud/59d7b4cb-071c-4f17-ba04-8eb59d6404d4.webp",
+    "file": "components/gallery-viewer.webp"
   },
   "5da4a0f11312e2edcb4e7ed78f9478473dc99ceddcc12c18eee0e032a2f447e3": {
     "url": "https://cdn.restlessdreams.cloud/5732d9f1-1df9-4899-967d-dd4e5c1ae855.webp",
     "file": "style-and-design/font-after.png"
   },
+  "5e96b5acea04b1ef85c8a286a09be332365c37282ff1fa443e8bc1bb2ebdf2b9": {
+    "url": "https://cdn.restlessdreams.cloud/ac9ffd7f-6e80-41a7-90b9-082ebd7e0801.webp",
+    "file": "start-here/script-error-file.webp"
+  },
+  "5f1540363b7b6984c22a0913479c5aa178c478edbebff7f64a6eaf22918dfd2d": {
+    "url": "https://cdn.restlessdreams.cloud/be57c33d-c48e-4873-9e41-6f199293cbde.webp",
+    "file": "start-here/sprite-not-found.webp"
+  },
+  "5f68b9e4ad86b8ede6d48a918492b049f2df4aed0fa540a4be499b1f3ddc259d": {
+    "url": "https://cdn.restlessdreams.cloud/cd4b5a68-c609-4dee-9784-fe2556724149.webp",
+    "file": "components/language-selection-screen.webp"
+  },
   "61601567e52e8dc366edaccf6d18de799743cba5c975e0d57efac527e26fda99": {
     "url": "https://cdn.restlessdreams.cloud/98732292-ed70-451f-a31f-6567b013a967.webp",
     "file": "components/gallery-viewer.png"
+  },
+  "61a15ee60b7b2f58ad2cacd0e950c819731d1e00b4d7975bdf2957cb658d1189": {
+    "url": "https://cdn.restlessdreams.cloud/5931f4c4-30a4-4494-b2f8-0da0e88607b0.webp",
+    "file": "engine-api/listener-added-too-early.webp"
   },
   "61e0854d180f40932e8ed8d3afee74684d29f110f53ad598c2f0fb0b9a47c023": {
     "url": "https://cdn.restlessdreams.cloud/ecc63194-9e78-4502-8338-c691e862683e.webp",
@@ -283,6 +559,14 @@
     "url": "https://cdn.restlessdreams.cloud/ab668835-9104-4089-b7e3-2e790eeaf68f.webp",
     "file": "extending/flash.png"
   },
+  "6616987b769bb8113b3d551462c564de62e97053dc88f6e2dd7c3c7796b4cf55": {
+    "url": "https://cdn.restlessdreams.cloud/7cfaf88e-e402-45e1-841e-e697fbbb74ec.webp",
+    "file": "script-actions/input-name.webp"
+  },
+  "664728b1c5e28c0d0c666c67523c9a4811f2893f4ecbf41e3880eeed8241b416": {
+    "url": "https://cdn.restlessdreams.cloud/5ad5f813-f6f0-49ed-9cb3-1647c6a3e34d.webp",
+    "file": "start-here/position-forgotten.webp"
+  },
   "66792a11d6aaf078e9fd24532bfeeeefe905a01637075a2d63a06bdb21b76cca": {
     "url": "https://cdn.restlessdreams.cloud/d97b9c03-e54f-4817-a5cb-69288277db0a.webp",
     "file": "configuration/main-menu-allow-playback.png"
@@ -294,6 +578,10 @@
   "68298f53a2a3c107d6b3d672627c2aa54175ccb2f1b31842acd3771ed7f935ad": {
     "url": "https://cdn.restlessdreams.cloud/892190f9-f483-4141-8b9f-7dc13f37ef27.webp",
     "file": "components/quick-menu-mobile.png"
+  },
+  "68db722a5a085d71ed45f5bd9d109da8d9b98c37d32e72d779b4dcbe9f502788": {
+    "url": "https://cdn.restlessdreams.cloud/516643e6-2e99-4dc2-92e7-af140aab1157.webp",
+    "file": "components/save-screen.webp"
   },
   "6aa930ecf68f7e64c1f3dcc46a9ab6caff33c2a13a4c7f91ecd1b161e372cac2": {
     "url": "https://cdn.restlessdreams.cloud/3ecf43c2-b51c-4ffe-92d6-d535105303ec.webp",
@@ -311,6 +599,14 @@
     "url": "https://cdn.restlessdreams.cloud/f365eeb5-f358-4882-ba01-4c7b7a047e78.webp",
     "file": "style-and-design/responsive-desktop.png"
   },
+  "6ea366f25a3cae5474d80b9ef84e30e6fccff27c8c074bc0e61b137cc2e925d3": {
+    "url": "https://cdn.restlessdreams.cloud/c4163ef8-3287-4ed4-a7de-105cdf5237f7.webp",
+    "file": "components/type-writer.webp"
+  },
+  "6eca3b52e48037ef5091dbf9feeb1fdea61d373a34e1a18cd5a79f97e71e9f1a": {
+    "url": "https://cdn.restlessdreams.cloud/60a9abf7-7a44-462f-9608-7ce25821c419.webp",
+    "file": "script-actions/input-warning.webp"
+  },
   "6fada9342d4aa4a4ab236d05c731c6dbb516473d37f245261119a5d44899f8d3": {
     "url": "https://cdn.restlessdreams.cloud/5b2d1902-4be7-4e71-abd8-c5b3e9f86422.webp",
     "file": "maintainers/translations-language-selection.png"
@@ -323,6 +619,10 @@
     "url": "https://cdn.restlessdreams.cloud/c5ce8659-737e-4635-b5d8-f5b53d9e9afa.webp",
     "file": "components/alert-modal-delete.png"
   },
+  "7217281a917d5b003e0b9f6e26fc98dcff1c2aba8563828cdf35c231c3e2eeff": {
+    "url": "https://cdn.restlessdreams.cloud/3169ede2-db91-43cb-b387-1e9dbbb2dc1a.webp",
+    "file": "guides/scene-with-image.webp"
+  },
   "751b0dbac306c7087bdc21a42b9423fdff2dd0e7eb3feef4aea5c7731675fad4": {
     "url": "https://cdn.restlessdreams.cloud/92e7f033-3deb-4d57-91c7-424158252ff5.webp",
     "file": "style-and-design/quick-menu-icons-after.png"
@@ -330,6 +630,10 @@
   "762144254a2ba5aab73aa35e3bdf5ef10c34c660878cfcd34d70e21d55d9a4e8": {
     "url": "https://cdn.restlessdreams.cloud/feeca237-43dd-47b9-ad47-dc1000028e50.webp",
     "file": "guides/dialog-character.webp"
+  },
+  "7759ac0759bf12f1c49c8884f7c450b5a4db2de73961863d771b6f70a98effb3": {
+    "url": "https://cdn.restlessdreams.cloud/cb6ccc4f-4afa-4087-8492-8e24798613bd.webp",
+    "file": "style-and-design/aspect-ratio-visuals.webp"
   },
   "7a5956e4d0af91c13a6512127c045fabbd98ba7210ee988fd03396d29e58ee35": {
     "url": "https://cdn.restlessdreams.cloud/fc06618a-7799-4206-a8a3-cb66677b77a0.webp",
@@ -343,9 +647,37 @@
     "url": "https://cdn.restlessdreams.cloud/2f3a6435-d895-4774-8e33-eebb967069f3.webp",
     "file": "components/credits-screen.png"
   },
+  "7c98e9ea62007901be8a301534aaa4e9c9cc384e56f9f43113f91815c61ca7e0": {
+    "url": "https://cdn.restlessdreams.cloud/dc43fe1f-73c6-4130-9639-d3210e2510b8.webp",
+    "file": "extending/flash-error.webp"
+  },
+  "7cae82589916d8168a3d86a1f4790878abfd5870e55a24d11a3f0b58391e3f90": {
+    "url": "https://cdn.restlessdreams.cloud/0f3d033e-989d-429d-bfc0-45d3b35fc3fd.webp",
+    "file": "start-here/starter-game.webp"
+  },
+  "7d01289a6fb072714c32d1c88812f1c5fb96003cd41101fa1d50803f099eeafe": {
+    "url": "https://cdn.restlessdreams.cloud/477b2e12-889b-436e-aa5a-efcc452f383e.webp",
+    "file": "script-actions/show-scene-afternoon.webp"
+  },
+  "7e2a5f56f621b7281fa103ace903f890711c978b6573e2ce0361872b678d8fcf": {
+    "url": "https://cdn.restlessdreams.cloud/f2879207-543c-4c3f-985e-2554fc8632d7.webp",
+    "file": "start-here/choice.webp"
+  },
+  "7f7e29ae36ec63d90e1b6e56f188e6e1123b817fee2bd5024cb3de06ab7bdf34": {
+    "url": "https://cdn.restlessdreams.cloud/abc31dbf-dd29-4ea4-b572-ead75a771728.webp",
+    "file": "configuration/force-aspect-ratio-none.webp"
+  },
   "812a6f8f3cbf641a4cb258c2a461ec27a113f1ea249351da0cd047f0bb81ff53": {
     "url": "https://cdn.restlessdreams.cloud/d4134eec-72be-4316-8b10-56562f050fdb.webp",
     "file": "components/alert-modal.png"
+  },
+  "82f34628caa4f9093726005e1314f32a2cc2d1cd7d444cef7935f0183fe16fa2": {
+    "url": "https://cdn.restlessdreams.cloud/b11c6e50-484e-4d73-93b9-998815064c12.webp",
+    "file": "script-actions/dialogs-centered.webp"
+  },
+  "8349836036a6d6d80c92ef1eb478ae11817b27c6528a5d36fb169ca58794f33b": {
+    "url": "https://cdn.restlessdreams.cloud/21db3df5-987e-489a-94ed-1e0e1f63498d.webp",
+    "file": "start-here/first-scene.webp"
   },
   "8617f459ddc6095b9089fb24caee0aeb47573d0221aa60fcb66fd1a7514ca9d1": {
     "url": "https://cdn.restlessdreams.cloud/7ba10350-71ad-4476-b3da-498efb584dfa.webp",
@@ -355,9 +687,21 @@
     "url": "https://cdn.restlessdreams.cloud/3ff9ad1c-730a-4188-b311-ce487bcbf7c3.webp",
     "file": "components/type-writer.png"
   },
+  "880d61d886290b7709d2b8e4848f81d776f94e0f71ec59e4e4f760e3c8c66820": {
+    "url": "https://cdn.restlessdreams.cloud/2bce331f-85ac-4bb1-b1cf-7173451b72f7.webp",
+    "file": "style-and-design/font-before.webp"
+  },
   "88d92ca5f02a8e273f4edcf209c68003018e07c41676217be4a09e5e13453399": {
     "url": "https://cdn.restlessdreams.cloud/2ddf71ab-012d-4495-baf8-14f05a62a269.webp",
     "file": "components/slot-container.png"
+  },
+  "89d6e0d2c70f11c384823d580dcdb724830dff953bf1078f3391c2e05dfd6638": {
+    "url": "https://cdn.restlessdreams.cloud/e9ceb07f-edf6-454a-ba4e-a2065960f648.webp",
+    "file": "style-and-design/variables-settings-after.webp"
+  },
+  "8c6cf1efcb0d9368a968f7292bc9dc9f2c19fc9d72adbe732dcbb658a3de7861": {
+    "url": "https://cdn.restlessdreams.cloud/9e0743b8-27bf-4151-84e8-22b5769fefb4.webp",
+    "file": "start-here/save-screen-from-file.webp"
   },
   "8ddf220e8907621d9ae9a4ecdf8afb5043e2f7ada3be3052abadd7a24ae7c2fd": {
     "url": "https://cdn.restlessdreams.cloud/a809efec-d957-452d-a627-52c8caa106e1.webp",
@@ -366,6 +710,22 @@
   "8eeba79643ddf4f436bee51ede3020a124052a9205b96e39bc65f4864b883d40": {
     "url": "https://cdn.restlessdreams.cloud/d286079a-2213-48a7-8fe1-d16173f0d123.webp",
     "file": "style-and-design/label-attribute.png"
+  },
+  "8f0e7836451954f9566d7ec540a82c8c7037a4ec8ce99c5bf7bb8cd43afdbe98": {
+    "url": "https://cdn.restlessdreams.cloud/281876e2-ebd0-4a8d-a27c-eaf0e14888b0.webp",
+    "file": "guides/translating-game-in-spanish.webp"
+  },
+  "9405382af39f9c4c2c301d1704b2602d96cb601925017d918bb71ee0c9b9c21a": {
+    "url": "https://cdn.restlessdreams.cloud/cab5f091-7844-49ee-9f26-85fd367da106.webp",
+    "file": "help/error-dialog.webp"
+  },
+  "94d0e7ce09832e33082f44ab8ec296692ffa31aed3537c6aacb61e9c4f5cab85": {
+    "url": "https://cdn.restlessdreams.cloud/d2a8ec5c-c628-4589-851f-e33dbaf1fc71.webp",
+    "file": "guides/releasing-electron-quit.webp"
+  },
+  "97083f0620292e605d33cfa33400b42cc3abc26fe5a783de0c181a0f7e6a46e4": {
+    "url": "https://cdn.restlessdreams.cloud/6d664f2d-1c1a-427a-9f06-8545782fcd98.webp",
+    "file": "style-and-design/choice-buttons-before.webp"
   },
   "9783cda21ad9cf18a75693e4203861184ef7977c63efa06b09fa1e3cb104ae0d": {
     "url": "https://cdn.restlessdreams.cloud/13699764-1e8e-4d2a-ae8f-641334598737.webp",
@@ -379,13 +739,45 @@
     "url": "https://cdn.restlessdreams.cloud/01cff183-ad6a-4b4a-bc51-09bc31a0eb84.webp",
     "file": "start-here/position-forgotten.png"
   },
+  "9be8b4d00eb587db8518dd5a9a586b9ff4c578f340266fa752acbdceab1f24ae": {
+    "url": "https://cdn.restlessdreams.cloud/7b13089a-cc6a-4a16-840a-50443b1a563d.webp",
+    "file": "style-and-design/variables-before.webp"
+  },
+  "9dc7570f0014278e615ee25260afb571c9fe2cabaf78c3c24b22d406da488f41": {
+    "url": "https://cdn.restlessdreams.cloud/b23dc56f-018a-4548-9190-5c90bd28ad89.webp",
+    "file": "upgrading/v1-save-in-v2.webp"
+  },
+  "9dca319e331155ee6f9f414fc0fc980c8b38f2ff8c001acfab6a473b1a3fc856": {
+    "url": "https://cdn.restlessdreams.cloud/6e219f06-38bf-4f32-a3eb-7966f095e77d.webp",
+    "file": "components/quick-menu.webp"
+  },
+  "9f1eaba7f7814a9d0d5068a9579d7299eb1237638c66a3318806d9572576252a": {
+    "url": "https://cdn.restlessdreams.cloud/d7447854-9428-4156-bf07-6000dc7b519b.webp",
+    "file": "configuration/language-selection-screen.webp"
+  },
+  "9f333d0505966c4c778dc0f003b462461e4a6e65cccd14460f716368cee33c3a": {
+    "url": "https://cdn.restlessdreams.cloud/bc1e1360-1a54-4c5c-be46-6b8d22c80e43.webp",
+    "file": "start-here/script-error-served.webp"
+  },
   "a14c82649d8b897347dfcf72a7c04dce0f96be9e7fc5adfa236d3d5ff7898532": {
     "url": "https://cdn.restlessdreams.cloud/18502c67-8093-4479-8a49-261a904c9921.webp",
     "file": "maintainers/saving-two-saves-one-visit.png"
   },
+  "a17aaf7f0f18d83cd4be9cdfcd87b7dae0b3a5e9b3aaf78217903fcba4adf7f2": {
+    "url": "https://cdn.restlessdreams.cloud/a3808aeb-53ed-4852-a710-507c244b710a.webp",
+    "file": "components/main-screen.webp"
+  },
+  "a3019c65f027e96aeeee9f3985c6fe7f0c0c1d4249b9ca72cf560e54722ac30e": {
+    "url": "https://cdn.restlessdreams.cloud/9058436f-8072-4032-9d4c-f70705d60159.webp",
+    "file": "script-actions/show-video-displayable.webp"
+  },
   "a33fddfbfc430216866db94bce7aabcad073dfbc0d6a35f5b7f8e535c9788f64": {
     "url": "https://cdn.restlessdreams.cloud/b1713003-5203-4fd8-b636-d4bbc40331fd.webp",
     "file": "guides/choice-menu.webp"
+  },
+  "a630629298217d290a047024321c0fd6acee4c888c5e69ed23278cb4cf127ac7": {
+    "url": "https://cdn.restlessdreams.cloud/7f6ea273-4022-42d4-9e86-9c2ef996b33f.webp",
+    "file": "guides/releasing-phone-portrait.webp"
   },
   "a63d0e1122de7590f2188fbf24b8983103c2c8f9fb811ea057c3675a409ea29c": {
     "url": "https://cdn.restlessdreams.cloud/c9886a70-2d3a-4def-b221-403af8476dd1.webp",
@@ -395,9 +787,41 @@
     "url": "https://cdn.restlessdreams.cloud/197253d3-53a5-43fe-854f-3211093ee9b2.webp",
     "file": "components/settings-screen.png"
   },
+  "aa2acab00553115314656f29d2a84da2d7b2467aa8224740121499806d139683": {
+    "url": "https://cdn.restlessdreams.cloud/cfe5a455-034a-4f14-abe7-b1e3d7ff4fd3.webp",
+    "file": "extending/continue-button.webp"
+  },
+  "aa9b80a9f5e3c3cae299b075f904eccb035af01fcfb9598e99c32a7fdcea425a": {
+    "url": "https://cdn.restlessdreams.cloud/29aad0c6-9239-4113-9afc-765fc8966faa.webp",
+    "file": "guides/saving-overwrite.webp"
+  },
+  "aaedb3295fd18a545e8f4580fee913e38971891ac569e019819d0ae3180bbe9b": {
+    "url": "https://cdn.restlessdreams.cloud/12e93923-5c64-4539-a3d1-6b47e6e82cc0.webp",
+    "file": "start-here/name-input.webp"
+  },
+  "ad7a897df9044202b2a96ec8bd54be61c906d7a0953d82a7c54f0debb20179d4": {
+    "url": "https://cdn.restlessdreams.cloud/7f70c8d7-84c9-461f-b7ac-fa3a89e2f2c3.webp",
+    "file": "components/message-modal.webp"
+  },
+  "ae49ab93beade5c8409d6405414466fe5b3b81def307fbbfa37593886793547b": {
+    "url": "https://cdn.restlessdreams.cloud/67660476-1010-48a1-bd97-513b1f7dce36.webp",
+    "file": "components/credits-screen-styled.webp"
+  },
+  "af7e66dde2ad7ffafcc69e06355898dcad0ded3111b901039072f90593b40d99": {
+    "url": "https://cdn.restlessdreams.cloud/3c6da023-9a57-4139-a314-955a4543229f.webp",
+    "file": "style-and-design/kayros-message.webp"
+  },
+  "b0983e9b462d8d2c3950eb97c5ddf61ffe486224cf0a9c24991b26a6486de000": {
+    "url": "https://cdn.restlessdreams.cloud/65b689a4-3ced-4a98-89d0-4e48c2881289.webp",
+    "file": "components/load-screen-autosave.webp"
+  },
   "b1720ef0f78de9667af75bb27beee4c0e82f31d8360e4740a668aaf4c3658293": {
     "url": "https://cdn.restlessdreams.cloud/d646efaf-fceb-4a73-bbc4-25d83922feed.webp",
     "file": "engine-api/listener-added-too-early.png"
+  },
+  "b3f2fec1915b2816aa5d4c2b3d0cca26bd64d588fbbdf5ba9c238e9923f0d313": {
+    "url": "https://cdn.restlessdreams.cloud/14b387db-7a28-46b4-bf59-b63a545831c1.webp",
+    "file": "extending/location-badge.webp"
   },
   "b6f0af5c207ecae795a62c5a4ed90cf6d55046c6240c679e679a4931a7f8b52a": {
     "url": "https://cdn.restlessdreams.cloud/f28fe353-bc1a-4695-b855-6efd1246202e.webp",
@@ -415,6 +839,10 @@
     "url": "https://cdn.restlessdreams.cloud/35f9c6c7-29d5-472a-a983-90e69a7f1902.webp",
     "file": "script-actions/characters-two.png"
   },
+  "ba7f1cce863ef954894b8c4c88d1ad700c7b31abc5dd30bce87eb22301048759": {
+    "url": "https://cdn.restlessdreams.cloud/b03122a0-e0d4-4ee7-9807-3d59ac32840d.webp",
+    "file": "components/alert-modal.webp"
+  },
   "bb6dd13b91b45db91601a294703ca5e0587602bc8a167230ddff84b563bd1b70": {
     "url": "https://cdn.restlessdreams.cloud/1bc903a0-e7d1-460b-b00b-da7eef2b72f0.webp",
     "file": "script-actions/show-image-letter.png"
@@ -423,9 +851,17 @@
     "url": "https://cdn.restlessdreams.cloud/2300c187-70f7-44a4-a256-a5ed9f27d326.webp",
     "file": "components/main-menu.png"
   },
+  "bbeb4874cd7446c812e89dfdc6518fc48564c2243ed62a799e3ebaedefcec343": {
+    "url": "https://cdn.restlessdreams.cloud/c9ce84f3-ecef-443b-bfd3-d8a95bdef596.webp",
+    "file": "style-and-design/orientation-warning.webp"
+  },
   "bdf65baaac7349fc91f2ab47406209824459820e407eed30d0536852107b3430": {
     "url": "https://cdn.restlessdreams.cloud/40d75fa0-12e2-468d-8258-5ef4dd6bc807.webp",
     "file": "start-here/ending-drawing.png"
+  },
+  "c0224ef400092dc918616c07215c8015c5dd5a5939b8271197399ee8b78cdf84": {
+    "url": "https://cdn.restlessdreams.cloud/13e72c72-d570-4634-b7b5-3bc054d01eb2.webp",
+    "file": "components/text-box.webp"
   },
   "c0cec4fe658a5a2514ae643d6088f8bef3f5fb5539048fb85f21357d9acfd8ce": {
     "url": "https://cdn.restlessdreams.cloud/7788400c-4e43-42b6-b9c9-f4214e10bd4f.webp",
@@ -435,9 +871,25 @@
     "url": "https://cdn.restlessdreams.cloud/aaf33532-25fa-4479-970a-8f0070d28d41.webp",
     "file": "configuration/force-aspect-ratio-visuals.png"
   },
+  "c489c3262be5c00c3861cf3c83c0d783c7a4d4e6a95831f933ed256155ff2220": {
+    "url": "https://cdn.restlessdreams.cloud/768a547f-392b-492e-be70-faa1246ff546.webp",
+    "file": "start-here/edited-title.webp"
+  },
   "c59937aa6cbee691a3019a479073330a2eda047af2bf2bd67e4ab7acf5a3acfd": {
     "url": "https://cdn.restlessdreams.cloud/7e169e4f-e0c0-4450-ba7f-b3bab0322474.webp",
     "file": "components/character-sprite.png"
+  },
+  "c73739afd605a45c90c488a7e08f2aa7efa6845f13736f6317a0d876609841c4": {
+    "url": "https://cdn.restlessdreams.cloud/08d91928-ba20-45dd-8b1e-4edfc39dc388.webp",
+    "file": "guides/timed-choice.webp"
+  },
+  "c8239e9439ab663a243177069994a53e358dfabf9965edeb34d6d0db5d15e27b": {
+    "url": "https://cdn.restlessdreams.cloud/c34176ac-dbab-427c-9984-c307d0812b77.webp",
+    "file": "components/settings-screen.webp"
+  },
+  "c83fb35e2f8f4b475623ad2b2fa57dccf478cd9894abf59f84e0e213f8bffccf": {
+    "url": "https://cdn.restlessdreams.cloud/26a36809-042e-4835-9cc1-7984f41c9f93.webp",
+    "file": "components/load-screen.webp"
   },
   "c9bf5f2b64e645ffd799a404bbb93468e9ff46e86f169a0c6a244628205db32b": {
     "url": "https://cdn.restlessdreams.cloud/b0e236e6-2496-411d-8b36-1c48140ed694.webp",
@@ -450,6 +902,14 @@
   "cbb6f2ebe4ece039e9971bcdd120a27501d81e607343ba685a42fbece4f99fe5": {
     "url": "https://cdn.restlessdreams.cloud/475bface-647c-4336-898f-16ef89164656.webp",
     "file": "engine-api/alert-with-actions.png"
+  },
+  "cca09e9b2aa201bf1e91b7aae7b6f9db501ef4b4109616096807ef915b0b8079": {
+    "url": "https://cdn.restlessdreams.cloud/f7e1c5df-35d2-4ab2-b8ae-c248e664d364.webp",
+    "file": "script-actions/dialogs-nvl.webp"
+  },
+  "cd244443160a86d09f7ecfd142c3e9cf66bcbfbef69819996e6d040234e198ca": {
+    "url": "https://cdn.restlessdreams.cloud/b77f7981-a966-489a-8580-6895c36c4d49.webp",
+    "file": "components/main-screen-styled.webp"
   },
   "d03ae0fa560a35b45e1aed061ff0dfd0d14a0c70e4deb32bc3487abe4d78c487": {
     "url": "https://cdn.restlessdreams.cloud/e7ef906d-55bf-476c-8968-5213b69a1a26.webp",
@@ -467,6 +927,14 @@
     "url": "https://cdn.restlessdreams.cloud/b9373728-6312-43a4-a79e-2088dc6abb7d.webp",
     "file": "guides/releasing-phone-landscape.png"
   },
+  "d1f9f0cf5970f101cffa98c15c92dd8133fd31b0901da953946eec3bb10a87fa": {
+    "url": "https://cdn.restlessdreams.cloud/2a017be7-cb51-4d6f-813f-a6f663bcb71f.webp",
+    "file": "style-and-design/choice-buttons-after.webp"
+  },
+  "d212c2019e1b92eee742cb9034be3c08a3bf5e199b2d6c4a3e36e4c320b86576": {
+    "url": "https://cdn.restlessdreams.cloud/8156bd18-4235-40c2-8eba-3dca7f3f8227.webp",
+    "file": "extending/flash.webp"
+  },
   "d23f19a6f8b09af8275439c5f54ec855496beb8f010a10b6b5085b98a2e5b9f4": {
     "url": "https://cdn.restlessdreams.cloud/677f4526-751d-4190-9d1a-b41da234cfe6.webp",
     "file": "components/gallery-screen.png"
@@ -475,17 +943,41 @@
     "url": "https://cdn.restlessdreams.cloud/2ec69acf-36ef-4029-ae52-323626b32bab.webp",
     "file": "maintainers/errors-unknown-error.png"
   },
+  "d4f2dac2dbb7ebbee45623c22c3dc99830032be30e9362d05b82db8523ae8d88": {
+    "url": "https://cdn.restlessdreams.cloud/f0cb1412-9f24-48f7-8f2a-43babcf3991d.webp",
+    "file": "style-and-design/quick-menu-icons-after.webp"
+  },
   "d65aa56d3adb1dae5d08c83ca9ad7a931e4d85cead8dbb8eb181dccca59756e8": {
     "url": "https://cdn.restlessdreams.cloud/91894356-285e-4478-befa-1260838f769d.webp",
     "file": "style-and-design/try-it-main-menu.png"
+  },
+  "d88fa76a42459c9d2117bfabea6a6613ed00f6e84abfa6b3ccc40844404bf934": {
+    "url": "https://cdn.restlessdreams.cloud/db25c042-4c89-4335-a9b9-209cc7f2d7bc.webp",
+    "file": "components/gallery-screen.webp"
+  },
+  "da5506c7b4c43cec0c6611041f354b2a5388cbdfb1c4a8389e7d28a6a80bd866": {
+    "url": "https://cdn.restlessdreams.cloud/58aa81e5-c014-454c-ab81-1a984ec5ca8f.webp",
+    "file": "configuration/orientation-warning.webp"
   },
   "da96638b0bcf4edfea99c8e4c81ba3f0407c085655ae70d5647454abf2114291": {
     "url": "https://cdn.restlessdreams.cloud/2af11c23-e7d9-4410-9e14-43f7006a0373.webp",
     "file": "components/load-screen.png"
   },
+  "db519c081dd76bed89146192967a22aa7104b2e139ac87e87e023a46f62ef144": {
+    "url": "https://cdn.restlessdreams.cloud/0cc10dcf-5187-4e71-af47-29bfca7648cd.webp",
+    "file": "components/type-character.webp"
+  },
   "dc8a81f00b8c540eb8637eb161945eebcbdfa87a924891ec819391fc49482add": {
     "url": "https://cdn.restlessdreams.cloud/efd2981a-973f-4c83-9d95-a33cf15456b2.webp",
     "file": "start-here/script-error-file.png"
+  },
+  "dcd5f0d985e1cc1e0e08354c52cdc1be39f9942d67d8c57f23dc9c76c7cd13d9": {
+    "url": "https://cdn.restlessdreams.cloud/06986ba1-b9c1-40c4-87a3-1d26701b2cea.webp",
+    "file": "components/main-menu-icons.webp"
+  },
+  "dda47e68989fdd2b1f93270af6fd1cc5405f9eb2dc94338c5a5ddf297c6cc58f": {
+    "url": "https://cdn.restlessdreams.cloud/8f4a0211-a0fa-4c9c-a5e7-9b90789aa8a9.webp",
+    "file": "components/save-slot.webp"
   },
   "de9ea64df51022345ef619be83da020e082ac8dbac9fcf5418721f075cb95d5a": {
     "url": "https://cdn.restlessdreams.cloud/e4b4d5c1-4260-42b5-830f-ee0133a10225.webp",
@@ -494,6 +986,14 @@
   "dfd2c1261f1645ff942d1db2c2cfebc04031244c06146e68cf4fb5c7c2a3cac0": {
     "url": "https://cdn.restlessdreams.cloud/a2c9192d-6f5a-4b03-901d-084a648cd1fb.webp",
     "file": "components/main-screen-styled.png"
+  },
+  "e0244c01b5f9ed043eeb2b4727c85e91c495107df58f700f08aa803d65e4dac9": {
+    "url": "https://cdn.restlessdreams.cloud/334971d6-2599-4f45-94a1-cb3c3ceecdbe.webp",
+    "file": "style-and-design/image-menu-narrow.webp"
+  },
+  "e1474f2bbd6406703c1e5841310232c07abbfe1a98c3c5102548646ae7c88130": {
+    "url": "https://cdn.restlessdreams.cloud/228e66e5-726e-463e-a499-c1eddf7b0433.webp",
+    "file": "configuration/loading-screen.webp"
   },
   "e20ed55c487f53061b6b5a2f0a984c4f6e8173e0dc9a6f22b3c4d11ae0863ebc": {
     "url": "https://cdn.restlessdreams.cloud/079767f5-6db7-4590-b85e-8c71bd526b13.webp",
@@ -507,6 +1007,10 @@
     "url": "https://cdn.restlessdreams.cloud/5beba599-7767-4b88-a99f-e077e05282a2.webp",
     "file": "extending/language-selection.png"
   },
+  "e45efeff153a42ef36bfb8b4da86acc52fb1e5fb50e53364894329c003eb9823": {
+    "url": "https://cdn.restlessdreams.cloud/67da4d20-2574-4590-9b88-26492312d48a.webp",
+    "file": "configuration/force-aspect-ratio-global.webp"
+  },
   "e4c4c3028535e6b9faaa90e2836f540d92a6d6d89895d30a7a106fd1794eab90": {
     "url": "https://cdn.restlessdreams.cloud/d9af327c-1fc4-4612-9e37-2c7fc1d96a11.webp",
     "file": "style-and-design/try-it-game.png"
@@ -514,6 +1018,10 @@
   "e4e53d3d48d8e0919d432f02f79e14857dd5d5b267a78a0355f671d167bd3f2d": {
     "url": "https://cdn.restlessdreams.cloud/0a6a4ba8-2271-47d2-b5cb-437212c84dda.webp",
     "file": "script-actions/show-video-displayable.png"
+  },
+  "e52c0b31e12305b291218f92cc832a8b8aaa7ee0d68baaf46b2bc6a51ebf78ac": {
+    "url": "https://cdn.restlessdreams.cloud/4aca28bb-6358-4b36-91f1-fdd761b658ad.webp",
+    "file": "script-actions/character-layers-yui.webp"
   },
   "e83686ec699035d1b2b7fddbdc8e9d4f3596b465f981f3d307f47e34c9365f12": {
     "url": "https://cdn.restlessdreams.cloud/07af7217-a7f2-4b8d-8576-663b7c1fefaa.webp",
@@ -523,9 +1031,17 @@
     "url": "https://cdn.restlessdreams.cloud/500de75f-a83f-45da-ab0b-cb729cf71535.webp",
     "file": "help/unknown-error.png"
   },
+  "e9f5f6627f7169d25e4cdb8c0e7640b0206a9938d0e6ad250382683dfb4b0b10": {
+    "url": "https://cdn.restlessdreams.cloud/5e97e693-8f9d-4245-8eac-6d907492ba31.webp",
+    "file": "components/visual-novel.webp"
+  },
   "ea220fd0e3f42bc49cb7dfa90dfc68d8c9e2acb9612c92833325584e4291ecd4": {
     "url": "https://cdn.restlessdreams.cloud/6eec0248-3be2-49e5-bed2-706b5284d50a.webp",
     "file": "style-and-design/responsive-phone-sideways.png"
+  },
+  "ebe6181c7bc5bade0338c80bd1361357c64272086960d7e8a4ba39a066ce9c5a": {
+    "url": "https://cdn.restlessdreams.cloud/1966e23c-0497-4891-ae8c-3b6379f029c5.webp",
+    "file": "script-actions/dialogs-character.webp"
   },
   "ec5a8f779b7999254ec518fe23ccce2e86e898ed63c7f599683fde436784ba5e": {
     "url": "https://cdn.restlessdreams.cloud/b8333bbf-ca46-487e-b17f-1b5211346f6e.webp",
@@ -535,6 +1051,14 @@
     "url": "https://cdn.restlessdreams.cloud/6c900f90-d11f-458d-8e99-64f5e8ca64df.webp",
     "file": "upgrading/v1-save-in-v2.png"
   },
+  "efa3b3939542ad39e3feb5ec168eb40d91d87f7e749707a3baa878e4027cf344": {
+    "url": "https://cdn.restlessdreams.cloud/1133c56a-4b55-428e-a623-36edabf00adc.webp",
+    "file": "components/choice-container.webp"
+  },
+  "efce45f72354e2eedad397edb4344f5f5b98f99ff770814fbe6cbd4b10447b1a": {
+    "url": "https://cdn.restlessdreams.cloud/b931f605-8eff-4f87-8e7d-7474ffed6c99.webp",
+    "file": "start-here/characters.webp"
+  },
   "f0b6f742c3bc004aa250fff1c0b96ffa1c385423c31e44ac389b58e8922b3337": {
     "url": "https://cdn.restlessdreams.cloud/3115fffa-4425-4ffe-be45-1ac657ddcc40.webp",
     "file": "start-here/main-menu.png"
@@ -543,13 +1067,25 @@
     "url": "https://cdn.restlessdreams.cloud/85570d1f-9726-49ce-9dc8-152448468b1b.webp",
     "file": "components/quick-menu.png"
   },
+  "f2de5b34d40e59d6b7708a494fb148bbece995fec62f529e10a70d37f18db52d": {
+    "url": "https://cdn.restlessdreams.cloud/67e94c27-53a8-43d9-8bcb-2b5389421513.webp",
+    "file": "guides/interface-main-screen.webp"
+  },
   "f42b22fbd7093ce8dff8fc73a48131e4ef5a29ca4b1755c190a6398adf10abb4": {
     "url": "https://cdn.restlessdreams.cloud/50b8569c-f2c5-4633-a4a6-af919ac588e8.webp",
     "file": "components/choice-container.png"
   },
+  "f4bbea18595c0ff68ed96325d6abaeec03e3245898d4d01168b118dea33f2f69": {
+    "url": "https://cdn.restlessdreams.cloud/2f3faff4-a69e-47e5-9ec4-262cbd7b35e9.webp",
+    "file": "style-and-design/responsive-phone-upright.webp"
+  },
   "f59b861632562c8fa1277e40f74c49999bbc2d091d8b4ed6f8d4aea5d5f4ac9a": {
     "url": "https://cdn.restlessdreams.cloud/bafeeded-f42a-4c7c-b83a-cefe0e0067b9.webp",
     "file": "style-and-design/image-menu-narrow.png"
+  },
+  "f7be68e7758b0aa19d970f2806a334a3349849c77c31201531d6d8a355af5769": {
+    "url": "https://cdn.restlessdreams.cloud/ca3008f3-55f5-492c-897f-9a42a4d6bba4.webp",
+    "file": "start-here/first-scene-color.webp"
   },
   "f8e997f2835dfdab1788b8c10f444e89d3f406e19c727934f9a0e83503e8c54c": {
     "url": "https://cdn.restlessdreams.cloud/ff1a3fb4-c2e3-4b16-8cb7-e40351370b42.webp",
@@ -563,9 +1099,37 @@
     "url": "https://cdn.restlessdreams.cloud/1b002366-6ced-4b1b-8cb8-73ff5546bbbc.webp",
     "file": "components/canvas-container.png"
   },
+  "fa913be6f6bb398bb8bf646ca48cb18e5561c0f99f8a3909e13f88a1e2b2c568": {
+    "url": "https://cdn.restlessdreams.cloud/d4427c45-dcaf-420d-b585-4a10855ddd5c.webp",
+    "file": "style-and-design/try-it-game.webp"
+  },
+  "faabe37d8f8a10371affcef2ac7d2ed952d7a0b7614c1301fd9fda14850bed0c": {
+    "url": "https://cdn.restlessdreams.cloud/a5d0a717-433e-41ba-b73a-5b4b37490e0c.webp",
+    "file": "guides/dialog-nvl.webp"
+  },
   "fb4fef9cd743384075351ea5bf91b7b26049bc802f1aec1647707f58f825ee65": {
     "url": "https://cdn.restlessdreams.cloud/61a08d75-1b2d-4a25-b4af-4f5cc0a02dfc.webp",
     "file": "components/load-screen-autosave.png"
+  },
+  "fcd8244e3d833d9dbd2d2e9ecdd9d82180d6335f6358c03e8b57d4b1bb49dffc": {
+    "url": "https://cdn.restlessdreams.cloud/8d061204-46c2-4ec9-b36d-9c56c0f2d320.webp",
+    "file": "components/text-box-rtl.webp"
+  },
+  "fce6886d7a314db42fd49e5ad57f8f5f83e160f23a27f9396106ae71fd3f656c": {
+    "url": "https://cdn.restlessdreams.cloud/02ee4e91-dccb-4cf2-aaaf-b3a0eb39a6f4.webp",
+    "file": "style-and-design/responsive-phone-sideways.webp"
+  },
+  "fd0d6ea1bc6ff59d45ac875666ac3f6e6d62aede0b18293a66281bab51a7164a": {
+    "url": "https://cdn.restlessdreams.cloud/c18ace05-8f63-42fc-9fe4-01ac3b9d9605.webp",
+    "file": "guides/interface-custom-main-menu.webp"
+  },
+  "fdbbb3b11584c4d9d45fa4ae83280901c8aab1c62f79c56d113c57aa7a23470d": {
+    "url": "https://cdn.restlessdreams.cloud/51ecabe3-3dc7-4a86-bd1d-1bc5bc656879.webp",
+    "file": "script-actions/particles-snow.webp"
+  },
+  "fea9322ca05ded273bef2db967f385e8f55345b29d1a78917117cc36137fb3e5": {
+    "url": "https://cdn.restlessdreams.cloud/df31f039-a3e2-4a6d-a20b-5de6687bc5d3.webp",
+    "file": "extending/affection-meter.webp"
   },
   "feeab1c26ea6e61d96ace2284cfba60385e71a1b64500558814ab6d343cfdd87": {
     "url": "https://cdn.restlessdreams.cloud/c25f38d2-a020-4bc0-bae9-14c2becae683.webp",

@@ -2,7 +2,6 @@
 title: Media and Assets
 order: 6
 description: How the engine finds a game's files, plays audio through Web Audio, shows video, images and sprites, preloads and caches assets, and what the starter game's service worker stores.
-style: styles/docs.css
 ---
 
 # Media and Assets
@@ -493,8 +492,7 @@ In a scratch copy of the repository ([How Each Part Works](README.md#doing-the-e
 
 **Check.** The spec records what `create()` receives. It passes with the effect registered; without the registration, `create()` is never called and the check fails.
 
-<details class="docs-more">
-<summary>Solution</summary>
+:::details Solution
 
 ```js
 context('Exercise: a custom audio effect', () => {
@@ -548,7 +546,7 @@ context('Exercise: a custom audio effect', () => {
 
 `gain` declares one parameter, so `0.5` becomes `amount` and `loop` stays a word for Play. With `params: ['amount', 'curve']`, `loop` would become `curve` as the string `'loop'`. The effect is registered before Start because `parseEffects()` only looks for ids that are registered when the statement runs.
 
-</details>
+:::
 
 ### Exercise 2: preload with the `default` block
 
@@ -558,8 +556,7 @@ context('Exercise: a custom audio effect', () => {
 
 **Check.** With the block, both caches hold the assets and `assetLoaded` fired once per asset with the loader types `image` and `audio`. Without the block the image assertion fails.
 
-<details class="docs-more">
-<summary>Solution</summary>
+:::details Solution
 
 ```js
 context('Exercise: the default preload block', () => {
@@ -600,7 +597,7 @@ The assertions read properties instead of using `instanceOf`: the spec runs in a
 
 Waiting for the main screen matters. Right after `cy.open()` the engine may still be mounting: a `preload()` call then finds no loaders (`Preload.setup()` hasn't run), loads nothing and fires `didPreloadAssets`, and the engine's own boot preload, still pending, picks the block up a moment later. In a game, set the block in `js/script.js` or `js/main.js`, before `init()`, and the boot preload uses it.
 
-</details>
+:::
 
 ### Exercise 3: make the delay audible
 
@@ -610,8 +607,7 @@ Waiting for the main screen matters. Right after `cy.open()` the engine may stil
 
 **Check.** At half mix, the rendered buffer has the dry click at 0.5 at sample 0 and the echo at 0.5 a quarter of a second later. On the `v2.8.1` tag the first assertion fails with "expected 1 to be close to 0.5". 2.9.0's fix is the same, in `src/lib/AudioPlayer.ts`, tested in `play.spec.js` ("Audio effects").
 
-<details class="docs-more">
-<summary>Solution</summary>
+:::details Solution
 
 The spec:
 
@@ -717,7 +713,7 @@ bunx cypress run --browser chromium --spec 'cypress/e2e/actions/play.spec.js'
 
 Pushing the output node into `effectChainNodes` lets `cleanup()` disconnect it with the rest. `chorus`, `phaser`, `ringmod` and `autowah` need the same one-line change to return their merger or filter as `output`.
 
-</details>
+:::
 
 ### Exercise 4: report a music file that can't be loaded
 
@@ -727,8 +723,7 @@ Pushing the output node into `effectChainNodes` lets `cleanup()` disconnect it w
 
 **Check.** After Start, a `.fancy-error` dialog contains `lost.mp3` and `state('music')` is empty. Without the change no dialog appears and the spec times out on `.fancy-error`. 2.9.0 made the same change, and goes one step further: `apply()` catches the error instead of rethrowing it, so the game goes on without the track (`play.spec.js`, "Shows an error naming a file that does not load, and goes on").
 
-<details class="docs-more">
-<summary>Solution</summary>
+:::details Solution
 
 The spec:
 
@@ -828,7 +823,7 @@ bunx cypress run --browser chromium --spec 'cypress/e2e/exercises/music-load-fai
 
 Rethrowing keeps today's flow: `run()` rejects, `didApply()` never runs, so nothing reaches the state or the history. The dialog shows only with the debug module loaded, as every `FancyError` does ([Errors and the Debug Module](errors-and-the-debug-module.md)); a real change would also add the id to [Diagnosing Errors](../../help/diagnosing-errors.md).
 
-</details>
+:::
 
 ## Related pages
 

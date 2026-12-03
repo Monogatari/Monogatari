@@ -2,7 +2,6 @@
 title: Statements and Actions
 order: 1
 description: How the engine mounts its actions, finds the action that takes each statement of the script, runs it through its life cycle, and moves on when the player clicks, presses a key, or turns on auto-play or skip.
-style: styles/docs.css
 ---
 
 # Statements and Actions
@@ -555,8 +554,7 @@ git checkout -- src dist/engine/core
 
 **Check.** At the front, `Bell` takes both. At the end, `Dialog` takes `bell` and `Wait` takes `wait bell`. Right before `Dialog`, `Bell` takes `bell`, `Wait` still takes `wait bell`, and `Hello there.` is still `Dialog`'s.
 
-<details class="docs-more">
-<summary>Solution</summary>
+:::details Solution
 
 `cypress/e2e/exercises/action-order.spec.js`:
 
@@ -625,7 +623,7 @@ context ('Exercise: who takes a statement', function() {
 
 The class extends the page's `Monogatari.Action` (`win.Monogatari`), not a class from the spec's own window. Without the `_didInit` wait, the second test fails inside `Dialog`'s constructor: the spec runs before `setup()` gave `Dialog` its engine.
 
-</details>
+:::
 
 ### Exercise 2: hold the game until the player acts
 
@@ -635,8 +633,7 @@ The class extends the page's `Monogatari.Action` (`win.Monogatari`), not a class
 
 **Check.** After the gate runs, `cy.proceed()` leaves the game on the line before it, at step 1. Clicking the button removes it and shows the next line. Rolling back from the gate removes the button and shows the line before it again. Remove `shouldProceed()` and `willRollback()` and both tests fail.
 
-<details class="docs-more">
-<summary>Solution</summary>
+:::details Solution
 
 `cypress/e2e/exercises/gate.spec.js`:
 
@@ -758,7 +755,7 @@ context ('Exercise: an action that holds the game', function() {
 
 The inline style keeps the button above the particles layer and clear of the quick menu, where Cypress could click it. The listener clears the flag before it calls `proceed()`, or `Gate.shouldProceed()` would refuse its own click. Going back from the gate reverts `'Before the gate.'` (the statement before it), and `willRollback()` is the only hook that runs for the gate itself.
 
-</details>
+:::
 
 ### Exercise 3: make the skip toggle work
 
@@ -770,8 +767,7 @@ This exercise fixes a 2.8.1 bug that 2.9.0 fixed, so make the scratch copy from 
 
 **Check.** The spec below fails on an unchanged 2.8.1 (the text never reaches `Four.`). With your fix and the bundle rebuilt, it passes.
 
-<details class="docs-more">
-<summary>Solution</summary>
+:::details Solution
 
 The listener compares with `null`, and `global('skip')` returns `undefined` when the global holds `null`, so the first branch always runs. Check the value's truthiness instead (a running skip holds a timeout id, which is never 0 in a browser):
 
@@ -836,7 +832,7 @@ context('Exercise: the skip toggle', () => {
 
 The spec presses the key because the starter game's `Skip` is 0 when the quick menu initializes, so its Skip button isn't there; the button runs the same listener. Run `actions/next.spec.js`, `actions/wait.spec.js` and `actions/choices.spec.js` too: they pass with the fix. 2.9.0 has the same fix in `src/monogatari.ts`, and `engine/skip-and-auto-play.spec.js` tests the button too, by changing the `Skip` setting before the engine starts.
 
-</details>
+:::
 
 ### Exercise 4: let the game go on after a function fails
 
@@ -848,8 +844,7 @@ This exercise fixes a 2.8.1 bug that 2.9.0 fixed, so make the scratch copy from 
 
 **Check.** The spec below fails on an unchanged 2.8.1 (`block` is still `true`). With your fix and the bundle rebuilt, it passes, and so does `actions/functions.spec.js`.
 
-<details class="docs-more">
-<summary>Solution</summary>
+:::details Solution
 
 `run()` sets `block` to `true` before it calls the function and sets it back only after the function returns. When the function throws, the `catch` shows `engine:run:function_error` and returns, with `block` still set. Clear it there too:
 
@@ -902,7 +897,7 @@ context('Exercise: a function statement that throws', () => {
 
 After the error, the game stays at step 1, the function's own step, until the next click: the `catch` resolves the run with `{ advance: false }`, so it doesn't advance on its own. The same lock happens through `_engine_block` when an action's run rejects inside `next()`. Fixing that one meant deciding what the game does after a failed statement; 2.9.0's answer is in [Moving forward](#moving-forward-next): the game waits on the failed statement, the next click goes on, and going back steps over it.
 
-</details>
+:::
 
 ## Related pages
 

@@ -2,7 +2,6 @@
 title: Kayros CSS
 order: 5
 description: The Kayros base stylesheet bundled in Monogatari 2's engine CSS, what it does to every element of a game, and the helper classes for layout, position, text and spacing you can use in your own HTML.
-style: styles/docs.css
 ---
 
 # Kayros CSS

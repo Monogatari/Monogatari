@@ -127,4 +127,4 @@ All four are committed. The starter game must run as downloaded, the Cypress spe
 
 ## The docs folder
 
-`docs/` holds these pages as Markdown, one folder per section, `docs/styles/docs.css` for the shared page components, and `docs/FORMAT.md`, which has no title and is never published. [Writing and Publishing the Docs](writing-docs.md) has the rules.
+`docs/` holds these pages as Markdown, one folder per section, and `docs/FORMAT.md`, which has no title and is never published. [Writing and Publishing the Docs](writing-docs.md) has the rules.

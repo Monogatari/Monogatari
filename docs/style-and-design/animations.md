@@ -2,7 +2,6 @@
 title: Animations
 order: 6
 description: Every animation name a Monogatari 2 statement can use after with, from animate.css and CSShake, the modifiers for speed, delay and repetition, exit animations, sliding characters, writing your own animation, and reduced motion.
-style: styles/docs.css
 ---
 
 # Animations

@@ -2,7 +2,6 @@
 title: Edit, Save, Reload
 order: 5
 description: The loop you'll use for every change to your game, tried on a first change, the game's title, and where Monogatari tells you about mistakes.
-style: styles/docs.css
 ---
 
 # Edit, Save, Reload
@@ -13,7 +12,7 @@ Every change to your game takes the same three steps: **edit** a file in your te
 
 The starter game's main menu has no title, only its four buttons. You'll add one, and change the name the browser shows on its tab.
 
-<div class="docs-steps">
+:::steps
 
 1. **Open `index.html` in your text editor**, not in the browser. In your file manager, right-click it, choose **Open with**, and pick your editor. In a code editor, open the whole game folder (in Visual Studio Code: **File** › **Open Folder…**) and click `index.html` in the sidebar.
 
@@ -48,7 +47,7 @@ The starter game's main menu has no title, only its four buttons. You'll add one
 
 6. **Reload the game in your browser**: click the reload button next to the address bar, or press <kbd>F5</kbd> (<kbd>Cmd</kbd>+<kbd>R</kbd> on a Mac). On a tablet or a phone, reload the preview the way your editor does it.
 
-</div>
+:::
 
 The main menu now shows your title, and the browser's tab shows the same name.
 

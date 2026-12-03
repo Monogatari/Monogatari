@@ -2,7 +2,6 @@
 title: Welcome
 order: 0
 description: Monogatari is a free engine for visual novels that play in a web browser. Find where to start, whether this is your first game or you work on the engine.
-style: styles/docs.css
 ---
 
 # Welcome
@@ -17,7 +16,7 @@ These docs describe Monogatari v2, version 2.9.0. If your game was made with an 
 
 ## Where do you start
 
-<div class="docs-paths">
+:::cards
 
 - **[This is my first game](start-here/README.md)**
   You have a folder with an `index.html` in it, or you're about to download one. Start Here takes you from that folder to a short finished story you can share. A browser and a way to edit text files are all you need, on a computer, a tablet or a phone.
@@ -28,7 +27,7 @@ These docs describe Monogatari v2, version 2.9.0. If your game was made with an 
 - **[I work on Monogatari itself](maintainers/README.md)**
   You cloned the repository to fix the engine or release a new version of Monogatari 2. Working on Monogatari explains how it's laid out, built and tested.
 
-</div>
+:::
 
 ## What each section is for
 

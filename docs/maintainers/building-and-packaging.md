@@ -2,7 +2,6 @@
 title: Building and Packaging
 order: 9
 description: Every step of bun run build in v2, what build.ts writes to dist/ and lib/, the type declarations, why the output is committed, and what the npm package contains.
-style: styles/docs.css
 ---
 
 # Building and Packaging

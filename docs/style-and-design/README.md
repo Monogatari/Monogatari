@@ -2,7 +2,6 @@
 title: Style and Design
 order: 6
 description: How to make a Monogatari 2 game look like your own by editing style/main.css, with nothing but a text editor and a browser.
-style: styles/docs.css
 ---
 
 # Style and Design
@@ -23,7 +22,7 @@ From the least work to the most:
 
 ## Try it
 
-<div class="docs-steps">
+:::steps
 
 1. Open `style/main.css` in your text editor. At the very end of the file, below everything else, add these lines and save:
 
@@ -38,15 +37,15 @@ From the least work to the most:
 
 3. Click **Start** and type a name. The text box under Yui's line is dark brown too. On a screen at least 601 pixels wide, so is the quick menu bar at the bottom (on a narrower screen the quick menu is a row of icons at the top, with no background).
 
-</div>
+:::
 
-<div class="docs-compare">
+:::columns
 
 ![The starter game's main menu: four grey buttons in the bottom right corner of a light grey page|Before](../assets/style-and-design/main-menu-before.webp)
 
 ![The same menu with dark brown buttons on a paper colored page|After setting the two variables](../assets/style-and-design/try-it-main-menu.webp)
 
-</div>
+:::
 
 ![The starter game after Start: Yui says "Hi Sam Welcome to Monogatari!" in a dark brown text box above a dark brown quick menu|The game screen with the same two variables](../assets/style-and-design/try-it-game.webp)
 
@@ -54,7 +53,7 @@ If nothing changes after a reload, check the file was saved, then reload once mo
 
 ## The pages in this section
 
-<div class="docs-paths">
+:::cards
 
 - **[Your Game's Stylesheet](stylesheet.md)**
   Where your CSS goes, why it wins over the engine's, what each starter rule selects, pictures in CSS, and what to check when a rule does nothing.
@@ -77,6 +76,6 @@ If nothing changes after a reload, check the file was saved, then reload once mo
 - **[Responsiveness](responsiveness.md)**
   How the interface changes from phones to wide screens, the exact widths, and writing your own rules for each size.
 
-</div>
+:::
 
 Each built-in component also has a page in [Components](../components/README.md) with its markup and the variables that style it.
