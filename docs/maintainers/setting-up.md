@@ -6,7 +6,7 @@ description: The tools the v2 repository needs, getting the code on the develop 
 
 # Setting Up the Repository
 
-This page takes you from nothing to a clone of the v2 engine that builds, runs its specs and serves the starter game. Everything on it was run on Linux with Bun 1.4.4 and Chromium; the commands are the same on macOS, and on Windows inside WSL or Git Bash.
+This page takes you from nothing to a clone of the v2 engine that builds, runs its specs and serves the starter game. Everything on it was run on Linux with Bun 1.4.5 and Chromium; the commands are the same on macOS, and on Windows inside WSL or Git Bash.
 
 [TOC]
 

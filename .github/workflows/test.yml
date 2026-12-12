@@ -33,7 +33,7 @@ jobs:
           # The Bun the committed bundles are built with. Another version can
           # write different bundles, and the check below would fail on that
           # alone: change it together with the Bun you build releases with.
-          bun-version: 1.4.4
+          bun-version: 1.4.5
       - name: Install Dependencies
         run: bun install --frozen-lockfile
       - name: Build

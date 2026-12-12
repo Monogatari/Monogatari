@@ -1,13 +1,11 @@
-const { defineConfig } = require('cypress');
+import { defineConfig } from 'cypress';
 
-module.exports = defineConfig({
+// The package is an ES module ("type": "module"), and so is this file: newer
+// Cypress versions (15.21 does) load it as one, where require () doesn't
+// exist.
+export default defineConfig({
   projectId: 'b9jn8v',
   e2e: {
-    // We've imported your old cypress plugins here.
-    // You may want to clean this up later by importing these.
-    setupNodeEvents(on, config) {
-      return require('./cypress/plugins/index.js')(on, config);
-    },
     specPattern: 'cypress/e2e/**/*.{js,jsx,ts,tsx}',
   },
 });

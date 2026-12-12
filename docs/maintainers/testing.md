@@ -187,7 +187,7 @@ Two GitHub workflows run on pushes and pull requests to `develop`:
 | `.github/workflows/lint.yml` | `bun install`, `bun run lint`, `bun run check` | `.ts`, `.js`, `.json` or `.css` files outside `dist/` and `cypress/` |
 | `.github/workflows/test.yml` | `bun install --frozen-lockfile`, `bun run build`, the bundle check, `bunx cypress run --browser chrome` (with `--record` when the record key is there) | `.ts`, `.js`, `.json`, `.css` or `.html` files anywhere, the starter game in `dist/` included |
 
-The lint workflow installs the latest Bun. The test workflow pins Bun 1.4.4, the version the committed bundles are built with, because another version can write different bundles. When you move to a newer Bun, rebuild, commit the bundles and change the version in `test.yml` together.
+The lint workflow installs the latest Bun. The test workflow pins Bun 1.4.5, the version the committed bundles are built with, because another version can write different bundles. When you move to a newer Bun, rebuild, commit the bundles and change the version in `test.yml` together.
 
 **The bundle check.** After building, the test workflow runs `git status --porcelain` on `dist/engine/core/`, `dist/engine/debug/`, `dist/types/` and `lib/`, and fails with *The committed bundles don't match src/* when it lists anything: a branch that changed `src/` without committing the rebuilt files. Run `bun run build` and commit what it changes. Until 2.9.0 no workflow checked this, and such a branch passed CI and shipped stale files.
 
