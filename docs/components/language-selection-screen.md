@@ -16,7 +16,7 @@ A game written in several languages can greet a new player with this screen: one
 | Where it lives | In `index.html`, inside `<visual-novel>` (the starter game has it) |
 | Built on | `ScreenComponent` |
 | Screen name | `language-selection` |
-| Source | [`src/components/language-selection-screen/`](https://github.com/Monogatari/Monogatari/tree/v2.9.0/src/components/language-selection-screen) |
+| Source | [`src/components/language-selection-screen/`](https://github.com/Monogatari/Monogatari/tree/v2.10.0/src/components/language-selection-screen) |
 
 ## When it appears
 

@@ -15,7 +15,7 @@ The dialog log lets the player read back what was said. Every line the game show
 | Tag | `<dialog-log>` |
 | Where it lives | In `index.html`, inside `<game-screen>` (the starter game has it) |
 | Built on | `Component` |
-| Source | [`src/components/dialog-log/`](https://github.com/Monogatari/Monogatari/tree/v2.9.0/src/components/dialog-log) |
+| Source | [`src/components/dialog-log/`](https://github.com/Monogatari/Monogatari/tree/v2.10.0/src/components/dialog-log) |
 
 ## What it does
 

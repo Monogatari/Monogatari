@@ -16,7 +16,7 @@ The game screen is where the story happens. It holds the scene (backgrounds, cha
 | Where it lives | In `index.html`, inside `<visual-novel>` (the starter game has it) |
 | Built on | `ScreenComponent` |
 | Screen name | `game` |
-| Source | [`src/components/game-screen/`](https://github.com/Monogatari/Monogatari/tree/v2.9.0/src/components/game-screen) |
+| Source | [`src/components/game-screen/`](https://github.com/Monogatari/Monogatari/tree/v2.10.0/src/components/game-screen) |
 
 ## Where it lives
 

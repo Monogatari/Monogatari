@@ -16,7 +16,7 @@ The main screen is the first thing players see after the game loads: the title s
 | Where it lives | In `index.html`, inside `<visual-novel>` (the starter game has it) |
 | Built on | `ScreenComponent` |
 | Screen name | `main` |
-| Source | [`src/components/main-screen/`](https://github.com/Monogatari/Monogatari/tree/v2.9.0/src/components/main-screen) |
+| Source | [`src/components/main-screen/`](https://github.com/Monogatari/Monogatari/tree/v2.10.0/src/components/main-screen) |
 
 ## When it appears
 

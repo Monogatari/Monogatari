@@ -1,7 +1,7 @@
 ---
 title: Saving
 order: 6
-description: The manual saves and autosaves a Monogatari 2.9.0 game makes, the settings that control them, save slot pictures, and saving and loading from your own code.
+description: The manual saves and autosaves a Monogatari 2.10.0 game makes, the settings that control them, save slot pictures, and saving and loading from your own code.
 ---
 
 # Saving

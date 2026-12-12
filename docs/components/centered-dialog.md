@@ -15,7 +15,7 @@ A `centered` line shows its text in the middle of the game screen instead of in 
 | Tag | `<centered-dialog>` |
 | Where it lives | Created by the Dialog action inside `<game-screen>`, for each `centered` line |
 | Built on | `Component` |
-| Source | [`src/components/centered-dialog/`](https://github.com/Monogatari/Monogatari/tree/v2.9.0/src/components/centered-dialog) |
+| Source | [`src/components/centered-dialog/`](https://github.com/Monogatari/Monogatari/tree/v2.10.0/src/components/centered-dialog) |
 
 ## How to show one
 

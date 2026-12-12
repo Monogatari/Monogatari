@@ -128,6 +128,6 @@ flowchart LR
 
 ## Learn from the engine's own code
 
-Every built-in statement and every piece of the interface is written the way yours are. The engine's source for this version is on GitHub, at [Monogatari 2.9.0](https://github.com/Monogatari/Monogatari/tree/v2.9.0/src): one file per action in `src/actions/` and one folder per component in `src/components/`. They're written in TypeScript, so they carry type annotations and the word `override`; leave those out and the rest reads as the JavaScript these pages use.
+Every built-in statement and every piece of the interface is written the way yours are. The engine's source for this version is on GitHub, at [Monogatari 2.10.0](https://github.com/Monogatari/Monogatari/tree/v2.10.0/src): one file per action in `src/actions/` and one folder per component in `src/components/`. They're written in TypeScript, so they carry type annotations and the word `override`; leave those out and the rest reads as the JavaScript these pages use.
 
 With the debug module loaded and `monogatari.debug.level(5)` in `js/main.js`, as the starter game has them, the browser's console shows a collapsed group for every statement the engine runs, named after the action that ran it (`Run Cycle [Location]`), and one for every statement it undoes (`Revert Cycle [Location]`). [When Something Goes Wrong](../start-here/when-something-goes-wrong.md) shows how to open the console.

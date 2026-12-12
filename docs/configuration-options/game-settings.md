@@ -1,7 +1,7 @@
 ---
 title: Game Settings
 order: 1
-description: Every setting Monogatari 2.9.0 reads, with its type, the engine's default, what the starter game sets and what it changes.
+description: Every setting Monogatari 2.10.0 reads, with its type, the engine's default, what the starter game sets and what it changes.
 ---
 
 # Game Settings
@@ -54,7 +54,7 @@ Reading a setting that doesn't exist throws an error: `Tried to access non exist
 
 ### Misspelled names
 
-Monogatari 2.9.0 doesn't check the names you give `monogatari.settings()`. A misspelled name (`'Prelaod': false`) is stored like any other and does nothing, without a warning in the console. If a setting seems to have no effect, compare its name, letter by letter and with the same capitals, with the tables below.
+Monogatari 2.10.0 doesn't check the names you give `monogatari.settings()`. A misspelled name (`'Prelaod': false`) is stored like any other and does nothing, without a warning in the console. If a setting seems to have no effect, compare its name, letter by letter and with the same capitals, with the tables below.
 
 ## Settings read only when the game starts
 
@@ -161,7 +161,7 @@ The **Back** button and the left arrow key are set up when the game starts. Turn
 
 | Setting | Type | Default | Starter game | What it does |
 | :--- | :--- | :--- | :--- | :--- |
-| `ExperimentalFeatures` | `true` or `false` | `false` | same | Turn on unfinished features: in 2.9.0, [layered character sprites](../script-actions/character-layers.md) (`show character y:mouth smile`). They may change in later versions in ways that break saves made with them. |
+| `ExperimentalFeatures` | `true` or `false` | `false` | same | Turn on unfinished features: in 2.10.0, [layered character sprites](../script-actions/character-layers.md) (`show character y:mouth smile`). They may change in later versions in ways that break saves made with them. |
 
 ## Assets path
 

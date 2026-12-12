@@ -1,12 +1,12 @@
 ---
 title: Icons
 order: 8
-description: The Font Awesome Free 7.1.0 icons included in Monogatari 2, how to write one, the icons the engine's menus use, adding icons to menu buttons and your own HTML, and coloring and sizing them.
+description: The Font Awesome Free 7.3.1 icons included in Monogatari 2, how to write one, the icons the engine's menus use, adding icons to menu buttons and your own HTML, and coloring and sizing them.
 ---
 
 # Icons
 
-Monogatari 2 includes **Font Awesome Free 7.1.0**, a large set of icons, so the quick menu, the back buttons and your own HTML can use them without loading anything. The engine includes the script version of Font Awesome: it finds every element that names an icon in its `class` and replaces it with a small drawing, an `<svg>` element, and it keeps watching the page so icons added later are drawn too.
+Monogatari 2 includes **Font Awesome Free 7.3.1**, a large set of icons, so the quick menu, the back buttons and your own HTML can use them without loading anything. The engine includes the script version of Font Awesome: it finds every element that names an icon in its `class` and replaces it with a small drawing, an `<svg>` element, and it keeps watching the page so icons added later are drawn too.
 
 The free set has three styles: **Solid** (1,984 icons), **Regular** (273, outlines) and **Brands** (549 logos). Font Awesome's other styles, such as Light, Thin, Duotone or Sharp, are part of its paid Pro set and don't show.
 

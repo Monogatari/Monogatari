@@ -8,7 +8,7 @@ description: Fill the screen with moving particles, such as snow, rain or stars,
 
 `show particles` starts a particle system: many small shapes that move over the scene, such as falling snow, rain, fireflies or stars. You describe each system once, under a name, and start it from the script by that name. [`hide particles`](hide-particles.md) stops it.
 
-Monogatari 2.9.0 draws the particles with [tsParticles](https://particles.js.org/) 3.9, in its *slim* edition. A particle system is a tsParticles options object.
+Monogatari 2.10.0 draws the particles with [tsParticles](https://particles.js.org/) 3.9, in its *slim* edition. A particle system is a tsParticles options object.
 
 ![Snowflakes falling over the palace at night, its lamps lit, with Yui's line in the text box|show particles snow, with the snow options below](../assets/script-actions/particles-snow.webp)
 

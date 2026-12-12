@@ -16,7 +16,7 @@ The help screen tells players how to play: click, tap or press space to read on,
 | Where it lives | In `index.html`, inside `<visual-novel>` (the starter game has it) |
 | Built on | `ScreenComponent` |
 | Screen name | `help` |
-| Source | [`src/components/help-screen/`](https://github.com/Monogatari/Monogatari/tree/v2.9.0/src/components/help-screen) |
+| Source | [`src/components/help-screen/`](https://github.com/Monogatari/Monogatari/tree/v2.10.0/src/components/help-screen) |
 
 ## What it says
 

@@ -16,7 +16,7 @@ Before the main menu appears, the engine can download every image, sound and pie
 | Where it lives | In `index.html`, inside `<visual-novel>` (the starter game has it) |
 | Built on | `ScreenComponent` |
 | Screen name | `loading` |
-| Source | [`src/components/loading-screen/`](https://github.com/Monogatari/Monogatari/tree/v2.9.0/src/components/loading-screen) |
+| Source | [`src/components/loading-screen/`](https://github.com/Monogatari/Monogatari/tree/v2.10.0/src/components/loading-screen) |
 
 ## When it appears
 

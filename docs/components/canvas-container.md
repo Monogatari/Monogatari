@@ -15,7 +15,7 @@ A canvas object is drawing code of your own: a starry sky, a mini-game, a custom
 | Tag | `<canvas-container>` |
 | Where it lives | Created by the Canvas action on the game screen |
 | Built on | `Component` |
-| Source | [`src/components/canvas-container/`](https://github.com/Monogatari/Monogatari/tree/v2.9.0/src/components/canvas-container) |
+| Source | [`src/components/canvas-container/`](https://github.com/Monogatari/Monogatari/tree/v2.10.0/src/components/canvas-container) |
 
 ## How to show one
 

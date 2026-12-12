@@ -1,7 +1,7 @@
 ---
 title: Configuration
 order: 5
-description: Where a Monogatari 2.9.0 game's settings and player preferences live, and a guide to every page about them.
+description: Where a Monogatari 2.10.0 game's settings and player preferences live, and a guide to every page about them.
 ---
 
 # Configuration

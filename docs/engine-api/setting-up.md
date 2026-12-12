@@ -63,7 +63,7 @@ version: string;
 ```
 
 ```js
-console.log(monogatari.version); // '2.9.0'
+console.log(monogatari.version); // '2.10.0'
 ```
 
 ## Settings, preferences and configuration

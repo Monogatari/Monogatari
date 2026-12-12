@@ -8,7 +8,7 @@ description: Every piece of Monogatari's interface, from the main menu to the te
 
 Everything the player sees around the story is a component: the main menu, the text box, the save screen, the choices. A component is a custom HTML element, like `<text-box>` or `<main-menu>`, with its own markup, styles and behavior. You can restyle any of them from your game's CSS, change what some of them show from your game's JavaScript, and replace one with your own version.
 
-This section has one page per component. Each says what it is, where it lives, its markup and the classes and attributes you can style, its properties, the CSS variables that style it, how to replace or extend it, and shows a screenshot of it from a real Monogatari 2.9.0 game.
+This section has one page per component. Each says what it is, where it lives, its markup and the classes and attributes you can style, its properties, the CSS variables that style it, how to replace or extend it, and shows a screenshot of it from a real Monogatari game.
 
 > [!NOTE]
 > Everything on these pages is done by editing your game's own files with a text editor: `index.html`, `style/main.css` and `js/main.js`. Nothing needs a build step or any tool installed. If you haven't opened those files yet, start with [Start Here](../start-here/README.md) and [The project folder](../start-here/the-project-folder.md).
@@ -70,7 +70,7 @@ Screens get two more. Each sets a `data-screen` attribute to its tag without `-s
 
 Add CSS rules to your game's `style/main.css`. `index.html` loads it after the engine's stylesheet (`engine/core/monogatari.css`), so your rules win when they're as specific as the engine's.
 
-Monogatari 2.9.0 has a short list of CSS variables (custom properties) for the colors and sizes most components share. They're set on `:root`, so you change them there:
+Monogatari 2.10.0 has a short list of CSS variables (custom properties) for the colors and sizes most components share. They're set on `:root`, so you change them there:
 
 | Variable | Default | What it styles |
 | --- | --- | --- |
@@ -78,7 +78,7 @@ Monogatari 2.9.0 has a short list of CSS variables (custom properties) for the c
 | `--text-color` | `rgba(66, 66, 66, 0.9)` | The page's text color, which every screen inherits. |
 | `--screen-background-color` | `#f7f7f7` | The page's background, which shows through every screen except the game. |
 | `--character-name-color` | `#ffffff` | A speaker's name in the text box when the character has no `color`. |
-| `--quick-menu-text-color` | `rgba(125, 125, 125, 0.5)` | The quick menu's icons on narrow screens. |
+| `--quick-menu-text-color` | `rgba(125, 125, 125, 0.5)` | The line under a hovered button of the quick menu bar. On narrow screens the quick menu's buttons are pills, with variables of their own (see [Quick Menu](quick-menu.md#style-it)). |
 | `--quick-menu-height` | `2.5rem` | The quick menu's height. The text box sits right above it on wide screens. |
 | `--cursor-blinker`, `--cursor-speed`, `--cursor-easing` | `'\|'`, `0.53s`, `cubic-bezier(1, 0, 0, 1)` | The typing cursor, when the `TypingCursor` setting turns it on (see [Type Writer](type-writer.md#show-a-typing-cursor)). |
 | `--character-move-speed`, `--character-move-easing` | `0.2s`, `ease` | How fast a character slides when it moves to a new position. |

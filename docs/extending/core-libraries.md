@@ -6,7 +6,7 @@ description: Artemis 0.6 and Pandora 0.5, the libraries Monogatari 2 is built on
 
 # Core libraries
 
-Monogatari 2.9.0 is built on two libraries of the [Aegis Framework](https://aegisframework.com/), by the same author:
+Monogatari 2.10.0 is built on two libraries of the [Aegis Framework](https://aegisframework.com/), by the same author:
 
 - **Artemis 0.6** for the page and the browser: finding and changing elements, storage, requests, the device.
 - **Pandora 0.5** for components: the custom elements every piece of interface is made of.
@@ -92,7 +92,7 @@ Without `engine/debug/debug.js`, as in a released game, only `error()` and `warn
 
 ## Pandora: components
 
-Pandora gives every component its life cycle, its props and state, its rendering and its templates; Monogatari's `Component`, `ShadowComponent`, `ScreenComponent` and `MenuComponent` add the engine to it. [Component Life Cycle](components/life-cycle.md) and [Component Reference](components/reference.md) document what Pandora 0.5 provides, as Monogatari 2.9.0 uses it.
+Pandora gives every component its life cycle, its props and state, its rendering and its templates; Monogatari's `Component`, `ShadowComponent`, `ScreenComponent` and `MenuComponent` add the engine to it. [Component Life Cycle](components/life-cycle.md) and [Component Reference](components/reference.md) document what Pandora 0.5 provides, as Monogatari 2.10.0 uses it.
 
 The rest of Pandora isn't on the `Monogatari` global: its `Registry`, which the engine uses to define the components, and the `html` template function, so a component's `render()` returns a string.
 

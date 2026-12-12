@@ -6,7 +6,7 @@ description: Translate the v2 engine's own interface (its buttons, labels and me
 
 # Contributing Translations
 
-The engine's interface (the main menu, the settings, the save and load screens, the quick menu, the alerts) has 64 strings, and 2.9.0 ships them in 18 languages. This page is about translating those strings, the engine's own. To translate a game's story and its labels, see [Translating Your Game](../guides/translating-your-game.md).
+The engine's interface (the main menu, the settings, the save and load screens, the quick menu, the alerts) has 64 strings, and 2.10.0 ships them in 18 languages. This page is about translating those strings, the engine's own. To translate a game's story and its labels, see [Translating Your Game](../guides/translating-your-game.md).
 
 [TOC]
 

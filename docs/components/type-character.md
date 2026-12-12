@@ -15,7 +15,7 @@ The [Type Writer](type-writer.md) splits every line into letters and wraps each 
 | Tag | `<type-character>` |
 | Where it lives | Created by the [Type Writer](type-writer.md), one per letter (spaces stay plain text) |
 | Built on | `Component` |
-| Source | [`src/components/type-character/`](https://github.com/Monogatari/Monogatari/tree/v2.9.0/src/components/type-character) |
+| Source | [`src/components/type-character/`](https://github.com/Monogatari/Monogatari/tree/v2.10.0/src/components/type-character) |
 
 ## Markup
 

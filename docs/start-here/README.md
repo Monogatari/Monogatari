@@ -41,7 +41,7 @@ Along the way you'll use what most visual novels are made of: narration and dial
 Each step takes a few minutes. You can stop after any of them and come back later: your game is saved in its folder, like any other file.
 
 > [!IMPORTANT]
-> These pages are for Monogatari v2, version 2.9.0. Opened straight from its folder, a v2 game plays the whole story, music included, but a few features only work when the game is served. [Open your game](open-your-game.md#what-works-opened-from-a-file) explains the difference, and how to serve a game without installing anything.
+> These pages are for Monogatari v2, version 2.10.0. Opened straight from its folder, a v2 game plays the whole story, music included, but a few features only work when the game is served. [Open your game](open-your-game.md#what-works-opened-from-a-file) explains the difference, and how to serve a game without installing anything.
 
 > [!TIP]
 > Already comfortable with web pages? Download the starter game, serve its folder, and edit `js/script.js`. The [Guides](../guides/README.md) and [Script Actions](../script-actions/README.md) cover the rest.

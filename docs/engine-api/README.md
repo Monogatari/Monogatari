@@ -10,7 +10,7 @@ The engine is one JavaScript object, `monogatari`. Your game talks to it from it
 
 You don't need any tools for this. Every example in this section is plain JavaScript that goes in one of your game's `js/*.js` files, the same files the starter game already has, and runs when the browser opens `index.html`. If you haven't made a game yet, start with [Start Here](../start-here/README.md): it shows where those files are and how to edit them.
 
-This section documents Monogatari 2.9.0.
+This section documents Monogatari 2.10.0.
 
 [TOC]
 

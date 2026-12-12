@@ -1,12 +1,12 @@
 ---
 title: Accessibility
 order: 11
-description: What Monogatari 2.9.0 does for players with disabilities, what it doesn't do, and what you can do in your own files so your story reaches more players.
+description: What Monogatari 2.10.0 does for players with disabilities, what it doesn't do, and what you can do in your own files so your story reaches more players.
 ---
 
 # Accessibility
 
-Some of your players will play with a keyboard alone, read slowly, need larger text, use a screen reader, or get sick from moving pictures. This page lists what Monogatari 2.9.0 does for them, what it doesn't, and what you can do in your game's files. It only describes what the engine really does; where it falls short, the page says so.
+Some of your players will play with a keyboard alone, read slowly, need larger text, use a screen reader, or get sick from moving pictures. This page lists what Monogatari 2.10.0 does for them, what it doesn't, and what you can do in your game's files. It only describes what the engine really does; where it falls short, the page says so.
 
 [TOC]
 

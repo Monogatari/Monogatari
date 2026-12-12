@@ -15,7 +15,7 @@ The main menu is the column of buttons on the title screen: **Start**, **Load**,
 | Tag | `<main-menu>` |
 | Where it lives | In `index.html`, inside `<main-screen>` (the starter game has it) |
 | Built on | `MenuComponent` |
-| Source | [`src/components/main-menu/`](https://github.com/Monogatari/Monogatari/tree/v2.9.0/src/components/main-menu) |
+| Source | [`src/components/main-menu/`](https://github.com/Monogatari/Monogatari/tree/v2.10.0/src/components/main-menu) |
 
 ## The buttons it shows
 

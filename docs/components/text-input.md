@@ -15,7 +15,7 @@ When your script asks the player something ("What is your name?"), the engine sh
 | Tag | `<text-input>` |
 | Where it lives | Created by the Input action inside `<game-screen>` |
 | Built on | `Component` |
-| Source | [`src/components/text-input/`](https://github.com/Monogatari/Monogatari/tree/v2.9.0/src/components/text-input) |
+| Source | [`src/components/text-input/`](https://github.com/Monogatari/Monogatari/tree/v2.10.0/src/components/text-input) |
 
 ## How to show one
 

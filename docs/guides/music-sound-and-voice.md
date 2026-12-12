@@ -144,7 +144,7 @@ monogatari.settings({
 
 The starter game's `js/options.js` already has a `'MainScreenMusic': ''` line: put the name between its quotes. The music stops when the game starts. It plays through a plain audio player, served or opened from a file, so it takes no effects.
 
-Browsers don't let a page play sound before the player has clicked or tapped it. When the browser holds the main menu's music back, Monogatari shows a **Click here to allow audio playback.** notice, and the music starts when the player clicks it. The music of the story doesn't have this problem: it starts after the player has clicked **Start**.
+Browsers don't let a page play sound before the player has clicked or tapped it. When the browser holds the main menu's music back, Monogatari shows a **Click here to allow audio playback.** notice, and the music starts when the player clicks it. The music of the story rarely has this problem, since it starts after the player has clicked **Start**. When a browser holds a story track back anyway (a game that starts without a click, or a test that clicks from a script), the story goes on, the same notice shows, and the track starts on the player's next tap, click or key. Up to 2.9.0, the game could stop at that `play` statement.
 
 ## What the player controls
 

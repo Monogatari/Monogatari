@@ -1,7 +1,7 @@
 ---
 title: FAQ
 order: 3
-description: Short answers to the questions people ask most about Monogatari 2.9.0, from licensing and the tools you need to keyboard shortcuts and where saves are kept.
+description: Short answers to the questions people ask most about Monogatari 2.10.0, from licensing and the tools you need to keyboard shortcuts and where saves are kept.
 ---
 
 # FAQ
@@ -47,7 +47,7 @@ A little. The script is a list of lines in quotes, separated by commas, inside a
 
 ## Which version of Monogatari do these docs describe?
 
-Monogatari **2.9.0**, the version in `monogatari-v2.9.0.zip`. To check a game's version, open it in the browser, open the [console](diagnosing-errors.md#the-browser-console), type `monogatari.version` and press <kbd>Enter</kbd>: it answers `'2.9.0'`. A game made with Monogatari v1 has no `engine/` folder; see [Upgrading from v1.4.1](../upgrading/from-v1.4.1.md).
+Monogatari **2.10.0**, the version in `monogatari-v2.10.0.zip`. To check a game's version, open it in the browser, open the [console](diagnosing-errors.md#the-browser-console), type `monogatari.version` and press <kbd>Enter</kbd>: it answers `'2.10.0'`. A game made with Monogatari v1 has no `engine/` folder; see [Upgrading from v1.4.1](../upgrading/from-v1.4.1.md).
 
 ## What keyboard shortcuts do players have?
 

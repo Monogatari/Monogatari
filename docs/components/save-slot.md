@@ -15,7 +15,7 @@ Each save on the save and load screens is a save slot: a card with a picture of 
 | Tag | `<save-slot>` |
 | Where it lives | Created by the [Slot Container](slot-container.md), one per save |
 | Built on | `Component` |
-| Source | [`src/components/save-slot/`](https://github.com/Monogatari/Monogatari/tree/v2.9.0/src/components/save-slot) |
+| Source | [`src/components/save-slot/`](https://github.com/Monogatari/Monogatari/tree/v2.10.0/src/components/save-slot) |
 
 ## What it shows
 

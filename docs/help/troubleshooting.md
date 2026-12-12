@@ -1,7 +1,7 @@
 ---
 title: Troubleshooting
 order: 2
-description: Fixes for the problems people run into most while making a Monogatari 2.9.0 game, from a typo in js/script.js to images that don't load and saves that disappear.
+description: Fixes for the problems people run into most while making a Monogatari 2.10.0 game, from a typo in js/script.js to images that don't load and saves that disappear.
 ---
 
 # Troubleshooting
@@ -12,7 +12,7 @@ Each section below starts from what you see, says why it happens and how to fix 
 
 ## The game is opened from its file
 
-When you double-click `index.html`, the browser opens it from your disk: the address bar shows an address that starts with `file://`. Most of the game works that way, but Monogatari 2.9.0 has no fallbacks for the parts a browser refuses to a page opened from a file. [What works opened from a file](../start-here/open-your-game.md#what-works-opened-from-a-file) has the full list. The ones people notice first:
+When you double-click `index.html`, the browser opens it from your disk: the address bar shows an address that starts with `file://`. Most of the game works that way, but Monogatari 2.10.0 has no fallbacks for the parts a browser refuses to a page opened from a file. [What works opened from a file](../start-here/open-your-game.md#what-works-opened-from-a-file) has the full list. The ones people notice first:
 
 - **Audio effects don't apply.** Music, sounds and voices play, but neither Chrome nor Firefox lets a page opened from a file read the track's data, which the [audio effects](../script-actions/play-music.md#audio-effects) need, so Monogatari plays the track as it is. The console says *Audio effects need the game to be served* once.
 - **The dialog for a typo can't say which line.** It names the file, and **Line** says *Not given*: the browser keeps the line for its console. See [A typo in one of your files](diagnosing-errors.md#a-typo-in-one-of-your-files).
@@ -178,7 +178,7 @@ The starter game asks for landscape: `'Orientation': 'landscape'` in `js/options
 
 ## The console shows warnings, but the game works
 
-These messages are normal in Monogatari 2.9.0, and you can leave them:
+These messages are normal in Monogatari 2.10.0, and you can leave them:
 
 | Message | Why |
 | :--- | :--- |

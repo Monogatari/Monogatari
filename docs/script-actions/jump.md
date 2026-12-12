@@ -152,7 +152,7 @@ Clicking it goes to the first statement of `SecretEnding`.
 
 ## How it advances
 
-The jump runs the target label's first statement right away. What happens next depends on that statement: a line of dialog waits for a click, a scene change moves on.
+The jump runs the target label's first statement right away. What happens next depends on that statement: a line of dialog waits for a click, a scene change moves on. Until the label reaches a statement that waits for the player, the game is held, as it is during any statements a click moved on to: a click in that moment is ignored, so it can't skip a menu or a line the label is about to show. Up to 2.9.0, a click right after a jump (or right after picking an option whose `Do` jumps) could move the game past the next menu.
 
 A jump to a label that doesn't exist fails. While you develop, an error dialog opens (see [below](#what-the-debug-module-reports)); the game stays where it was, and the next click goes on with the statement after the jump, as described in [When a statement fails](README.md#when-a-statement-fails).
 

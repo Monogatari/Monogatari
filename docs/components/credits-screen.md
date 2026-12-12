@@ -16,7 +16,7 @@ The credits screen lists the people who made your game and the ones you want to 
 | Where it lives | In `index.html`, inside `<visual-novel>` (the starter game has it) |
 | Built on | `ScreenComponent` |
 | Screen name | `credits` |
-| Source | [`src/components/credits-screen/`](https://github.com/Monogatari/Monogatari/tree/v2.9.0/src/components/credits-screen) |
+| Source | [`src/components/credits-screen/`](https://github.com/Monogatari/Monogatari/tree/v2.10.0/src/components/credits-screen) |
 
 ## Write your credits
 

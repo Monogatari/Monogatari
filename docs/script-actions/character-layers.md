@@ -9,7 +9,7 @@ description: Build character sprites from stacked layers, and change or hide one
 A layered sprite is a character image made of several images stacked on top of each other: a body, a face, clothes, accessories. Instead of drawing a full sprite for every combination, you draw each part once and change one layer at a time, such as the face for an expression or a hat that comes and goes.
 
 > [!WARNING]
-> Layered sprites are an **experimental feature** in 2.9.0. They only work with `'ExperimentalFeatures': true` in `js/options.js`, and they have known problems, listed on this page. Without the setting, a layered sprite shows nothing, and the layer statements below are shown as lines of narration.
+> Layered sprites are an **experimental feature** in 2.10.0. They only work with `'ExperimentalFeatures': true` in `js/options.js`, and they have known problems, listed on this page. Without the setting, a layered sprite shows nothing, and the layer statements below are shown as lines of narration.
 
 [TOC]
 
@@ -131,6 +131,8 @@ Both statements move on to the next statement at once.
 ## Going back
 
 Layer statements aren't statements the player stops at. Going back over a `show character <id>:<layer>` puts back the image the layer had before, or empties the layer if it had none, and going back over a `hide character <id>:<layer>` shows the layer again.
+
+Going back over a `show character` that changed the whole sprite brings back every layer the character had before it, a layer shown on its own included. Up to 2.9.0, a layer that only the earlier sprite had (a blush) stayed off, and going back from a sprite that's a single picture could mix another character's layers into this one.
 
 The layers on screen are part of the game state, so loading a save shows each character with the layers it had.
 

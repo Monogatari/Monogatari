@@ -12,7 +12,7 @@ Monogatari is a free, open-source engine for visual novels: stories told with pi
 
 The pictures here and in the tutorial, the Palacio de Bellas Artes and the characters Yui and Mio, are by [Queen BeeBee](https://queenbeebee.carrd.co/). Every expression and layer of Yui and Mio is in [`monogatari-characters-v2.9.0.zip`](https://storage.monogatari.io/releases/monogatari-characters-v2.9.0.zip). Her pictures are for your own free games, under [their terms](help/faq.md#can-i-use-yui-mio-and-the-tutorials-backgrounds-in-my-game): always credit Queen BeeBee, and never use them with AI or in anything that makes money.
 
-These docs describe Monogatari v2, version 2.9.0. If your game was made with an older version (2.8, or 1.4.1), read [Upgrading](upgrading/README.md) first.
+These docs describe Monogatari v2, version 2.10.0. If your game was made with an older version (2.9, 2.8, or 1.4.1), read [Upgrading](upgrading/README.md) first.
 
 ## Where do you start
 

@@ -15,7 +15,7 @@ A message is a window over the game with a title, a subtitle and a body, which c
 | Tag | `<message-modal>` |
 | Where it lives | Created by the Message action inside `<game-screen>` |
 | Built on | `Component` |
-| Source | [`src/components/message-modal/`](https://github.com/Monogatari/Monogatari/tree/v2.9.0/src/components/message-modal) |
+| Source | [`src/components/message-modal/`](https://github.com/Monogatari/Monogatari/tree/v2.10.0/src/components/message-modal) |
 
 ## How to show one
 

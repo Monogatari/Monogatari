@@ -1,7 +1,7 @@
 ---
 title: Internationalization
 order: 9
-description: The settings, the preference and the calls that put a Monogatari 2.9.0 game's script and interface in several languages, and the eighteen interface languages it ships.
+description: The settings, the preference and the calls that put a Monogatari 2.10.0 game's script and interface in several languages, and the eighteen interface languages it ships.
 ---
 
 # Internationalization

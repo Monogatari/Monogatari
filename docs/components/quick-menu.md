@@ -15,7 +15,7 @@ The quick menu is the bar of buttons the player has while playing: go back a ste
 | Tag | `<quick-menu>` |
 | Where it lives | In `index.html`, inside `<game-screen>` (the starter game has it) |
 | Built on | `MenuComponent` |
-| Source | [`src/components/quick-menu/`](https://github.com/Monogatari/Monogatari/tree/v2.9.0/src/components/quick-menu) |
+| Source | [`src/components/quick-menu/`](https://github.com/Monogatari/Monogatari/tree/v2.10.0/src/components/quick-menu) |
 
 ## The buttons it shows
 
@@ -104,7 +104,7 @@ The quick menu has two looks:
 - **Narrower than `601px`** (phones held upright): a row of buttons at the top of the game screen, with no bar under them. Each button is a pill, a light see-through background with a dark icon, so it reads over any scene, dark or light. Only the icons show; screen readers still read each button's label. More buttons than the screen fits scroll sideways. The text box stays at the bottom, and an NVL page stops below the buttons.
 - **From `601px` up**: a bar at the bottom of the game screen, on a `--main-color` background, with light icons and labels. The text box sits right above it. A label never wraps under its icon: when the buttons don't fit (a long translation, a game's own buttons), the bar scrolls sideways.
 
-While **Hide** keeps the text box away, the quick menu stays as it is: the pills on a phone, the bar elsewhere. A hovered or focused button gets a line under it on the bar, and a darker pill on a phone. Version 3 draws its quick menu on phones the same way.
+While **Hide** keeps the text box away, the quick menu stays as it is: the pills on a phone, the bar elsewhere. A hovered or focused button gets a line under it on the bar, and a darker pill on a phone.
 
 ![The quick menu on a phone: a row of light rounded buttons with dark icons at the top of the screen, over the night sky, without labels|The quick menu on a narrow screen](../assets/components/quick-menu-mobile.webp)
 

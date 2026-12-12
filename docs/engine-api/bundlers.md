@@ -1,7 +1,7 @@
 ---
 title: Using a Bundler
 order: 12
-description: The optional way to build a Monogatari 2.9.0 game as a JavaScript project with a bundler, from the npm package's entry points to debug mode and TypeScript.
+description: The optional way to build a Monogatari 2.10.0 game as a JavaScript project with a bundler, from the npm package's entry points to debug mode and TypeScript.
 ---
 
 # Using a Bundler
@@ -17,7 +17,7 @@ You might choose it when you already build web projects with a bundler, when you
 
 ## Get the package
 
-The engine is published on npm as `@monogatari/core`. Version 2.9.0 is the one npm installs by default:
+The engine is published on npm as `@monogatari/core`. Version 2.10.0 is the one npm installs by default:
 
 ```bash
 npm install @monogatari/core

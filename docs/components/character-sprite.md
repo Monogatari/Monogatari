@@ -15,10 +15,10 @@ Most characters are one picture per sprite. A layered character is drawn from se
 | Tag | `<character-sprite>` |
 | Where it lives | Created by `show character` in the scene, for layered sprites |
 | Built on | `Component` |
-| Source | [`src/components/character-sprite/`](https://github.com/Monogatari/Monogatari/tree/v2.9.0/src/components/character-sprite) |
+| Source | [`src/components/character-sprite/`](https://github.com/Monogatari/Monogatari/tree/v2.10.0/src/components/character-sprite) |
 
 > [!WARNING]
-> Layered characters are **experimental** in Monogatari 2.9.0: they work only with `'ExperimentalFeatures': true` in `js/options.js`, and they may change. Without that setting, `show character` with a layered sprite shows nothing, with no error.
+> Layered characters are **experimental** in Monogatari 2.10.0: they work only with `'ExperimentalFeatures': true` in `js/options.js`, and they may change. Without that setting, `show character` with a layered sprite shows nothing, with no error.
 
 ## How to show one
 

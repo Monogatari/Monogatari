@@ -242,7 +242,7 @@ Two things run listeners:
 
 If a callback returns a falsy value, `runListener()` stops the event's propagation and calls `preventDefault()`. The built-in listeners return nothing, so their clicks stop there.
 
-The listeners 2.9.0 registers:
+The listeners 2.10.0 registers:
 
 | Listener | Registered in | Key |
 | --- | --- | --- |

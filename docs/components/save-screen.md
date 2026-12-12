@@ -16,7 +16,7 @@ The save screen is where players keep their progress. They type a name for the s
 | Where it lives | In `index.html`, inside `<visual-novel>` (the starter game has it) |
 | Built on | `ScreenComponent` |
 | Screen name | `save` |
-| Source | [`src/components/save-screen/`](https://github.com/Monogatari/Monogatari/tree/v2.9.0/src/components/save-screen) |
+| Source | [`src/components/save-screen/`](https://github.com/Monogatari/Monogatari/tree/v2.10.0/src/components/save-screen) |
 
 ## When it opens
 

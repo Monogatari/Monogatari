@@ -15,7 +15,7 @@ The type writer reveals a line one letter at a time, at the speed the player cho
 | Tag | `<type-writer>` |
 | Where it lives | Created inside the [Text Box](text-box.md) (`[data-ui="say"]`), inside each NVL line, and inside the [Centered Dialog](centered-dialog.md) |
 | Built on | `Component` |
-| Source | [`src/components/type-writer/`](https://github.com/Monogatari/Monogatari/tree/v2.9.0/src/components/type-writer) |
+| Source | [`src/components/type-writer/`](https://github.com/Monogatari/Monogatari/tree/v2.10.0/src/components/type-writer) |
 
 [TOC]
 

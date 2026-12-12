@@ -15,7 +15,7 @@ The slot container is the list of saves on the [Save Screen](save-screen.md) and
 | Tag | `<slot-container>` |
 | Where it lives | Created by the save screen and the load screen (one for saves, and one for autosaves when autosave is on) |
 | Built on | `Component` |
-| Source | [`src/components/slot-container/`](https://github.com/Monogatari/Monogatari/tree/v2.9.0/src/components/slot-container) |
+| Source | [`src/components/slot-container/`](https://github.com/Monogatari/Monogatari/tree/v2.10.0/src/components/slot-container) |
 
 ## What it does
 

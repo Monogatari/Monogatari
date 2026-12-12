@@ -1,12 +1,12 @@
 ---
 title: Diagnosing Errors
 order: 1
-description: How Monogatari 2.9.0 tells you what went wrong, through error dialogs and the browser console, with every error dialog listed by its title.
+description: How Monogatari 2.10.0 tells you what went wrong, through error dialogs and the browser console, with every error dialog listed by its title.
 ---
 
 # Diagnosing Errors
 
-Monogatari tells you about a problem in two places. While you make your game, it opens an **error dialog** over the game. The **browser console** keeps a log with more detail, if your browser has one. The last part of this page lists every error dialog Monogatari 2.9.0 can open, so you can look one up by the words in its title.
+Monogatari tells you about a problem in two places. While you make your game, it opens an **error dialog** over the game. The **browser console** keeps a log with more detail, if your browser has one. The last part of this page lists every error dialog Monogatari 2.10.0 can open, so you can look one up by the words in its title.
 
 If you're new to all of this, [When something goes wrong](../start-here/when-something-goes-wrong.md) walks you through a first error in a small game. For problems that open no dialog at all, see [Troubleshooting](troubleshooting.md).
 

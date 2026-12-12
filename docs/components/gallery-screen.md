@@ -16,7 +16,7 @@ The gallery collects artwork the player unlocks during the story: a special scen
 | Where it lives | In `index.html`, inside `<visual-novel>` (the starter game has it) |
 | Built on | `ScreenComponent` |
 | Screen name | `gallery` |
-| Source | [`src/components/gallery-screen/`](https://github.com/Monogatari/Monogatari/tree/v2.9.0/src/components/gallery-screen) |
+| Source | [`src/components/gallery-screen/`](https://github.com/Monogatari/Monogatari/tree/v2.10.0/src/components/gallery-screen) |
 
 ## Set up a gallery
 

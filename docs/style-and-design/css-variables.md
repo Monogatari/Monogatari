@@ -49,12 +49,12 @@ These are all the variables in the engine's `variables.css`, with their defaults
 
 | Variable | Default | What it changes |
 | :--- | :--- | :--- |
-| `--main-color` | `rgba(0, 0, 0, 0.5)` | The background of the text box, of every button (main menu, choices, save and load screens, messages), of the round back button on the menu screens, of the save slots and their delete buttons, and of the quick menu bar on screens 601 pixels wide or wider. Also the border of the language buttons and the hover color of the quick menu while the game is in Hide mode. |
+| `--main-color` | `rgba(0, 0, 0, 0.5)` | The background of the text box, of every button (main menu, choices, save and load screens, messages), of the round back button on the menu screens, of the save slots and their delete buttons, and of the quick menu bar on screens 601 pixels wide or wider. Also the border of the language buttons. |
 | `--text-color` | `rgba(66, 66, 66, 0.9)` | The text of the page, so the titles and text of every menu screen, the dialog log (narrator lines included), the language buttons, and the keyboard keys drawn on the help screen (their background). Not the dialog: the text box has `--text-box-text-color`. |
 | `--screen-background-color` | `#f7f7f7` | The page's background, which shows behind the main menu and the other menu screens. Not the game screen: under the scene it's black. |
 | `--character-name-color` | `#ffffff` | The name of a speaking character who has no `color` of their own. |
-| `--quick-menu-text-color` | `rgba(125, 125, 125, 0.5)` | On screens under 601 pixels wide, the quick menu's icons at the top. At every width, the line under a quick menu button when the pointer is over it or it has the keyboard focus. From 601 pixels the icons and labels take `--quick-menu-bar-text-color` instead. |
-| `--quick-menu-height` | `2.5rem` | The height of the quick menu. From 601 pixels wide the text box sits this far above the bottom of the screen so the quick menu bar doesn't cover it, and an NVL text box is this much shorter than the screen. |
+| `--quick-menu-text-color` | `rgba(125, 125, 125, 0.5)` | The line under a button of the quick menu bar when the pointer is over it or it has the keyboard focus. Up to 2.9.0, also the quick menu's icons on screens under 601 pixels wide, which now take the `--quick-menu-button-…` variables. |
+| `--quick-menu-height` | `2.5rem` | The height of the quick menu. From 601 pixels wide the text box sits this far above the bottom of the screen so the quick menu bar doesn't cover it. An NVL text box is this much shorter than the screen: it stops above the bar, or below the quick menu at the top on narrower screens. |
 | `--cursor-blinker` | `'\|'` | The character drawn as the typing cursor (in quotes, like any CSS text). |
 | `--cursor-speed` | `0.53s` | How long one blink of the cursor takes. |
 | `--cursor-easing` | `cubic-bezier(1, 0, 0, 1)` | The timing of the blink. The default switches it on and off sharply instead of fading. |
@@ -70,13 +70,18 @@ These are all the variables in the engine's `variables.css`, with their defaults
 | `--game-screen-background-color` | `#000000` | The game screen behind the scene, which shows where the scene picture doesn't cover it. |
 | `--quick-menu-bar-text-color` | `#f7f7f7` | From 601 pixels wide, the icons and labels of the quick menu bar. |
 | `--quick-menu-bar-hover-text-color` | `rgba(255, 255, 255, 0.8)` | From 601 pixels wide, a quick menu button's icon and label when the pointer is over it or it has the keyboard focus. |
+| `--quick-menu-button-background-color` | `rgba(243, 244, 246, 0.72)` | On screens under 601 pixels wide, the pill behind each of the quick menu's buttons. |
+| `--quick-menu-button-hover-background-color` | `rgba(243, 244, 246, 0.86)` | That pill when the pointer is over it or it has the keyboard focus. |
+| `--quick-menu-button-text-color` | `rgba(10, 11, 13, 0.72)` | The icon on each pill. |
+| `--quick-menu-button-hover-text-color` | `rgba(10, 11, 13, 0.87)` | The icon on a pill when the pointer is over it or it has the keyboard focus. |
+| `--quick-menu-button-border-color` | `rgba(10, 11, 13, 0.15)` | The thin edge around each pill. |
 | `--save-slot-text-color` | `#fff` | The name and date on save slots. |
 | `--slider-track-color` | `rgba(0, 0, 0, 0.5)` | The track of the sliders on the settings screen. |
 | `--loading-bar-color` | `#f16272` | The filled part of the loading screen's bar. |
 | `--broadcast-background-color` | `#fff` | The bars at the top of the game that ask to allow audio or say new content is available. |
 | `--broadcast-text-color` | `#424242` | The text of those bars. |
 
-The variables from `--text-box-text-color` down were added in 2.9.0. In older versions those colors are written into the engine's rules, so the variables do nothing there.
+The variables from `--text-box-text-color` down were added in 2.9.0, and the `--quick-menu-button-…` ones in 2.10.0. In older versions those colors are written into the engine's rules, so the variables do nothing there.
 
 ### character-name-color
 

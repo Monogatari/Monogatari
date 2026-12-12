@@ -42,7 +42,7 @@ A statement is one of three things:
 - **an object** with one key, such as `{ 'Choice': { … } }`;
 - **a function**, which runs your own JavaScript (see [Functions](javascript.md)).
 
-Each kind of statement is run by an **action**: the part of the engine that knows how to show a scene, a line of dialog or a choice. The pages in this section describe the 36 actions that come with Monogatari 2.9.0.
+Each kind of statement is run by an **action**: the part of the engine that knows how to show a scene, a line of dialog or a choice. The pages in this section describe the 36 actions that come with Monogatari 2.10.0.
 
 ## How a statement finds its action
 

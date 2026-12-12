@@ -1,6 +1,6 @@
 ---
 title: Upgrading from 2.8
-order: 1
+order: 2
 description: How to move a game made with Monogatari 2.8.0 or 2.8.1 to 2.9.0, and every change in 2.9.0 that a game could notice.
 ---
 
@@ -8,7 +8,7 @@ description: How to move a game made with Monogatari 2.8.0 or 2.8.1 to 2.9.0, an
 
 Monogatari 2.9.0 fixes a long list of problems in 2.8, from games that froze after a typo to music that didn't play when the game was opened from its file. Your script, your settings, your styles and your players' saves keep working: nothing was renamed or removed. Most games only need a new `engine` folder.
 
-This page is for a game made with 2.8.0 or 2.8.1. To check yours, open the game, open the [console](../help/diagnosing-errors.md#the-browser-console), type `monogatari.version` and press <kbd>Enter</kbd>.
+This page is for a game made with 2.8.0 or 2.8.1, and takes it to 2.9.0. The current release is 2.10.0: the starter game you download has it, so after this page, read [Upgrading from 2.9](from-v2.9.md) for what 2.10.0 changed. To check your game's version, open the game, open the [console](../help/diagnosing-errors.md#the-browser-console), type `monogatari.version` and press <kbd>Enter</kbd>.
 
 [TOC]
 
@@ -17,7 +17,7 @@ This page is for a game made with 2.8.0 or 2.8.1. To check yours, open the game,
 :::steps
 
 1. **Keep a copy of your game folder**, so you can go back to it.
-2. **Download the 2.9.0 starter game** from [Get the Starter Game](../start-here/get-the-starter-game.md) and unpack it somewhere else.
+2. **Download the starter game** from [Get the Starter Game](../start-here/get-the-starter-game.md) and unpack it somewhere else. It has 2.10.0, which includes everything on this page.
 3. **Replace your game's `engine/core/` and `engine/debug/` folders** with the starter's. That's the engine: everything on this page comes with it.
 4. **If your game is on the web**, also copy `service-worker.js` from the starter into your game, replacing yours. Then, at its top, set `NAME` to your game's name again, and add back any file you had added to the `FILES` list. (This file belongs to your game, so a new engine doesn't change it. It's what makes offline play work in a sub-folder of a website, and what lets players get the files you change. See [Releasing on the Web](../guides/releasing/web.md).)
 5. **If you release desktop apps**, copy the starter's `engine/desktop/`, `engine/electron/` and `engine/electrobun/` folders into your game too, and compare your `package.json` with the starter's (see [the desktop apps](#the-desktop-apps) below).
@@ -135,5 +135,6 @@ The [Engine API](../engine-api/README.md) and [Extending Monogatari](../extendin
 
 ## Related pages
 
+- [Upgrading from 2.9](from-v2.9.md): what 2.10.0 changed, after this page.
 - [Upgrading from v1.4.1](from-v1.4.1.md): for a game made with Monogatari v1.
 - [Help](../help/README.md): when something on this page doesn't work as described.

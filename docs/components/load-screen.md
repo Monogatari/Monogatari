@@ -16,7 +16,7 @@ The load screen lists every save, each with its picture, name and date. Clicking
 | Where it lives | In `index.html`, inside `<visual-novel>` (the starter game has it) |
 | Built on | `ScreenComponent` |
 | Screen name | `load` |
-| Source | [`src/components/load-screen/`](https://github.com/Monogatari/Monogatari/tree/v2.9.0/src/components/load-screen) |
+| Source | [`src/components/load-screen/`](https://github.com/Monogatari/Monogatari/tree/v2.10.0/src/components/load-screen) |
 
 ## When it opens
 

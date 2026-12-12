@@ -15,7 +15,7 @@ description: The root element of every Monogatari game, which holds all of its s
 | Tag | `<visual-novel>` |
 | Where it lives | In `index.html`, inside `<div id="monogatari">` (the starter game has it) |
 | Built on | `Component` |
-| Source | [`src/components/visual-novel/`](https://github.com/Monogatari/Monogatari/tree/v2.9.0/src/components/visual-novel) |
+| Source | [`src/components/visual-novel/`](https://github.com/Monogatari/Monogatari/tree/v2.10.0/src/components/visual-novel) |
 
 ## Where it lives
 
@@ -80,7 +80,7 @@ The engine adds these elements at the start of `<visual-novel>` while the game r
 | Element | When |
 | --- | --- |
 | `<alert-modal>` | When the engine asks the player something: quitting, overwriting or deleting a save, or rotating the device. See [Alert Modal](alert-modal.md). |
-| `<div data-ui="broadcast" data-content="allow-playback">` | A bar at the top ("Click here to allow audio playback") when the browser refuses to play the main menu music until the player interacts with the page. A click on it plays the music and removes the bar. |
+| `<div data-ui="broadcast" data-content="allow-playback">` | A bar at the top ("Click here to allow audio playback") when the browser refuses to play the main menu music, or a track of the story, until the player interacts with the page. On the main menu a click on it plays the music and removes the bar; in the story, the player's next tap, click or key starts the held-back track and removes it. |
 | `<div data-ui="broadcast" data-content="new-content">` | A bar ("There is new content available, reload the page to get the latest version") when the service worker has installed a new version of a game served from a web host. A click on it removes the bar; the player reloads the page themselves. |
 
 The two broadcast bars are described from the engine's code (`src/engine/ui.ts` and `src/monogatari.ts`); the browsers used for these docs played the music without asking.

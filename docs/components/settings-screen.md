@@ -16,7 +16,7 @@ The settings screen is where players adjust the game to their liking: the volume
 | Where it lives | In `index.html`, inside `<visual-novel>` (the starter game has it) |
 | Built on | `ScreenComponent` |
 | Screen name | `settings` |
-| Source | [`src/components/settings-screen/`](https://github.com/Monogatari/Monogatari/tree/v2.9.0/src/components/settings-screen) |
+| Source | [`src/components/settings-screen/`](https://github.com/Monogatari/Monogatari/tree/v2.10.0/src/components/settings-screen) |
 
 ## When it opens
 

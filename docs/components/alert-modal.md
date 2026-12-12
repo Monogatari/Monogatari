@@ -15,7 +15,7 @@ When the engine needs the player to confirm something, it shows an alert: a shor
 | Tag | `<alert-modal>` |
 | Where it lives | Created by the engine at the start of `<visual-novel>` (`monogatari.alert()`) |
 | Built on | `Component` |
-| Source | [`src/components/alert-modal/`](https://github.com/Monogatari/Monogatari/tree/v2.9.0/src/components/alert-modal) |
+| Source | [`src/components/alert-modal/`](https://github.com/Monogatari/Monogatari/tree/v2.10.0/src/components/alert-modal) |
 
 ## The engine's alerts
 

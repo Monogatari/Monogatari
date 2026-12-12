@@ -185,7 +185,7 @@ monogatari.translation('Español', {
 });
 ```
 
-The keys and their English texts are in the engine's [English translation file](https://github.com/Monogatari/Monogatari/blob/v2.9.0/src/translations/English.ts). Put these calls above `$_ready` in `js/main.js`, or in `js/script.js`.
+The keys and their English texts are in the engine's [English translation file](https://github.com/Monogatari/Monogatari/blob/v2.10.0/src/translations/English.ts). Put these calls above `$_ready` in `js/main.js`, or in `js/script.js`.
 
 ## A language the engine doesn't include
 

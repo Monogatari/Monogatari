@@ -15,7 +15,7 @@ The text box is where the story is read: the speaker's name, their side image wh
 | Tag | `<text-box>` |
 | Where it lives | In `index.html`, inside `<game-screen>` (the starter game has it) |
 | Built on | `Component` |
-| Source | [`src/components/text-box/`](https://github.com/Monogatari/Monogatari/tree/v2.9.0/src/components/text-box) |
+| Source | [`src/components/text-box/`](https://github.com/Monogatari/Monogatari/tree/v2.10.0/src/components/text-box) |
 
 ## What fills it
 

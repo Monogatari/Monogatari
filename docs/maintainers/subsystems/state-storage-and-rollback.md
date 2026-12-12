@@ -12,7 +12,7 @@ This page follows the data the engine keeps while a game runs, and the way the p
 
 ## What it's for
 
-A visual novel needs to answer two questions at any moment: what is on screen, and how did it get there. Monogatari 2.9.0 answers them with separate stores:
+A visual novel needs to answer two questions at any moment: what is on screen, and how did it get there. Monogatari 2.10.0 answers them with separate stores:
 
 - **`state()`**: what the game shows now. The label and step, the scene and background, the characters, images, videos, canvas objects and particles on screen, the music, sounds and voice playing, whether the text box is hidden. A save stores it, and a load rebuilds the screen from it.
 - **`history()`**: how the game got there. One array per kind of thing (`image`, `character`, `music`, `jump`, `choice`…), with the statements that were applied, in order. Rollback reads it to undo them.

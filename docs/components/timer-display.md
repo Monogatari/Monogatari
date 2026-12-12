@@ -15,7 +15,7 @@ A `Choice` or an `Input` can have a time limit. While it runs, a thin bar along 
 | Tag | `<timer-display>` |
 | Where it lives | Created by the Choice and Input actions at the start of `<game-screen>` |
 | Built on | `Component` |
-| Source | [`src/components/timer-display/`](https://github.com/Monogatari/Monogatari/tree/v2.9.0/src/components/timer-display) |
+| Source | [`src/components/timer-display/`](https://github.com/Monogatari/Monogatari/tree/v2.10.0/src/components/timer-display) |
 
 ## How to show one
 

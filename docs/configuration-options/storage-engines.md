@@ -1,7 +1,7 @@
 ---
 title: Storage Engines
 order: 7
-description: Where a Monogatari 2.9.0 game keeps the player's saves and preferences, how the Storage setting chooses it, and how to keep that data working across versions of your game.
+description: Where a Monogatari 2.10.0 game keeps the player's saves and preferences, how the Storage setting chooses it, and how to keep that data working across versions of your game.
 ---
 
 # Storage Engines
@@ -146,7 +146,7 @@ The storage is named after your `Name` setting, lowercased, with accents removed
 A `Name` with no Latin letters or digits at all, such as `'物語'`, keeps its own letters instead: its storage is named `物語`. A name made only of symbols or emoji is named after their character codes (`'🌸'` gives `game-1f338`).
 
 > [!NOTE]
-> Before 2.9.0, such a name gave the storage an empty name: with IndexedDB nothing was saved, and LocalStorage kept the entries with no game name in front of them (`Settings`, `Save_1`). The first time a 2.9.0 game with LocalStorage opens, it copies those entries into its own storage, so the players keep their saves and preferences.
+> Before 2.9.0, such a name gave the storage an empty name: with IndexedDB nothing was saved, and LocalStorage kept the entries with no game name in front of them (`Settings`, `Save_1`). The first time a 2.9.0 or later game with LocalStorage opens, it copies those entries into its own storage, so the players keep their saves and preferences.
 
 `Version` names the version of the stored data. Raise it with each release, in [semantic versioning](https://semver.org/) (`'1.0.0'`, then `'1.1.0'`), and the player's saves come along:
 

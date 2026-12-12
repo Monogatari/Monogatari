@@ -9,7 +9,7 @@ description: A tour of the starter game's folder, what each file is for, which o
 The starter game's folder holds more files than you'll ever touch. This page tells you what each one is for, so you know where to work and what to leave alone.
 
 ```text
-monogatari-v2.9.0/
+monogatari-v2.10.0/
 ├── index.html             the page that is your game
 ├── js/
 │   ├── options.js         your game's settings

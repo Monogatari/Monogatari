@@ -15,7 +15,7 @@ When your script reaches a `Choice`, the engine shows its options as a column of
 | Tag | `<choice-container>` |
 | Where it lives | Created by the Choice action inside `<game-screen>` (inside the text box in NVL mode) |
 | Built on | `Component` |
-| Source | [`src/components/choice-container/`](https://github.com/Monogatari/Monogatari/tree/v2.9.0/src/components/choice-container) |
+| Source | [`src/components/choice-container/`](https://github.com/Monogatari/Monogatari/tree/v2.10.0/src/components/choice-container) |
 
 ## How to show one
 

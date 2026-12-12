@@ -14,7 +14,7 @@ Your game is a web page, so you open it the way you'd open any file: from its fo
 
 :::steps
 
-1. **Open your game folder** (`monogatari-v2.9.0`, or the name you gave it).
+1. **Open your game folder** (`monogatari-v2.10.0`, or the name you gave it).
 
 2. **Double-click `index.html`.** Your browser opens it.
 

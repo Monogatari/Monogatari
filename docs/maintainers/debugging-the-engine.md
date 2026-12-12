@@ -38,7 +38,7 @@ Ask the reporter for the browser, whether the game was served or opened from the
 | `monogatari.actions().map((action) => action.id)` | the actions in matching order |
 | `monogatari.prepareAction('show scen beach', { cycle: 'Application' }).constructor.id` | which action takes a statement (`"Dialog"` here) |
 | `monogatari.settings()`, `monogatari.preferences()` | the game's settings and the player's preferences |
-| `monogatari.version` | the engine's version, `"2.9.0"` |
+| `monogatari.version` | the engine's version, `"2.10.0"` |
 
 Every part of the engine calls its methods on this same object (`engine.run()`, `engine.next()`…), so you can wrap one from the console to watch it:
 
