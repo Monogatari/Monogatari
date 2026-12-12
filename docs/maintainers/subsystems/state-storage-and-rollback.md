@@ -333,6 +333,8 @@ interface HistoryMap {
 
 `sceneElements` holds the `outerHTML` of every visible sprite and image when a scene replaced them; `MediaHistoryItem` is a string for a `play` and a whole state array for a `stop` that stopped everything.
 
+The `characterLayer` entry a `show character` adds lists every layer that character had before it: each layer the new sprite names, with its `statement` and the `previous` one it replaced, and each layer the new sprite drops (a blush the earlier sprite had, or one shown on its own) with `statement: null`. Going back draws the earlier sprite from the `previous` values alone, so a layer missing from the entry wouldn't come back. A plain-image sprite's entry holds only `statement: null` items, for that character's layers.
+
 The revert methods pass this around:
 
 ```ts

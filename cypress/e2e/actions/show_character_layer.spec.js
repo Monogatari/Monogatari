@@ -665,6 +665,132 @@ context('Show Character', () => {
     cy.get('[data-layer="eyebrows"]').should('not.exist');
   });
 
+  it('Brings back the layers the later sprite doesn\'t have when going back', function() {
+    this.monogatari.setting('TypeAnimation', false);
+    this.monogatari.script({
+      'Start': [
+        'show character y happy_layered',
+        'One',
+        'show character y angry_layered',
+        'Two',
+        'show character y:eyebrows normal',
+        'Three',
+        'show character y angry_layered',
+        'Four',
+      ],
+    });
+
+    cy.start();
+    cy.get('text-box').contains('One');
+    cy.proceed();
+    cy.get('text-box').contains('Two');
+    cy.get('[data-layer="eyebrows"]').should('not.exist');
+    cy.proceed();
+    cy.get('text-box').contains('Three');
+    cy.proceed();
+    cy.get('text-box').contains('Four');
+    cy.get('[data-layer="eyebrows"]').should('not.exist');
+
+    // A layer shown on its own comes back with the sprite it was shown on
+    cy.rollback();
+    cy.get('text-box').contains('Three');
+    cy.get('[data-layer="eyebrows"][data-sprite="normal"]').should('be.visible');
+    cy.wrap(this.monogatari).invoke('state', 'characterLayers').should('deep.equal', [
+      'show character y:base normal',
+      'show character y:mouth alone',
+      'show character y:eyes alone',
+      'show character y:eyebrows normal',
+    ]);
+
+    cy.rollback();
+    cy.get('text-box').contains('Two');
+    cy.get('[data-layer="eyebrows"]').should('not.exist');
+
+    // And so does one only the earlier sprite had
+    cy.rollback();
+    cy.get('text-box').contains('One');
+    cy.get('[data-sprite="happy_layered"]').should('be.visible');
+    cy.get('[data-layer="base"][data-sprite="arm_raised"]').should('be.visible');
+    cy.get('[data-layer="mouth"][data-sprite="smile"]').should('be.visible');
+    cy.get('[data-layer="eyebrows"][data-sprite="normal"]').should('be.visible');
+    cy.wrap(this.monogatari).invoke('state', 'characterLayers').should('deep.equal', [
+      'show character y:base arm_raised',
+      'show character y:mouth smile',
+      'show character y:eyes alone',
+      'show character y:eyebrows normal',
+    ]);
+    cy.wrap(this.monogatari).invoke('history', 'characterLayer').should('deep.equal', [
+      {
+        parent: 'show character y happy_layered',
+        layers: [
+          { statement: 'show character y:base arm_raised', previous: null },
+          { statement: 'show character y:mouth smile', previous: null },
+          { statement: 'show character y:eyes alone', previous: null },
+          { statement: 'show character y:eyebrows normal', previous: null },
+        ],
+      },
+    ]);
+  });
+
+  it('Brings back only a character\'s own layers when going back from a plain sprite', function() {
+    this.monogatari.setting('TypeAnimation', false);
+    this.monogatari.characters({
+      'k': {
+        name: 'Kana',
+        directory: 'yui',
+        layers: ['base', 'eyes'],
+        sprites: {
+          plain: 'happy.png',
+          layered: {
+            'base': 'normal',
+            'eyes': 'alone',
+          },
+        },
+        layer_assets: {
+          base: {
+            normal: 'layers/base.png',
+          },
+          eyes: {
+            alone: 'layers/eyes_alone.png',
+          },
+        },
+      },
+    });
+
+    this.monogatari.script({
+      'Start': [
+        'show character y happy_layered at left',
+        'show character k layered at right',
+        'One',
+        'show character y happy at left',
+        'Two',
+      ],
+    });
+
+    cy.start();
+    cy.get('text-box').contains('One');
+    cy.proceed();
+    cy.get('text-box').contains('Two');
+    cy.wrap(this.monogatari).invoke('state', 'characterLayers').should('deep.equal', [
+      'show character k:base normal',
+      'show character k:eyes alone',
+    ]);
+
+    cy.rollback();
+    cy.get('text-box').contains('One');
+    cy.get('[data-character="y"] [data-layer="base"][data-sprite="arm_raised"]').should('be.visible');
+    cy.get('[data-character="y"] [data-layer]').should('have.length', 4);
+    cy.get('[data-character="k"] [data-layer]').should('have.length', 2);
+    cy.wrap(this.monogatari).invoke('state', 'characterLayers').should('deep.equal', [
+      'show character k:base normal',
+      'show character k:eyes alone',
+      'show character y:base arm_raised',
+      'show character y:mouth smile',
+      'show character y:eyes alone',
+      'show character y:eyebrows normal',
+    ]);
+  });
+
   it('Keeps every layer of a layered sprite inside it at each position', function() {
     this.monogatari.setting('TypeAnimation', false);
     this.monogatari.script({

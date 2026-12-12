@@ -352,20 +352,42 @@ export class ShowCharacter extends Action {
       if (experimentalFeatures) {
         const characterLayerHistory = this.engine.history('characterLayer') as import('../lib/types').CharacterLayerHistoryItem[];
 
+        // Going back draws the character again from this entry alone, so it
+        // keeps every layer the character has now, and only this character's
+        const ownLayers = (this.engine.state('characterLayers') as string[]).filter((statement: string) => {
+          const [, , asset] = statement.split(' ');
+          const [identifier] = asset.split(':');
+          return identifier === this.asset;
+        });
+
         if (typeof this.image === 'object') {
-          const statements: { statement: string; previous: string | null }[] = [];
+          const statements: { statement: string | null; previous: string | null }[] = [];
 
           for (const layer in this.image) {
-            const previous = this.engine.state('characterLayers').find((statement: string) => {
+            const previous = ownLayers.find((statement: string) => {
               const [, , asset] = statement.split(' ');
-              const [_identifier, _layer] = asset.split(':');
-              return _identifier === this.asset && _layer == layer;
-            }) as string | undefined;
+              const [, _layer] = asset.split(':');
+              return _layer == layer;
+            });
 
             statements.push({
               statement: `show character ${this.asset}:${layer} ${(this.image as Record<string, string>)[layer]}`,
               previous: previous || null,
             });
+          }
+
+          // A layer this sprite doesn't name (a blush the earlier sprite had,
+          // or one shown on its own) leaves with it, and comes back with it
+          for (const previous of ownLayers) {
+            const [, , asset] = previous.split(' ');
+            const [, layer] = asset.split(':');
+
+            if (!(layer in this.image)) {
+              statements.push({
+                statement: null,
+                previous,
+              });
+            }
           }
 
           characterLayerHistory.push({
@@ -375,10 +397,10 @@ export class ShowCharacter extends Action {
         } else {
           characterLayerHistory.push({
             parent: this._statement as string,
-            layers: this.engine.state('characterLayers').map((s: any) => {
+            layers: ownLayers.map((previous: string) => {
               return {
                 statement: null,
-                previous: s,
+                previous,
               };
             }),
           });
