@@ -57,9 +57,7 @@ export declare const translateLabel: (engine: VisualNovelEngine, label: string) 
 export declare const languageDirection: (code: string) => "ltr" | "rtl";
 /**
  * Translate the text and attributes marked with `data-string` inside
- * `root`, as localize () does for the whole game. A component that draws
- * itself again writes the English its markup was written with: this puts
- * the player's language back.
+ * `root`, as localize () does for the whole game.
  */
 export declare const localizeWithin: (engine: VisualNovelEngine, root: ParentNode) => void;
 export declare const localize: (engine: VisualNovelEngine) => void;

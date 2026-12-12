@@ -12,13 +12,10 @@ export declare const updateOrientationWarning: (engine: VisualNovelEngine) => vo
  * Check the orientation again each time the device is turned.
  */
 export declare const watchOrientation: (engine: VisualNovelEngine) => void;
-/** Take away the message showAllowPlayback () showed, if it's there. */
 export declare const hideAllowPlayback: (engine: VisualNovelEngine) => void;
 /**
  * Show the message that asks the player to allow audio, which the browser
- * holds back until the player taps, clicks or presses a key on the page:
- * on the main menu and game screens, until the player clicks it (which runs
- * `allow`) or the game takes it away. One shows at a time.
+ * holds back until the player interacts with the page.
  */
 export declare const showAllowPlayback: (engine: VisualNovelEngine, allow?: () => void) => void;
 export declare const playAmbient: (engine: VisualNovelEngine) => void;
