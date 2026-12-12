@@ -228,6 +228,15 @@ declare class Component<P extends Properties = Properties, S extends Properties 
     get engine(): VisualNovelEngine;
     set engine(_value: VisualNovelEngine);
     /**
+     * Draw the component, then translate what it drew. Its markup is written
+     * in English, and Pandora draws it again whenever its state or props
+     * change (the gallery when an image is unlocked): without this, the text
+     * localize () had translated would go back to English. Before the engine
+     * first localizes the game, at the end of bind (), there's nothing to put
+     * back yet.
+     */
+    _render(): Promise<void>;
+    /**
      * Check if it's ok to proceed
      */
     shouldProceed(): Promise<void>;

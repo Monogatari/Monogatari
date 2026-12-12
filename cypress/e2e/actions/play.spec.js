@@ -943,4 +943,91 @@ context('Play', () => {
       });
     });
   });
+
+  it('Goes on past a track the browser holds back, and plays it after the player\'s next tap', function() {
+    this.monogatari.setting('TypeAnimation', false);
+    this.monogatari.script({
+      'Start': [
+        'Zero',
+        'play music theme',
+        'One',
+      ],
+    });
+
+    // As a browser does before the player's first tap or key: the audio is
+    // suspended, and resume () doesn't settle until one comes
+    let allow = () => {};
+
+    cy.wrap(null).then(async () => {
+      const context = this.monogatari.audioContext;
+      const resume = context.resume.bind(context);
+
+      await context.suspend();
+
+      context.resume = () => new Promise(() => {});
+
+      allow = () => {
+        context.resume = resume;
+      };
+    });
+
+    cy.start();
+    cy.get('text-box').contains('Zero');
+    cy.proceed();
+
+    cy.get('text-box').contains('One');
+    cy.get('.fancy-error').should('not.exist');
+    cy.wrap(this.monogatari).invoke('state', 'music').should('deep.equal', [{ statement: 'play music theme', paused: false }]);
+    cy.wrap(this.monogatari).invoke('mediaPlayers', 'music').should('have.length', 1);
+    cy.wrap(this.monogatari).its('audioContext.state').should('equal', 'suspended');
+
+    // The message the main menu's music shows asks the player for a tap
+    cy.get('[data-ui="broadcast"][data-content="allow-playback"]').should('be.visible').contains('Click here to allow audio playback');
+
+    // The player's next tap lets the browser play it, and takes the message away
+    cy.document().then((page) => {
+      allow();
+      page.dispatchEvent(new page.defaultView.PointerEvent('pointerdown'));
+    });
+
+    cy.wrap(this.monogatari).its('audioContext.state').should('equal', 'running');
+    cy.wrap(this.monogatari.mediaPlayers('music', true)).its('theme.isPlaying').should('equal', true);
+    cy.get('[data-ui="broadcast"][data-content="allow-playback"]').should('not.exist');
+  });
+
+  it('Asks for a click when the browser holds the main menu\'s music back, and plays it on that click', function() {
+    this.monogatari.setting('MainScreenMusic', 'theme');
+
+    // As a browser does before the player's first tap or key
+    let attempts = 0;
+
+    cy.wrap(null).then(() => {
+      const player = this.monogatari.ambientPlayer;
+
+      player.pause();
+
+      player.play = () => {
+        attempts += 1;
+
+        if (attempts === 1) {
+          return Promise.reject(new DOMException('The browser holds audio back', 'NotAllowedError'));
+        }
+
+        return Promise.resolve();
+      };
+
+      this.monogatari.playAmbient();
+    });
+
+    cy.get('[data-ui="broadcast"][data-content="allow-playback"]').should('have.length', 1).click();
+    cy.get('[data-ui="broadcast"][data-content="allow-playback"]').should('not.exist');
+
+    cy.wrap(null).should(() => {
+      expect(attempts).to.equal(2);
+    });
+
+    cy.then(() => {
+      this.monogatari.setting('MainScreenMusic', '');
+    });
+  });
 });

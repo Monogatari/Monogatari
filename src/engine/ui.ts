@@ -89,6 +89,33 @@ export const watchOrientation = (engine: VisualNovelEngine): void => {
 // Ambient Audio
 // ============================================================================
 
+export const hideAllowPlayback = (engine: VisualNovelEngine): void => {
+  engine.element().find('[data-ui="broadcast"][data-content="allow-playback"]').remove();
+};
+
+/**
+ * Show the message that asks the player to allow audio, which the browser
+ * holds back until the player interacts with the page.
+ */
+export const showAllowPlayback = (engine: VisualNovelEngine, allow: () => void = () => {}): void => {
+  const selector = '[data-ui="broadcast"][data-content="allow-playback"]';
+
+  if (engine.element().find(selector).exists()) {
+    return;
+  }
+
+  engine.element().prepend(`
+    <div data-ui="broadcast" data-content="allow-playback">
+      <p data-string="AllowPlayback">${engine.string('AllowPlayback')}.</p>
+    </div>
+  `);
+
+  engine.element().find(selector).get(0)?.addEventListener('click', () => {
+    hideAllowPlayback(engine);
+    allow();
+  }, { once: true });
+};
+
 export const playAmbient = (engine: VisualNovelEngine): void => {
   // Check if a menu music was defined
   if (engine.setting('MainScreenMusic') !== '' && engine.ambientPlayer) {
@@ -137,21 +164,9 @@ export const playAmbient = (engine: VisualNovelEngine): void => {
     engine.ambientPlayer.play().catch((e) => {
       console.warn(e);
 
-      // Create a broadcast message
-      const element = `
-        <div data-ui="broadcast" data-content="allow-playback">
-          <p data-string="AllowPlayback">${engine.string('AllowPlayback')}.</p>
-        </div>
-      `;
-
-      // Add it to the main menu and game screens
-      engine.element().prepend(element);
-
-      // Try to play the media again once the element has been clicked
-      // and remove it.
-      engine.element().on('click', '[data-ui="broadcast"][data-content="allow-playback"]', () => {
+      // Try to play the media again once the message has been clicked
+      showAllowPlayback(engine, () => {
         playAmbient(engine);
-        engine.element().find('[data-ui="broadcast"][data-content="allow-playback"]').remove();
       });
     });
   }

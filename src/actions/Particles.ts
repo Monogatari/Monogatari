@@ -108,7 +108,7 @@ export class Particles extends Action {
   }
 
   override async apply(): Promise<void> {
-    await tsParticles.load({ id: 'tsparticles', options: this.particles });
+    await tsParticles.load({ id: 'tsparticles', options: { fullScreen: { enable: false }, ...this.particles } });
   }
 
   override async didApply({ updateHistory = true, updateState = true } = {}): Promise<ActionApplyResult> {

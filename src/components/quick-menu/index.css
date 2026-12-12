@@ -4,44 +4,48 @@
  * ===========================
  */
 
+/*
+ * A bar at the bottom of the game screen, on --main-color, with light icons
+ * and their names; it stays while Hide keeps the text box away. On phones
+ * held upright it's at the top instead, its buttons on pills, with icons
+ * only
+ */
 quick-menu {
-  top: 0;
-  background-color: transparent;
+  top: auto;
+  bottom: 0;
+  background-color: var(--main-color);
   width: 100%;
   z-index: 11;
   position: absolute;
   height: var(--quick-menu-height);
   max-height: var(--quick-menu-height);
-  justify-content: flex-end;
+  align-items: center;
+  justify-content: flex-start;
+  overflow-x: auto;
+  overflow-y: hidden;
+  scrollbar-width: thin;
+
+  & > :first-child {
+    margin-inline-start: auto;
+  }
 
   &.splash-screen {
     display: none;
   }
 
-  &.transparent {
-    background-color: transparent;
-
-    button {
-
-      &:hover,
-      &:focus {
-        color: var(--main-color);
-        cursor: pointer;
-      }
-    }
-  }
-
   button {
     display: inline-block;
+    flex-shrink: 0;
+    white-space: nowrap;
     width: auto;
     font-size: 1rem;
-    margin: 0 0.5rem;
+    margin: 0 0.25rem;
     background: transparent;
-    color: var(--quick-menu-text-color);
+    color: var(--quick-menu-bar-text-color);
 
     &:hover,
     &:focus {
-      color: var(--quick-menu-text-color);
+      color: var(--quick-menu-bar-hover-text-color);
       background: transparent;
       cursor: pointer;
       border: none;
@@ -49,48 +53,57 @@ quick-menu {
     }
 
     & > [data-string] {
-      display: none;
+      display: inline-block;
     }
 
-    /*
-     * The icon: Font Awesome replaces the span that names it with an svg
-     * that has the svg-inline--fa class instead of fas. :where() keeps this
-     * rule weaker than a game's own [data-component="quick-menu"] svg rule.
-     */
     & > :where(.fas, .svg-inline--fa) {
       display: inline-block;
       font-size: 1.5rem;
     }
+
+    & > .svg-inline--fa {
+      overflow: visible;
+    }
   }
 }
 
-/** Medium Screens, Tablets (601px) **/
-@media screen and (min-width: 37.56255em) {
+/**
+ * Phones held upright (up to 600px): at the top, with no bar, its buttons on
+ * pills with icons only, at the end of the row.
+ */
+@media screen and (max-width: 37.5em) {
 
   quick-menu {
-    bottom: 0;
-    top: auto;
-    background-color: var(--main-color);
-
-    &.transparent {
-      color: var(--main-color);
-    }
+    top: 0;
+    bottom: auto;
+    background-color: transparent;
+    gap: 0.25rem;
+    padding: 0 0.5rem;
+    box-sizing: border-box;
+    scrollbar-width: none;
 
     & button {
-      color: var(--quick-menu-bar-text-color);
-      margin: 0 0.25rem;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      height: 2.125rem;
+      margin: 0;
+      padding: 0 0.375rem;
+      background: var(--quick-menu-button-background-color);
+      color: var(--quick-menu-button-text-color);
+      border: 1px solid var(--quick-menu-button-border-color);
+      border-radius: 0.75rem;
 
       &:hover,
       &:focus {
-        color: var(--quick-menu-bar-hover-text-color);
-        background: transparent;
+        color: var(--quick-menu-button-hover-text-color);
+        background: var(--quick-menu-button-hover-background-color);
+        border: 1px solid var(--quick-menu-button-border-color);
       }
-    }
-
-    & > button {
 
       & > [data-string] {
-        display: inline-block;
+        display: none;
       }
     }
   }

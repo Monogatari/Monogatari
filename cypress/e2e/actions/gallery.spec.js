@@ -27,6 +27,14 @@ context('Gallery', () => {
     });
   });
 
+  // A language a test picked stays stored for the next one
+  afterEach(function() {
+    if (this.monogatari.preference('Language') !== 'English') {
+      this.monogatari.preference('Language', 'English');
+      this.monogatari.localize();
+    }
+  });
+
   it('Unlocks an image', function() {
     this.monogatari.setting('TypeAnimation', false);
     this.monogatari.script({
@@ -142,5 +150,35 @@ context('Gallery', () => {
     cy.rollback();
     cy.get('text-box').contains('One');
     cy.get('gallery-screen').its('0.state.unlocked').should('deep.equal', []);
+  });
+
+  it('Keeps the gallery in the player\'s language when an image is unlocked', function() {
+    this.monogatari.setting('TypeAnimation', false);
+    this.monogatari.script({
+      'Start': [
+        'One',
+        'gallery unlock polaroid',
+        'Two',
+      ],
+    });
+
+    cy.then(() => {
+      this.monogatari.preference('Language', 'Español');
+      this.monogatari.localize();
+    });
+
+    cy.get('gallery-screen h2').should('have.text', 'Galería');
+    cy.get('gallery-screen [data-action="back"] [data-string="Back"]').should('have.text', 'Atrás');
+
+    cy.start();
+    cy.get('text-box').contains('One');
+    cy.proceed();
+    cy.get('text-box').contains('Two');
+
+    // Unlocking the image drew the gallery again
+    cy.get('gallery-screen').its('0.state.unlocked').should('deep.equal', ['polaroid']);
+    cy.get('gallery-screen [data-image="polaroid"]').should('exist');
+    cy.get('gallery-screen h2').should('have.text', 'Galería');
+    cy.get('gallery-screen [data-action="back"] [data-string="Back"]').should('have.text', 'Atrás');
   });
 });

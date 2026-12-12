@@ -1,6 +1,7 @@
 import { $_, Text } from '@aegis-framework/artemis';
 import type { DOM } from '@aegis-framework/artemis';
 
+import { hideAllowPlayback, showAllowPlayback } from '../engine/ui';
 import { ActionApplyResult, ActionInstance, ActionRevertResult, MediaChangeItem, MediaStateItem, MediaType } from '../lib/types';
 import Action from './../lib/Action';
 import AudioPlayer from './../lib/AudioPlayer';
@@ -10,6 +11,9 @@ import { openedFromFile } from './../lib/opened-from-file';
 
 /** The kinds of audio a play, pause or stop statement can be about. */
 export const MEDIA_TYPES: MediaType[] = ['music', 'sound', 'voice'];
+
+// What the player does that lets a browser play sound
+const GESTURE_EVENTS = ['pointerdown', 'keydown', 'touchend'];
 
 /** The seconds a `fade` word gives, or 0 when its value is missing or isn't a number. */
 export const fadeSeconds = (value: string | undefined): number => {
@@ -72,6 +76,26 @@ export class Play extends Action {
         console.warn('Failed to initialize AudioPlayer worklets:', error);
       });
     }
+
+    // Show players the message to allow audio when browser is blocking
+    // it without an interaction
+    AudioPlayer.onAutoplayBlocked = () => {
+      const engine = this.engine;
+
+      showAllowPlayback(engine);
+
+      const dismiss = (): void => {
+        hideAllowPlayback(engine);
+
+        for (const event of GESTURE_EVENTS) {
+          document.removeEventListener(event, dismiss, true);
+        }
+      };
+
+      for (const event of GESTURE_EVENTS) {
+        document.addEventListener(event, dismiss, true);
+      }
+    };
 
     this.engine.history('music');
     this.engine.history('sound');

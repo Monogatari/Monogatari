@@ -24,6 +24,19 @@ class AudioPlayer {
   private static effectRegistry: Map<string, AudioEffectConfig> = new Map();
   private static workletReadyPromises: WeakMap<AudioContext, Promise<unknown[]>> = new WeakMap();
 
+  // The contexts waiting for the player's next tap, click or key to resume
+  private static resumingOnGesture: WeakSet<AudioContext> = new WeakSet();
+
+  // How long a suspended context may take to resume before the browser is
+  // taken to be holding the audio back, in milliseconds
+  static AUTOPLAY_RESUME_TIMEOUT = 300;
+
+  /**
+   * Called when the browser holds a track back until the player taps,
+   * clicks or presses a key: the Play action shows a message asking for it.
+   */
+  static onAutoplayBlocked: (() => void) | null = null;
+
   /**
    * Callback fired when playback ends
    */
@@ -44,6 +57,63 @@ class AudioPlayer {
 
   static effects(): AudioEffectConfig[] {
     return Array.from(this.effectRegistry.values());
+  }
+
+  /**
+   * Resume a context the browser suspended. Until the player taps, clicks or
+   * presses a key on the page, a browser can keep the context suspended and
+   * `resume()` waiting, without settling: so this asks without waiting for an
+   * answer, and asks again on the player's next tap, click or key until the
+   * context runs.
+   */
+  static resumeOnGesture(audioContext: AudioContext): void {
+    audioContext.resume().catch(() => {});
+
+    if (this.resumingOnGesture.has(audioContext)) {
+      return;
+    }
+
+    this.resumingOnGesture.add(audioContext);
+
+    const events = ['pointerdown', 'keydown', 'touchend'];
+
+    const stop = (): void => {
+      for (const event of events) {
+        document.removeEventListener(event, resume, true);
+      }
+
+      audioContext.removeEventListener('statechange', onStateChange);
+      this.resumingOnGesture.delete(audioContext);
+    };
+
+    const resume = (): void => {
+      if (audioContext.state === 'running' || audioContext.state === 'closed') {
+        stop();
+
+        return;
+      }
+
+      audioContext.resume().catch(() => {});
+    };
+
+    const onStateChange = (): void => {
+      if (audioContext.state === 'running' || audioContext.state === 'closed') {
+        stop();
+      }
+    };
+
+    for (const event of events) {
+      document.addEventListener(event, resume, true);
+    }
+
+    audioContext.addEventListener('statechange', onStateChange);
+
+    // Still suspended after a moment: the browser is holding the audio back
+    setTimeout(() => {
+      if (audioContext.state !== 'running' && audioContext.state !== 'closed') {
+        AudioPlayer.onAutoplayBlocked?.();
+      }
+    }, AudioPlayer.AUTOPLAY_RESUME_TIMEOUT);
   }
 
   static async initialize(audioContext: AudioContext): Promise<unknown[]> {
@@ -301,8 +371,11 @@ class AudioPlayer {
     try {
       await readyPromise;
 
-      if (this.audioContext.state === 'suspended') {
-        await this.audioContext.resume();
+      // A suspended context still takes the track: it starts sounding as
+      // soon as the context runs. Waiting for resume () here could keep the
+      // statement, and the game, waiting until the player taps.
+      if (this.audioContext.state !== 'running' && this.audioContext.state !== 'closed') {
+        AudioPlayer.resumeOnGesture(this.audioContext);
       }
 
       this.sourceNode = this.createSourceNode();

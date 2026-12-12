@@ -172,7 +172,7 @@ class TextInput extends Component<TextInputProps, TextInputState> {
 
     if (text.indexOf(type) > -1) {
       if (defaultValue !== null && defaultValue !== '') {
-        this.content('field').value(defaultValue);
+        this.content('field').value(typeof defaultValue === 'string' ? this.engine.replaceVariables(defaultValue) : defaultValue);
       }
     }
 

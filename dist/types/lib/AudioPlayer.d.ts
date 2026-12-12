@@ -19,6 +19,13 @@ declare class AudioPlayer {
     private stoppableResources;
     private static effectRegistry;
     private static workletReadyPromises;
+    private static resumingOnGesture;
+    static AUTOPLAY_RESUME_TIMEOUT: number;
+    /**
+     * Called when the browser holds a track back until the player taps,
+     * clicks or presses a key: the Play action shows a message asking for it.
+     */
+    static onAutoplayBlocked: (() => void) | null;
     /**
      * Callback fired when playback ends
      */
@@ -29,6 +36,14 @@ declare class AudioPlayer {
     dataset: Record<string, string>;
     static effect(id: string, configuration?: Omit<AudioEffectConfig, 'id'> | null): AudioEffectConfig | null;
     static effects(): AudioEffectConfig[];
+    /**
+     * Resume a context the browser suspended. Until the player taps, clicks or
+     * presses a key on the page, a browser can keep the context suspended and
+     * `resume()` waiting, without settling: so this asks without waiting for an
+     * answer, and asks again on the player's next tap, click or key until the
+     * context runs.
+     */
+    static resumeOnGesture(audioContext: AudioContext): void;
     static initialize(audioContext: AudioContext): Promise<unknown[]>;
     /**
      * @param audioContext - The Web Audio API AudioContext.

@@ -199,6 +199,42 @@ export const languageDirection = (code: string): 'ltr' | 'rtl' => {
   return RIGHT_TO_LEFT_LANGUAGES.includes(primary) ? 'rtl' : 'ltr';
 };
 
+/**
+ * Translate the text and attributes marked with `data-string` inside
+ * `root`, as localize () does for the whole game.
+ */
+export const localizeWithin = (engine: VisualNovelEngine, root: ParentNode): void => {
+  for (const element of root.querySelectorAll<HTMLElement>('[data-string]')) {
+    const key = element.dataset.string;
+
+    if (!key) {
+      continue;
+    }
+
+    const translation = translateString(engine, key);
+
+    if (typeof translation === 'string' && translation !== '' && element.textContent !== translation) {
+      element.textContent = translation;
+    }
+  }
+
+  for (const attribute of TRANSLATED_ATTRIBUTES) {
+    for (const element of root.querySelectorAll(`[data-string-${attribute}]`)) {
+      const key = element.getAttribute(`data-string-${attribute}`);
+
+      if (key === null || key === '') {
+        continue;
+      }
+
+      const translation = translateString(engine, key);
+
+      if (typeof translation === 'string' && translation !== '' && element.getAttribute(attribute) !== translation) {
+        element.setAttribute(attribute, translation);
+      }
+    }
+  }
+};
+
 export const localize = (engine: VisualNovelEngine): void => {
   engine.trigger('willLocalize');
 

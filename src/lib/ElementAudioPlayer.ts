@@ -189,6 +189,7 @@ class ElementAudioPlayer extends AudioPlayer {
 
     this.elementAutoplayRetry = retry;
     document.addEventListener('pointerdown', retry, { once: true });
+    AudioPlayer.onAutoplayBlocked?.();
   }
 
   private disarmAutoplayRetry(): void {

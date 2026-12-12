@@ -207,7 +207,7 @@ The engine keeps its own flags here. Reading them is safe; changing them changes
 | `_didSetup`, `_didBind`, `_didInit` | `true` once each step of [`init()`](setting-up.md#init) has finished. |
 | `current_auto_save_slot` | The number of the slot the next autosave writes to. |
 | `storageStructure` | The storage variables as they were when the game started, as JSON text. [`resetGame()`](script-and-flow.md#resetgame) restores them from it. |
-| `_engine_block` | `true` while a `proceed()` or `rollback()` runs. |
+| `_engine_block` | `true` while a `proceed()` or `rollback()` runs, and while a new game's first statements run. |
 | `block`, `_executing_sub_action` | Deprecated. Setting `block` still stops the game from advancing. |
 
 The other keys (`skip`, `_auto_play_timer`, `_auto_save_interval`, `delete_slot`, `overwrite_slot`, `_log`, and the ones that start with `_choice`, `_conditional`, `_dialog`, `_input` and `_scene`) are the bookkeeping of single actions and screens.

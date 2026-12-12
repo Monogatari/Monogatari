@@ -39,6 +39,13 @@ export class Choice extends Action {
 
   static override blocking = false;
 
+  /**
+   * How many menus have been shown. A pick holds the game (`blocking`) while
+   * its `Do` runs, and lets go only if that `Do` didn't go on to show another
+   * menu, which holds the game in turn.
+   */
+  static shown = 0;
+
   static override async setup(): Promise<void> {
     this.engine.globals({
       _CurrentChoice: [],
@@ -93,6 +100,16 @@ export class Choice extends Action {
 
       const label = engine.state('label') as string;
       const step = engine.state('step') as number;
+      const shown = Choice.shown;
+
+      // The game stays held (`blocking`) while the `Do` runs, and a `jump`
+      // in it runs the label it goes to: a tap can't move the game on until
+      // the `Do` reaches a statement that waits for the player.
+      const release = () => {
+        if (Choice.shown === shown) {
+          Choice.blocking = false;
+        }
+      };
 
       // A menu on an NVL page: keep the page as it is now, so going back to
       // the menu can show it again whatever the `Do` adds to it or replaces
@@ -121,7 +138,7 @@ export class Choice extends Action {
           failed = true;
           throw error;
         } finally {
-          Choice.blocking = false;
+          release();
 
           if (typeof choice === 'string') {
             engine.history('choice').push(choice);
@@ -139,7 +156,7 @@ export class Choice extends Action {
       };
 
       run().catch((e) => {
-        Choice.blocking = false;
+        release();
         engine.debug.error(e);
       });
     });
@@ -355,6 +372,7 @@ export class Choice extends Action {
     }
 
     Choice.blocking = true;
+    Choice.shown += 1;
 
     // Save a reference to the choice object globally. Since the choice buttons
     // are set a data-do property to know what the choice should do, it is

@@ -173,15 +173,20 @@ text-box {
 /** Extra Small Devices, Phones (480px) **/
 @media screen and (min-width : 30em) {}
 
-/** Medium Screens, Tablets (601px) **/
+/*
+ * Out of the quick menu's way: an NVL page stops below its row of buttons,
+ * at the top on phones held upright. After the rules above, so this height
+ * wins.
+ */
+text-box[mode="nvl"] {
+  max-height: calc(100% - var(--quick-menu-height));
+  height: calc(100% - var(--quick-menu-height));
+}
+
+/** Medium Screens, Tablets (601px): right above the quick menu's bar, at the bottom **/
 @media screen and (min-width: 37.56255em) {
   text-box {
     bottom: var(--quick-menu-height);
-
-    &[mode="nvl"] {
-      max-height: calc(100% - var(--quick-menu-height));
-      height: calc(100% - var(--quick-menu-height));
-    }
 
     &::after {
       bottom: var(--quick-menu-height);

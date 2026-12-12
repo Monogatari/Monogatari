@@ -32,7 +32,7 @@ An `Input` opens a dialog over the game that asks the player for a value: their 
 | --- | --- | --- | --- |
 | `Text` | text | (required) | The question. HTML and `{{variables}}` work in it; a variable's value shows as text. |
 | `Type` | text | `'text'` | The kind of field: see [Field types](#field-types). |
-| `Default` | text or number | none | The value the field starts with. For a list, the `value` of the option that starts selected. |
+| `Default` | text or number | none | The value the field starts with. For a list, the `value` of the option that starts selected. Variables in it are replaced: `'{{player.name}}'` starts the field with the player's name. Up to 2.9.0, only lists, radio buttons and checkboxes replaced them. |
 | `Options` | list | none | The choices for `select`, `radio` and `checkbox`: `[{ value: 'tea', label: 'Tea' }, …]`. |
 | `Validation` | function | accepts anything | Gets the value; return `true` to accept it. Anything else shows the `Warning` and keeps the dialog open. |
 | `Save` | function | does nothing | Gets the accepted value. Store it here, usually with `this.storage()`. |

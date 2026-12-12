@@ -1103,8 +1103,18 @@ export const proceed = async (engine: VisualNovelEngine, { userInitiated = false
 
   FLOW_CHECKS_IN_PROGRESS.add(engine);
 
+  const label = engine.state('label');
+  const step = engine.state('step');
+
   try {
     await shouldProceed(engine, { userInitiated, skip, autoPlay });
+
+    // The checks are asynchronous. If the game moved on while they ran,
+    // going on from where it is now would skip what it just showed, a menu
+    // included, before the player saw it.
+    if (engine.state('label') !== label || engine.state('step') !== step) {
+      throw new Error('The game moved on while the proceed was being checked.');
+    }
 
     engine.global('_engine_block', true);
   } finally {

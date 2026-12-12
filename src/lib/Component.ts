@@ -2,6 +2,7 @@ import { $_, DOM } from '@aegis-framework/artemis';
 import { Component as PandoraComponent, Properties } from '@aegis-framework/pandora';
 
 import type Monogatari from '../monogatari';
+import { localizeWithin } from '../engine/i18n';
 import type { Configuration, SaveSlot, StaticComponent } from './types';
 import type { VisualNovelEngine } from './types/Monogatari';
 
@@ -355,6 +356,20 @@ class Component<P extends Properties = Properties, S extends Properties = Proper
 
   set engine(_value: VisualNovelEngine) {
     throw new Error('Component engine reference is hold at static level and cannot be modified.');
+  }
+
+  /**
+   * Draw the component, then translate what it drew. Its markup is written
+   * in English, and Pandora draws it again whenever its state or props change
+   */
+  override async _render(): Promise<void> {
+    await super._render();
+
+    const engine = this.engine;
+
+    if (typeof engine !== 'undefined' && engine.global('_didBind') === true) {
+      localizeWithin(engine, this);
+    }
   }
 
   /**

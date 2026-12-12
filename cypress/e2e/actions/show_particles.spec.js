@@ -179,4 +179,49 @@ context('Show Particles', () => {
     cy.get('text-box').contains('Two');
     cy.wrap(this.monogatari).invoke('state', 'particles').should('equal', 'show particles snow');
   });
+
+  it('Keeps the particles inside the game screen unless the system asks for the whole page', function() {
+    this.monogatari.setting('TypeAnimation', false);
+    this.monogatari.action('particles').particles({
+      'page': {
+        'fullScreen': { 'enable': true },
+        'particles': {
+          'number': { 'value': 10 },
+        },
+      },
+    });
+
+    this.monogatari.script({
+      'Start': [
+        'show particles snow',
+        'One',
+        'show particles page',
+        'Two',
+      ],
+    });
+
+    // A game screen smaller than the page, as with a forced aspect ratio
+    cy.get('[data-screen="game"]').invoke('attr', 'style', 'position: absolute; inset: 10% 20%; width: auto; height: auto;');
+
+    cy.start();
+    cy.get('text-box').contains('One');
+
+    cy.get('[data-ui="particles"] canvas').should('be.visible').then(([canvas]) => {
+      const container = canvas.closest('[data-ui="particles"]').getBoundingClientRect();
+      const box = canvas.getBoundingClientRect();
+
+      expect(canvas.ownerDocument.defaultView.getComputedStyle(canvas).position).to.not.equal('fixed');
+      expect(box.width).to.be.closeTo(container.width, 1);
+      expect(box.height).to.be.closeTo(container.height, 1);
+      expect(box.width).to.be.lessThan(canvas.ownerDocument.documentElement.clientWidth);
+    });
+
+    // A system's own fullScreen setting still wins
+    cy.proceed();
+    cy.get('text-box').contains('Two');
+
+    cy.get('[data-ui="particles"] canvas').should('exist').then(([canvas]) => {
+      expect(canvas.ownerDocument.defaultView.getComputedStyle(canvas).position).to.equal('fixed');
+    });
+  });
 });

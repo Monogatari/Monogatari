@@ -2264,8 +2264,15 @@ class Monogatari {
             const step = this.state('step') as number;
 
             if (currentLabel) {
-              // run () shows why a statement failed, and the player can go on
-              this.run(currentLabel[step]).catch(() => {});
+              // The first statements hold the game until one waits for the
+              // player, as the ones a click moves on to do: a tap right after
+              // Start can't move the game past a menu they show. run () shows
+              // why a statement failed, and the player can go on.
+              this.global('_engine_block', true);
+
+              this.run(currentLabel[step]).catch(() => {}).finally(() => {
+                this.global('_engine_block', false);
+              });
             }
           });
         },

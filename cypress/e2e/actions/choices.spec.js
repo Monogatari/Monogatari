@@ -1107,4 +1107,166 @@ context('Choices', () => {
       expect(Object.keys(choice.Choice.One)).to.deep.equal(['Text', 'Do']);
     });
   });
+
+  // A second tap in the first instant after a pick (a double tap, two
+  // fingers, a click and a key together) must not move the game past the menu
+  // the option leads to. A person rarely taps this fast; automated tests and
+  // auto-clickers always do.
+  for (const delay of [0, 20, 50]) {
+    it(`Keeps the menu an option's jump leads to when the player taps ${delay} ms after the pick`, function() {
+      this.monogatari.setting('TypeAnimation', false);
+      this.monogatari.script({
+        'Start': [
+          {'Choice': {
+            'Go': {
+              'Text': 'Go',
+              'Do': 'jump Room',
+            },
+          }},
+        ],
+        'Room': [
+          'show scene #223344',
+          'show scene #334455',
+          {'Choice': {
+            'Pick': {
+              'Text': 'Pick',
+              'Do': 'jump End',
+            },
+          }},
+        ],
+        'End': [
+          'The end',
+        ],
+      });
+
+      cy.start();
+
+      cy.get('[data-choice="Go"]').then(([button]) => {
+        button.click();
+
+        setTimeout(() => {
+          this.monogatari.proceed({ userInitiated: true, skip: false, autoPlay: false }).catch(() => {});
+        }, delay);
+      });
+
+      cy.get('[data-choice="Pick"]').should('be.visible');
+      cy.wait(500);
+      cy.get('[data-choice="Pick"]').should('be.visible');
+      cy.get('.fancy-error').should('not.exist');
+      cy.wrap(this.monogatari).invoke('state', 'label').should('equal', 'Room');
+      cy.wrap(this.monogatari).invoke('state', 'step').should('equal', 2);
+
+      cy.get('[data-choice="Pick"]').click();
+      cy.get('text-box').contains('The end');
+    });
+  }
+
+  it('Keeps a menu that an option\'s `Do` went on to waiting for a pick', function() {
+    this.monogatari.setting('TypeAnimation', false);
+    this.monogatari.script({
+      'Start': [
+        {'Choice': {
+          'Go': {
+            'Text': 'Go',
+            'Do': 'next',
+          },
+        }},
+        'show scene #223344',
+        {'Choice': {
+          'Pick': {
+            'Text': 'Pick',
+            'Do': 'jump End',
+          },
+        }},
+      ],
+      'End': [
+        'The end',
+      ],
+    });
+
+    cy.start();
+    cy.get('[data-choice="Go"]').click();
+    cy.get('[data-choice="Pick"]').should('be.visible');
+
+    // A tap on the stage while the menu shows waits for a pick
+    cy.proceed();
+    cy.wait(300);
+    cy.get('[data-choice="Pick"]').should('be.visible');
+    cy.wrap(this.monogatari).invoke('state', 'step').should('equal', 2);
+    cy.get('.fancy-error').should('not.exist');
+  });
+
+  it('Takes away centered text the player taps past right after a pick', function() {
+    this.monogatari.setting('TypeAnimation', false);
+    this.monogatari.script({
+      'Start': [
+        {'Choice': {
+          'Go': {
+            'Text': 'Go',
+            'Do': 'jump Chapter',
+          },
+        }},
+      ],
+      'Chapter': [
+        'show scene #223344',
+        'centered Chapter One',
+        'The chapter begins',
+      ],
+    });
+
+    cy.start();
+
+    cy.get('[data-choice="Go"]').then(([button]) => {
+      button.click();
+
+      setTimeout(() => {
+        this.monogatari.proceed({ userInitiated: true, skip: false, autoPlay: false }).catch(() => {});
+      }, 0);
+    });
+
+    // The tap came before the title showed, so the title waits for the next one
+    cy.get('centered-dialog').contains('Chapter One');
+    cy.wait(300);
+    cy.get('centered-dialog').should('exist');
+    cy.wrap(this.monogatari).invoke('state', 'step').should('equal', 1);
+
+    cy.proceed();
+    cy.get('text-box').contains('The chapter begins');
+    cy.get('centered-dialog').should('not.exist');
+  });
+
+  for (const delay of [0, 20, 50]) {
+    it(`Keeps the first menu when the player taps ${delay} ms after starting the game`, function() {
+      this.monogatari.setting('TypeAnimation', false);
+      this.monogatari.script({
+        'Start': [
+          'show scene #223344',
+          'show scene #334455',
+          {'Choice': {
+            'Pick': {
+              'Text': 'Pick',
+              'Do': 'jump End',
+            },
+          }},
+        ],
+        'End': [
+          'The end',
+        ],
+      });
+
+      cy.get('[data-action="start"]').then(([button]) => {
+        button.click();
+
+        setTimeout(() => {
+          this.monogatari.proceed({ userInitiated: true, skip: false, autoPlay: false }).catch(() => {});
+        }, delay);
+      });
+
+      cy.get('[data-choice="Pick"]').should('be.visible');
+      cy.wait(500);
+      cy.get('[data-choice="Pick"]').should('be.visible');
+      cy.get('.fancy-error').should('not.exist');
+      cy.wrap(this.monogatari).invoke('state', 'step').should('equal', 2);
+    });
+  }
 });

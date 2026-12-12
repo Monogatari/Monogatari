@@ -733,4 +733,42 @@ context('Input', () => {
 
     cy.get('text-box').contains('After');
   });
+
+  it('Starts a text field on its Default with the variables in it replaced', function() {
+    this.monogatari.setting('TypeAnimation', false);
+    this.monogatari.storage({
+      player: {
+        name: 'Mio & Yui',
+      },
+    });
+
+    this.monogatari.script({
+      'Start': [
+        {
+          'Input': {
+            'Text': 'What is your name?',
+            'Default': '{{player.name}}',
+            'Save': () => true,
+          },
+        },
+        {
+          'Input': {
+            'Text': 'And your motto?',
+            'Type': 'textarea',
+            'Default': 'Hi, I\'m {{player.name}}',
+            'Save': () => true,
+          },
+        },
+        'After',
+      ],
+    });
+
+    cy.start();
+    cy.get('[data-content="field"]').should('have.value', 'Mio & Yui');
+    cy.get('text-input [type="submit"]').click();
+    cy.get('[data-content="message"]').contains('And your motto?');
+    cy.get('[data-content="field"]').should('have.value', 'Hi, I\'m Mio & Yui');
+    cy.get('text-input [type="submit"]').click();
+    cy.get('text-box').contains('After');
+  });
 });

@@ -26,9 +26,9 @@ The engine's stylesheet is written for narrow screens first. Rules inside `@medi
 
 | From | Media query | What changes |
 | :--- | :--- | :--- |
-| any size | none (the base rules) | The quick menu is a row of icons at the top of the screen, with no background and no labels. The text box takes the bottom quarter of the screen. Choices, and the boxes of messages, alerts and the name prompt, are 90% of the screen wide. Text is `1rem` (16 pixels). |
+| any size | none (the base rules) | The quick menu is a row of buttons at the top, each on a light pill, with icons only and no bar. The text box takes the bottom quarter of the screen. Choices, and the boxes of messages, alerts and the name prompt, are 90% of the screen wide. Text is `1rem` (16 pixels). |
 | 350 pixels tall | `min-height: 21.87em` | The language selection screen's icons get bigger. |
-| 601 pixels wide | `min-width: 37.5625em` | The quick menu becomes a bar at the bottom with the `--main-color` background and a label next to each icon, and the text box moves up to sit on top of it. Message, alert and name prompt boxes are 70% wide. Gallery thumbnails get taller, the loading bar wider, and the name prompt's text and buttons bigger. |
+| 601 pixels wide | `min-width: 37.5625em` | The quick menu becomes a bar at the bottom with the `--main-color` background and a label next to each icon (scrolling sideways when they don't fit), and the text box moves up to sit on top of it. Message, alert and name prompt boxes are 70% wide. Gallery thumbnails get taller, the loading bar wider, and the name prompt's text and buttons bigger. |
 | 768 pixels wide | `min-width: 48em` | Choices are 70% wide; message, alert and name prompt boxes 60%. The dialog column of the text box takes at least 80% of its width. The help screen puts its sections side by side. |
 | 768 × 432 pixels | `min-width: 48em` and `min-height: 27em` | Text is `1.2rem`. Buttons are `10rem` by `3.5rem`. |
 | 992 pixels wide | `min-width: 62em` (and `min-width: 992px`) | Choices and the message, alert and name prompt boxes are 50% wide. The settings screen puts its groups side by side. |
@@ -36,6 +36,8 @@ The engine's stylesheet is written for narrow screens first. Rules inside `@medi
 | 1200 pixels wide | `min-width: 75em` | Choices and the message, alert and name prompt boxes are 40% wide. |
 | 1200 × 675 pixels | `min-width: 75em` and `min-height: 42.187em` | Text is `1.5rem` (24 pixels). |
 | 1920 pixels wide | `min-width: 120em` | Choices and the message, alert and name prompt boxes are 30% wide. |
+
+Up to 2.9.0 the quick menu's icons on screens narrower than 601 pixels were see-through grey, without pills.
 
 The breakpoints are written in `em`. In a media query, `1em` is the browser's starting font size, 16 pixels unless the player changed it in the browser's settings, so `48em` is 768 pixels.
 

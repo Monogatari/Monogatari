@@ -103,7 +103,21 @@ Add the `snow` options above, and put `night-light.jpg` in `assets/scenes/`. Aft
 
 ## Where the particles are drawn
 
-The particles are drawn on a `<canvas>` inside the game screen's `<div id="tsparticles" data-ui="particles">`. With tsParticles' default options, that canvas covers the whole browser window, over the scene, characters and text box, and lets clicks through to the game. A system with `background` options paints that background over the whole window too, hiding the scene.
+The particles are drawn on a `<canvas>` inside the game screen's `<div id="tsparticles" data-ui="particles">`. The canvas covers the game screen, over the scene, characters and text box, and lets clicks through to the game. A system with `background` options paints that background over the game screen too, hiding the scene.
+
+tsParticles' own default is to cover the whole browser window. Monogatari turns that off for every system that doesn't say otherwise, so the particles stay inside the game: with [`ForceAspectRatio`](../configuration-options/aspect-ratio-and-orientation.md) set to `'Global'`, they stop at the game's edges, not the window's. Up to 2.9.0 they covered the whole window unless the system turned it off itself. For particles over the whole page, set `fullScreen` in the system:
+
+```js
+monogatari.action('particles').particles({
+  'fireworks': {
+    // Over the whole page, not only the game
+    fullScreen: { enable: true },
+    particles: {
+      number: { value: 60 },
+    },
+  },
+});
+```
 
 ## How it advances
 

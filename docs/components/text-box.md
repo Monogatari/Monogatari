@@ -101,7 +101,7 @@ None of its own.
 
 ## Style it
 
-The text box is a grid at the bottom of the game screen: a header row for the name, and below it the side image and the text. It's a quarter of the screen tall, with `--main-color` as its background (black at 50%) and white text, above the scene (`z-index: 10`). On screens at least `601px` wide it sits right above the quick menu (`bottom: var(--quick-menu-height)`). In NVL mode it covers the game screen, minus the quick menu.
+The text box is a grid at the bottom of the game screen: a header row for the name, and below it the side image and the text. It's a quarter of the screen tall, with `--main-color` as its background (black at 50%) and white text, above the scene (`z-index: 10`). On screens at least `601px` wide it sits right above the quick menu (`bottom: var(--quick-menu-height)`); narrower, the quick menu is at the top. In NVL mode it covers the game screen, minus the quick menu.
 
 ```css
 /* style/main.css */
@@ -126,7 +126,7 @@ The last rule gives the box a blue top border while Yui speaks.
 | --- | --- |
 | `--main-color` | The background. It also styles every button, so set `background-color` on `text-box` to change the box alone. |
 | `--character-name-color` | The name of a character without a `color`. |
-| `--quick-menu-height` | How far above the bottom the box sits from `601px` up. |
+| `--quick-menu-height` | How far above the bottom the box sits from `601px` up, and how much of the screen an NVL page leaves for the quick menu. |
 
 ## Replace or extend it
 

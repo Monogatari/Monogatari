@@ -86,7 +86,7 @@ The buttons are built like the main menu's (see its [markup](main-menu.md#markup
 | `[data-action="…"]` | One button, by what it does: `quick-menu [data-action="end"]` is **Quit**. |
 | `[data-open="…"]` | A button that opens a screen: `quick-menu [data-open="save"]`. |
 | `[data-string]` | A button's label. |
-| `.transparent` | On the bar while the text box is hidden with **Hide**. |
+| `.transparent` | On the bar while the text box is hidden with **Hide**. The engine's styles leave the bar as it is then (up to 2.9.0 it went see-through); style it in your game to change that. |
 | `.splash-screen` | On the bar while the splash screen label plays. The bar is hidden then. |
 
 ## Properties and attributes
@@ -99,20 +99,26 @@ None of its own. The engine updates the **Hide**, **Auto** and **Skip** buttons 
 
 ## Style it
 
-The bar has two layouts:
+The quick menu has two looks:
 
-- **Narrower than `601px`** (phones held upright): at the top of the game screen, see-through, with icons only, in `--quick-menu-text-color`.
-- **From `601px` up**: at the bottom of the game screen, on a `--main-color` background, with icons and labels in light text. The text box sits right above it.
+- **Narrower than `601px`** (phones held upright): a row of buttons at the top of the game screen, with no bar under them. Each button is a pill, a light see-through background with a dark icon, so it reads over any scene, dark or light. Only the icons show; screen readers still read each button's label. More buttons than the screen fits scroll sideways. The text box stays at the bottom, and an NVL page stops below the buttons.
+- **From `601px` up**: a bar at the bottom of the game screen, on a `--main-color` background, with light icons and labels. The text box sits right above it. A label never wraps under its icon: when the buttons don't fit (a long translation, a game's own buttons), the bar scrolls sideways.
 
-In both, a hovered or focused button gets a line under it.
+While **Hide** keeps the text box away, the quick menu stays as it is: the pills on a phone, the bar elsewhere. A hovered or focused button gets a line under it on the bar, and a darker pill on a phone. Version 3 draws its quick menu on phones the same way.
 
-![The quick menu on a phone: a row of grey icons at the top of the screen, without labels|The quick menu on a narrow screen](../assets/components/quick-menu-mobile.webp)
+![The quick menu on a phone: a row of light rounded buttons with dark icons at the top of the screen, over the night sky, without labels|The quick menu on a narrow screen](../assets/components/quick-menu-mobile.webp)
+
+Up to 2.9.0, the icons on phones were grey and see-through, and vanished over a dark scene; between `601px` and `992px` a label that didn't fit wrapped under its icon, where the bar cut it in half; **Hide** made the bar see-through; and the top and bottom of the **Log** icon were cut off.
 
 | Variable | What it styles |
 | --- | --- |
-| `--quick-menu-height` | The bar's height (`2.5rem`). From `601px` up, the text box sits that far above the bottom. |
-| `--quick-menu-text-color` | The icons on narrow screens, and the line under a hovered button. |
-| `--main-color` | The bar's background from `601px` up (and every other button's). |
+| `--quick-menu-height` | The height of the quick menu's row (`2.5rem`). From `601px` up, the text box sits that far above the bottom; narrower, an NVL page stops that far below the top. |
+| `--quick-menu-bar-text-color`, `--quick-menu-bar-hover-text-color` | The bar's icons and labels, and a hovered button's. |
+| `--quick-menu-text-color` | The line under a hovered button on the bar. |
+| `--quick-menu-button-background-color`, `--quick-menu-button-hover-background-color` | The pills, and a hovered pill. |
+| `--quick-menu-button-text-color`, `--quick-menu-button-hover-text-color` | The icons and labels on the pills, and a hovered pill's. |
+| `--quick-menu-button-border-color` | The pills' edge. |
+| `--main-color` | The bar's background (and every other button's). |
 
 For example, in your game's `style/main.css`:
 

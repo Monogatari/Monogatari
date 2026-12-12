@@ -13,6 +13,12 @@ interface ChoiceOption {
 export declare class Choice extends Action {
     static id: string;
     static blocking: boolean;
+    /**
+     * How many menus have been shown. A pick holds the game (`blocking`) while
+     * its `Do` runs, and lets go only if that `Do` didn't go on to show another
+     * menu, which holds the game in turn.
+     */
+    static shown: number;
     static setup(): Promise<void>;
     static bind(): Promise<void>;
     static reset(): Promise<void>;

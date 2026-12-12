@@ -125,10 +125,13 @@ export class Jump extends Action {
       }
     }
 
-    // run () shows why the label's first statement failed (an empty label has
-    // none), and the player can go on or back from there.
-    this.engine.run(this.engine.label()[this.engine.state('step')]).catch(() => {});
     (this.engine.history('label') as LabelHistoryItem[]).push({ label: this.label, step: this.engine.state('step') });
+
+    // The label's statements run as part of whatever ran the jump (a click,
+    // a choice's `Do`), so whatever holds the game while that runs (the
+    // engine lock, the choice) holds it until the label reaches a statement
+    // that waits for the player.
+    await this.engine.run(this.engine.label()[this.engine.state('step')]).catch(() => {});
   }
 
   // Jump is right now not reversible due to complications with the logic for it
