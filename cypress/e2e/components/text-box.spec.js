@@ -62,7 +62,17 @@ context('Text Box', () => {
       expect(header).to.be.closeTo(text, 1);
     });
 
-    cy.get('text-box [data-content="name"]').should('have.css', 'align-items', 'flex-end');
+    // The name sits at the bottom of its half, next to the text. Checked by
+    // where it is: Chrome reports the rule's align-items: flex-end as
+    // flow-end from some version on, Chromium 157 as flex-end.
+    cy.get('text-box [data-content="name"]').should(($name) => {
+      const area = $name[0].getBoundingClientRect();
+      const name = $name[0].querySelector('[data-ui="who"]').getBoundingClientRect();
+
+      expect(name.height, 'the name has a height').to.be.greaterThan(0);
+      expect(name.bottom, 'the name ends at the bottom of its half').to.be.closeTo(area.bottom, 1);
+      expect(name.top, 'the name left the top of its half').to.be.greaterThan(area.top + 1);
+    });
   });
 
   it('Keeps a line on the right with the rtl class in a right-to-left page', function() {
